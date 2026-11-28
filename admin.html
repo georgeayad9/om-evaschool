@@ -444,6 +444,14 @@ main,main.wide{max-width:1260px}
 .aQuick .q:hover{background:#3F3F46}
 .aQuick .q.main{background:#F7C948;color:#18181B;font-weight:600}
 [data-theme="dark"] .aQuick{background:#17171C;border:1px solid var(--line)}
+/* Quick actions follow the theme: a normal card with light buttons in light mode, charcoal in dark mode */
+.aQuick{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)}
+.aQuick h2{color:var(--ink)!important}
+.aQuick .q{background:var(--bg)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+.aQuick .q:hover{border-color:var(--muted)!important}
+.aQuick .q.main{background:#F7C948!important;color:#18181B!important;border-color:#F7C948!important}
+[data-theme="dark"] .aQuick .q{background:var(--field)!important;border-color:var(--line-strong)!important}
+[data-theme="dark"] .aQuick .q.main{background:#F7C948!important;color:#18181B!important;border-color:#F7C948!important}
 
 .hubArchBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
 .mCard{margin-bottom:16px}.mCard h3{margin:0 0 12px;font-size:16px}.mCard h3 .hint{font-weight:400}
@@ -751,7 +759,7 @@ body.nav2 header .tools{flex-wrap:nowrap;margin-left:auto}
 [data-theme="dark"] .ttGrid td.fac{background:repeating-linear-gradient(45deg,transparent 0 6px,#3A3E47 6px 7px)}
 [data-theme="dark"] #wkGrid td.offcell{background:#2A2D35;color:#9AA0AA}[data-theme="dark"] #wkGrid td.offcell.del{background:repeating-linear-gradient(45deg,#26292F,#26292F 6px,#2E3138 6px,#2E3138 12px)}
 /* the yellow "now" card keeps dark text */
-[data-theme="dark"] .hNow,[data-theme="dark"] .nowCard{color:#17171A}
+[data-theme="dark"] .hNow:not(.quiet),[data-theme="dark"] .nowCard{color:#17171A}
 /* scrollbars */
 [data-theme="dark"] *{scrollbar-color:#4D5360 transparent}
 </style>

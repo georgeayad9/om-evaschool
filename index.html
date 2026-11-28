@@ -460,7 +460,9 @@
 [data-theme="dark"] .ttGrid td.fac{background:repeating-linear-gradient(45deg,transparent 0 6px,#3A3E47 6px 7px)}
 [data-theme="dark"] #wkGrid td.offcell{background:#2A2D35;color:#9AA0AA}[data-theme="dark"] #wkGrid td.offcell.del{background:repeating-linear-gradient(45deg,#26292F,#26292F 6px,#2E3138 6px,#2E3138 12px)}
 /* the yellow "now" card keeps dark text */
-[data-theme="dark"] .hNow,[data-theme="dark"] .nowCard{color:#17171A}
+[data-theme="dark"] .hNow:not(.quiet),[data-theme="dark"] .nowCard{color:#17171A}
+[data-theme="dark"] .hNow.quiet{background:var(--card);color:var(--ink);border-color:var(--line)}
+[data-theme="dark"] .hNow.quiet .hEval{background:var(--field);color:var(--ink);border-color:var(--line-strong)}
 /* scrollbars */
 [data-theme="dark"] *{scrollbar-color:#4D5360 transparent}
 </style>
