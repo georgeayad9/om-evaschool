@@ -651,6 +651,7 @@ button.feDot{cursor:pointer}button.feDot:hover{filter:brightness(.96)}
 @media (max-width:899px){body.nav2 header .tools{gap:6px}body.nav2 header .tools .btn,body.nav2 header .tools button{padding:0 10px;min-height:36px;height:36px;font-size:13px}body.nav2 header{gap:8px}}
 .asTrackH{font-size:16px;margin:18px 2px 8px}
 .asChkL{margin:8px 0 0;padding-left:20px;columns:2 280px;font-size:14px}.asChkL li{margin:2px 0;break-inside:avoid}
+#feDayOvl .feR{display:flex;flex-wrap:wrap;gap:4px}#feDayOvl .feR button{width:auto!important;min-width:0!important;padding:4px 8px!important;font-size:12px!important}
 .asCardsH{font-weight:700;font-size:13px;margin:14px 2px 6px;color:var(--muted)}
 .asSCard{padding:12px 14px;margin:0 0 10px}.asSH{display:flex;justify-content:space-between;align-items:center;gap:8px}.asSH .asStu{font-weight:700;font-size:15px}.asSH small{color:var(--muted)}
 .asSP{font-size:13px;margin:6px 0 4px;display:flex;align-items:center}.asSG{font-size:11px;color:var(--muted);margin:8px 0 3px;text-transform:uppercase;letter-spacing:.04em}
@@ -801,6 +802,18 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
 .kStats span{display:block;font-size:12px;color:var(--muted)}.kStats b{display:block;font-size:22px;line-height:1.2}.kStats small{display:block;font-size:11.5px;color:var(--muted)}
 .kStats .main{border-color:#F7C948;background:var(--brand-soft)}
 .kBar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:5px}.kBar i{display:block;height:100%;background:#16A34A}.kBar.over i{background:#DC2626}
+
+/* Team hub: tiles instead of tabs, and who still has to do it */
+#paneTeam .hubTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;border:0;margin:4px 0 16px}
+#paneTeam .hubTabs button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;margin:0;color:var(--ink)}
+#paneTeam .hubTabs button.on{border-color:var(--ink);box-shadow:inset 0 -3px 0 #F7C948}
+#paneTeam .hubTabs button b{font-size:26px;line-height:1.1}#paneTeam .hubTabs button b.warn{color:#DC2626}
+#paneTeam .hubTabs button span{font-size:14px;font-weight:700}#paneTeam .hubTabs button small{font-size:12px;color:var(--muted);font-weight:500}
+@media (max-width:700px){#paneTeam .hubTabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hubWho{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px;padding:8px 10px;border-radius:10px;background:#FFF7E6;font-size:13.5px}
+.hubWho > span{color:#92400E;font-weight:600}.hubWho em{font-style:normal}.hubWho button{margin-left:auto}
+[data-theme="dark"] .hubWho{background:#3A2F17}[data-theme="dark"] .hubWho > span{color:#FCD34D}
+.hubItem.late{border-left:3px solid #DC2626}
 </style>
 </head>
 <body>
@@ -3562,7 +3575,7 @@ function profHTML(p) {
   if (!f.length) h += '<p class="profNote">No factory evaluations yet.</p>';
   else h += '<div class="profWrap"><table class="profT"><tr><th>Date</th><th>Teacher</th><th>Result</th><th>Comment</th></tr>' +
     f.map(x => `<tr><td>${day(x.date)}</td><td>${e(String(x.teacher).split(' ')[0])}</td>` +
-      `<td><span class="pill ${x.evaluation === 'Absent' || x.incidents ? 'bad' : x.evaluation === 'Outstanding' || x.evaluation === 'Proficient' ? 'ok' : 'q'}">${e(PROF_EV[x.evaluation] || x.evaluation)}${x.incidents ? ' !' : ''}</span> <small>${e(x.evaluation)}</small></td>` +
+      `<td><span class="pill ${x.evaluation === 'Absent' || x.incidents ? 'bad' : x.evaluation === 'Outstanding' || x.evaluation === 'Proficient' ? 'ok' : 'q'}">${e(x.evaluation)}${x.incidents ? ' · ' + x.incidents + ' incident' + (x.incidents > 1 ? 's' : '') : ''}</span></td>` +
       `<td>${x.incidents ? '<b>Incident:</b> ' : ''}${e(x.comment || '—')}</td></tr>`).join('') + '</table></div>';
   return h;
 }
@@ -3974,7 +3987,7 @@ $('dbTo').onchange = dbLoad;
 // Search, class, dates and filter chips narrow the list; the 4 numbers on top follow the list.
 // Export gives exactly what is on screen.
 const ST = { rows: [], from: '', to: '', filter: 'all', sort: 'name', dir: 1, loading: false, cache: {}, views: null, view: '' };
-const ST_EV = { Outstanding: 'O', Proficient: 'P', Developing: 'D', 'Needs Improvement': 'N', Unsatisfactory: 'U', Absent: 'A' };
+const ST_EV = { Outstanding: 'Outstanding', Proficient: 'Proficient', Developing: 'Developing', 'Needs Improvement': 'Needs impr.', Unsatisfactory: 'Unsatisfactory', Absent: 'Absent' };   // words, not letters: an A was read as a grade
 function stRange(kind) {
   const now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1;
   const today = isoDay(now);
@@ -4833,7 +4846,7 @@ function frFill() {
 // ===================== FACTORY EVALUATIONS (admin): coverage, follow-ups, fixes — server side in Evals.gs =====================
 let FE = null, FE_RANGE = 'week', FE_DAY = null, FE_MORE = 30;
 const FE_EV = ['Outstanding', 'Proficient', 'Developing', 'Needs Improvement', 'Unsatisfactory', 'Absent'];
-const FE_L = { Outstanding: 'O', Proficient: 'P', Developing: 'D', 'Needs Improvement': 'N', Unsatisfactory: 'U', Absent: 'A' };
+const FE_L = { Outstanding: 'Outstanding', Proficient: 'Proficient', Developing: 'Developing', 'Needs Improvement': 'Needs impr.', Unsatisfactory: 'Unsatisfactory', Absent: 'Absent' };
 const FE_C = { Outstanding: '#16A34A', Proficient: '#84CC16', Developing: '#F7C948', 'Needs Improvement': '#EA580C', Unsatisfactory: '#B91C1C', Absent: '#D4D4D8' };
 const feCode = n => { const s = String(n || '').trim(), m = s.match(/^([A-Za-z])[A-Za-z]*\s*(\d+)/); return m ? (m[1] + m[2]).toUpperCase() : s.toUpperCase(); };
 const feDay = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
@@ -5633,20 +5646,30 @@ else adminGateShow(gateNote);
 
   function draw() {
     if (!HUB) return;
-    $('hubTabTasks').innerHTML = `Tasks<span class="n">${HUB.tasks.length}</span>`;
-    $('hubTabRules').innerHTML = `Rules<span class="n">${HUB.rules.length}</span>`;
-    $('hubTabVisits').innerHTML = `Class visits<span class="n">${(HUB.visits || []).filter(v => v.status === 'planned').length}</span>`;
-    $('hubTabMeet').innerHTML = `Meetings<span class="n">${(HUB.meetings || []).filter(m => m.status === 'planned').length}</span>`;
+    // tiles: the big number is what needs attention, the small line says what it is
+    const late = HUB.tasks.reduce((n, t) => n + t.statuses.filter(x => x.status === 'overdue').length, 0);
+    const waiting = HUB.tasks.reduce((n, t) => n + t.statuses.filter(x => x.status === 'pending').length, 0);
+    const unread = HUB.rules.reduce((n, r) => n + r.notRead.length, 0);
+    const pv = (HUB.visits || []).filter(v => v.status === 'planned').length, pm = (HUB.meetings || []).filter(m => m.status === 'planned').length;
+    const tile = (big, warn, label, sub) => `<b class="${warn ? 'warn' : ''}">${big}</b><span>${label}</span><small>${sub}</small>`;
+    $('hubTabTasks').innerHTML = tile(late || waiting, late, 'Tasks', late ? late + ' overdue · ' + waiting + ' waiting' : waiting ? waiting + ' not done yet' : HUB.tasks.length + ' task' + (HUB.tasks.length === 1 ? '' : 's') + ', all done');
+    $('hubTabRules').innerHTML = tile(unread, 0, 'Rules', unread ? 'not read yet' : HUB.rules.length + ' rule' + (HUB.rules.length === 1 ? '' : 's') + ', all read');
+    $('hubTabVisits').innerHTML = tile(pv, 0, 'Class visits', 'planned');
+    $('hubTabMeet').innerHTML = tile(pm, 0, 'Meetings', 'planned');
     $('hubTasksBox').hidden = view !== 'tasks'; $('hubRulesBox').hidden = view !== 'rules'; $('hubVisitsBox').hidden = view !== 'visits'; $('hubMeetBox').hidden = view !== 'meet';
     $('hubTabTasks').classList.toggle('on', view === 'tasks'); $('hubTabRules').classList.toggle('on', view === 'rules'); $('hubTabVisits').classList.toggle('on', view === 'visits'); $('hubTabMeet').classList.toggle('on', view === 'meet');
     drawVisits(); drawMeetings();
     const forWho = a => a === 'ALL' ? 'the whole team' : a;
     const rep = { none: '', weekly: ' · every week', monthly: ' · every month' };
-    $('hubTaskList').innerHTML = HUB.tasks.length ? HUB.tasks.map(t => `<div class="hubItem">
+    const open = t => t.statuses.filter(x => x.status === 'overdue' || x.status === 'pending');
+    const tasks = HUB.tasks.slice().sort((a, b) => (open(b).some(x => x.status === 'overdue') - open(a).some(x => x.status === 'overdue')) || (open(b).length > 0) - (open(a).length > 0) || (a.occurrence < b.occurrence ? -1 : 1));
+    const remindBar = (list, kind, id, due) => list.length ? `<div class="hubWho"><span>Not done yet:</span> <em>${list.map(n => `<b>${esc(first(n))}</b>`).join(', ')}</em><button class="btn alt small" type="button" data-remind="${kind}|${id}|${due || ''}">🔔 Remind ${list.length === 1 ? first(list[0]) : 'all ' + list.length}</button></div>` : '';
+    $('hubTaskList').innerHTML = tasks.length ? tasks.map(t => `<div class="hubItem${open(t).some(x => x.status === 'overdue') ? ' late' : ''}">
         <h3>${esc(t.title)} ${t.kind === 'reporting' ? '<span class="tag rep">Reporting · KPIs</span>' : ''}${t.kind === 'safety' ? '<span class="tag safety">Safety · high priority</span>' : ''} ${t.visibility === 'private' ? '<span class="tag">Private</span>' : ''}</h3>
         <div class="hubMeta">For ${esc(forWho(t.assigned))} · due <b>${day(t.occurrence)}</b>${rep[t.repeat] || ''} · by ${esc(first(t.by))}</div>
         ${t.details ? `<div class="hubDet">${esc(t.details)}</div>` : ''}
         <div class="hubChips">${t.statuses.map(s => `<span class="chip ${s.status}" title="${esc(s.done ? 'Done ' + when(s.done) + (s.note ? ' · ' + s.note : '') : '')}">${esc(s.teacher)} · ${STATE[s.status]}${s.note ? ' 💬' : ''}</span>`).join('')}</div>
+        ${remindBar(open(t).map(x => x.teacher), 'task', t.id, t.occurrence)}
         ${t.missedEarlier ? `<div class="hubWarn">${t.missedEarlier} earlier due date${t.missedEarlier > 1 ? 's' : ''} (last 60 days) still not done.</div>` : ''}
         <div class="hubAct"><button class="btn alt" type="button" data-edit="${t.id}">Edit</button><button class="btn alt" type="button" data-cancel="${t.id}">Cancel task</button></div>
       </div>`).join('') : '<div class="hubEmpty">No tasks yet. Create the first one with “+ New task”.</div>';
@@ -5655,6 +5678,7 @@ else adminGateShow(gateNote);
         <div class="hubMeta">by ${esc(first(r.by))} · ${day(r.created)} · read by <b>${r.readers.length} of ${r.readers.length + r.notRead.length}</b></div>
         <div class="hubDet">${esc(r.text)}</div>
         <div class="hubChips">${r.readers.map(x => `<span class="chip done" title="${esc(when(x.read))}">${esc(x.teacher)} ✓</span>`).join('')}${r.notRead.map(n => `<span class="chip pending">${esc(n)} · not yet</span>`).join('')}</div>
+        ${remindBar(r.notRead, 'rule', r.id).replace('Not done yet:', 'Not read yet:')}
         <div class="hubAct"><button class="btn alt" type="button" data-redit="${r.id}">Edit</button><button class="btn alt" type="button" data-archive="${r.id}">Archive</button></div>
       </div>`).join('') : '<div class="hubEmpty">No rules yet. Publish the first one with “+ New rule”.</div>';
   }
@@ -5990,6 +6014,17 @@ else adminGateShow(gateNote);
     try { await post('hubTaskSave', { task, senior: senior() }); $('hubTaskForm').hidden = true; say(task.id ? 'Task updated.' : 'Task created.', true); await load(); }
     catch (e) { say(e.message); } finally { $('htSave').disabled = false; }
   };
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-remind]'); if (!b || !HUB) return;
+    if (!needSenior()) return;
+    const [kind, id, due] = b.dataset.remind.split('|');
+    const item = kind === 'rule' ? HUB.rules.find(r => r.id === id) : HUB.tasks.find(t => t.id === id);
+    const who = kind === 'rule' ? item.notRead : item.statuses.filter(x => x.status === 'overdue' || x.status === 'pending').map(x => x.teacher);
+    b.disabled = true;
+    try { const r = await post('hubRemind', { kind, id, due, teachers: who, senior: senior() });
+      b.textContent = r.already ? '✓ Already reminded today' : '✓ Reminded'; say(r.already ? 'They were already reminded today.' : `Reminder sent to ${r.sent} teacher${r.sent > 1 ? 's' : ''}. They see it in their Team hub.`, true); }
+    catch (err) { b.disabled = false; say(err.message); }
+  });
   $('hubTaskList').onclick = async e => {
     const ed = e.target.closest('[data-edit]'), ca = e.target.closest('[data-cancel]');
     if (ed) { if (needSenior()) taskForm(HUB.tasks.find(t => t.id === ed.dataset.edit)); }

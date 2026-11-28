@@ -542,6 +542,33 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
 .agT{display:flex;flex-direction:column;min-width:44px}.agT small{color:var(--muted);font-size:11px}.agC{flex:1;display:flex;flex-direction:column}.agC small{color:var(--muted);font-size:12.5px}
 .agFac{border-radius:12px;padding:12px;margin:0 0 6px;text-align:center;background:repeating-linear-gradient(45deg,var(--k-fac),var(--k-fac) 8px,transparent 8px,transparent 16px)}.agFac small{display:block;color:var(--muted)}
 .rqOld summary{cursor:pointer;color:var(--muted);font-weight:600;padding:6px 0}
+
+/* factory evaluation: grades as words, Absent apart */
+.dots{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important}
+.dot.evw{width:auto!important;height:auto!important;min-height:44px;border-radius:10px!important;font-size:12.5px!important;line-height:1.15;padding:6px 4px!important;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dot.evw small{font-size:11px;opacity:.8;font-weight:500}
+.dot.evAbs{border-style:dashed!important;grid-column:span 3;min-height:36px!important}
+/* daily grading: today strip, notes, phone cards */
+.dToday{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
+.dTodayB{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font-weight:600;cursor:pointer}
+.dTodayB.now{background:#F7C948;border-color:#F7C948;color:#18181B}
+.dNoteBtn{border:0;background:none;cursor:pointer;font-size:14px;margin-left:6px;opacity:.45;padding:0}
+.dNoteBtn.has{opacity:1}
+.dNoteRow td{background:var(--bg)!important}
+.dNote{display:flex;flex-direction:column;gap:6px;padding:6px 0}
+.dNote textarea{width:100%;font:inherit;font-size:14px}
+.dNoteK{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dNoteK button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 12px;font-weight:600;cursor:pointer}
+.dNoteK button.on{background:var(--ink);color:var(--card)}.dNoteK button.on.inc{background:#DC2626;border-color:#DC2626;color:#fff}
+.dCard{border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px;background:var(--card)}
+.dCard.late{box-shadow:inset 3px 0 0 #E0A33A}.dCard.abs{box-shadow:inset 3px 0 0 #DC2626;opacity:.85}
+.dCardH{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}.dCardH b{font-size:15px}.dCardT{font-weight:700}
+.dSeg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 0 8px}
+.dSeg button{border:0;background:var(--card);color:var(--ink);padding:10px 0;font-weight:600;cursor:pointer}
+.dSeg button.on{background:#16A34A;color:#fff}.dSeg button.on.late{background:#D97706}.dSeg button.on.abs{background:#DC2626}
+.dMarks{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:0 0 6px}
+.dMarks label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);margin:0}.dMarks input{font-size:18px;text-align:center;padding:8px}
+.dNoteLink{border:0;background:none;color:var(--muted);font-size:13px;padding:4px 0;cursor:pointer;text-align:left}
 </style>
 </head>
 <body>
@@ -640,7 +667,7 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
       <div class="cards" id="rows"></div>
 
       <p class="hint">
-        Tap a letter to set the evaluation: A Absent, O Outstanding, P Proficient, D Developing, N Needs Improvement, U Unsatisfactory. Every incident needs a reason in the comment.
+        Tap the student's grade (the number is its points), or ✕ Absent if the student was not there. Every incident needs a reason in the comment.
         Each incident subtracts 5 points and marks the student in red.
       </p>
       <button class="primary" id="save" type="button">Save evaluation</button>
@@ -688,6 +715,7 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
 
     <!-- GRADING: DAILY (one session of one class) -->
     <div class="card" id="gDaily" hidden>
+      <div id="dToday" class="dToday"></div>
       <div class="top">
         <div>
           <label for="dGrp">Class</label>
@@ -722,11 +750,12 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
           <button class="small" id="dAllP" type="button">Everyone present</button>
         </div>
         <div class="dCounts" id="dCounts"></div>
-        <div class="tablewrap"><table class="dTable">
+        <div id="dCards" hidden></div>
+        <div class="tablewrap" id="dTableWrap"><table class="dTable">
           <thead><tr id="dHead"></tr></thead>
           <tbody id="dRows"></tbody>
         </table></div>
-        <p class="hint">Tap the attendance button to change it: Present (10) → Late (5) → Absent (A, counts 0). Absent students get A in every mark.</p>
+        <p class="hint">Tap the attendance button to change it: Present (10) → Late (5) → Absent (0). Absent students get no marks. Use 💬 to send a comment or an incident about a student to George and Ramy.</p>
         <button class="primary" id="dSave" type="button">Save session</button>
       </div>
       <div id="dMsg"></div>
@@ -2105,6 +2134,7 @@ function saveCritPref() {
 }
 
 function dInit() {
+  dTodayDraw();
   fillGradeClasses();
   const last = localStorage.getItem('lastGrp');
   if (!$('dGrp').value && last && GROUPS[last]) $('dGrp').value = last;
@@ -2163,14 +2193,22 @@ function dOpen(n) {
       const v = r ? r[c.k] : '';
       row[c.k] = (v === 'A' || v === null || v === undefined) ? '' : v;
     });
+    const fb = ((D.data && D.data.feedback && D.data.feedback[n]) || []).find(x => x.student === name);
+    row.note = fb ? fb.text : ''; row.noteKind = fb ? fb.kind : 'comment'; row.noteOpen = !!fb;
     return row;
   });
   D.isEdit = !!ses;
   D.on = ses ? { ...ses.on } : critPref($('dGrp').value);
   D.title = { assignment: ses ? ses.assignment : '', quiz: ses ? ses.quiz : '' };
   gDirty = false;
+  // marks typed on this device and not saved yet (the connection dropped or the page was closed)
+  D.draftNote = '';
+  try { const d = JSON.parse(localStorage.getItem(dDraftKey()) || 'null');
+    if (d && d.rows) { D.rows = D.rows.map(r => d.rows.find(x => x.name === r.name) || r); D.on = d.on || D.on; D.title = d.title || D.title; gDirty = true; D.draftNote = 'Your unsaved marks from ' + d.at + ' were kept on this device. Press Save to send them.'; } } catch (e) { /* ignore */ }
   renderDaily();
 }
+function dDraftKey() { return 'dDraft:' + me + '|' + $('dGrp').value + '|' + $('dDate').value + '|' + D.session; }
+function dKeep() { try { localStorage.setItem(dDraftKey(), JSON.stringify({ at: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), rows: D.rows, on: D.on, title: D.title })); } catch (e) { /* storage full */ } }
 
 const dActive = () => CRIT.filter(c => D.on[c.k]);
 function dOutOf() { return 10 + 10 * dActive().length; }
@@ -2242,24 +2280,28 @@ function renderDaily() {
     tr.className = ATT[r.att].cls;
     const td = el => { const c = document.createElement('td'); if (el) c.append(el); tr.appendChild(c); return c; };
 
-    td(document.createTextNode(r.name)).className = 'dname';
+    const nm = td(document.createTextNode(r.name)); nm.className = 'dname';
+    const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'dNoteBtn' + (r.note ? ' has ' + r.noteKind : '');
+    nb.textContent = r.note ? (r.noteKind === 'incident' ? '⚠' : '💬') : '💬'; nb.title = r.note ? (r.noteKind === 'incident' ? 'Incident: ' : 'Comment: ') + r.note : 'Add a comment or an incident';
+    nb.onclick = () => { r.noteOpen = !r.noteOpen; renderDaily(); };
+    nm.appendChild(nb);
     const att = document.createElement('button');
     att.type = 'button';
     att.className = 'att ' + ATT[r.att].cls;
     att.textContent = ATT[r.att].label;
     att.setAttribute('aria-label', `Attendance for ${r.name}: ${ATT[r.att].label}. Tap to change.`);
-    att.onclick = () => { r.att = ATT_NEXT[r.att]; gDirty = true; renderDaily(); };
+    att.onclick = () => { r.att = ATT_NEXT[r.att]; gDirty = true; dKeep(); renderDaily(); };
     td(att);
 
     act.forEach(c => {
-      if (r.att === 'A') { const s = document.createElement('span'); s.className = 'aMark'; s.textContent = 'A'; td(s); return; }
+      if (r.att === 'A') { const s = document.createElement('span'); s.className = 'aMark'; s.textContent = '—'; s.title = 'Absent: no mark'; td(s); return; }
       const inp = document.createElement('input');
       inp.type = 'number'; inp.min = '0'; inp.max = '10'; inp.step = '0.5'; inp.inputMode = 'decimal';
       inp.value = r[c.k];
       inp.setAttribute('aria-label', `${r.name} ${c.label.toLowerCase()}`);
       inp.oninput = () => {
         r[c.k] = inp.value === '' ? '' : Number(inp.value);
-        gDirty = true;
+        gDirty = true; dKeep();
         inp.classList.toggle('bad', r[c.k] !== '' && (isNaN(r[c.k]) || r[c.k] < 0 || r[c.k] > 10));
         tr.lastChild.innerHTML = dTotalHtml(r);
         dCounts();
@@ -2268,12 +2310,92 @@ function renderDaily() {
     });
     td().innerHTML = dTotalHtml(r);
     tb.appendChild(tr);
+    if (r.noteOpen) {
+      const nr = document.createElement('tr'); nr.className = 'dNoteRow';
+      const c = document.createElement('td'); c.colSpan = 3 + act.length; c.appendChild(dNoteBox(r)); nr.appendChild(c); tb.appendChild(nr);
+    }
   });
   dCounts();
+  dCardsDraw(act);
+  if (D.draftNote) showIn($('dMsg'), D.draftNote, true);
 }
 
+// a comment or an incident about one student, sent to the seniors with the session
+function dNoteBox(r) {
+  const box = document.createElement('div'); box.className = 'dNote';
+  box.innerHTML = `<div class="dNoteK"><button type="button" data-k="comment" class="${r.noteKind !== 'incident' ? 'on' : ''}">💬 Comment</button><button type="button" data-k="incident" class="${r.noteKind === 'incident' ? 'on inc' : ''}">⚠ Incident</button><span class="hint" style="margin:0">George and Ramy get it when you save.</span></div>`;
+  const ta = document.createElement('textarea'); ta.rows = 2; ta.maxLength = 500; ta.value = r.note || '';
+  ta.placeholder = r.noteKind === 'incident' ? 'What happened? e.g. used his phone twice during the class' : 'Your comment, e.g. excellent answer about circuits';
+  ta.oninput = () => { r.note = ta.value; gDirty = true; dKeep(); };
+  box.appendChild(ta);
+  box.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => { r.noteKind = b.dataset.k; gDirty = true; dKeep(); renderDaily(); }; });
+  return box;
+}
+
+// phones: one card per student instead of the wide table
+function dCardsDraw(act) {
+  const phone = window.innerWidth < 700;
+  $('dCards').hidden = !phone; $('dTableWrap').hidden = phone;
+  if (!phone) return;
+  const box = $('dCards'); box.innerHTML = '';
+  D.rows.forEach(r => {
+    const card = document.createElement('div'); card.className = 'dCard ' + ATT[r.att].cls;
+    const h = document.createElement('div'); h.className = 'dCardH';
+    h.innerHTML = `<b>${hEsc(r.name)}</b><span class="dCardT">${r.att === 'A' ? 'Absent' : (dTotal(r) === null ? '…' : fmtScore(dTotal(r)) + ' / ' + dOutOf())}</span>`;
+    card.appendChild(h);
+    const seg = document.createElement('div'); seg.className = 'dSeg';
+    ['P', 'L', 'A'].forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.textContent = ATT[k].label; b.className = (r.att === k ? 'on ' : '') + ATT[k].cls;
+      b.onclick = () => { r.att = k; gDirty = true; dKeep(); renderDaily(); }; seg.appendChild(b); });
+    card.appendChild(seg);
+    if (r.att !== 'A' && act.length) {
+      const marks = document.createElement('div'); marks.className = 'dMarks';
+      act.forEach(c => {
+        const w = document.createElement('label'); w.innerHTML = `<span>${c.label}</span>`;
+        const inp = document.createElement('input'); inp.type = 'number'; inp.min = '0'; inp.max = '10'; inp.step = '0.5'; inp.inputMode = 'decimal'; inp.value = r[c.k];
+        inp.oninput = () => { r[c.k] = inp.value === '' ? '' : Number(inp.value); gDirty = true; dKeep(); inp.classList.toggle('bad', r[c.k] !== '' && (isNaN(r[c.k]) || r[c.k] < 0 || r[c.k] > 10)); h.querySelector('.dCardT').textContent = dTotal(r) === null ? '…' : fmtScore(dTotal(r)) + ' / ' + dOutOf(); dCounts(); };
+        w.appendChild(inp); marks.appendChild(w);
+      });
+      card.appendChild(marks);
+    }
+    const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'dNoteLink';
+    nb.textContent = r.note ? (r.noteKind === 'incident' ? '⚠ Incident: ' : '💬 Comment: ') + r.note.slice(0, 40) + (r.note.length > 40 ? '…' : '') : '💬 Add a comment or an incident';
+    nb.onclick = () => { r.noteOpen = !r.noteOpen; renderDaily(); };
+    card.appendChild(nb);
+    if (r.noteOpen) card.appendChild(dNoteBox(r));
+    box.appendChild(card);
+  });
+}
+window.addEventListener('resize', () => { if (D && D.rows && D.rows.length && !$('gDaily').hidden) dCardsDraw(dActive()); });
+
+// today's classes from the timetable: tap one to grade it
+let D_TODAY = null;
+async function dTodayDraw() {
+  const box = $('dToday'); if (!box) return;
+  const today = new Date().toLocaleDateString('en-CA');
+  try {
+    if (!D_TODAY || D_TODAY.date !== today) { const w = await post('myTimetable', { ...session(), date: today }); D_TODAY = { date: today, w }; }
+  } catch (e) { box.innerHTML = ''; return; }
+  const w = D_TODAY.w, day = Math.round((new Date(today) - new Date(w.weekStart)) / 86400000);
+  const list = w.classes.filter(c => c.day === day && !c.factory && !c.absent && !c.given && !c.cancelled).map(c => ({ s: c.session, cls: c.cls }))
+    .concat(w.subs.filter(x => x.day === day).map(x => ({ s: x.session, cls: x.cls }))).sort((a, b) => a.s - b.s);
+  const now = currentSession();
+  box.innerHTML = list.length ? '<span class="hint" style="margin:0">Today:</span>' + list.map(x => `<button type="button" class="dTodayB${x.s === now ? ' now' : ''}" data-dts="${x.s}" data-dtc="${hEsc(x.cls)}">S${x.s} · ${hEsc(x.cls)}${x.s === now ? ' · now' : ''}</button>`).join('') : '';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-dts]'); if (!b) return;
+  if (gDirty && !window.confirm('You have unsaved marks. Discard them?')) return;
+  const cls = b.dataset.dtc, code = n => String(n).split(/\s+/).map(w => /^\d+$/.test(w) ? w : w[0]).join('').toUpperCase(), want = String(cls).replace(/\s+/g, '').toUpperCase();
+  const keys = Object.keys(GROUPS || {}).filter(k => { const c = groupParts(k).cls; return c === cls || code(c) === want; });
+  if (!keys.length) return;
+  const last = localStorage.getItem('lastGrp');
+  $('dGrp').value = keys.includes(last) ? last : keys[0];
+  $('dDate').value = new Date().toLocaleDateString('en-CA');
+  gDirty = false;
+  dLoadDay(Number(b.dataset.dts));
+});
+
 function dTotalHtml(r) {
-  if (r.att === 'A') return `<span class="aMark">A</span>`;
+  if (r.att === 'A') return `<span class="aMark">Absent</span>`;
   const t = dTotal(r);
   return t === null ? '<span class="rec-meta">…</span>' : `<b>${fmtScore(t)}</b>`;
 }
@@ -2314,7 +2436,7 @@ CRIT.forEach(c => {
     renderDaily();
   };
 });
-$('dAllP').onclick = () => { D.rows.forEach(r => { r.att = 'P'; }); gDirty = true; renderDaily(); };
+$('dAllP').onclick = () => { D.rows.forEach(r => { r.att = 'P'; }); gDirty = true; dKeep(); renderDaily(); };
 
 $('dSave').onclick = async () => {
   const msgBox = $('dMsg');
@@ -2350,19 +2472,21 @@ $('dSave').onclick = async () => {
       hasAssignment: !!D.on.assignment, assignment: D.on.assignment ? titles.assignment : '',
       hasQuiz: !!D.on.quiz, quiz: D.on.quiz ? titles.quiz : '',
       rows: D.rows.map(r => {
-        const o = { student: r.name, att: r.att };
+        const o = { student: r.name, att: r.att, note: (r.note || '').trim(), noteKind: r.noteKind || 'comment' };
         CRIT.forEach(c => { o[c.k] = (r.att === 'A' || !D.on[c.k]) ? null : r[c.k]; });
         return o;
       })
     });
     gDirty = false;
+    try { localStorage.removeItem(dDraftKey()); } catch (e) { /* ignore */ }
+    D.draftNote = '';
     const done = D.session;
     D_CACHE.delete($('dGrp').value + '|' + $('dDate').value);
     await dLoadDay(done);
     showIn($('dMsg'), `Saved session ${done} for ${$('dGrp').value}.`, true);
   } catch (err) {
     if (isAuthError(err)) return signOut(err.message);
-    showIn(msgBox, `Not saved (${err.message}). Press Save again to retry.`, false);
+    showIn(msgBox, `Not saved (${err.message}). Your marks are kept on this device: press Save again when you are online.`, false);
   } finally {
     btn.disabled = false;
     btn.textContent = D.isEdit ? 'Save changes' : 'Save session';
@@ -2871,7 +2995,7 @@ function profHTML(p) {
   if (!f.length) h += '<p class="profNote">No factory evaluations yet.</p>';
   else h += '<div class="profWrap"><table class="profT"><tr><th>Date</th><th>Teacher</th><th>Result</th><th>Comment</th></tr>' +
     f.map(x => `<tr><td>${day(x.date)}</td><td>${e(String(x.teacher).split(' ')[0])}</td>` +
-      `<td><span class="pill ${x.evaluation === 'Absent' || x.incidents ? 'bad' : x.evaluation === 'Outstanding' || x.evaluation === 'Proficient' ? 'ok' : 'q'}">${e(PROF_EV[x.evaluation] || x.evaluation)}${x.incidents ? ' !' : ''}</span> <small>${e(x.evaluation)}</small></td>` +
+      `<td><span class="pill ${x.evaluation === 'Absent' || x.incidents ? 'bad' : x.evaluation === 'Outstanding' || x.evaluation === 'Proficient' ? 'ok' : 'q'}">${e(x.evaluation)}${x.incidents ? ' · ' + x.incidents + ' incident' + (x.incidents > 1 ? 's' : '') : ''}</span></td>` +
       `<td>${x.incidents ? '<b>Incident:</b> ' : ''}${e(x.comment || '—')}</td></tr>`).join('') + '</table></div>';
   return h;
 }
@@ -3466,10 +3590,12 @@ function render() {
     // evaluation: round letter buttons
     const dots = document.createElement('div');
     dots.className = 'dots';
-    DOT_ORDER.forEach(e => {
+    // grades as words with their points; Absent is separate, so a grade can't be taken for "absent"
+    const SHORT = { outstanding: 'Outstanding', proficient: 'Proficient', developing: 'Developing', needs: 'Needs improvement', unsat: 'Unsatisfactory', absent: 'Absent' };
+    DOT_ORDER.slice().sort((a, b) => (a.key === 'absent') - (b.key === 'absent')).forEach(e => {
       const b = document.createElement('button');
-      b.className = 'dot' + (r.ev === e.key ? ' on' : '');
-      b.textContent = e.letter;
+      b.className = 'dot evw' + (e.key === 'absent' ? ' evAbs' : '') + (r.ev === e.key ? ' on' : '');
+      b.innerHTML = e.key === 'absent' ? '✕ Absent' : `${SHORT[e.key]}<small>${e.points}</small>`;
       b.title = e.en;
       b.setAttribute('aria-label', e.en);
       b.style.setProperty('--c', e.c);
