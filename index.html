@@ -465,6 +465,29 @@
 [data-theme="dark"] .hNow.quiet .hEval{background:var(--field);color:var(--ink);border-color:var(--line-strong)}
 /* scrollbars */
 [data-theme="dark"] *{scrollbar-color:#4D5360 transparent}
+
+/* ---------- Team hub (teacher): tabs with counts, tasks grouped by when ---------- */
+.hbTabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0 14px}
+.hbTabs button{display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:12px;padding:8px 4px;cursor:pointer;font:600 12px Inter,system-ui,sans-serif}
+.hbTabs button b{font-size:20px;line-height:1.1;color:var(--ink);font-weight:700}
+.hbTabs button.hot b{color:#B45309}
+.hbTabs button.on{background:var(--ink);border-color:var(--ink);color:var(--card)}.hbTabs button.on b{color:var(--card)}
+.hbG{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 2px 6px}
+.hbT{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 8px;background:var(--card)}
+.hbT.late{border-color:#F3B4AE;box-shadow:inset 3px 0 0 #DC2626}
+.hbT.done .tt{text-decoration:line-through;color:var(--muted)}
+.hbChk{flex:0 0 28px;width:28px;height:28px;border-radius:50%;border:2px solid var(--muted);background:transparent;cursor:pointer;padding:0;color:#fff;font-weight:700}
+.hbChk:hover{border-color:#16A34A}.hbChk.on{background:#16A34A;border-color:#16A34A}
+.hbTB{flex:1;min-width:0}.hbTB .tt{display:block;font-size:15px;line-height:1.35}
+.hbTB .mt{font-size:12.5px;color:var(--muted);margin-top:3px}
+.hbDue{font-weight:700;color:var(--ink)}.hbDue.late{color:#B91C1C}.hbDue.now{color:#B45309}
+.hbMore{margin-top:6px}.hbMore summary{font-size:12.5px;color:var(--muted);cursor:pointer}.hbMore .dt{margin:6px 0;font-size:14px}.hbMore input{margin-top:6px}
+.hbDone,.hbTeam{margin-top:12px}.hbDone summary,.hbTeam summary{cursor:pointer;font-weight:600;color:var(--muted);padding:6px 2px}
+.hbEmpty{padding:22px 10px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.hbBar{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}
+#hubCard .hubH{display:none}
+@media (max-width:520px){.hbTabs{gap:4px}.hbTabs button{font-size:11px;padding:7px 2px}.hbTabs button b{font-size:18px}}
+[data-theme="dark"] .hbTabs button.hot b{color:#F5C56B}[data-theme="dark"] .hbDue.late{color:#FCA5A5}[data-theme="dark"] .hbDue.now{color:#F5C56B}[data-theme="dark"] .hbT.late{border-color:#7A3A35}
 </style>
 </head>
 <body>
@@ -766,29 +789,30 @@
 
     <!-- TEAM HUB (tasks and rules; server side in Hub.gs) -->
     <div class="card" id="hubCard" hidden>
-      <h2 style="margin:0 0 2px;font-size:18px">Team hub</h2>
-      <p class="hint" style="margin:0 0 12px">Tasks and rules from the seniors.</p>
+      <div class="hbTop"><div><h2 style="margin:0;font-size:20px">Team hub</h2><p class="hint" style="margin:2px 0 0">Your tasks, news and meetings from the seniors.</p></div></div>
       <div id="hubMsgT"></div>
-      <div id="hubAnnWrap" hidden>
-        <h3 class="hubH" style="display:flex;justify-content:space-between;align-items:center">Announcements <button class="ghost" type="button" id="hubAnnAll" style="padding:5px 10px;font-size:13px">Mark all as read</button></h3>
-        <div id="hubAnnT"></div>
-      </div>
-      <div id="hubVisWrap" hidden>
-        <h3 class="hubH">Class visits</h3>
-        <div id="hubVisT"></div>
-      </div>
-      <div id="hubMeetWrap" hidden>
-        <h3 class="hubH">Meetings</h3>
-        <div id="hubMeetT"></div>
-      </div>
-      <h3 class="hubH">My tasks</h3>
-      <div id="hubMine"></div>
-      <h3 class="hubH">Rules</h3>
-      <div id="hubRulesT"></div>
-      <div id="hubTeamWrap" hidden>
-        <h3 class="hubH">Team tasks <span class="hint">(shared tasks of your colleagues)</span></h3>
-        <div id="hubTeamT"></div>
-      </div>
+      <nav class="hbTabs" id="hbTabs" aria-label="Team hub">
+        <button type="button" data-hb="todo"><b id="hbNtodo">0</b><span>To do</span></button>
+        <button type="button" data-hb="news"><b id="hbNnews">0</b><span>Updates</span></button>
+        <button type="button" data-hb="meet"><b id="hbNmeet">0</b><span>Meetings</span></button>
+        <button type="button" data-hb="visit"><b id="hbNvisit">0</b><span>Visits</span></button>
+        <button type="button" data-hb="rules"><b id="hbNrules">0</b><span>Rules</span></button>
+      </nav>
+      <section data-hbp="todo">
+        <div id="hubMine"></div>
+        <div id="hubTeamWrap" hidden>
+          <details class="hbTeam"><summary>Colleagues' shared tasks</summary><div id="hubTeamT"></div></details>
+        </div>
+      </section>
+      <section data-hbp="news" hidden>
+        <div id="hubAnnWrap">
+          <div class="hbBar"><span class="hint" id="hbNewsHint"></span><button class="ghost" type="button" id="hubAnnAll" style="padding:5px 10px;font-size:13px">Mark all as read</button></div>
+          <div id="hubAnnT"></div>
+        </div>
+      </section>
+      <section data-hbp="meet" hidden><div id="hubMeetWrap"><div id="hubMeetT"></div></div></section>
+      <section data-hbp="visit" hidden><div id="hubVisWrap"><div id="hubVisT"></div></div></section>
+      <section data-hbp="rules" hidden><div id="hubRulesT"></div></section>
     </div>
 
     <!-- COMING SOON -->
@@ -1096,18 +1120,25 @@ async function hubLoad() {
   if (HUB_T.enabled) hubDraw();
 }
 
+function hbShow(k) {
+  window.HB_TAB = k;
+  document.querySelectorAll('#hbTabs [data-hb]').forEach(b => b.classList.toggle('on', b.dataset.hb === k));
+  document.querySelectorAll('#hubCard [data-hbp]').forEach(p => { p.hidden = p.dataset.hbp !== k; });
+}
+document.addEventListener('click', e => { const b = e.target.closest('#hbTabs [data-hb]'); if (b) hbShow(b.dataset.hb); });
 function hubDraw() {
   const H = HUB_T;
   // announcements: schedule changes, visits (newest first)
   const ANN_IC = { schedule: '🗓', visit: '👁', task: '✅', rule: '📌', meeting: '🤝' };
-  $('hubAnnWrap').hidden = !(H.announcements || []).length;
+  $('hubAnnWrap').hidden = false;
+  if (!(H.announcements || []).length) setTimeout(() => { $('hubAnnT').innerHTML = '<div class="hbEmpty">No updates.</div>'; });
   $('hubAnnAll').hidden = !(H.announcements || []).some(a => !a.read);
   $('hubAnnT').innerHTML = (H.announcements || []).map(a => `<div class="ann ${a.read ? '' : 'new'}"><span class="ic">${ANN_IC[a.kind] || '📣'}</span>
     <div>${hubEsc(a.text)}<small>${hubDay(a.time)} ${hubEsc(a.time.slice(11, 16))}</small></div></div>`).join('');
   // class visits: upcoming, then reports
   const V = H.visits || [];
-  $('hubVisWrap').hidden = !V.length;
-  $('hubVisT').innerHTML = V.map(v => v.status === 'planned'
+  $('hubVisWrap').hidden = false;
+  $('hubVisT').innerHTML = (V.length ? '' : '<div class="hbEmpty">No class visits yet.</div>') + V.map(v => v.status === 'planned'
     ? `<div class="vis next"><b class="tt">👁 Class visit planned</b>
         <div class="mt"><b>${hubDay(v.date)}</b>${v.session ? ' · session ' + v.session : ''}${v.cls ? ' · ' + hubEsc(v.cls) : ''} · by ${hubEsc(String(v.by).split(' ')[0])} · ${v.form === 'workshop' ? 'workshop form' : 'classroom observation form'}</div></div>`
     : `<div class="vis"><span class="sc">${v.score}%</span><b class="tt">Visit report · ${hubDay(v.date)}</b>
@@ -1116,8 +1147,8 @@ function hubDraw() {
         ${v.seen ? '' : `<div class="row" style="margin-top:8px"><button type="button" data-vseen="${v.id}">I've seen this report</button></div>`}</div>`).join('');
   // meetings: upcoming (with the Teams link), then minutes to read
   const M = H.meetings || [];
-  $('hubMeetWrap').hidden = !M.length;
-  $('hubMeetT').innerHTML = M.map(m => m.status === 'planned'
+  $('hubMeetWrap').hidden = false;
+  $('hubMeetT').innerHTML = (M.length ? '' : '<div class="hbEmpty">No meetings planned.</div>') + M.map(m => m.status === 'planned'
     ? `<div class="vis next"><b class="tt">🤝 ${hubEsc(m.title)}</b>
         <div class="mt"><b>${hubDay(m.date)}</b>${m.time ? ' · ' + hubEsc(m.time) : ''}${m.place ? ' · ' + hubEsc(m.place) : ''} · by ${hubEsc(String(m.by).split(' ')[0])}</div>
         ${m.agenda.length ? `<div class="mt" style="margin-top:4px">Agenda: ${m.agenda.map(hubEsc).join(' · ')}</div>` : ''}
@@ -1126,19 +1157,34 @@ function hubDraw() {
         <div class="mt">${hubDay(m.date)}${m.time ? ' · ' + hubEsc(m.time) : ''} · ${m.actions.length ? m.actionsDone + ' of ' + m.actions.length + ' actions done' : 'no actions'}${m.read ? ' · read ✓' : ''}</div>
         <details ${m.read ? '' : 'open'}><summary>Open the minutes</summary>${window.MEET ? MEET.report(m, {}) : ''}</details>
         ${m.read ? '' : `<div class="row" style="margin-top:8px"><button type="button" data-mread="${m.id}">I've read the minutes</button></div>`}</div>`).join('');
-  $('hubMine').innerHTML = H.tasks.length ? H.tasks.map(t => {
-    const isDone = t.state === 'done' || t.state === 'late';
-    return `<div class="hubT ${t.state === 'overdue' ? 'overdue' : ''}">
-      <b class="tt">${hubEsc(t.title)}</b>
-      <div class="mt"><span class="st ${t.state}">${HUB_STATE[t.state]} ${hubDay(t.occurrence)}</span>${t.kind === 'safety' ? ' <span class="st safety">Safety · high priority</span>' : ''} · from ${hubEsc(String(t.by).split(' ')[0])}${t.kind === 'reporting' ? ' · reporting' : ''}</div>
-      ${t.details ? `<div class="dt">${hubEsc(t.details)}</div>` : ''}
-      ${isDone ? `<div class="row"><span class="mt">✓ Marked done ${hubDay(t.done)} ${hubEsc(t.done.slice(11, 16))}${t.note ? ' · “' + hubEsc(t.note) + '”' : ''}</span>
-          <button class="ghost" type="button" data-undo="${t.id}" data-occ="${t.occurrence}">Undo</button></div>`
-        : `<div class="row"><input placeholder="Note (optional)" maxlength="300" data-note="${t.id}|${t.occurrence}">
-          <button type="button" data-done="${t.id}" data-occ="${t.occurrence}">Mark done</button></div>`}
-    </div>`;
-  }).join('') : '<div class="hubEmptyT">No tasks for you right now.</div>';
-  $('hubRulesT').innerHTML = H.rules.length ? H.rules.map(r => `<div class="hubT ${r.read ? '' : 'unread'}">
+  // To do: grouped by when, with a round "done" button; details and the note fold away
+  const today = H.today || new Date().toISOString().slice(0, 10);
+  const addD = n => { const [y, m, d] = today.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
+  const wk = addD(7);
+  const open = H.tasks.filter(t => !(t.state === 'done' || t.state === 'late')), doneT = H.tasks.filter(t => t.state === 'done' || t.state === 'late');
+  const G = [['Overdue', open.filter(t => t.occurrence < today)], ['Today', open.filter(t => t.occurrence === today)], ['This week', open.filter(t => t.occurrence > today && t.occurrence <= wk)], ['Later', open.filter(t => t.occurrence > wk)]];
+  const row = t => {
+    const isDone = t.state === 'done' || t.state === 'late', late = !isDone && t.occurrence < today, now = t.occurrence === today;
+    return `<div class="hbT${isDone ? ' done' : ''}${late ? ' late' : ''}">
+      ${isDone ? `<button type="button" class="hbChk on" data-undo="${t.id}" data-occ="${t.occurrence}" aria-label="Undo done">✓</button>` : `<button type="button" class="hbChk" data-done="${t.id}" data-occ="${t.occurrence}" aria-label="Mark done"></button>`}
+      <div class="hbTB"><b class="tt">${hubEsc(t.title)}</b>
+        <div class="mt"><span class="hbDue${late ? ' late' : now ? ' now' : ''}">${isDone ? '✓ done ' + hubDay(t.done) : late ? 'Overdue · ' + hubDay(t.occurrence) : now ? 'Today' : hubDay(t.occurrence)}</span>${t.kind === 'safety' ? ' <span class="st safety">Safety</span>' : ''} · from ${hubEsc(String(t.by).split(' ')[0])}</div>
+        ${t.details || !isDone ? `<details class="hbMore"><summary>${t.details ? 'Details' : 'Add a note'}</summary>${t.details ? `<div class="dt">${hubEsc(t.details)}</div>` : ''}${isDone ? (t.note ? `<div class="mt">Your note: “${hubEsc(t.note)}”</div>` : '') : `<input placeholder="Note when you mark it done (optional)" maxlength="300" data-note="${t.id}|${t.occurrence}">`}</details>` : ''}
+      </div></div>`;
+  };
+  $('hubMine').innerHTML = (open.length ? G.filter(g => g[1].length).map(g => `<div class="hbG">${g[0]} · ${g[1].length}</div>` + g[1].map(row).join('')).join('') : '<div class="hbEmpty">✓ Nothing to do right now.</div>') +
+    (doneT.length ? `<details class="hbDone"><summary>Done · ${doneT.length}</summary>${doneT.map(row).join('')}</details>` : '');
+  // counts on the tabs
+  const nUnread = (H.announcements || []).filter(a => !a.read).length;
+  const nMeet = (H.meetings || []).filter(m => m.status === 'planned' || !m.read).length;
+  const nVis = (H.visits || []).filter(v => v.status === 'planned' || !v.seen).length;
+  const nRules = H.rules.filter(r => !r.read).length;
+  const N = { todo: open.length, news: nUnread, meet: nMeet, visit: nVis, rules: nRules };
+  Object.keys(N).forEach(k => { $('hbN' + k).textContent = N[k]; $('hbN' + k).parentElement.classList.toggle('hot', N[k] > 0); });
+  $('hbNewsHint').textContent = nUnread ? nUnread + ' new' : 'All read';
+  if (!window.HB_TAB) window.HB_TAB = open.length ? 'todo' : nUnread ? 'news' : nMeet ? 'meet' : nVis ? 'visit' : nRules ? 'rules' : 'todo';
+  hbShow(window.HB_TAB);
+  $('hubRulesT').innerHTML = H.rules.length ? H.rules.map(r => `<div class="hubT hbRule ${r.read ? '' : 'unread'}">
       <b class="tt">${hubEsc(r.title)}</b>
       <div class="mt">from ${hubEsc(String(r.by).split(' ')[0])} · ${hubDay(r.created)}${r.read ? ' · read ' + hubDay(r.read) : ''}</div>
       <div class="dt">${hubEsc(r.text)}</div>
