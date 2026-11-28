@@ -489,6 +489,59 @@
 #hubCard .hubH{display:none}
 @media (max-width:520px){.hbTabs{gap:4px}.hbTabs button{font-size:11px;padding:7px 2px}.hbTabs button b{font-size:18px}}
 [data-theme="dark"] .hbTabs button.hot b{color:#F5C56B}[data-theme="dark"] .hbDue.late{color:#FCA5A5}[data-theme="dark"] .hbDue.now{color:#F5C56B}[data-theme="dark"] .hbT.late{border-color:#7A3A35}
+/* ===================== TIMETABLE: one colour key for every grid, factory bar, today and now ===================== */
+:root{--k-cls:#FFFFFF;--k-cls-b:#D9D9D4;--k-blue:#E6F1FB;--k-blue-i:#0C447C;--k-pur:#EEEBFB;--k-pur-i:#3C3489;--k-red:#FCEBEB;--k-red-i:#A32D2D;--k-fac:#EEEDE8;--k-fac-i:#5F5E5A;--k-off:#F1F1EF}
+[data-theme="dark"]{--k-cls:#24272E;--k-cls-b:#3D424C;--k-blue:#16365A;--k-blue-i:#B5D4F4;--k-pur:#2E2A55;--k-pur-i:#CECBF6;--k-red:#4A1F1F;--k-red-i:#FFB8B0;--k-fac:#30333A;--k-fac-i:#B4B8C0;--k-off:#2A2D35}
+.tGrid td,.ttGrid td{background:var(--k-cls)}
+.tGrid td.sub,.ttGrid td.subcell,.ttGrid td.ext,.ttGrid td.extra{background:var(--k-blue)!important}.tGrid td.sub small,.ttGrid td.subcell small{color:var(--k-blue-i)!important}
+.tGrid td.given,.ttGrid td.given{background:var(--k-pur)!important}.tGrid td.given small,.ttGrid td.given small{color:var(--k-pur-i)!important}
+.tGrid td.abs,.ttGrid td.abs,.ttGrid td.cov{background:var(--k-red)!important}.tGrid td.abs small,.ttGrid td.abs small,.ttGrid td.cov small{color:var(--k-red-i)!important}
+.tGrid td.abs b,.ttGrid td.abs b{text-decoration:line-through;color:var(--k-red-i)}
+.tGrid td.fac,.ttGrid td.fac{background:repeating-linear-gradient(45deg,var(--k-fac),var(--k-fac) 6px,transparent 6px,transparent 12px)!important;color:var(--k-fac-i)}
+.tGrid td.off,.tGrid td.cancelled,.ttGrid td.offcell{background:var(--k-off)!important;color:var(--muted)}
+td.facBar{background:repeating-linear-gradient(45deg,var(--k-fac),var(--k-fac) 8px,transparent 8px,transparent 16px)!important;color:var(--k-fac-i);text-align:center;padding:10px!important}
+td.facBar b{display:block;font-size:14px;color:var(--ink)}td.facBar small{font-size:12px}
+tr.isToday th.d{color:#B45309}tr.isToday th.d::after{content:"Today";display:block;font-size:10px;font-weight:700;color:#B45309;letter-spacing:.04em;text-transform:uppercase}
+tr.isToday td{box-shadow:inset 0 2px 0 #F7C948,inset 0 -2px 0 #F7C948}
+td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
+.nowTag{position:absolute;top:2px;right:3px;font-size:9px;font-weight:800;background:#F7C948;color:#18181B;border-radius:5px;padding:0 4px;letter-spacing:.03em}
+/* team grid */
+.tmGrid .tmN{width:84px!important;position:sticky;left:0;background:var(--card);z-index:1}
+.tmGrid td.tmC{background:var(--k-cls)!important;box-shadow:inset 0 0 0 1px var(--k-cls-b);color:var(--ink)}
+.tmGrid td.tmS{background:var(--k-blue)!important;color:var(--k-blue-i)!important}
+.tmGrid td.tmG{background:var(--k-pur)!important;color:var(--k-pur-i)!important}
+.tmGrid td.tmA,.tmGrid td.tmX{background:var(--k-red)!important;color:var(--k-red-i)!important}
+.tmGrid td.tmF{background:repeating-linear-gradient(45deg,var(--k-fac),var(--k-fac) 8px,transparent 8px,transparent 16px)!important;color:var(--k-fac-i)!important}
+.tmGrid td.tmE{background:transparent!important;box-shadow:inset 0 0 0 1px dashed var(--line);outline:1px dashed var(--line);outline-offset:-3px;cursor:pointer}
+.tmGrid td.tmE:hover{background:var(--ok-bg)!important}
+.tmLegend i.tmC{background:var(--k-cls);border:1px solid var(--k-cls-b)}.tmLegend i.tmS{background:var(--k-blue)}.tmLegend i.tmG{background:var(--k-pur)}.tmLegend i.tmA{background:var(--k-red)}.tmLegend i.tmF{background:var(--k-fac)}.tmLegend i.tmE{background:transparent;border:1px dashed var(--muted)}
+.tmNow{margin:8px 0 0;font-size:13px;padding:8px 12px;border-radius:10px;background:var(--ok-bg);color:var(--ok-ink)}
+.tmPick{margin:8px 0 0;font-size:13px;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+/* the colour key under a grid */
+.kKey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin:8px 0 4px}.kKey i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px;border:1px solid var(--line)}
+/* clear number cards */
+.kStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 12px}
+.kStats>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+.kStats span{display:block;font-size:12px;color:var(--muted)}.kStats b{display:block;font-size:22px;line-height:1.2}.kStats small{display:block;font-size:11.5px;color:var(--muted)}
+.kStats .main{border-color:#F7C948;background:var(--brand-soft)}
+.kBar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:5px}.kBar i{display:block;height:100%;background:#16A34A}.kBar.over i{background:#DC2626}
+
+/* teacher week: tap a class, phone agenda */
+#tGrid td.k{cursor:pointer}#tGrid td.k:hover{filter:brightness(.97)}
+.tCell{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:80;display:flex;align-items:flex-end;justify-content:center}
+.tCell[hidden]{display:none}
+.tCellIn{background:var(--card);color:var(--ink);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+@media (min-width:700px){.tCell{align-items:center}.tCellIn{border-radius:16px}}
+.agDays{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 10px}
+.agDays button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:6px 2px;font:600 13px Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.agDays button small{font-weight:400;font-size:10.5px;color:var(--muted)}.agDays button b{font-size:15px;margin-top:2px}
+.agDays button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}.agDays button.on small{color:var(--card)}
+.agRow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--k-cls-b);background:var(--k-cls);color:var(--ink);border-radius:12px;padding:10px 12px;margin:0 0 6px;cursor:pointer;font:inherit}
+.agRow.sub{background:var(--k-blue)}.agRow.given{background:var(--k-pur)}.agRow.abs{background:var(--k-red)}.agRow.cancelled{background:var(--k-off);color:var(--muted)}
+.agRow.isNow{outline:2px solid #F7C948}
+.agT{display:flex;flex-direction:column;min-width:44px}.agT small{color:var(--muted);font-size:11px}.agC{flex:1;display:flex;flex-direction:column}.agC small{color:var(--muted);font-size:12.5px}
+.agFac{border-radius:12px;padding:12px;margin:0 0 6px;text-align:center;background:repeating-linear-gradient(45deg,var(--k-fac),var(--k-fac) 8px,transparent 8px,transparent 16px)}.agFac small{display:block;color:var(--muted)}
+.rqOld summary{cursor:pointer;color:var(--muted);font-weight:600;padding:6px 0}
 </style>
 </head>
 <body>
@@ -758,8 +811,8 @@
         <button class="small" id="tNext" type="button" aria-label="Next week">▶</button>
         <button class="small" id="tToday" type="button">This week</button>
       </div>
-      <div class="stats" id="tStats"></div>
-      <div class="tablewrap"><table class="tGrid" id="tGrid"></table></div>
+      <div class="kStats" id="tStats"></div>
+      <div class="tablewrap" id="tGridWrap"><table class="tGrid" id="tGrid"></table></div><div id="tAgenda" hidden></div>
       <div id="tSubs"></div>
       <div id="tMsg"></div>
       <div class="rqBar"><button class="secondary" type="button" id="rqOpen">Request a substitution</button><span class="hint" style="margin:0">Early leave, late arrival or another duty: you are not marked absent.</span></div>
@@ -782,6 +835,7 @@
     </div>
 
     <!-- TIMETABLE: the whole team's day, view only -->
+    <div id="tCell" class="tCell" hidden><div class="tCellIn" id="tCellBox"></div></div>
     <div class="card" id="tmCard" hidden>
       <h2 style="margin:0 0 4px;font-size:16px">Team timetable</h2>
       <p class="hint" style="margin:0 0 10px">Who teaches when this week, to help you coordinate. View only.</p>
@@ -935,11 +989,15 @@ async function post(action, data) {
 let T_WEEK = null;
 const RQ_ST = { pending: 'Waiting', approved: 'Approved', refused: 'Not approved' };
 function rqMineDraw(list) {
-  $('rqMine').innerHTML = list.length ? '<h3 class="rqH">My requests</h3>' + list.map(r => `<div class="rqItem ${r.status}">
+  const item = r => `<div class="rqItem ${r.status}">
       <span class="tag ${r.status === 'approved' ? 'ok' : r.status === 'refused' ? 'abs' : 'due'}">${RQ_ST[r.status] || r.status}</span>
       <div><b>${hEsc(r.typeName)}</b> · ${hubDay(r.date)} · session${r.sessions.length > 1 ? 's' : ''} ${r.sessions.join(', ')}${r.note ? ` · “${hEsc(r.note)}”` : ''}
         ${r.reply ? `<small>Reply from ${hEsc(String(r.by).split(' ')[0])}: “${hEsc(r.reply)}”</small>` : r.status !== 'pending' ? `<small>by ${hEsc(String(r.by).split(' ')[0])}</small>` : ''}</div>
-      ${r.status === 'pending' ? `<button class="ghost" type="button" data-rqcancel="${r.id}">Cancel</button>` : ''}</div>`).join('') : '';
+      ${r.status === 'pending' ? `<button class="ghost" type="button" data-rqcancel="${r.id}">Cancel request</button>` : ''}</div>`;
+  // waiting requests and the newest 2 answers; older ones fold away
+  const pend = list.filter(r => r.status === 'pending'), done = list.filter(r => r.status !== 'pending');
+  $('rqMine').innerHTML = list.length ? '<h3 class="rqH">My requests</h3>' + pend.map(item).join('') + done.slice(0, 2).map(item).join('') +
+    (done.length > 2 ? `<details class="rqOld"><summary>Older requests · ${done.length - 2}</summary>${done.slice(2).map(item).join('')}</details>` : '') : '';
 }
 async function rqLoadDay() {
   const date = $('rqDate').value;
@@ -3104,12 +3162,7 @@ $('tToday').onclick = () => tLoad(tIso(new Date()));
 function tRender(w) {
   const c = w.counts || { planned: 0, absent: 0, given: 0, subs: 0, extra: 0, total: 0 };
   const added = (c.subs || 0) + (c.extra || 0), gv = (c.absent || 0) + (c.given || 0);
-  $('tStats').innerHTML =
-    `<div><span>Planned</span><b>${c.planned}</b></div>` +
-    `<div><span>Given to others</span><b>${gv ? '−' + gv : 0}</b>${gv ? `<small>${[c.absent ? c.absent + ' absent' : '', c.given ? c.given + ' substituted' : ''].filter(Boolean).join(' · ')}</small>` : ''}</div>` +
-    `<div><span>Covered + extra</span><b>${added ? '+' + added : 0}</b></div>` +
-    `<div><span>Taken this week</span><b>${c.total}</b>${c.max !== undefined ? `<small>of max ${c.max}</small>` : ''}</div>` +
-    `<div><span>Factory days</span><b>${c.factoryDays || 0}</b></div>`;
+  $('tStats').innerHTML = kStats(c);
   T_WEEK = w;
   rqMineDraw(w.requests || []);
   const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
@@ -3131,11 +3184,11 @@ function tRender(w) {
       } else if (mine) {
         const note = mine.given ? 'given to ' + esc(String(mine.coveredBy).split(' ')[0]) + (mine.reason ? ' · ' + esc(mine.reason.split(':')[0].toLowerCase()) : '')
           : mine.absent ? (mine.coveredBy ? 'absent · ' + esc(mine.coveredBy) + ' covers' : 'absent') : esc(mine.subject);
-        html += `<td class="${mine.given ? 'given' : mine.absent ? 'abs' : ''}"><b>${esc(mine.cls)}</b><small>${note}</small></td>`;
+        html += `<td class="k${mine.given ? ' given' : mine.cancelled ? ' cancelled' : mine.absent ? ' abs' : ''}" data-k="${day}|${s}"><b>${mine.cancelled ? '<s>' + esc(mine.cls) + '</s>' : esc(mine.cls)}</b><small>${mine.cancelled ? 'cancelled' + (mine.reason ? ' · ' + esc(mine.reason) : '') : note}</small></td>`;
       } else if (sub) {
         html += sub.type === 'Extra'
-          ? `<td class="sub" title="Extra class"><b>${esc(sub.cls)}</b><small>extra class</small></td>`
-          : `<td class="sub" title="${sub.type === 'Sub' ? 'You take the class of ' : 'Substitution for '}${esc(sub.forTeacher)}"><b>${esc(sub.cls)}</b><small>for ${esc(sub.forTeacher)}</small></td>`;
+          ? `<td class="sub k" data-k="${day}|${s}" title="Extra class"><b>${esc(sub.cls)}</b><small>extra class</small></td>`
+          : `<td class="sub k" data-k="${day}|${s}" title="${sub.type === 'Sub' ? 'You take the class of ' : 'Substitution for '}${esc(sub.forTeacher)}"><b>${esc(sub.cls)}</b><small>for ${esc(sub.forTeacher)}</small></td>`;
       } else html += '<td></td>';
     }
     html += '</tr>';
@@ -3152,13 +3205,68 @@ function tRender(w) {
   });
   const notes = [];
   if ((w.visits || []).length) notes.push(`<b>👁 Class visit:</b> ` + w.visits.map(v => `${T_DAYS[v.day]}${v.session ? ' session ' + v.session : ''}${v.cls ? ' (' + esc(v.cls) + ')' : ''} by ${esc(String(v.by).split(' ')[0])}`).join(' · '));
-  if (w.subs.length) notes.push(`<b>Added this week:</b> ` + w.subs.map(x =>
-    `${T_DAYS[x.day]} session ${x.session}, ${esc(x.cls)} ${x.type === 'Extra' ? '(extra class)' : 'for ' + esc(x.forTeacher)}`).join(' · '));
   if ((w.factoryCancelled || []).length) notes.push(`<b>No factory this week on:</b> ${w.factoryCancelled.map(d => T_DAYS[d]).join(', ')}. You are free those days.`);
   if (c.factoryDays) notes.push(`<b>Factory supervision:</b> ${c.factoryDays} day${c.factoryDays > 1 ? 's' : ''} this week (a full day of field training is not counted as classes).`);
   if (c.busyDays && c.busyDays.length) notes.push(`<span class="low">⚠ ${c.busyDays.map(d => c.perDay[d] + ' classes on ' + T_DAYS[Math.round((new Date(d) - new Date(w.weekStart)) / 86400000)]).join(', ')}</span>`);
-  $('tSubs').innerHTML = notes.map(n => `<p class="hint">${n}</p>`).join('');
+  $('tSubs').innerHTML = K_KEY + notes.map(n => `<p class="hint">${n}</p>`).join('');
+  kPolish($('tGrid'), w.weekStart);
+  tAgendaDraw();
 }
+
+// ---------- phones: one day at a time instead of the 8-column grid ----------
+let T_AGDAY = null;
+function tAgendaDraw() {
+  const w = T_WEEK; if (!w) return;
+  const phone = window.innerWidth < 700;
+  $('tGridWrap').hidden = phone; $('tAgenda').hidden = !phone;
+  if (!phone) return;
+  const today = tIso(new Date());
+  if (T_AGDAY === null || T_AGDAY.week !== w.weekStart) { let d = 0; for (let i = 0; i < 5; i++) if (tAdd(w.weekStart, i) === today) d = i; T_AGDAY = { week: w.weekStart, day: d }; }
+  const day = T_AGDAY.day, date = tAdd(w.weekStart, day), now = date === today ? kNowSession() : 0;
+  const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  let h = '<div class="agDays">' + T_DAYS.map((dn, i) => { const dt = tAdd(w.weekStart, i), n = w.classes.filter(c => c.day === i && !c.factory && !c.absent && !c.given && !c.cancelled).length + w.subs.filter(x => x.day === i).length;
+    return `<button type="button" data-agday="${i}" class="${i === day ? 'on' : ''}">${dn.slice(0, 3)}<small>${dt === today ? 'today' : tShort(dt)}</small><b>${(w.factoryDays || []).includes(i) || w.classes.some(c => c.day === i && c.factory) ? 'F' : n}</b></button>`; }).join('') + '</div>';
+  const fac = (w.factoryDays || []).includes(day) || w.classes.some(c => c.day === day && c.factory);
+  const rows = [];
+  for (let s = 1; s <= 8; s++) {
+    const mine = w.classes.find(x => x.day === day && x.session === s), sub = w.subs.find(x => x.day === day && x.session === s);
+    if (mine && mine.factory) continue;
+    let k = '', t = '', n = '';
+    if (mine) { k = mine.given ? 'given' : mine.cancelled ? 'cancelled' : mine.absent ? 'abs' : ''; t = mine.cls; n = mine.cancelled ? 'cancelled' + (mine.reason ? ' · ' + mine.reason : '') : mine.given ? 'given to ' + String(mine.coveredBy).split(' ')[0] : mine.absent ? 'absent' + (mine.coveredBy ? ' · ' + mine.coveredBy + ' covers' : '') : mine.factoryDay ? 'factory · ' + (mine.coveredBy || '') + ' covers' : mine.subject; }
+    else if (sub) { k = 'sub'; t = sub.cls; n = sub.type === 'Extra' ? 'extra class' : 'for ' + sub.forTeacher; }
+    else continue;
+    rows.push(`<button type="button" class="agRow ${k}${s === now ? ' isNow' : ''}" data-k="${day}|${s}"><span class="agT"><b>S${s}</b><small>${fmtTime(SESSION_TIMES[s - 1][0])}</small></span><span class="agC"><b>${esc(t)}</b><small>${esc(n || '')}</small></span>${s === now ? '<span class="nowTag" style="position:static">NOW</span>' : ''}</button>`);
+  }
+  h += (fac ? '<div class="agFac"><b>Factory day</b><small>field training all day · not counted as classes</small></div>' : '') + (rows.length ? rows.join('') : fac ? '' : '<div class="hbEmpty">No classes this day.</div>');
+  $('tAgenda').innerHTML = h;
+}
+window.addEventListener('resize', () => { if (T_WEEK) tAgendaDraw(); });
+
+// ---------- tap a class: details, and a substitution request for that session ----------
+function tCellOpen(day, s) {
+  const w = T_WEEK; if (!w) return;
+  const mine = w.classes.find(x => x.day === day && x.session === s), sub = w.subs.find(x => x.day === day && x.session === s);
+  if (!mine && !sub) return;
+  const date = tAdd(w.weekStart, day), esc = t => String(t || '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const status = mine ? (mine.factory ? 'Factory day' : mine.cancelled ? 'Cancelled' + (mine.reason ? ': ' + mine.reason : '') : mine.given ? 'Given to ' + mine.coveredBy + (mine.reason ? ' (' + mine.reason + ')' : '') + '. You are not marked absent.' : mine.absent ? 'Absent' + (mine.coveredBy ? ' · ' + mine.coveredBy + ' covers' : ' · no cover yet') : 'Your class')
+    : sub.type === 'Extra' ? 'Extra class for you' : 'You cover ' + sub.forTeacher;
+  const can = mine && !mine.factory && !mine.absent && !mine.given && !mine.cancelled && date >= tIso(new Date());
+  $('tCellBox').innerHTML = `<div class="hint" style="margin:0">${T_DAYS[day]} ${tShort(date)} · session ${s} · ${fmtTime(SESSION_TIMES[s - 1][0])}</div>
+    <h3 style="margin:4px 0">${esc((mine || sub).cls)}${mine && mine.subject ? ' · ' + esc(mine.subject) : ''}</h3><p style="margin:0 0 10px">${esc(status)}</p>
+    ${can ? `<button class="primary" type="button" id="tCellReq" data-date="${date}" data-s="${s}">Request a substitution for this session</button>` : ''}
+    <button class="ghost" type="button" id="tCellX" style="margin-left:6px">Close</button>`;
+  $('tCell').hidden = false;
+}
+document.addEventListener('click', e => {
+  const ag = e.target.closest('[data-agday]'); if (ag) { T_AGDAY.day = Number(ag.dataset.agday); tAgendaDraw(); return; }
+  const k = e.target.closest('#tGrid [data-k], #tAgenda [data-k]'); if (k) { const [d, s] = k.dataset.k.split('|').map(Number); tCellOpen(d, s); return; }
+  if (e.target.closest('#tCellX') || e.target.id === 'tCell') { $('tCell').hidden = true; return; }
+  const r = e.target.closest('#tCellReq');
+  if (r) {
+    $('tCell').hidden = true; $('rqOpen').click(); $('rqDate').value = r.dataset.date;
+    rqLoadDay().then(() => { const box = document.querySelector(`#rqSessions input[value="${r.dataset.s}"]`); if (box) box.checked = true; $('rqForm').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  }
+});
 
 // ---------- team timetable: everyone's day, view only ----------
 // o = { weekStart, teachers, planned, cover, me, day } → HTML (day buttons + grid). The buttons carry data-tm-day.
@@ -3174,7 +3282,66 @@ function tmDefaultDay(weekStart) {
   for (let d = 0; d < 5; d++) if (tmAdd(weekStart, d) === today) return d;
   return 0;
 }
+// ---------- shared by every week grid: factory day as one bar, today's row, the session running now ----------
+const K_STARTS = [450, 505, 560, 645, 700, 755, 840, 895];   // 7:30 8:25 9:20 10:45 11:40 12:35 2:00 2:55 (minutes)
+function kNowSession() { const d = new Date(), m = d.getHours() * 60 + d.getMinutes(); for (let i = 0; i < 8; i++) if (m >= K_STARTS[i] && m < K_STARTS[i] + 50) return i + 1; return 0; }
+function kIso(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function kAdd(ymd, n) { const [y, m, d] = ymd.split('-').map(Number); return kIso(new Date(y, m - 1, d + n)); }
+function kPolish(table, weekStart) {
+  if (!table || !weekStart) return;
+  const today = kIso(new Date()), now = kNowSession();
+  [...table.rows].slice(1).forEach((tr, d) => {
+    const date = kAdd(weekStart, d), tds = [...tr.cells].filter(c => c.tagName === 'TD');
+    tr.classList.toggle('isToday', date === today);
+    if (tds.length === 8 && tds.every(td => td.classList.contains('fac')) && !tds.some(td => td.querySelector('select') || /cover|needs/i.test(td.textContent))) {
+      const cls = tds.map(td => (td.querySelector('b') || {}).textContent).find(Boolean) || '';
+      const bar = document.createElement('td'); bar.colSpan = 8; bar.className = 'facBar';
+      bar.innerHTML = `<b>Factory day${cls ? ' · ' + cls : ''}</b><small>field training all day · not counted as classes</small>`;
+      tds.forEach(td => td.remove()); tr.appendChild(bar);
+    } else if (date === today && now && tds[now - 1]) {
+      tds[now - 1].classList.add('isNow');
+      tds[now - 1].insertAdjacentHTML('afterbegin', '<span class="nowTag">NOW</span>');
+    }
+  });
+}
+const K_KEY = '<div class="kKey"><span><i style="background:var(--k-cls)"></i>Class</span><span><i style="background:var(--k-blue)"></i>Extra or cover</span><span><i style="background:var(--k-pur)"></i>Given to someone else</span><span><i style="background:var(--k-red)"></i>Absent</span><span><i style="background:var(--k-off)"></i>Cancelled</span><span><i style="background:var(--k-fac)"></i>Factory</span></div>';
+// the number cards: no minus signs, every card in plain words
+function kStats(c) {
+  const add = (c.subs || 0) + (c.extra || 0), over = c.max !== undefined && c.total > c.max;
+  return `<div><span>Planned</span><b>${c.planned || 0}</b><small>in the timetable</small></div>` +
+    `<div><span>Absent</span><b>${c.absent || 0}</b><small>${c.absent ? 'classes missed' : 'none'}</small></div>` +
+    `<div><span>Given to others</span><b>${c.given || 0}</b><small>${c.given ? 'not counted as absent' : 'none'}</small></div>` +
+    `<div><span>Covers and extra</span><b>${add}</b><small>${add ? [c.subs ? c.subs + ' covered' : '', c.extra ? c.extra + ' extra' : ''].filter(Boolean).join(' · ') : 'none'}</small></div>` +
+    `<div class="main"><span>Teaching this week</span><b>${c.total || 0}${c.max !== undefined ? ` <small style="display:inline;font-size:13px">/ ${c.max}</small>` : ''}</b>${c.max ? `<div class="kBar${over ? ' over' : ''}"><i style="width:${Math.min(100, Math.round((c.total || 0) / c.max * 100))}%"></i></div><small>${over ? 'over by ' + (c.total - c.max) : (c.max - (c.total || 0)) + ' left'}</small>` : ''}</div>` +
+    `<div><span>Factory days</span><b>${c.factoryDays !== undefined ? c.factoryDays : (c.factory || 0)}</b><small>not counted as classes</small></div>`;
+}
+// team grid: who is free in a session
+function kFree(o, s) {
+  const date = kAdd(o.weekStart, o.day), P = o.planned.filter(p => p.date === date), C = o.cover.filter(c => c.date === date);
+  return o.teachers.filter(t => {
+    if (P.some(p => p.teacher === t && p.factory) || C.some(c => c.type === 'Factory' && c.teacher === t)) return false;
+    const busy = P.some(p => p.teacher === t && p.session === s) && !C.some(c => (c.type === 'Absent' || c.type === 'Sub' || c.type === 'Cancelled' || c.type === 'Deleted') && c.teacher === t && c.session === s);
+    const covering = C.some(c => c.substitute === t && c.session === s);
+    const absentDay = P.filter(p => p.teacher === t).length && P.filter(p => p.teacher === t).every(p => C.some(c => c.type === 'Absent' && c.teacher === t && c.session === p.session));
+    return !busy && !covering && !absentDay;
+  });
+}
+function kTeamExtra(o) {
+  const today = kIso(new Date()), date = kAdd(o.weekStart, o.day), now = kNowSession();
+  let h = '';
+  if (date === today && now) { const f = kFree(o, now); h += `<div class="tmNow"><b>Free now (session ${now}):</b> ${f.length ? f.map(t => t.split(' ')[0]).join(', ') : 'nobody'}</div>`; }
+  h += '<div class="tmPick" data-tmpick hidden></div>';
+  return h;
+}
+document.addEventListener('click', e => {
+  const td = e.target.closest('.tmGrid td.tmE'); if (!td || !window.K_TEAM) return;
+  const s = [...td.parentElement.cells].indexOf(td);   // first cell is the name
+  const f = kFree(window.K_TEAM, s), box = document.querySelector('[data-tmpick]'); if (!box) return;
+  box.hidden = false; box.innerHTML = `<b>Free in session ${s} (${['7:30', '8:25', '9:20', '10:45', '11:40', '12:35', '2:00', '2:55'][s - 1]}):</b> ${f.length ? f.map(t => t.split(' ')[0]).join(', ') : 'nobody'}`;
+});
+
 function teamHTML(o) {
+  if (!o.print) window.K_TEAM = o;
   const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const today = tmToday();
   const date = tmAdd(o.weekStart, o.day);
@@ -3218,6 +3385,7 @@ function teamHTML(o) {
   html += '<div class="tmLegend"><span><i class="tmC"></i>Class</span><span><i class="tmF"></i>Factory</span>' +
     '<span><i class="tmS"></i>Substitution / extra</span><span><i class="tmG"></i>Given (not absent)</span><span><i class="tmA"></i>Absent</span><span><i class="tmE"></i>Free</span></div>';
   if (!anything) html += '<p class="tmNone">No classes on this day.</p>';
+  if (!o.print) html += kTeamExtra(o);
   return html;
 }
 
