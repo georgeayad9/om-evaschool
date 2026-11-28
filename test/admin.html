@@ -814,6 +814,8 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
 .hubWho > span{color:#92400E;font-weight:600}.hubWho em{font-style:normal}.hubWho button{margin-left:auto}
 [data-theme="dark"] .hubWho{background:#3A2F17}[data-theme="dark"] .hubWho > span{color:#FCD34D}
 .hubItem.late{border-left:3px solid #DC2626}
+
+.profT .profMk{white-space:nowrap;text-align:center}.profT tr.profSum td{border-top:2px solid var(--ink);background:var(--bg);font-size:13.5px}
 </style>
 </head>
 <body>
@@ -3533,6 +3535,9 @@ function profHTML(p) {
   const got = d.reduce((s, r) => s + (Number(r.total) || 0), 0), outOf = d.reduce((s, r) => s + (Number(r.outOf) || 0), 0);
   const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
   const incidents = f.filter(x => x.incidents > 0).length;
+  // factory marks: each evaluated day is out of 5 (Outstanding 5 … Unsatisfactory 1); absent days don't count
+  const fDays = f.filter(x => x.evaluation !== 'Absent'), fGot = fDays.reduce((s, x) => s + (Number(x.score) || 0), 0), fOut = fDays.length * 5;
+  const fAbs = f.length - fDays.length;
   const group = p.dept ? `${p.cls} · ${p.dept}` : p.cls;
   const mark = v => v === '' ? '—' : v === 'A' ? '<span class="pill A">A</span>' : e(v);
   const ord = n => ['1st', '2nd', '3rd'][n - 1] || n + 'th';
@@ -3543,7 +3548,7 @@ function profHTML(p) {
     `<div class="profTools"><button type="button" class="profBtn" data-prof-print>Print / PDF</button><button type="button" class="profBtn" data-prof-xlsx>Excel</button>${(p.competencies || []).length ? `<button type="button" class="profBtn" data-prof-lang title="Language of the competencies (screen, print and Excel)">${window.PROF_LANG === 'ar' ? 'English' : 'عربي'}</button>` : ''}</div>`;
   h += `<div class="profKpi"><div><b>${pct(got, outOf)}</b><span>Class average</span></div>` +
     `<div><b>${pct(att.P + att.L, d.length)}</b><span>Attendance (${att.P} present · ${att.L} late)</span></div>` +
-    `<div><b>${att.A}</b><span>Absent sessions</span></div><div><b>${f.length}</b><span>Factory evaluations</span></div>` +
+    `<div><b>${att.A}</b><span>Absent sessions</span></div><div><b>${fOut ? fGot + ' / ' + fOut : '—'}</b><span>Factory marks (${fDays.length} day${fDays.length === 1 ? '' : 's'}${fOut ? ' · ' + pct(fGot, fOut) + ' · avg ' + (Math.round(fGot / fDays.length * 10) / 10) + '/5' : ''}${fAbs ? ' · ' + fAbs + ' absent' : ''})</span></div>` +
     `<div><b>${incidents}</b><span>Factory incidents</span></div></div>`;
   // competencies: final letter (the attempt the student passed on) and every attempt with its learning outcomes.
   // The language (English / عربي) is chosen with the button on top and is used for printing and Excel too.
@@ -3573,10 +3578,13 @@ function profHTML(p) {
     }).join('') + '</table></div>';
   h += '<h3>Factory evaluations</h3>';
   if (!f.length) h += '<p class="profNote">No factory evaluations yet.</p>';
-  else h += '<div class="profWrap"><table class="profT"><tr><th>Date</th><th>Teacher</th><th>Result</th><th>Comment</th></tr>' +
+  else h += '<div class="profWrap"><table class="profT"><tr><th>Date</th><th>Teacher</th><th>Result</th><th>Mark</th><th>Comment</th></tr>' +
     f.map(x => `<tr><td>${day(x.date)}</td><td>${e(String(x.teacher).split(' ')[0])}</td>` +
       `<td><span class="pill ${x.evaluation === 'Absent' || x.incidents ? 'bad' : x.evaluation === 'Outstanding' || x.evaluation === 'Proficient' ? 'ok' : 'q'}">${e(x.evaluation)}${x.incidents ? ' · ' + x.incidents + ' incident' + (x.incidents > 1 ? 's' : '') : ''}</span></td>` +
-      `<td>${x.incidents ? '<b>Incident:</b> ' : ''}${e(x.comment || '—')}</td></tr>`).join('') + '</table></div>';
+      `<td class="profMk">${x.evaluation === 'Absent' ? '—' : `<b>${e(x.score)}</b> / 5`}</td>` +
+      `<td>${x.incidents ? '<b>Incident:</b> ' : ''}${e(x.comment || '—')}</td></tr>`).join('') +
+    `<tr class="profSum"><td colspan="3"><b>Total${fOut ? ' ' + pct(fGot, fOut) : ''}</b> · ${fDays.length} evaluated day${fDays.length === 1 ? '' : 's'}${fOut ? ' · average ' + (Math.round(fGot / fDays.length * 10) / 10) + ' / 5' : ''}${fAbs ? ' · ' + fAbs + ' absent (not counted)' : ''}</td>` +
+    `<td class="profMk"><b>${fGot}</b> / ${fOut}</td><td></td></tr></table></div>`;
   return h;
 }
 function profOpenBox() {
@@ -3801,7 +3809,9 @@ function profSheets(p) {
         r.behaviour, r.participation, r.assignment, r.assignmentTitle || '', r.quiz, r.quizTitle || '', r.total, r.outOf])] },
     { name: 'Factory evaluations', bold: [0, 2], rows: [[`${p.student} · ${group}`], [],
       ['Date', 'Teacher', 'Class', 'Evaluation', 'Score /5', 'Incident', 'Comment'],
-      ...p.factory.map(x => [x.date, x.teacher, x.cls, x.evaluation, x.evaluation === 'Absent' ? '' : x.score, x.incidents ? 'Yes' : '', x.comment])] },
+      ...p.factory.map(x => [x.date, x.teacher, x.cls, x.evaluation, x.evaluation === 'Absent' ? '' : x.score, x.incidents ? 'Yes' : '', x.comment]),
+      [], (() => { const ok = p.factory.filter(x => x.evaluation !== 'Absent'), got = ok.reduce((s, x) => s + (Number(x.score) || 0), 0);
+        return ['Total', ok.length + ' evaluated days', '', ok.length ? Math.round(got / (ok.length * 5) * 100) + '%' : '', got + ' / ' + ok.length * 5, '', ok.length ? 'Average ' + Math.round(got / ok.length * 10) / 10 + ' / 5' : '']; })()] },
     ...((p.competencies || []).length ? [(() => { const AR = window.PROF_LANG === 'ar';
       return { name: AR ? 'الجدارات' : 'Competencies', bold: [0, 2], rows: [[AR ? 'الجدارات' : 'Competencies'], [],
         AR ? ['الكود', 'الجدارة', 'النتيجة', 'التاريخ', 'المقيّم', 'ناتج التعلم', 'ناجح / راسب'] : ['Code', 'Competency', 'Result', 'Date', 'Assessed by', 'Learning outcome', 'Pass / Fail'],
@@ -3987,7 +3997,7 @@ $('dbTo').onchange = dbLoad;
 // Search, class, dates and filter chips narrow the list; the 4 numbers on top follow the list.
 // Export gives exactly what is on screen.
 const ST = { rows: [], from: '', to: '', filter: 'all', sort: 'name', dir: 1, loading: false, cache: {}, views: null, view: '' };
-const ST_EV = { Outstanding: 'Outstanding', Proficient: 'Proficient', Developing: 'Developing', 'Needs Improvement': 'Needs impr.', Unsatisfactory: 'Unsatisfactory', Absent: 'Absent' };   // words, not letters: an A was read as a grade
+const ST_EV = { Outstanding: 'Outstanding', Proficient: 'Proficient', Developing: 'Developing', 'Needs Improvement': 'Needs improvement', Unsatisfactory: 'Unsatisfactory', Absent: 'Absent' };   // words, not letters: an A was read as a grade
 function stRange(kind) {
   const now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1;
   const today = isoDay(now);
@@ -4846,7 +4856,7 @@ function frFill() {
 // ===================== FACTORY EVALUATIONS (admin): coverage, follow-ups, fixes — server side in Evals.gs =====================
 let FE = null, FE_RANGE = 'week', FE_DAY = null, FE_MORE = 30;
 const FE_EV = ['Outstanding', 'Proficient', 'Developing', 'Needs Improvement', 'Unsatisfactory', 'Absent'];
-const FE_L = { Outstanding: 'Outstanding', Proficient: 'Proficient', Developing: 'Developing', 'Needs Improvement': 'Needs impr.', Unsatisfactory: 'Unsatisfactory', Absent: 'Absent' };
+const FE_L = { Outstanding: '5 Top', Proficient: '4 Good', Developing: '3 Fair', 'Needs Improvement': '2 Weak', Unsatisfactory: '1 Poor', Absent: 'Absent' };   // same words as the teacher page
 const FE_C = { Outstanding: '#16A34A', Proficient: '#84CC16', Developing: '#F7C948', 'Needs Improvement': '#EA580C', Unsatisfactory: '#B91C1C', Absent: '#D4D4D8' };
 const feCode = n => { const s = String(n || '').trim(), m = s.match(/^([A-Za-z])[A-Za-z]*\s*(\d+)/); return m ? (m[1] + m[2]).toUpperCase() : s.toUpperCase(); };
 const feDay = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };

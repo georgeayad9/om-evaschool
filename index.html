@@ -543,11 +543,6 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
 .agFac{border-radius:12px;padding:12px;margin:0 0 6px;text-align:center;background:repeating-linear-gradient(45deg,var(--k-fac),var(--k-fac) 8px,transparent 8px,transparent 16px)}.agFac small{display:block;color:var(--muted)}
 .rqOld summary{cursor:pointer;color:var(--muted);font-weight:600;padding:6px 0}
 
-/* factory evaluation: grades as words, Absent apart */
-.dots{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important}
-.dot.evw{width:auto!important;height:auto!important;min-height:44px;border-radius:10px!important;font-size:12.5px!important;line-height:1.15;padding:6px 4px!important;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.dot.evw small{font-size:11px;opacity:.8;font-weight:500}
-.dot.evAbs{border-style:dashed!important;grid-column:span 3;min-height:36px!important}
 /* daily grading: today strip, notes, phone cards */
 .dToday{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
 .dTodayB{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font-weight:600;cursor:pointer}
@@ -569,6 +564,19 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
 .dMarks{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:0 0 6px}
 .dMarks label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);margin:0}.dMarks input{font-size:18px;text-align:center;padding:8px}
 .dNoteLink{border:0;background:none;color:var(--muted);font-size:13px;padding:4px 0;cursor:pointer;text-align:left}
+
+/* factory evaluation: five compact grade buttons + Absent beside Incident */
+.dots{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px!important;margin-bottom:6px}
+.dot.evw{width:auto!important;height:52px!important;border-radius:12px!important;border:1px solid var(--line)!important;background:transparent!important;color:var(--ink)!important;padding:0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0}
+.dot.evw b{font-size:18px;line-height:1;color:var(--c)}
+.dot.evw small{font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dot.evw.on{background:var(--c)!important;border-color:var(--c)!important}.dot.evw.on b,.dot.evw.on small{color:#fff}
+.dots.isAbs{opacity:.35}
+.absbtn{border:1px dashed var(--muted);background:transparent;color:var(--ink);border-radius:10px;padding:6px 12px;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+.absbtn.on{background:#52525B;border:1px solid #52525B;color:#fff}
+.incbtn{white-space:nowrap;flex:0 0 auto}
+
+.profT .profMk{white-space:nowrap;text-align:center}.profT tr.profSum td{border-top:2px solid var(--ink);background:var(--bg);font-size:13.5px}
 </style>
 </head>
 <body>
@@ -667,7 +675,7 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
       <div class="cards" id="rows"></div>
 
       <p class="hint">
-        Tap the student's grade (the number is its points), or ✕ Absent if the student was not there. Every incident needs a reason in the comment.
+        Tap the student's grade: 5 Top (Outstanding), 4 Good (Proficient), 3 Fair (Developing), 2 Weak (Needs improvement), 1 Poor (Unsatisfactory). It is the same score out of 5 that appears in the student profile and reports. If the student was not there, tap Absent next to his name. Every incident needs a reason in the comment.
         Each incident subtracts 5 points and marks the student in red.
       </p>
       <button class="primary" id="save" type="button">Save evaluation</button>
@@ -2953,6 +2961,9 @@ function profHTML(p) {
   const got = d.reduce((s, r) => s + (Number(r.total) || 0), 0), outOf = d.reduce((s, r) => s + (Number(r.outOf) || 0), 0);
   const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
   const incidents = f.filter(x => x.incidents > 0).length;
+  // factory marks: each evaluated day is out of 5 (Outstanding 5 … Unsatisfactory 1); absent days don't count
+  const fDays = f.filter(x => x.evaluation !== 'Absent'), fGot = fDays.reduce((s, x) => s + (Number(x.score) || 0), 0), fOut = fDays.length * 5;
+  const fAbs = f.length - fDays.length;
   const group = p.dept ? `${p.cls} · ${p.dept}` : p.cls;
   const mark = v => v === '' ? '—' : v === 'A' ? '<span class="pill A">A</span>' : e(v);
   const ord = n => ['1st', '2nd', '3rd'][n - 1] || n + 'th';
@@ -2963,7 +2974,7 @@ function profHTML(p) {
     `<div class="profTools"><button type="button" class="profBtn" data-prof-print>Print / PDF</button><button type="button" class="profBtn" data-prof-xlsx>Excel</button>${(p.competencies || []).length ? `<button type="button" class="profBtn" data-prof-lang title="Language of the competencies (screen, print and Excel)">${window.PROF_LANG === 'ar' ? 'English' : 'عربي'}</button>` : ''}</div>`;
   h += `<div class="profKpi"><div><b>${pct(got, outOf)}</b><span>Class average</span></div>` +
     `<div><b>${pct(att.P + att.L, d.length)}</b><span>Attendance (${att.P} present · ${att.L} late)</span></div>` +
-    `<div><b>${att.A}</b><span>Absent sessions</span></div><div><b>${f.length}</b><span>Factory evaluations</span></div>` +
+    `<div><b>${att.A}</b><span>Absent sessions</span></div><div><b>${fOut ? fGot + ' / ' + fOut : '—'}</b><span>Factory marks (${fDays.length} day${fDays.length === 1 ? '' : 's'}${fOut ? ' · ' + pct(fGot, fOut) + ' · avg ' + (Math.round(fGot / fDays.length * 10) / 10) + '/5' : ''}${fAbs ? ' · ' + fAbs + ' absent' : ''})</span></div>` +
     `<div><b>${incidents}</b><span>Factory incidents</span></div></div>`;
   // competencies: final letter (the attempt the student passed on) and every attempt with its learning outcomes.
   // The language (English / عربي) is chosen with the button on top and is used for printing and Excel too.
@@ -2993,10 +3004,13 @@ function profHTML(p) {
     }).join('') + '</table></div>';
   h += '<h3>Factory evaluations</h3>';
   if (!f.length) h += '<p class="profNote">No factory evaluations yet.</p>';
-  else h += '<div class="profWrap"><table class="profT"><tr><th>Date</th><th>Teacher</th><th>Result</th><th>Comment</th></tr>' +
+  else h += '<div class="profWrap"><table class="profT"><tr><th>Date</th><th>Teacher</th><th>Result</th><th>Mark</th><th>Comment</th></tr>' +
     f.map(x => `<tr><td>${day(x.date)}</td><td>${e(String(x.teacher).split(' ')[0])}</td>` +
       `<td><span class="pill ${x.evaluation === 'Absent' || x.incidents ? 'bad' : x.evaluation === 'Outstanding' || x.evaluation === 'Proficient' ? 'ok' : 'q'}">${e(x.evaluation)}${x.incidents ? ' · ' + x.incidents + ' incident' + (x.incidents > 1 ? 's' : '') : ''}</span></td>` +
-      `<td>${x.incidents ? '<b>Incident:</b> ' : ''}${e(x.comment || '—')}</td></tr>`).join('') + '</table></div>';
+      `<td class="profMk">${x.evaluation === 'Absent' ? '—' : `<b>${e(x.score)}</b> / 5`}</td>` +
+      `<td>${x.incidents ? '<b>Incident:</b> ' : ''}${e(x.comment || '—')}</td></tr>`).join('') +
+    `<tr class="profSum"><td colspan="3"><b>Total${fOut ? ' ' + pct(fGot, fOut) : ''}</b> · ${fDays.length} evaluated day${fDays.length === 1 ? '' : 's'}${fOut ? ' · average ' + (Math.round(fGot / fDays.length * 10) / 10) + ' / 5' : ''}${fAbs ? ' · ' + fAbs + ' absent (not counted)' : ''}</td>` +
+    `<td class="profMk"><b>${fGot}</b> / ${fOut}</td><td></td></tr></table></div>`;
   return h;
 }
 function profOpenBox() {
@@ -3217,7 +3231,9 @@ function profSheets(p) {
         r.behaviour, r.participation, r.assignment, r.assignmentTitle || '', r.quiz, r.quizTitle || '', r.total, r.outOf])] },
     { name: 'Factory evaluations', bold: [0, 2], rows: [[`${p.student} · ${group}`], [],
       ['Date', 'Teacher', 'Class', 'Evaluation', 'Score /5', 'Incident', 'Comment'],
-      ...p.factory.map(x => [x.date, x.teacher, x.cls, x.evaluation, x.evaluation === 'Absent' ? '' : x.score, x.incidents ? 'Yes' : '', x.comment])] },
+      ...p.factory.map(x => [x.date, x.teacher, x.cls, x.evaluation, x.evaluation === 'Absent' ? '' : x.score, x.incidents ? 'Yes' : '', x.comment]),
+      [], (() => { const ok = p.factory.filter(x => x.evaluation !== 'Absent'), got = ok.reduce((s, x) => s + (Number(x.score) || 0), 0);
+        return ['Total', ok.length + ' evaluated days', '', ok.length ? Math.round(got / (ok.length * 5) * 100) + '%' : '', got + ' / ' + ok.length * 5, '', ok.length ? 'Average ' + Math.round(got / ok.length * 10) / 10 + ' / 5' : '']; })()] },
     ...((p.competencies || []).length ? [(() => { const AR = window.PROF_LANG === 'ar';
       return { name: AR ? 'الجدارات' : 'Competencies', bold: [0, 2], rows: [[AR ? 'الجدارات' : 'Competencies'], [],
         AR ? ['الكود', 'الجدارة', 'النتيجة', 'التاريخ', 'المقيّم', 'ناتج التعلم', 'ناجح / راسب'] : ['Code', 'Competency', 'Result', 'Date', 'Assessed by', 'Learning outcome', 'Pass / Fail'],
@@ -3560,7 +3576,7 @@ function render() {
 
     const incBtn = document.createElement('button');
     incBtn.className = 'incbtn';
-    incBtn.textContent = `Incident −${INCIDENT_PENALTY}${r.inc ? ' ×' + r.inc : ''}`;
+    incBtn.textContent = r.inc ? `⚠ Incident ×${r.inc}` : '+ Incident';
     // Absent students cannot have incidents
     incBtn.disabled = r.ev === 'absent';
     incBtn.title = r.ev === 'absent' ? "Absent students can't have incidents" : '';
@@ -3590,35 +3606,42 @@ function render() {
     // evaluation: round letter buttons
     const dots = document.createElement('div');
     dots.className = 'dots';
-    // grades as words with their points; Absent is separate, so a grade can't be taken for "absent"
-    const SHORT = { outstanding: 'Outstanding', proficient: 'Proficient', developing: 'Developing', needs: 'Needs improvement', unsat: 'Unsatisfactory', absent: 'Absent' };
-    DOT_ORDER.slice().sort((a, b) => (a.key === 'absent') - (b.key === 'absent')).forEach(e => {
+    // one tidy row of five grades (points + a short everyday word); the full name shows under it.
+    // Absent is not a grade: it is its own button next to Incident.
+    const WORD = { outstanding: 'Top', proficient: 'Good', developing: 'Fair', needs: 'Weak', unsat: 'Poor' };
+    const pick = key => {
+      const next = r.ev === key ? null : key;   // tap again to clear
+      if (next === 'absent' && r.inc > 0) {
+        if (!window.confirm(`${r.name} has ${r.inc} incident(s). Absent students can't have incidents. Remove them?`)) return;
+        r.inc = 0;
+      }
+      r.ev = next; markDirty(); render();
+    };
+    DOT_ORDER.filter(e => e.key !== 'absent').forEach(e => {
       const b = document.createElement('button');
-      b.className = 'dot evw' + (e.key === 'absent' ? ' evAbs' : '') + (r.ev === e.key ? ' on' : '');
-      b.innerHTML = e.key === 'absent' ? '✕ Absent' : `${SHORT[e.key]}<small>${e.points}</small>`;
-      b.title = e.en;
-      b.setAttribute('aria-label', e.en);
+      b.type = 'button';
+      b.className = 'dot evw' + (r.ev === e.key ? ' on' : '');
+      b.innerHTML = `<b>${EV_NUMBER[e.key]}</b><small>${WORD[e.key] || e.en}</small>`;
+      b.title = e.en; b.setAttribute('aria-label', e.en + ', ' + EV_NUMBER[e.key] + ' out of 5');
       b.style.setProperty('--c', e.c);
-      b.style.setProperty('--c8', e.c8);
-      b.style.setProperty('--bg-opt', e.bg);
-      b.onclick = () => {
-        const next = r.ev === e.key ? null : e.key;   // tap again to clear
-        if (next === 'absent' && r.inc > 0) {
-          if (!window.confirm(`${r.name} has ${r.inc} incident(s). Absent students can't have incidents. Remove them?`)) return;
-          r.inc = 0;
-        }
-        r.ev = next;
-        markDirty();
-        render();
-      };
+      b.onclick = () => pick(e.key);
       dots.appendChild(b);
     });
+    if (r.ev === 'absent') dots.classList.add('isAbs');
+    const absBtn = document.createElement('button');
+    absBtn.type = 'button';
+    absBtn.className = 'absbtn' + (r.ev === 'absent' ? ' on' : '');
+    absBtn.textContent = r.ev === 'absent' ? '✓ Absent' : 'Absent';
+    absBtn.title = 'The student was not in the factory';
+    absBtn.onclick = () => pick('absent');
+    top.insertBefore(absBtn, incBtn);
 
     // label under the buttons
     const label = document.createElement('div');
     label.className = 'evlabel';
     const e = r.ev ? evObj(r.ev) : null;
-    label.textContent = e ? `${e.en} · ${e.ar} · ${scoreOf(r)} pts` : 'Not rated';
+    // the same 0–5 number that is saved and shown in the profile, reports and Excel; incidents are counted apart
+    label.textContent = e ? `${e.key === 'absent' ? 'Absent' : e.en + ' · ' + EV_NUMBER[r.ev] + ' / 5'}${r.inc ? ' · ' + r.inc + ' incident' + (r.inc > 1 ? 's' : '') : ''} · \u2068${e.ar}\u2069` : 'Not rated';
 
     // comment: free typing
     const com = document.createElement('textarea');
