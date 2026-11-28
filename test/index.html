@@ -467,6 +467,7 @@
 [data-theme="dark"] *{scrollbar-color:#4D5360 transparent}
 
 /* ---------- Team hub (teacher): tabs with counts, tasks grouped by when ---------- */
+.ann.go{cursor:pointer}.ann.go:hover{filter:brightness(.97)}
 .hbTabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0 14px}
 .hbTabs button{display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:12px;padding:8px 4px;cursor:pointer;font:600 12px Inter,system-ui,sans-serif}
 .hbTabs button b{font-size:20px;line-height:1.1;color:var(--ink);font-weight:700}
@@ -815,7 +816,7 @@
       <section data-hbp="rules" hidden><div id="hubRulesT"></div></section>
     </div>
 
-    <!-- COMING SOON -->
+    <!-- MY ASSESSMENTS (to mark, planned, done) -->
     <div class="card" id="asTCard" hidden>
       <div class="hT"><h2>My assessments</h2></div>
       <div class="asTTabs" id="asTTabs"><button type="button" data-ttab="mark" class="on">To mark</button><button type="button" data-ttab="plan">Planned</button><button type="button" data-ttab="done">Done</button></div>
@@ -1126,6 +1127,12 @@ function hbShow(k) {
   document.querySelectorAll('#hubCard [data-hbp]').forEach(p => { p.hidden = p.dataset.hbp !== k; });
 }
 document.addEventListener('click', e => { const b = e.target.closest('#hbTabs [data-hb]'); if (b) hbShow(b.dataset.hb); });
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-anngo]'); if (!a) return;
+  const go = a.dataset.anngo;
+  if (go.indexOf('hb:') === 0) return hbShow(go.slice(3));
+  const tab = document.querySelector(`#nav .tab[data-sec="${go}"]`); if (tab) tab.click();
+});
 function hubDraw() {
   const H = HUB_T;
   // announcements: schedule changes, visits (newest first)
@@ -1133,8 +1140,10 @@ function hubDraw() {
   $('hubAnnWrap').hidden = false;
   if (!(H.announcements || []).length) setTimeout(() => { $('hubAnnT').innerHTML = '<div class="hbEmpty">No updates.</div>'; });
   $('hubAnnAll').hidden = !(H.announcements || []).some(a => !a.read);
-  $('hubAnnT').innerHTML = (H.announcements || []).map(a => `<div class="ann ${a.read ? '' : 'new'}"><span class="ic">${ANN_IC[a.kind] || '📣'}</span>
-    <div>${hubEsc(a.text)}<small>${hubDay(a.time)} ${hubEsc(a.time.slice(11, 16))}</small></div></div>`).join('');
+  // tapping an update opens the page it is about
+  const annGo = a => /assessment|results approved|focus with/i.test(a.text) ? 'assess' : a.kind === 'schedule' || /session|timetable|class .* (cancelled|removed)|substitut/i.test(a.text) ? 'time' : a.kind === 'visit' ? 'hb:visit' : a.kind === 'meeting' ? 'hb:meet' : a.kind === 'rule' ? 'hb:rules' : a.kind === 'task' ? 'hb:todo' : '';
+  $('hubAnnT').innerHTML = (H.announcements || []).map(a => { const go = annGo(a); return `<div class="ann ${a.read ? '' : 'new'}${go ? ' go' : ''}"${go ? ` data-anngo="${go}" role="button" tabindex="0"` : ''}><span class="ic">${ANN_IC[a.kind] || '📣'}</span>
+    <div>${hubEsc(a.text)}<small>${hubDay(a.time)} ${hubEsc(a.time.slice(11, 16))}${go ? ' · <b>Open ›</b>' : ''}</small></div></div>`; }).join('');
   // class visits: upcoming, then reports
   const V = H.visits || [];
   $('hubVisWrap').hidden = false;
@@ -3687,7 +3696,8 @@ loadLists();
   const $ = id => document.getElementById(id);
   const e = t => String(t === undefined || t === null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const day = ymd => { const [y, m, d] = String(ymd).split('-').map(Number); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(y, m - 1, d).getDay()] + ' ' + d + '/' + m; };
-  let LIST = [], MK = null, MARKS = {}, TODAY = '', NEEDWHY = false;
+  let LIST = [], MK = null, MARKS = {}, TODAY = '', NEEDWHY = false, DRAFT_NOTE = '';
+  const keepDraft = () => { try { localStorage.setItem('asDraft:' + MK.id, JSON.stringify({ at: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), marks: MARKS })); } catch (err) { /* storage full or private mode */ } };
   const addD = (ymd, n) => { const [y, m, d] = ymd.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
   let TTAB = 'mark';
   window.asTTab = async () => {
@@ -3716,6 +3726,10 @@ loadLists();
   function open(id) {
     MK = LIST.find(a => a.id === id); if (!MK) return;
     MARKS = {}; MK.students.forEach(s => { MARKS[s.name] = { absent: s.absent, marks: Object.assign({}, s.marks), notes: Object.assign({}, s.notes || {}) }; });
+    // a draft kept on this device (the connection dropped, or the page was closed before saving)
+    DRAFT_NOTE = '';
+    try { const d = JSON.parse(localStorage.getItem('asDraft:' + MK.id) || 'null');
+      if (d && d.marks && !MK.approved) { MK.students.forEach(s => { if (d.marks[s.name]) MARKS[s.name] = d.marks[s.name]; }); DRAFT_NOTE = 'Your unsaved marks from ' + d.at + ' were kept on this device.'; } } catch (err) { /* ignore */ }
     $('asTKind').textContent = MK.attempt > 1 ? 'Retake · attempt ' + MK.attempt + ' · only the learning outcomes each student still needs' : 'Assessment · 1st attempt';
     $('asTTitle').textContent = MK.code + ' ' + MK.name + ' · ' + MK.cls;
     $('asTSub').textContent = day(MK.date) + ' · ' + MK.outcomes.length + ' learning outcome(s). A student passes when every one is passed.';
@@ -3737,7 +3751,7 @@ loadLists();
     MK.students.forEach(s => { const m = MARKS[s.name]; if (m.absent) { abs++; done++; return; } if (!s.need.every(o => m.marks[o])) return; done++; if (s.need.every(o => m.marks[o] === 'P')) pass++; else fail++; });
     $('asTSum').innerHTML = `<span>${done} of ${MK.students.length} marked</span><span style="background:#DCFCE7">${pass} pass</span><span style="background:#FEE2E2">${fail} retake</span>${abs ? `<span>${abs} absent</span>` : ''}`;
     $('asTSave').disabled = done < MK.students.length;
-    $('asTMsg').textContent = done < MK.students.length ? 'Mark every student to save.' : '';
+    $('asTMsg').textContent = DRAFT_NOTE || (done < MK.students.length ? 'Mark every student to save. Your marks are kept on this device until you save.' : 'Ready to save.');
   }
   async function save() {
     const miss = MK.students.filter(s => !MARKS[s.name].absent && s.need.some(o => MARKS[s.name].marks[o] === 'F' && !(MARKS[s.name].notes[o] || '').trim()));
@@ -3745,11 +3759,13 @@ loadLists();
     $('asTSave').disabled = true; $('asTMsg').textContent = 'Saving…';
     try {
       const results = MK.students.map(s => MARKS[s.name].absent ? { student: s.name, absent: true } : { student: s.name, marks: MARKS[s.name].marks, notes: MARKS[s.name].notes });
+      $('asTMsg').textContent = 'Saving…';
       const r = await post('asMark', { ...session(), id: MK.id, results });
+      try { localStorage.removeItem('asDraft:' + MK.id); } catch (err) { /* ignore */ }
       $('asTOvl').hidden = true;
       await window.asTLoad(); if (section === 'assess') window.asTTab();
       const box = $('hMsg'); if (box) box.innerHTML = `<div class="msg ok">Saved: ${r.passed} passed${r.retake ? ', ' + r.retake + ' need a retake (George or Ramy plan it)' : ''}${r.failed ? ', ' + r.failed + ' failed the last attempt' : ''}.</div>`;
-    } catch (err) { $('asTMsg').textContent = err.message; $('asTSave').disabled = false; }
+    } catch (err) { $('asTMsg').textContent = (/fetch|network|HTTP/i.test(err.message) ? 'No connection: your marks are kept on this device. Try Save again when you are online.' : err.message); $('asTSave').disabled = false; }
   }
   document.addEventListener('click', ev => {
     const t = ev.target;
@@ -3758,15 +3774,15 @@ loadLists();
     const m = t.closest('[data-asm]'); if (m) { open(m.dataset.asm); return; }
     if (t.closest('#asTClose')) { $('asTOvl').hidden = true; return; }
     if (t.closest('#asTSave')) { save(); return; }
-    if (t.closest('#asTAll') && MK) { MK.students.forEach(x => { MARKS[x.name].absent = false; x.need.forEach(o => { MARKS[x.name].marks[o] = 'P'; }); }); draw(); return; }
+    if (t.closest('#asTAll') && MK) { MK.students.forEach(x => { MARKS[x.name].absent = false; x.need.forEach(o => { MARKS[x.name].marks[o] = 'P'; }); }); DRAFT_NOTE = ''; keepDraft(); draw(); return; }
     if (!t.closest('#asTList') || !MK || MK.approved) return;
     const b = t.closest('[data-st],[data-allp],[data-abs]'); if (!b) return;
     if (b.dataset.st) { const mm = MARKS[b.dataset.st].marks; mm[b.dataset.o] = mm[b.dataset.o] === b.dataset.v ? '' : b.dataset.v; }
     else if (b.dataset.allp) { const s = MK.students.find(x => x.name === b.dataset.allp); MARKS[s.name].absent = false; s.need.forEach(o => { MARKS[s.name].marks[o] = 'P'; }); }
     else if (b.dataset.abs) MARKS[b.dataset.abs].absent = !MARKS[b.dataset.abs].absent;
-    draw();
+    DRAFT_NOTE = ''; keepDraft(); draw();
   });
-  document.addEventListener('input', ev => { const w = ev.target.closest && ev.target.closest('.asWhy'); if (w && MK) { MARKS[w.dataset.why].notes[w.dataset.o] = w.value; w.classList.remove('miss'); } });
+  document.addEventListener('input', ev => { const w = ev.target.closest && ev.target.closest('.asWhy'); if (w && MK) { MARKS[w.dataset.why].notes[w.dataset.o] = w.value; w.classList.remove('miss'); keepDraft(); } });
   try { if (me) window.asTLoad(); } catch (err) { /* not signed in yet */ }
 })();
 </script>

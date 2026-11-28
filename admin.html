@@ -647,7 +647,10 @@ button.feDot{cursor:pointer}button.feDot:hover{filter:brightness(.96)}
 
 .asWhy{width:100%;margin:4px 0 8px;font:inherit;font-size:13px;border:1px solid #f0b4b4;border-radius:10px;padding:8px 10px;background:#FFF7F7;color:var(--ink)}.asWhy.miss{border:2px solid #dc2626}
 .asApprBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px}.asApprBar #asApprBtn{margin-left:auto}
+.asLvl{flex-wrap:wrap}
+@media (max-width:899px){body.nav2 header .tools{gap:6px}body.nav2 header .tools .btn,body.nav2 header .tools button{padding:0 10px;min-height:36px;height:36px;font-size:13px}body.nav2 header{gap:8px}}
 .asTrackH{font-size:16px;margin:18px 2px 8px}
+.asChkL{margin:8px 0 0;padding-left:20px;columns:2 280px;font-size:14px}.asChkL li{margin:2px 0;break-inside:avoid}
 .asCardsH{font-weight:700;font-size:13px;margin:14px 2px 6px;color:var(--muted)}
 .asSCard{padding:12px 14px;margin:0 0 10px}.asSH{display:flex;justify-content:space-between;align-items:center;gap:8px}.asSH .asStu{font-weight:700;font-size:15px}.asSH small{color:var(--muted)}
 .asSP{font-size:13px;margin:6px 0 4px;display:flex;align-items:center}.asSG{font-size:11px;color:var(--muted);margin:8px 0 3px;text-transform:uppercase;letter-spacing:.04em}
@@ -915,6 +918,12 @@ body.nav2 header .tools{flex-wrap:nowrap;margin-left:auto}
     <ul id="sList"></ul>
   </div>
 
+  <div class="card" id="bkCard">
+    <h2>Backups</h2>
+    <p class="hint">The server keeps a copy of everything (every tab and setting) every Friday night, and keeps the newest 8. You can also make a copy now, download any copy as Excel, or bring one back. Bringing a copy back first saves today's data as another copy, so it can be undone.</p>
+    <div class="asRowB"><span class="hint" id="bkMsg"></span><button class="btn save" type="button" id="bkNow">Back up now</button></div>
+    <div id="bkList"><div class="hint">Open this tab to load the list.</div></div>
+  </div>
   <div class="card" id="asSetYear">
     <h2>School year</h2>
     <div class="asRowB"><div><b id="asSYYear">—</b><div class="hint" style="margin:2px 0 0">At the end of the year: seniors are archived with all their grades, everyone else moves one year up, and students with an F stay in their year.</div></div><button class="btn alt" type="button" id="asSYClose">Close school year…</button></div>
@@ -1284,9 +1293,10 @@ body.nav2 header .tools{flex-wrap:nowrap;margin-left:auto}
       <button class="btn alt" type="button" id="asFClear">Clear</button>
     </div>
     <div id="asMsg"></div>
-    <nav class="hubTabs" id="asTabs"><button type="button" data-ast="grid" class="on">Final status</button><button type="button" data-ast="list">Assessments <span class="n" id="asOpenN"></span></button><button type="button" data-ast="kpi">First try by teacher</button></nav>
+    <nav class="hubTabs" id="asTabs"><button type="button" data-ast="grid" class="on">Final status</button><button type="button" data-ast="list">Assessments <span class="n" id="asOpenN"></span></button><button type="button" data-ast="kpi">First try by teacher</button><button type="button" data-ast="check">Data check <span class="n" id="asChkN"></span></button></nav>
     <section data-asp="grid"><div class="asLvl" id="asLvl"><button type="button" data-lvl="Junior">Juniors</button><button type="button" data-lvl="Wheeler">Wheelers</button><button type="button" data-lvl="Senior">Seniors</button><span class="asExp"><button class="btn alt sm" type="button" id="asPdf">PDF</button><button class="btn alt sm" type="button" id="asXls">Excel</button></span></div><div class="asLegend"><span class="asL A">A</span> 1st try <span class="asL B">B</span> 2nd <span class="asL C">C</span> 3rd <span class="asL D">D</span> 4th (last) <span class="asL F">F</span> failed · repeats the year <span class="asL Rw">B</span> waiting for retake (best now) <span class="asL Rw last">D</span> last chance <span class="asL O">…</span> planned <span class="asL N">·</span> not yet <label class="asOnlyF"><input type="checkbox" id="asFOnly"> only students who need a retake or failed</label></div><div id="asGrid"></div></section>
     <section data-asp="list" hidden><div id="asList"></div></section>
+    <section data-asp="check" hidden><div id="asCheck"></div></section>
     <section data-asp="kpi" hidden><p class="hint">Share of students who passed every learning outcome on the first attempt, by the teacher who <b>taught</b> the competency. It follows the year, month, week and year group filters above. This is what the Assessments KPI (40 points) will use.</p><div id="asKpi"></div></section>
   </div>
   <!-- ===================== TIMETABLE ===================== -->
@@ -1921,6 +1931,14 @@ async function homeInit() {
     const Q = (await post('ttRequests')).requests || [];
     Q.filter(q => q.status === 'pending').reverse().forEach(q => items.unshift({ lvl: 'amb', tag: q.typeName.toUpperCase(), text: `<b>${aEsc(q.teacher)}</b> asks for a substitution · ${aDay(q.date)} · session${q.sessions.length > 1 ? 's' : ''} ${q.sessions.join(', ')}${q.note ? ' · “' + aEsc(q.note) + '”' : ''}`, act: 'req:' + q.date, btn: 'Choose' }));
   } catch (e) { /* no timetable yet */ }
+  try {
+    const O = await post('asOverview');
+    const late = O.assessments.filter(a => a.status === 'Open' && a.date < O.today);
+    late.slice(0, 4).forEach(a => items.push({ lvl: 'amb', tag: 'NOT MARKED', text: `<b>Assessment not marked</b> · ${aEsc(a.code)} · ${aEsc(a.cls)} · ${aEsc(a.assessor)}, ${aDay(a.date)}`, act: 'assess', btn: 'Open' }));
+    if (late.length > 4) items.push({ lvl: 'amb', tag: 'NOT MARKED', text: `and ${late.length - 4} more assessments not marked`, act: 'assess', btn: 'Open' });
+    const ap = O.assessments.filter(a => a.status === 'Marked' && !a.approved && a.source !== 'import').length;
+    if (ap) items.push({ lvl: 'blue', tag: 'TO APPROVE', text: `<b>${ap} marked result(s)</b> waiting for your اعتماد`, act: 'assess', btn: 'Open' });
+  } catch (e) { /* assessments not installed yet */ }
   $('aAttn').innerHTML = items.length ? items.map(i => `<div class="aRow"><span class="aTag ${i.lvl}">${i.tag}</span><div class="t">${i.text}</div><button type="button" class="btn alt small" data-act="${aEsc(i.act)}">${i.btn}</button></div>`).join('')
     : '<div class="aEmpty">Nothing needs you right now.</div>';
 }
@@ -1940,6 +1958,7 @@ document.addEventListener('click', e => {
   if (act === 'tt') return showPane('tt');
   if (act.indexOf('req:') === 0) { showPane('tt'); ttTab('cover'); return loadWeek(act.slice(4)); }
   if (act === 'kpi') return showPane('kpi');
+  if (act === 'assess') { showPane('assess'); setTimeout(() => { const b = document.querySelector('#asTabs [data-ast="list"]'); if (b) b.click(); }, 400); return; }
   if (act === 'visit') return homeGoHub('visits', () => $('hubUnplanned').click());
   if (act === 'meet') return homeGoHub('', () => window.hubPlanMeeting && window.hubPlanMeeting());
   if (act === 'minutes') return homeGoHub('', () => window.hubMinutesNow && window.hubMinutesNow());
@@ -6112,7 +6131,8 @@ else adminGateShow(gateNote);
     $('asOpenN').textContent = AS.assessments.filter(a => a.status === 'Open').length || '';
     document.querySelectorAll('#asTabs [data-ast]').forEach(b => b.classList.toggle('on', b.dataset.ast === TAB));
     document.querySelectorAll('#paneAssess [data-asp]').forEach(s => { s.hidden = s.dataset.asp !== TAB; });
-    if (TAB === 'grid') drawGrid(); else if (TAB === 'list') drawList(); else drawKpi();
+    $('asChkN').textContent = checks().reduce((n, c) => n + c.items.length, 0) || '';
+    if (TAB === 'grid') drawGrid(); else if (TAB === 'list') drawList(); else if (TAB === 'check') drawCheck(); else drawKpi();
   }
   const cell = (s, c) => {
     if (!s) return '<span class="asL N">·</span>';
@@ -6205,7 +6225,9 @@ else adminGateShow(gateNote);
     const F = filtered().slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
     if (!F.length) { $('asList').innerHTML = '<div class="card"><p class="hint">No assessments match these filters.</p></div>'; return; }
     const today = AS.today;
-    $('asList').innerHTML = '<div class="card"><div class="tw"><table class="actT asListT"><tr><th>Date</th><th>Competency</th><th>Class</th><th>Attempt</th><th>Assessed by</th><th>Taught by</th><th>Result</th><th></th></tr>' +
+    const toAppr = F.filter(a => a.status === 'Marked' && !a.approved && a.source !== 'import');
+    const bar = toAppr.length ? `<div class="asRowB" style="justify-content:flex-end"><span class="hint">${toAppr.length} marked result(s) in this list are not approved yet.</span><button class="btn save" type="button" id="asApprAll" data-ids="${e(toAppr.map(a => a.id).join(','))}">Approve all ${toAppr.length} (اعتماد)</button></div>` : '';
+    $('asList').innerHTML = bar + '<div class="card"><div class="tw"><table class="actT asListT"><tr><th>Date</th><th>Competency</th><th>Class</th><th>Attempt</th><th>Assessed by</th><th>Taught by</th><th>Result</th><th></th></tr>' +
       F.map(a => {
         const k = comp(a.code);
         const res = a.status === 'Open' ? `<span class="pill q">${a.date < today ? 'not marked yet' : 'planned'}</span> <small>${a.students.length} students</small>`
@@ -6214,6 +6236,36 @@ else adminGateShow(gateNote);
           `<td>${a.attempt > 1 ? 'Retake ' + a.attempt : '1st'}</td><td>${e(a.assessor)}</td><td>${e(a.taughtBy)}</td><td>${res}</td>` +
           `<td><button class="btn alt sm" type="button" data-asopen="${e(a.id)}">${a.status === 'Open' ? 'Mark' : 'View'}</button></td></tr>`;
       }).join('') + '</table></div></div>';
+  }
+  // ---------- data check: things to fix before the results can be trusted ----------
+  function checks() {
+    if (!AS) return [];
+    const today = AS.today, out = [];
+    const noOut = AS.comps.filter(k => k.active && !k.outcomes.length);
+    out.push({ t: 'Competencies with no learning outcomes', h: 'Add them in Setup → Competencies.', items: noOut.map(k => `${e(k.code)} ${e(k.short || k.name)}`) });
+    const notMarked = AS.assessments.filter(a => a.status === 'Open' && a.date < today);
+    out.push({ t: 'Assessments whose date passed, not marked yet', h: 'The teacher was reminded in Team hub.', items: notMarked.map(a => `${e(a.code)} · ${e(a.cls)} · ${day(a.date)} · ${e(a.assessor)}`) });
+    const toAppr = AS.assessments.filter(a => a.status === 'Marked' && !a.approved && a.source !== 'import');
+    out.push({ t: 'Marked results not approved (اعتماد)', h: 'Approve them in the Assessments tab.', items: toAppr.map(a => `${e(a.code)} · ${e(a.cls)} · ${day(a.date)} · ${e(a.assessor)}`) });
+    const seniorsNoTrack = AS.students.filter(s => s.grade === 'Senior' && !s.track);
+    out.push({ t: 'Seniors with no track (Operation or Utilities)', h: 'Set it in Setup → Classes and students.', items: seniorsNoTrack.map(s => `${e(s.name)} · ${e(s.cls)}`) });
+    // earlier-year competencies with no result (old results not uploaded yet)
+    const gaps = [];
+    AS.students.forEach(s => {
+      const gi = GR.indexOf(s.grade);
+      const miss = AS.comps.filter(k => k.active && GR.indexOf(k.grade) < gi && (!k.track || !s.track || k.track === s.track) && !(st(s.name, k.code) || {}).letter);
+      if (miss.length) gaps.push(`${e(s.name)} · ${e(s.cls)}: ${miss.map(k => e(k.code)).join(', ')}`);
+    });
+    out.push({ t: 'Students missing results of an earlier year', h: 'Usually old results not imported yet: use Import Excel.', items: gaps });
+    const noClass = AS.classes.filter(c => !AS.students.some(s => s.cls === c.name));
+    out.push({ t: 'Classes with no students', h: '', items: noClass.map(c => e(c.name)) });
+    return out;
+  }
+  function drawCheck() {
+    const C = checks(), n = C.reduce((m, c) => m + c.items.length, 0);
+    $('asCheck').innerHTML = (n ? '' : '<div class="card"><p class="hint">✓ Everything looks right.</p></div>') + C.filter(c => c.items.length).map(c =>
+      `<div class="card"><div class="asRowB" style="margin:0"><h3 class="asH3" style="margin:0">${c.t} · ${c.items.length}</h3><span class="hint">${c.h}</span></div>` +
+      `<ul class="asChkL">${c.items.slice(0, 60).map(i => `<li>${i}</li>`).join('')}${c.items.length > 60 ? `<li class="hint">… and ${c.items.length - 60} more</li>` : ''}</ul></div>`).join('');
   }
   function drawKpi() {
     const y = $('asFYear').value, g = $('asFGrade').value, mo = $('asFMonth').value, wk = $('asFWeek').value, t = $('asFTeacher').value;
@@ -6228,10 +6280,10 @@ else adminGateShow(gateNote);
     }));
     const names = Object.keys(T).sort();
     if (!names.length) { $('asKpi').innerHTML = '<div class="card"><p class="hint">No first attempts in this period.</p></div>'; return; }
-    $('asKpi').innerHTML = '<div class="card"><table class="actT"><tr><th>Taught by</th><th>First try pass</th><th>Students</th><th>By competency</th></tr>' +
+    $('asKpi').innerHTML = '<div class="card"><div class="tw"><table class="actT"><tr><th>Taught by</th><th>First try pass</th><th>Students</th><th>By competency</th></tr>' +
       names.map(n => { const r = T[n], pc = Math.round(r.p / r.n * 100);
         return `<tr><td><b>${e(n)}</b></td><td><div class="asBar"><i style="width:${pc}%"></i></div><b>${pc}%</b></td><td>${r.p} of ${r.n}</td><td>` +
-          Object.keys(r.codes).sort().map(c => `<span class="pill ${r.codes[c].p === r.codes[c].n ? 'ok' : 'q'}">${e(c)} ${Math.round(r.codes[c].p / r.codes[c].n * 100)}%</span>`).join(' ') + '</td></tr>'; }).join('') + '</table></div>';
+          Object.keys(r.codes).sort().map(c => `<span class="pill ${r.codes[c].p === r.codes[c].n ? 'ok' : 'q'}">${e(c)} ${Math.round(r.codes[c].p / r.codes[c].n * 100)}%</span>`).join(' ') + '</td></tr>'; }).join('') + '</table></div></div>';
   }
 
   // ---------- new assessment ----------
@@ -6305,6 +6357,8 @@ else adminGateShow(gateNote);
     MARKS = {};
     MK.students.forEach(s => { MARKS[s.name] = { absent: s.absent, marks: Object.assign({}, s.marks), notes: Object.assign({}, s.notes || {}) }; });
     window.AS_NEEDWHY = false;
+    window.AS_DRAFT = '';
+    try { const d = JSON.parse(localStorage.getItem('asDraft:' + MK.id) || 'null'); if (d && d.marks) { MK.students.forEach(s => { if (d.marks[s.name]) MARKS[s.name] = d.marks[s.name]; }); window.AS_DRAFT = 'Your unsaved marks from ' + d.at + ' were kept on this device.'; } } catch (err) { /* ignore */ }
     $('asMarkKind').textContent = MK.attempt > 1 ? 'Retake · attempt ' + MK.attempt : 'Assessment · 1st attempt';
     $('asMarkTitle').textContent = MK.code + ' ' + MK.name + ' · ' + MK.cls;
     $('asMarkSub').textContent = day(MK.date) + ' · assessed by ' + MK.assessor + ' · taught by ' + MK.taughtBy + (MK.status === 'Marked' ? ' · marked ' + MK.marked : ' · not marked yet');
@@ -6333,11 +6387,13 @@ else adminGateShow(gateNote);
     return true;
   };
   window.asMarkBody = (M, MARKS) => M.students.map(s => MARKS[s.name].absent ? { student: s.name, absent: true } : { student: s.name, marks: MARKS[s.name].marks, notes: MARKS[s.name].notes || {} });
+  const keepDraft = () => { try { localStorage.setItem('asDraft:' + MK.id, JSON.stringify({ at: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), marks: MARKS })); } catch (err) { /* ignore */ } };
   function mDraw() {
     $('asMarkList').innerHTML = asMarkHTML(MK, MARKS);
     const s = asMarkSum(MK, MARKS);
     $('asMarkSum').innerHTML = s.html;
     $('asMarkSave').disabled = s.done < s.total;
+    $('asMarkMsg').textContent = window.AS_DRAFT || '';
   }
   function apprDraw() {
     $('asApprBtn').hidden = MK.status !== 'Marked';
@@ -6358,6 +6414,7 @@ else adminGateShow(gateNote);
     $('asMarkSave').disabled = true;
     try {
       const r = await post('asMarkAdmin', { id: MK.id, results: asMarkBody(MK, MARKS), senior: sen });
+      try { localStorage.removeItem('asDraft:' + MK.id); } catch (err) { /* ignore */ }
       $('asMarkOvl').hidden = true; await load(); draw();
       msg('asMsg', `Saved: ${r.passed} passed${r.retake ? ', ' + r.retake + ' need a retake' : ''}${r.failed ? ', ' + r.failed + ' failed the last attempt (F)' : ''}.`, true);
     } catch (err) { $('asMarkMsg').textContent = err.message; $('asMarkSave').disabled = false; }
@@ -6622,13 +6679,25 @@ else adminGateShow(gateNote);
   function levelData(lvl) {
     const keep = LVL; LVL = lvl; drawGrid(); const d = GRIDV && GRIDV.lvl === lvl && Object.keys(GRIDV.byCls).length ? GRIDV : null; LVL = keep; drawGrid(); return d;
   }
+  function splitTracks(G) {
+    const tracks = [...new Set(Object.values(G.byCls).flat().map(s => s.track || ''))].sort();
+    if (tracks.length < 2 && !tracks[0]) return [G];
+    return tracks.map(T => {
+      const bc = {};
+      Object.values(G.byCls).flat().filter(s => (s.track || '') === T).forEach(s => { const k = s.cls + (T ? ' · ' + T : ''); (bc[k] = bc[k] || []).push(s); });
+      const groups = G.groups.map(x => ({ gr: x.gr, cols: x.cols.filter(k => !k.track || !T || k.track === T) })).filter(x => x.cols.length);
+      return Object.assign({}, G, { byCls: bc, groups, flat: groups.flatMap(x => x.cols), track: T });
+    });
+  }
   function exportPdf() {
     const AR = PDF.lang === 'ar', yv = GRIDV.yv.replace('-', '/');
     const T = AR ? { title: `كشف تقييم جدارات السنة الدراسية ${yv}`, st: 'اسم الطالب', pass: 'الجدارات المجتازة', rep: 'يعيد السنة', yr: { Junior: 'الصف الأول (Juniors)', Wheeler: 'الصف الثاني (Wheelers)', Senior: 'الصف الثالث (Seniors)' },
         cls: 'الفصل', key: 'A اجتاز من المحاولة الأولى · B الثانية · C الثالثة · D الرابعة (الأخيرة) · F رسب في ٤ محاولات ويعيد السنة · الحرف المنقط = رسب وينتظر الإعادة (أعلى تقدير ممكن الآن) · … تقييم مخطط · · لم يُقيَّم بعد · * تم تعديله', term: GRIDV.back ? 'العام كاملاً' : GRIDV.tn === 2 ? 'حتى الفصل الدراسى الثانى' : 'حتى الفصل الدراسى الاول' }
       : { title: `Competency assessment report · school year ${yv}`, st: 'Student', pass: 'Passed', rep: 'repeating', yr: { Junior: 'Juniors', Wheeler: 'Wheelers', Senior: 'Seniors' },
         cls: 'Class', key: 'A passed on the 1st try · B 2nd · C 3rd · D 4th (last) · F failed 4 times, repeats the year · dashed letter = failed, waiting for the retake (best grade now) · … planned · · not yet · * edited', term: GRIDV.back ? 'whole year' : 'up to term ' + GRIDV.tn };
-    const levels = PDF.what === 'year' ? GR.map(levelData).filter(Boolean) : [GRIDV];
+    const levels0 = PDF.what === 'year' ? GR.map(levelData).filter(Boolean) : [GRIDV];
+    // seniors: one page per track, with that track's competencies only
+    const levels = levels0.flatMap(G => G.lvl !== 'Senior' ? [G] : splitTracks(G));
     if (!levels.length) { alert('Nothing to print for these filters.'); return; }
     const pages = levels.map(G => {
       const { flat, groups, byCls } = G;
@@ -6644,14 +6713,20 @@ else adminGateShow(gateNote);
         });
       });
       h += `</tbody></table><p class="asPTk"${AR ? ' dir="rtl"' : ''}>${T.key}</p>`;
-      const sb = `${T.yr[G.lvl]} · ${T.term}${$('asFCls').value ? ' · ' + $('asFCls').value : ''}`;
+      const trk = G.track ? (AR ? { Operation: 'تشغيل', Utilities: 'مرافق' }[G.track] || G.track : G.track) : '';
+      const sb = `${T.yr[G.lvl]}${trk ? ' · ' + trk : ''} · ${T.term}${$('asFCls').value ? ' · ' + $('asFCls').value : ''}`;
       return AR ? { html: `<div dir="rtl" style="text-align:right"><div class="prTitle">${e(T.title)}</div><div class="prSub">${e(sb)}</div>${h}</div>` } : { title: T.title, sub: sb, html: h };
     });
     prPrint({ file: (AR ? 'كشف تقييم جدارات ' : 'Competency assessment report ') + GRIDV.yv + (PDF.what === 'year' ? '' : ' - ' + GRP[GRIDV.lvl]), landscape: true, pages });
   }
   function exportXlsx2() {
     if (!GRIDV) return;
-    const { flat, groups, byCls } = GRIDV;
+    const parts = GRIDV.lvl === 'Senior' ? splitTracks(GRIDV) : [GRIDV];
+    const sheets = parts.flatMap(P => xlsSheets(P));
+    prDownload(xlsxBlob(sheets), `Competencies - ${GRP[GRIDV.lvl]} - ${GRIDV.yv}.xlsx`);
+  }
+  function xlsSheets(P) {
+    const { flat, groups, byCls } = P;
     const head = [['وزارة التربية والتعليم والتعليم الفني'], ['وحدة تشغيل وإدارة مدارس التكنولوجيا التطبيقية'], ['مدرسة إيفا الدولية للتكنولوجيا التطبيقية'], [ttl()], [sub()], []];
     const sheets = Object.keys(byCls).sort().map(cl => {
       const rows = head.concat([['Student'].concat(groups.flatMap(x => x.cols.map((k, i) => i === 0 ? GRP[x.gr] + ' year' : ''))).concat(['']), ['', ...flat.map(k => k.code + ' ' + (k.short || k.name)), 'Passed']]);
@@ -6662,7 +6737,7 @@ else adminGateShow(gateNote);
       rows.push([], ['A 1st try · B 2nd · C 3rd · D 4th · F failed, repeats the year · (B) failed, waiting for the retake · … planned · * edited']);
       return { name: cl.replace(/[\\/?*\[\]:]/g, ' ').slice(0, 31), rows, bold: [0, 1, 2, 3, 6, 7] };
     });
-    prDownload(xlsxBlob(sheets), `Competencies - ${GRP[GRIDV.lvl]} - ${GRIDV.yv}.xlsx`);
+    return sheets;
   }
 
   // ---------- events (delegated: the overlays sit after this script) ----------
@@ -6689,10 +6764,13 @@ else adminGateShow(gateNote);
     if (t.closest('[data-rmout]')) { t.closest('.asOutRow').remove(); [...$('asNOut').children].forEach((r, i) => { r.firstElementChild.textContent = i + 1; }); return; }
     if (t.closest('#asNSave')) { nSave(); return; }
     if (t.closest('.asWhy')) return;
-    if (t.closest('#asMarkList') && MK) { if (asMarkClick(ev, MK, MARKS)) mDraw(); return; }
+    if (t.closest('#asMarkList') && MK) { if (asMarkClick(ev, MK, MARKS)) { window.AS_DRAFT = ''; keepDraft(); mDraw(); } return; }
     if (t.closest('#asMarkSave')) { mSave(); return; }
     if (t.closest('#asApprBtn')) { mApprove(); return; }
-    if (t.closest('#asMarkAll') && MK) { MK.students.forEach(x => { MARKS[x.name].absent = false; x.need.forEach(o => { MARKS[x.name].marks[o] = 'P'; }); }); mDraw(); return; }
+    if (t.closest('#asApprAll')) { (async () => { const sen = senior(); if (!sen) return; const ids = t.closest('#asApprAll').dataset.ids.split(',');
+      if (!confirm(`Approve ${ids.length} result(s) (اعتماد)? The teachers can no longer change them.`)) return;
+      try { const r = await post('asApproveMany', { ids, senior: sen }); await load(); draw(); msg('asMsg', `${r.approved} result(s) approved.`, true); } catch (err) { msg('asMsg', err.message); } })(); return; }
+    if (t.closest('#asMarkAll') && MK) { MK.students.forEach(x => { MARKS[x.name].absent = false; x.need.forEach(o => { MARKS[x.name].marks[o] = 'P'; }); }); keepDraft(); mDraw(); return; }
     if (t.closest('#asMarkCancel')) { mCancel(); return; }
     if (t.closest('#asImpGo')) { impGo(); return; }
     if (t.closest('#asMvGo')) { mvGo(); return; }
@@ -6720,7 +6798,7 @@ else adminGateShow(gateNote);
     if (t.dataset && t.dataset.track) { const sen = senior(); if (!sen) return;
       if (t.value && !confirm(`Make ${t.dataset.track} ${t.value} only? Every student of ${t.dataset.track} gets the ${t.value} track, and ${t.value === 'Operation' ? 'Utilities' : 'Operation'} competencies can no longer be planned for this class.`)) { t.value = (AS.classes.find(c => c.name === t.dataset.track) || {}).track || ''; return; } post('asTrack', { cls: t.dataset.track, track: t.value, senior: sen }).then(async () => { await load(); setupDraw(); if (typeof loadLists === 'function') loadLists(); }).catch(err => alert(err.message)); }
   });
-  document.addEventListener('input', ev => { if (ev.target.id === 'asFQ') draw(); const w = ev.target.closest && ev.target.closest('#asMarkList .asWhy'); if (w && MK) { MARKS[w.dataset.why].notes[w.dataset.o] = w.value; w.classList.remove('miss'); } });
+  document.addEventListener('input', ev => { if (ev.target.id === 'asFQ') draw(); const w = ev.target.closest && ev.target.closest('#asMarkList .asWhy'); if (w && MK) { MARKS[w.dataset.why].notes[w.dataset.o] = w.value; w.classList.remove('miss'); try { localStorage.setItem('asDraft:' + MK.id, JSON.stringify({ at: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), marks: MARKS })); } catch (err) { /* ignore */ } } });
   let wasPhone = window.innerWidth < 700;
   window.addEventListener('resize', () => { const p = window.innerWidth < 700; if (p !== wasPhone && AS && TAB === 'grid') { wasPhone = p; draw(); } });
 })();
@@ -6827,6 +6905,7 @@ window.pinRun = (action, body, what) => new Promise(done => {
     { k: 'classes', l: 'Classes and students', f: c => ['Classes', 'Students', 'Move students between classes'].includes(H(c)) },
     { k: 'comp', l: 'Competencies', f: c => c.id === 'asSetComp' },
     { k: 'year', l: 'School year', f: c => c.id === 'asSetYear' },
+    { k: 'backup', l: 'Backups', f: c => c.id === 'bkCard' },
     { k: 'menu', l: 'Menu', f: c => c.id === 'n2Menu' }];
   const menuCard = document.createElement('div'); menuCard.className = 'card'; menuCard.id = 'n2Menu';
   menuCard.innerHTML = '<h2>Menu</h2><p class="hint">Choose the 4 pages on the main bar (bottom bar on phones, top bar on laptops). Everything else is under More. Saved on this device.</p><div class="n2Pick" id="n2Pick"></div><div class="asRowB"><button class="btn alt" type="button" id="n2Reset">Back to default</button><span class="hint" id="n2Msg"></span></div>';
@@ -6848,6 +6927,7 @@ window.pinRun = (action, body, what) => new Promise(done => {
     const lists = ST === 'people' || ST === 'classes';
     if ($('saveBtn') && $('paneLists') && !$('paneLists').hidden) { $('saveBtn').style.visibility = lists ? '' : 'hidden'; $('loadBtn').style.visibility = lists ? '' : 'hidden'; }
     if (ST === 'menu') pickDraw();
+    if (ST === 'backup' && window.bkLoad) window.bkLoad();
   }
   function pickDraw() {
     const m = mainTabs(), opt = v => PAGES.map(p => `<option value="${p.k}"${p.k === v ? ' selected' : ''}>${p.l}</option>`).join('');
@@ -6863,6 +6943,56 @@ window.pinRun = (action, body, what) => new Promise(done => {
   document.addEventListener('click', ev => { if (ev.target.closest('#n2Reset')) { localStorage.removeItem('adminMainTabs'); pickDraw(); draw(); $('n2Msg').textContent = 'Back to Home, Timetable, Assessments, Team hub.'; } });
   stDraw();
   new MutationObserver(stDraw).observe($('paneLists'), { attributes: true, attributeFilter: ['hidden'] });
+})();
+</script>
+
+<script>
+// ===================== BACKUPS (Setup → Backups) =====================
+(() => {
+  const $ = id => document.getElementById(id);
+  const e = t => String(t === undefined || t === null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const when = iso => { const d = new Date(iso); return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); };
+  const KIND = { auto: 'Weekly (automatic)', manual: 'Made by hand', 'before restore': 'Before a restore' };
+  let LIST = [];
+  window.bkLoad = async () => {
+    $('bkList').innerHTML = '<div class="hint">Loading…</div>';
+    try { LIST = (await post('__backupList')).backups || []; } catch (err) { $('bkList').innerHTML = `<div class="msg err">${e(err.message === 'unknown action' ? 'Install the latest server files (Mac zip) to use backups.' : err.message)}</div>`; return; }
+    $('bkList').innerHTML = LIST.length ? '<div class="tw"><table class="actT"><tr><th>When</th><th>Kind</th><th>Size</th><th></th></tr>' + LIST.map(b =>
+      `<tr><td><b>${e(when(b.taken))}</b>${b.by && b.kind !== 'auto' ? `<br><small>by ${e(b.by)}</small>` : ''}</td><td>${e(KIND[b.kind] || b.kind)}</td><td>${b.tabs} tabs · ${b.rows} rows</td>` +
+      `<td style="white-space:nowrap"><button class="btn alt sm" type="button" data-bkget="${e(b.label)}">Excel</button> <button class="btn rm sm" type="button" data-bkrestore="${e(b.label)}">Bring back…</button></td></tr>`).join('') + '</table></div>'
+      : '<p class="hint">No copies yet. The first automatic one is made on Friday night, or press Back up now.</p>';
+  };
+  document.addEventListener('click', async ev => {
+    const t = ev.target;
+    if (t.closest('#bkNow')) {
+      const sen = localStorage.getItem('hubSenior') || '';
+      $('bkNow').disabled = true; $('bkMsg').textContent = 'Saving a copy…';
+      try { const r = await post('__backupNow', { senior: sen }); $('bkMsg').textContent = `Saved: ${r.tabs} tabs · ${r.rows} rows.`; await window.bkLoad(); }
+      catch (err) { $('bkMsg').textContent = err.message; }
+      $('bkNow').disabled = false; return;
+    }
+    const g = t.closest('[data-bkget]');
+    if (g) {
+      g.disabled = true;
+      try {
+        const b = await post('__backupGet', { label: g.dataset.bkget });
+        const sheets = b.tabs.map(x => ({ name: String(x.name).replace(/[\\/?*\[\]:]/g, ' ').slice(0, 31), rows: x.rows, bold: [0] }));
+        const b0 = LIST.find(x => x.label === g.dataset.bkget);
+        prDownload(xlsxBlob(sheets), `OMHG EVA SCHOOL backup - ${b0 ? b0.taken.slice(0, 16).replace('T', ' ').replace(':', '-') : 'copy'}.xlsx`);
+      } catch (err) { alert(err.message); }
+      g.disabled = false; return;
+    }
+    const r = t.closest('[data-bkrestore]');
+    if (r) {
+      const b = LIST.find(x => x.label === r.dataset.bkrestore);
+      if (!confirm(`Bring back the copy of ${when(b.taken)}?\n\nEverything on the site (students, grades, timetable, assessments, tasks…) goes back to how it was then. Changes made after it are removed.\n\nToday's data is saved as a copy first, so you can undo this.`)) return;
+      if (prompt('Type BRING BACK to confirm') !== 'BRING BACK') return;
+      const out = await pinRun('__backupRestore', { label: b.label }, 'bring back a backup');
+      if (!out) return;
+      alert(`Done: ${out.tabs} tabs · ${out.rows} rows brought back. The page will reload.`);
+      location.reload();
+    }
+  });
 })();
 </script>
 </body>
