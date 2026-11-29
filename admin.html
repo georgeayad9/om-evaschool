@@ -7358,6 +7358,36 @@ else adminGateShow(gateNote);
 [data-theme="dark"] .tpK2{--b:#5A3416;--r:#FB923C;--f:#FFEDD5;--a:#45290F}[data-theme="dark"] .tpK3{--b:#123E5C;--r:#38BDF8;--f:#E0F2FE;--a:#0F2F45}
 [data-theme="dark"] .tpK4{--b:#4D3D12;--r:#FACC15;--f:#FEF9C3;--a:#3A2F0E}[data-theme="dark"] .tpK5{--b:#5B1E3D;--r:#F472B6;--f:#FCE7F3;--a:#45172F}
 [data-theme="dark"] .tpBarX.bad{--b:#4A1F1F;--r:#F87171;--f:#FFB8B0}
+.tpPh .tpYrs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px 0}
+.tpPh .tpYrs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font:600 13px Inter,system-ui,sans-serif}
+.tpPh .tpYrs button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.tpPh details.card{padding:10px 12px!important;margin:0}
+.tpPh details summary{font-weight:600;font-size:14px;cursor:pointer}
+.tpPh details .tpTerm{margin-top:8px}
+.tpPh .tpTerm input{height:36px}
+.tpPh h4{margin:14px 2px 6px;font-size:14px}.tpPh h4 span{font-weight:400;color:var(--muted);font-size:12px}
+.tpCard{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;overflow:hidden}
+.tpCard.on{border:2px solid var(--ink)}
+.tpCard.bad{border-color:var(--danger)}
+.tpCard.np{border-style:dashed;border-color:#F0C36D}
+.tpCardH{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:10px 12px;width:100%;cursor:pointer}
+.tpCardH .r1{display:flex;justify-content:space-between;gap:8px;align-items:center}.tpCardH .r1 b{font-size:14px}.tpCardH .r1 span{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.tpStrip{display:flex;gap:1px;height:12px}.tpStrip i{flex:1;border-radius:2px;background:var(--line)}
+.tpStrip i.on{background:var(--b);box-shadow:inset 0 0 0 1px var(--r)}.tpStrip i.a{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--r)}
+.tpStrip i.now{background:#FFE9A8}.tpStrip i.brk{flex:.6;background:repeating-linear-gradient(90deg,#C9C7C1 0 2px,transparent 2px 4px)}
+.tpCardH .r3{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}.tpCardH .r3 b{color:var(--r);font-weight:600}
+.tpCardB{border-top:1px solid var(--line);padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px}
+.tpStep{display:flex;align-items:center;gap:8px}
+.tpStep>span{width:56px;font-size:12px;color:var(--muted);font-weight:600}
+.tpStep button{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;line-height:1}
+.tpStep button:disabled{opacity:.35}
+.tpStep div{flex:1;text-align:center;line-height:1.25}.tpStep div b{font-size:15px}.tpStep div small{display:block;font-size:11.5px;color:var(--muted)}
+#asTabs{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}#asTabs::-webkit-scrollbar{display:none}#asTabs button{flex:none;white-space:nowrap}
+.tpPh{padding-bottom:84px}
+.tpSave{position:fixed;left:12px;right:12px;bottom:12px;z-index:54;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin-top:10px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.tpSave .tpState{flex:1}
+.tpSave .btn{height:44px}
+[data-theme="dark"] .tpStrip i.now{background:#5A4A1A}[data-theme="dark"] .tpCard.np{border-color:#7A5F1E}
 @media (max-width:699px){.tpG{grid-template-columns:150px repeat(var(--n),minmax(var(--cw),1fr))}.tpIn{min-width:calc(150px + var(--n) * var(--cw))}.tpName{padding:4px 8px}}
 </style>
 <script>
@@ -7443,6 +7473,12 @@ else adminGateShow(gateNote);
     const box = $('tpBox'); if (!box || !P) return;
     const keepX = box.querySelector('.tpScroll') ? box.querySelector('.tpScroll').scrollLeft : 0;
     weeks();
+    if (isPhone()) {
+      const y = window.scrollY; box.innerHTML = phoneView(); window.scrollTo(0, y);
+      const nb = document.querySelector('.n2Bar'), sv = box.querySelector('.tpSave');
+      if (sv) sv.style.bottom = (nb && nb.offsetHeight ? nb.offsetHeight + 8 : 12) + 'px';
+      return;
+    }
     const bad = termsBad();
     box.innerHTML = top() + bar() + '<div id="tpMsg"></div>' + (bad ? `<div class="msg err">${e(bad)}</div>` :
       `<div class="tpMain"><div class="card tpCal"><div class="tpScroll">${grid()}</div></div><aside class="tpSide">${side()}</aside></div>`);
@@ -7673,6 +7709,8 @@ else adminGateShow(gateNote);
     const v = t.closest('[data-tpview]'), y = t.closest('[data-tpyr]');
     if (v) { VIEW = v.dataset.tpview; localStorage.setItem('tpView', VIEW); draw(); return; }
     if (y) { YR = y.dataset.tpyr; localStorage.setItem('tpYear', YR); draw(); return; }
+    if (t.closest('[data-tpopen]')) { const c = t.closest('[data-tpopen]').dataset.tpopen; SEL = SEL === c ? '' : c; draw(); return; }
+    if (t.closest('[data-tpstep]')) { step(t.closest('[data-tpstep]').dataset.tpstep); return; }
     if (t.closest('[data-tpsel]')) { const c = t.closest('[data-tpsel]').dataset.tpsel; SEL = SEL === c ? '' : c; draw(); if (SEL && window.innerWidth < 900) { const x = document.querySelector('.tpSel'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
     if (t.closest('[data-tpadd]')) { planDefault(t.closest('[data-tpadd]').dataset.tpadd); return; }
     if (t.closest('[data-tpdel]')) { push(); delete IT[t.closest('[data-tpdel]').dataset.tpdel]; draw(); return; }
@@ -7702,6 +7740,66 @@ else adminGateShow(gateNote);
     }
   });
 
+
+  // ---------- phone: one card per competency with − / + steppers (no dragging) ----------
+  const isPhone = () => window.innerWidth < 760;
+  let PH = isPhone();
+  window.addEventListener('resize', () => { if (isPhone() !== PH) { PH = isPhone(); if (P && $('tpBox') && $('tpBox').offsetParent) draw(); } });
+  // a week that no longer exists counts as the last week of its term, so the steppers can fix it
+  const gFix = w => { const g = gOf(w); if (g >= 0) return g; const inT = W.map((x, i) => x.t === w.t ? i : -1).filter(i => i >= 0); return inT.length ? inT[inT.length - 1] : 0; };
+  function phoneView() {
+    const bad = termsBad(), today = weekOfDate(P.today);
+    const yrs = [['all', 'All'], ['Junior', 'Juniors'], ['Wheeler', 'Wheelers'], ['Senior', 'Seniors']];
+    const nBad = Object.keys(IT).filter(c => problem(IT[c])).length;
+    const st = BUSY ? 'Saving…' : nBad ? `${nBad} to fix` : dirty() ? 'Not saved yet' : 'All saved';
+    let h = '<div class="tpPh">' + `<details class="card"${bad || !P.terms.saved ? ' open' : ''}><summary>Term dates · ${e(P.year.replace('-', '/'))}</summary>` +
+      ['t1', 't2'].map(k => `<div class="tpTerm ${k}"><b>Term ${k[1]}</b><label>from <input type="date" data-tpterm="${k}.from" value="${e(T[k].from)}"></label><label>to <input type="date" data-tpterm="${k}.to" value="${e(T[k].to)}"></label><span>${count(T[k])} weeks</span></div>`).join('') +
+      `<div class="hint" style="margin:8px 0 0">${P.terms.saved ? 'Weeks are counted from each term\'s first day.' : '<b>Check these dates</b>: nobody has saved them yet.'}</div></details>` +
+      `<div class="tpYrs">${yrs.map(([k, l]) => `<button type="button" data-tpyr="${k}" class="${YR === k ? 'on' : ''}">${l}</button>`).join('')}</div><div id="tpMsg"></div>`;
+    if (bad) return h + `<div class="msg err">${e(bad)}</div></div>`;
+    GR.filter(g => YR === 'all' || YR === g).forEach(g => {
+      const list = P.comps.filter(c => c.grade === g); if (!list.length) return;
+      h += `<h4>${GNAME[g][0]} <span>${GNAME[g][1]} · ${list.filter(c => IT[c.code]).length} of ${list.length} planned</span></h4>`;
+      list.forEach(c => { h += card(c, today); });
+    });
+    return h + `<div class="tpSave"><span class="tpState ${dirty() || nBad ? 'dirty' : ''}">${st}</span><button class="btn alt sm" type="button" id="tpUndo" ${UNDO.length ? '' : 'disabled'} aria-label="Undo">↶</button><button class="btn alt sm" type="button" id="tpPrint" aria-label="Print">🖨</button><button class="btn save sm" type="button" id="tpSave" ${dirty() && !BUSY ? '' : 'disabled'}>Save plan</button></div></div>`;
+  }
+  function card(c, today) {
+    const it = IT[c.code], open = SEL === c.code;
+    const who = (c.taughtBy || '').split(' ')[0] + (c.track ? ' · ' + c.track : '');
+    if (!it) return `<div class="tpCard np ${colorOf(c)}"><button type="button" class="tpCardH" data-tpadd="${e(c.code)}"><div class="r1"><b>${e(c.code)} · ${e(c.short || c.name)}</b><span>${e(who)}</span></div>` +
+      `<div class="r3"><span>Not planned${c.term ? ' · usually term ' + e(c.term) : ''}${c.hours ? ' · ' + e(c.hours) + ' h' : ''}</span><b style="color:var(--ink)">+ Plan</b></div></button></div>`;
+    const pr = problem(it), s = gFix(it.s), en = gFix(it.e), aw = pr ? -1 : en + 1;
+    let strip = '';
+    W.forEach((w, g) => { if (g === n1() && n1()) strip += '<i class="brk"></i>'; strip += `<i class="${g >= s && g <= en ? 'on' : g === aw ? 'a' : g === today ? 'now' : ''}"></i>`; });
+    let h = `<div class="tpCard ${colorOf(c)} ${open ? 'on' : ''} ${pr ? 'bad' : ''}" data-tpcard="${e(c.code)}"><button type="button" class="tpCardH" data-tpopen="${e(c.code)}">` +
+      `<div class="r1"><b>${e(c.code)} · ${e(c.short || c.name)}</b><span>${e(who)}</span></div><div class="tpStrip" aria-hidden="true">${strip}</div>` +
+      `<div class="r3"><span>${pr ? '<span style="color:var(--danger);font-weight:600">⚠ fix the weeks</span>' : `${wTxt(it.s)} → ${wTxt(it.e)} · ${en - s + 1} wk${en > s ? 's' : ''}`}</span>${aw >= 0 ? `<b>التقييم ${wTxt(W[aw])}</b>` : ''}</div></button>`;
+    if (open) {
+      const stp = (k, lbl, g, minusOff, plusOff) => `<div class="tpStep"><span>${lbl}</span><button type="button" data-tpstep="${k}-" aria-label="${lbl} one week earlier" ${minusOff ? 'disabled' : ''}>−</button>` +
+        `<div><b>${wTxt(W[g])}</b><small>week of ${dm(W[g].from)}</small></div><button type="button" data-tpstep="${k}+" aria-label="${lbl} one week later" ${plusOff ? 'disabled' : ''}>+</button></div>`;
+      h += '<div class="tpCardB">' + stp('s', 'Starts', s, s <= 0, s >= last()) + stp('e', 'Ends', en, en <= 0, en >= last());
+      if (pr) h += `<div class="tpBadTxt">⚠ ${e(pr)}</div>`;
+      else {
+        const a1 = W.slice(s, en + 1).filter(w => w.t === 1).length, a2 = en - s + 1 - a1;
+        h += `<div class="tpBox"><b>التقييم</b> · ${wTxt(W[aw])} · ${dm(W[aw].from)} → ${dm(W[aw].to)}<small>${a1 && a2 ? `Runs across the break: ${a1} week${a1 > 1 ? 's' : ''} in term 1 + ${a2} in term 2.` : W[aw].t !== W[en].t ? 'Teaching ends with term 1, so the assessment is the first week of term 2.' : 'Moves by itself when you change the end.'}</small></div>`;
+        const list = P.assessments.filter(a => a.code === c.code).sort((x, y) => x.date < y.date ? -1 : 1);
+        list.forEach(a => { const out = a.attempt === 1 && (a.date < W[aw].from || a.date > W[aw].to);
+          h += `<div class="tpAsRow ${a.attempt > 1 ? '' : out ? 'out' : 'ok'}"><span><b>${e(a.cls)}</b> · ${e(dmy(a.date))}${a.attempt > 1 ? ' · retake' : ''}</span><span>${a.attempt > 1 ? '' : out ? '✕ outside' : '✓'}</span></div>`; });
+      }
+      h += `<button class="btn alt sm" type="button" data-tpdel="${e(c.code)}" style="align-self:flex-start">Remove from the plan</button></div>`;
+    }
+    return h + '</div>';
+  }
+  function step(k) {
+    const it = IT[SEL]; if (!it) return;
+    let s = gFix(it.s), en = gFix(it.e);
+    if (k === 's-') s = Math.max(0, s - 1);
+    else if (k === 's+') { s = Math.min(last(), s + 1); if (en < s) en = s; }
+    else if (k === 'e-') { en = Math.max(0, en - 1); if (s > en) s = en; }
+    else if (k === 'e+') en = Math.min(last(), en + 1);
+    push(); setIt(SEL, s, en); draw();
+  }
   // ---------- saving ----------
   async function save() {
     if (BUSY) return;
