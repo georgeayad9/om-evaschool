@@ -577,6 +577,48 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
 .incbtn{white-space:nowrap;flex:0 0 auto}
 
 .profT .profMk{white-space:nowrap;text-align:center}.profT tr.profSum td{border-top:2px solid var(--ink);background:var(--bg);font-size:13.5px}
+
+/* Team hub → Requests */
+.hbTabs{grid-template-columns:repeat(6,1fr)!important}
+@media (max-width:520px){.hbTabs{grid-template-columns:repeat(3,1fr)!important}}
+.ndBar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.ndForm{display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px;background:var(--card)}
+.ndForm label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted);margin:0}
+.ndForm input,.ndForm textarea{font:inherit;font-size:15px;color:var(--ink)}
+.ndLbl{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 6px}
+.ndTypes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.ndTypes button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;text-align:start;font-weight:600;min-height:44px;cursor:pointer}
+.ndTypes button.on{border:2px solid var(--ink);background:#FFF8E1}
+[data-theme="dark"] .ndTypes button.on{background:#3A3215}
+.ndRow2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px);gap:10px;align-items:end}
+.ndComps{display:flex;flex-wrap:wrap;gap:6px}
+.ndComps button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font-weight:600;font-size:13px;cursor:pointer}
+.ndComps button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.ndComps button.more{border-style:dashed}
+.ndSeg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ndSeg button{border:0;background:var(--card);color:var(--ink);padding:10px 0;font-weight:600;cursor:pointer}
+.ndSeg button.on{background:var(--ink);color:var(--card)}.ndSeg button.on[data-u="urgent"]{background:#DC2626;color:#fff}
+.ndAct{display:flex;justify-content:flex-end;gap:8px}
+.ndCard{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 10px;display:flex;flex-direction:column;gap:9px;background:var(--card)}
+.ndCard.ask{border-color:#F0C36D}
+.ndHead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.ndHead b{font-size:15px}.ndSub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.ndPill{border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.ndPill.s-new{background:#F1F1EE;color:#3F3F46}.ndPill.s-info,.ndPill.s-boardq{background:#FDF1DC;color:#92400E}
+.ndPill.s-board{background:#EEE9FB;color:#5B21B6}.ndPill.s-approved{background:#E3F4E8;color:#166534}
+.ndPill.s-ordered{background:#E6EEFB;color:#1E40AF}.ndPill.s-received{background:#E3F4E8;color:#166534}
+.ndPill.s-declined,.ndPill.s-cancelled{background:#FBE7E7;color:#991B1B}
+.ndSteps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.ndSteps i{height:6px;border-radius:3px;background:var(--line)}
+.ndSteps i.done{background:#16A34A}.ndSteps i.wait{background:#A78BFA}
+.ndStepL{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:10.5px;color:var(--muted);font-weight:600}
+.ndQ{background:#FFFBF2;border-radius:10px;padding:10px;font-size:13.5px;line-height:1.45}
+[data-theme="dark"] .ndQ{background:#2E2715}
+.ndNote{font-size:13px;color:var(--muted)}
+.ndCard textarea{font:inherit;font-size:14px;width:100%}
+.ndBtns{display:flex;gap:8px;flex-wrap:wrap}
+.ndGot{border:1px solid #16A34A;background:#F0FAF3;color:#166534;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+[data-theme="dark"] .ndGot{background:#16301F;color:#86EFAC}
+@media (max-width:520px){.ndRow2{grid-template-columns:minmax(0,1fr) 110px}}
 </style>
 </head>
 <body>
@@ -889,6 +931,7 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
         <button type="button" data-hb="meet"><b id="hbNmeet">0</b><span>Meetings</span></button>
         <button type="button" data-hb="visit"><b id="hbNvisit">0</b><span>Visits</span></button>
         <button type="button" data-hb="rules"><b id="hbNrules">0</b><span>Rules</span></button>
+        <button type="button" data-hb="req"><b id="hbNreq">0</b><span>Requests</span></button>
       </nav>
       <section data-hbp="todo">
         <div id="hubMine"></div>
@@ -905,6 +948,30 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
       <section data-hbp="meet" hidden><div id="hubMeetWrap"><div id="hubMeetT"></div></div></section>
       <section data-hbp="visit" hidden><div id="hubVisWrap"><div id="hubVisT"></div></div></section>
       <section data-hbp="rules" hidden><div id="hubRulesT"></div></section>
+      <section data-hbp="req" hidden>
+        <div class="ndBar"><span class="hint" style="margin:0">Ask George and Ramy for tools, materials, repairs or training.</span><button class="primary" type="button" id="ndNewBtn">+ New request</button></div>
+        <form id="ndForm" class="ndForm" hidden>
+          <div class="ndLbl">What do you need?</div>
+          <div class="ndTypes" id="ndTypes"></div>
+          <div class="ndRow2">
+            <label>Item<input id="ndItem" maxlength="200" autocomplete="off" placeholder="e.g. Digital multimeter"></label>
+            <label class="ndQty">Quantity<input id="ndQty" type="number" min="1" max="9999" value="1" inputmode="numeric"></label>
+          </div>
+          <div id="ndCompWrap">
+            <div class="ndLbl">Related competencies <span class="hint" style="margin:0">(choose one or more)</span></div>
+            <div class="ndComps" id="ndComps"></div>
+          </div>
+          <label>Why is it needed?<textarea id="ndWhy" rows="3" maxlength="1000" placeholder="Which class or workshop, and what happens without it"></textarea></label>
+          <div class="ndRow2">
+            <div><div class="ndLbl">Urgency</div><div class="ndSeg" id="ndUrg"><button type="button" data-u="normal" class="on">Normal</button><button type="button" data-u="urgent">Urgent</button></div></div>
+            <label>Needed by<input id="ndBy" type="date"></label>
+          </div>
+          <label>Photo or link <span class="hint" style="margin:0">(optional, a link to a photo, a shop page or a quote)</span><input id="ndLink" type="url" placeholder="https://"></label>
+          <div class="ndAct"><button class="ghost" type="button" id="ndCancelNew">Cancel</button><button class="primary" type="submit" id="ndSend">Send to George and Ramy</button></div>
+        </form>
+        <div id="ndMsg"></div>
+        <div id="ndList"><div class="hint">Loading…</div></div>
+      </section>
     </div>
 
     <!-- MY ASSESSMENTS (to mark, planned, done) -->
@@ -1213,13 +1280,91 @@ async function hubLoad() {
   if (lbl) lbl.innerHTML = 'Team hub' + (HUB_T.enabled && HUB_T.badge ? `<span class="nbadge">${HUB_T.badge}</span>` : '');
   if (section === 'home') homeHub();
   if (section === 'team') { $('soon').hidden = HUB_T.enabled; $('hubCard').hidden = !HUB_T.enabled; }
-  if (HUB_T.enabled) hubDraw();
+  if (HUB_T.enabled) { hubDraw(); ndLoad(true); }
 }
+
+
+// ===================== TEAM HUB → REQUESTS (server: Needs.gs) =====================
+const ND_TYPES = [['tools', 'Tools & equipment'], ['materials', 'Materials & consumables'], ['maintenance', 'Maintenance & repairs'], ['training', 'Training'], ['other', 'Other']];
+const ND_TYPE = Object.fromEntries(ND_TYPES);
+const ND_STATUS = { new: 'Sent', info: 'Needs your answer', board: 'With the board', boardq: 'With the board', approved: 'Approved', ordered: 'Ordered', received: 'Received', declined: 'Declined', cancelled: 'Cancelled' };
+let ND = null, NDF = { type: '', comps: [], urg: 'normal', all: false };
+async function ndLoad(force) {
+  if (ND && !force) return ndDraw();
+  try { ND = await post('needMine', session()); } catch (e) { $('ndList').innerHTML = `<div class="hint">${hEsc(e.message)}</div>`; return; }
+  ndDraw();
+}
+function ndOrdered(r) { return r.type === 'maintenance' ? 'Being repaired' : r.type === 'training' ? 'Booked' : 'Ordered'; }
+function ndStep(r) { return { new: 1, info: 1, board: 2, boardq: 2, approved: 3, ordered: 4, received: 5 }[r.status] || 0; }
+function ndDraw() {
+  if (!ND) return;
+  const open = ND.requests.filter(r => ['new', 'info', 'board', 'boardq', 'approved', 'ordered'].includes(r.status));
+  const ask = ND.requests.filter(r => r.status === 'info').length;
+  $('hbNreq').textContent = ask || open.length;
+  $('hbNreq').closest('button').classList.toggle('hot', ask > 0);
+  if (!ND.requests.length) { $('ndList').innerHTML = '<div class="hint">No requests yet. Tap “+ New request” when you need something for your classes.</div>'; return; }
+  const card = r => {
+    const st = r.status, step = ndStep(r), label = st === 'ordered' ? ndOrdered(r) : ND_STATUS[st] || st;
+    const steps = ['Sent', 'Reviewed', 'Approved', r.type === 'maintenance' ? 'Repairing' : r.type === 'training' ? 'Booked' : 'Ordered', 'Received'];
+    const bar = ['declined', 'cancelled'].includes(st) ? '' : `<div class="ndSteps">${steps.map((x, i) => `<i class="${i < step ? 'done' : i === step && (st === 'board' || st === 'boardq') ? 'wait' : ''}"></i>`).join('')}</div><div class="ndStepL">${steps.map(x => `<span>${x}</span>`).join('')}</div>`;
+    let extra = '';
+    if (st === 'info') extra = `<div class="ndQ"><b>${hEsc((r.senior || '').split(' ')[0])}:</b> ${hEsc(r.question)}</div><textarea rows="2" maxlength="1000" data-ndans="${r.id}" placeholder="Your answer"></textarea><div class="ndBtns"><button class="primary" type="button" data-ndsend="${r.id}">Send answer</button><button class="ghost" type="button" data-ndcancel="${r.id}">Cancel the request</button></div>`;
+    else if (st === 'new') extra = `<div class="ndNote">Waiting for George or Ramy.</div><div class="ndBtns"><button class="ghost" type="button" data-ndcancel="${r.id}">Cancel the request</button></div>`;
+    else if (st === 'board' || st === 'boardq') extra = `<div class="ndNote">${hEsc((r.senior || 'The seniors').split(' ')[0])} sent it to the board for approval. You don't need to do anything.</div>`;
+    else if (st === 'approved' || st === 'ordered') extra = `<div class="ndNote">${st === 'approved' ? 'Approved' + (r.route === 'escalate' ? ' by the board' : ' by ' + hEsc((r.senior || '').split(' ')[0])) + '. It will be ordered soon.' : ndOrdered(r) + '.'}</div><button class="ndGot" type="button" data-ndgot="${r.id}">✓ I received it</button>`;
+    else if (st === 'declined') extra = `<div class="ndQ"><b>Reason:</b> ${hEsc(r.boardNote || r.seniorNote || '—')}</div>`;
+    return `<div class="ndCard${st === 'info' ? ' ask' : ''}"><div class="ndHead"><div><b>${hEsc(r.item)}${Number(r.qty) > 1 ? ' × ' + hEsc(r.qty) : ''}</b><div class="ndSub">${hEsc(ND_TYPE[r.type] || r.type)}${r.comps.length ? ' · ' + r.comps.map(c => hEsc(ndCompName(c))).join(', ') : ''} · sent ${hEsc(dShort(r.created))}${r.urgency === 'urgent' ? ' · urgent' : ''}</div></div><span class="ndPill s-${st}">${hEsc(label)}</span></div>${bar}${extra}</div>`;
+  };
+  const closed = ND.requests.filter(r => !open.includes(r));
+  $('ndList').innerHTML = open.map(card).join('') + (closed.length ? `<details class="hbTeam"><summary>Closed requests (${closed.length})</summary>${closed.map(card).join('')}</details>` : '');
+}
+function ndCompName(code) { const c = (ND && ND.comps || []).find(x => x.code === code); return c ? c.short : code; }
+function dShort(s) { const d = new Date(String(s).slice(0, 10) + 'T12:00'); return isNaN(d) ? s : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+function ndFormDraw() {
+  $('ndTypes').innerHTML = ND_TYPES.map(([k, l]) => `<button type="button" data-ndt="${k}" class="${NDF.type === k ? 'on' : ''}">${l}</button>`).join('');
+  $('ndCompWrap').hidden = !['tools', 'materials', 'maintenance'].includes(NDF.type);
+  const comps = (ND && ND.comps) || [], mine = comps.filter(c => c.mine), list = NDF.all || !mine.length ? mine.concat(comps.filter(c => !c.mine)) : mine;
+  $('ndComps').innerHTML = list.map(c => `<button type="button" data-ndc="${hEsc(c.code)}" class="${NDF.comps.includes(c.code) ? 'on' : ''}">${NDF.comps.includes(c.code) ? '✓ ' : ''}${hEsc(c.short)}</button>`).join('') +
+    (!NDF.all && mine.length && comps.length > mine.length ? '<button type="button" class="more" data-ndmore="1">+ more</button>' : '');
+  $('ndItem').placeholder = NDF.type === 'maintenance' ? 'e.g. Drill press in workshop 2' : NDF.type === 'training' ? 'e.g. Siemens PLC basics course' : 'e.g. Digital multimeter';
+  document.querySelectorAll('#ndUrg [data-u]').forEach(b => b.classList.toggle('on', b.dataset.u === NDF.urg));
+}
+$('ndNewBtn').onclick = () => { NDF = { type: '', comps: [], urg: 'normal', all: false }; $('ndForm').reset(); $('ndQty').value = 1; ndFormDraw(); $('ndForm').hidden = false; $('ndNewBtn').hidden = true; $('ndForm').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+$('ndCancelNew').onclick = () => { $('ndForm').hidden = true; $('ndNewBtn').hidden = false; };
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-ndt]'); if (t) { NDF.type = t.dataset.ndt; ndFormDraw(); return; }
+  const c = e.target.closest('[data-ndc]'); if (c) { const k = c.dataset.ndc; NDF.comps = NDF.comps.includes(k) ? NDF.comps.filter(x => x !== k) : NDF.comps.concat(k); ndFormDraw(); return; }
+  if (e.target.closest('[data-ndmore]')) { NDF.all = true; ndFormDraw(); return; }
+  const u = e.target.closest('#ndUrg [data-u]'); if (u) { NDF.urg = u.dataset.u; ndFormDraw(); }
+});
+$('ndForm').onsubmit = async e => {
+  e.preventDefault();
+  const need = { type: NDF.type, item: $('ndItem').value.trim(), qty: Number($('ndQty').value) || 1, comps: $('ndCompWrap').hidden ? [] : NDF.comps,
+    why: $('ndWhy').value.trim(), urgency: NDF.urg, neededBy: $('ndBy').value, link: $('ndLink').value.trim() };
+  if (!need.type) return showIn($('ndMsg'), 'Choose what you need first.', false);
+  if (!need.item) return showIn($('ndMsg'), 'Write the item.', false);
+  if (!need.why) return showIn($('ndMsg'), 'Write why it is needed.', false);
+  const b = $('ndSend'); b.disabled = true; b.textContent = 'Sending…';
+  try { await post('needNew', { ...session(), need }); $('ndForm').hidden = true; $('ndNewBtn').hidden = false; showIn($('ndMsg'), 'Sent. George and Ramy have it; you will see every step here.', true); await ndLoad(true); }
+  catch (err) { showIn($('ndMsg'), err.message, false); }
+  finally { b.disabled = false; b.textContent = 'Send to George and Ramy'; }
+};
+document.addEventListener('click', async e => {
+  const s = e.target.closest('[data-ndsend]'), g = e.target.closest('[data-ndgot]'), x = e.target.closest('[data-ndcancel]');
+  if (!s && !g && !x) return;
+  try {
+    if (s) { const a = document.querySelector(`[data-ndans="${s.dataset.ndsend}"]`).value.trim(); if (!a) return showIn($('ndMsg'), 'Write your answer first.', false); s.disabled = true; await post('needAnswer', { ...session(), id: s.dataset.ndsend, answer: a }); showIn($('ndMsg'), 'Answer sent.', true); }
+    if (g) { g.disabled = true; await post('needReceived', { ...session(), id: g.dataset.ndgot }); showIn($('ndMsg'), 'Thanks, the request is closed.', true); }
+    if (x) { if (!window.confirm('Cancel this request?')) return; await post('needCancel', { ...session(), id: x.dataset.ndcancel }); }
+    await ndLoad(true);
+  } catch (err) { showIn($('ndMsg'), err.message, false); if (s) s.disabled = false; if (g) g.disabled = false; }
+});
 
 function hbShow(k) {
   window.HB_TAB = k;
   document.querySelectorAll('#hbTabs [data-hb]').forEach(b => b.classList.toggle('on', b.dataset.hb === k));
   document.querySelectorAll('#hubCard [data-hbp]').forEach(p => { p.hidden = p.dataset.hbp !== k; });
+  if (k === 'req') ndLoad();
 }
 document.addEventListener('click', e => { const b = e.target.closest('#hbTabs [data-hb]'); if (b) hbShow(b.dataset.hb); });
 document.addEventListener('click', e => {
@@ -1231,12 +1376,12 @@ document.addEventListener('click', e => {
 function hubDraw() {
   const H = HUB_T;
   // announcements: schedule changes, visits (newest first)
-  const ANN_IC = { schedule: '🗓', visit: '👁', task: '✅', rule: '📌', meeting: '🤝' };
+  const ANN_IC = { schedule: '🗓', visit: '👁', task: '✅', rule: '📌', meeting: '🤝', request: '📦' };
   $('hubAnnWrap').hidden = false;
   if (!(H.announcements || []).length) setTimeout(() => { $('hubAnnT').innerHTML = '<div class="hbEmpty">No updates.</div>'; });
   $('hubAnnAll').hidden = !(H.announcements || []).some(a => !a.read);
   // tapping an update opens the page it is about
-  const annGo = a => /assessment|results approved|focus with/i.test(a.text) ? 'assess' : a.kind === 'schedule' || /session|timetable|class .* (cancelled|removed)|substitut/i.test(a.text) ? 'time' : a.kind === 'visit' ? 'hb:visit' : a.kind === 'meeting' ? 'hb:meet' : a.kind === 'rule' ? 'hb:rules' : a.kind === 'task' ? 'hb:todo' : '';
+  const annGo = a => /assessment|results approved|focus with/i.test(a.text) ? 'assess' : a.kind === 'schedule' || /session|timetable|class .* (cancelled|removed)|substitut/i.test(a.text) ? 'time' : a.kind === 'visit' ? 'hb:visit' : a.kind === 'meeting' ? 'hb:meet' : a.kind === 'rule' ? 'hb:rules' : a.kind === 'task' ? 'hb:todo' : a.kind === 'request' ? 'hb:req' : '';
   $('hubAnnT').innerHTML = (H.announcements || []).map(a => { const go = annGo(a); return `<div class="ann ${a.read ? '' : 'new'}${go ? ' go' : ''}"${go ? ` data-anngo="${go}" role="button" tabindex="0"` : ''}><span class="ic">${ANN_IC[a.kind] || '📣'}</span>
     <div>${hubEsc(a.text)}<small>${hubDay(a.time)} ${hubEsc(a.time.slice(11, 16))}${go ? ' · <b>Open ›</b>' : ''}</small></div></div>`; }).join('');
   // class visits: upcoming, then reports

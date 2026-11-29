@@ -804,18 +804,56 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
 .kBar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:5px}.kBar i{display:block;height:100%;background:#16A34A}.kBar.over i{background:#DC2626}
 
 /* Team hub: tiles instead of tabs, and who still has to do it */
-#paneTeam .hubTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;border:0;margin:4px 0 16px}
+#paneTeam .hubTabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;border:0;margin:4px 0 16px}
 #paneTeam .hubTabs button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;margin:0;color:var(--ink)}
 #paneTeam .hubTabs button.on{border-color:var(--ink);box-shadow:inset 0 -3px 0 #F7C948}
 #paneTeam .hubTabs button b{font-size:26px;line-height:1.1}#paneTeam .hubTabs button b.warn{color:#DC2626}
 #paneTeam .hubTabs button span{font-size:14px;font-weight:700}#paneTeam .hubTabs button small{font-size:12px;color:var(--muted);font-weight:500}
-@media (max-width:700px){#paneTeam .hubTabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1000px){#paneTeam .hubTabs{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:700px){#paneTeam .hubTabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hubWho{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px;padding:8px 10px;border-radius:10px;background:#FFF7E6;font-size:13.5px}
 .hubWho > span{color:#92400E;font-weight:600}.hubWho em{font-style:normal}.hubWho button{margin-left:auto}
 [data-theme="dark"] .hubWho{background:#3A2F17}[data-theme="dark"] .hubWho > span{color:#FCD34D}
 .hubItem.late{border-left:3px solid #DC2626}
 
 .profT .profMk{white-space:nowrap;text-align:center}.profT tr.profSum td{border-top:2px solid var(--ink);background:var(--bg);font-size:13.5px}
+
+/* Team hub → Requests and Comments (admin) */
+.ndChips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.ndChips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 14px;font-weight:600;font-size:13px;cursor:pointer}
+.ndChips button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.ndaWrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.ndaList{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.ndaDet{flex:999 1 480px;min-width:0;border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;background:var(--card)}
+.ndaDet:empty{display:none}
+.ndaItem{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px;cursor:pointer;font:inherit}
+.ndaItem.on{border-color:var(--ink);box-shadow:inset 0 -3px 0 #F7C948}.ndaItem.urg{border-left:3px solid #DC2626}
+.ndaTop{display:flex;justify-content:space-between;gap:8px}.ndaTop small{color:var(--muted)}
+.ndaSub{font-size:12.5px;color:var(--muted)}.ndUrg{color:#B91C1C}
+.ndaComps{display:flex;flex-wrap:wrap;gap:4px}.ndaComps i{font-style:normal;background:var(--bg);border-radius:99px;padding:2px 8px;font-size:12px;font-weight:600}
+.ndaHead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.ndaHead h3{margin:0;font-size:20px}
+.ndaSt{border-radius:99px;padding:4px 12px;font-size:12.5px;font-weight:700;background:#F1F1EE;color:#3F3F46;align-self:flex-start}
+.ndaSt.s-new,.ndaSt.s-boardq,.ndaSt.s-info{background:#FDF1DC;color:#92400E}.ndaSt.s-board{background:#EEE9FB;color:#5B21B6}
+.ndaSt.s-approved,.ndaSt.s-received{background:#E3F4E8;color:#166534}.ndaSt.s-ordered{background:#E6EEFB;color:#1E40AF}.ndaSt.s-declined{background:#FBE7E7;color:#991B1B}
+.ndaGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ndaGrid div{background:var(--bg);border-radius:10px;padding:10px}
+.ndaGrid span{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.ndaWhy{font-size:14.5px;line-height:1.55}
+.ndaQ{background:#FFFBF2;border-radius:10px;padding:10px;font-size:14px}[data-theme="dark"] .ndaQ{background:#2E2715}
+.ndaAct{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.ndaLbl{font-size:13px;font-weight:700;color:var(--muted)}
+.ndaBig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ndaBig button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px;text-align:left;cursor:pointer;font:inherit;min-height:60px}
+.ndaBig button b{display:block;font-size:14px}.ndaBig button small{font-size:12px;color:var(--muted)}
+.ndaBig button.dark{background:var(--ink);color:var(--card);border-color:var(--ink)}.ndaBig button.dark small{color:inherit;opacity:.75}
+.ndaBig button.esc{border-color:#7C3AED;background:#F7F3FF;color:#5B21B6}.ndaBig button.esc small{color:#5B21B6}
+[data-theme="dark"] .ndaBig button.esc{background:#2A2140;color:#C4B5FD}[data-theme="dark"] .ndaBig button.esc small{color:#C4B5FD}
+.ndaNote{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}.ndaNote textarea{font:inherit;font-size:14px}
+.ndaRow{display:flex;gap:8px;flex-wrap:wrap}.ndDecl{color:#991B1B!important;border-color:#F3B4B4!important}
+.ndaHist{font-size:13px}.ndaH{display:flex;gap:10px;padding:3px 0}.ndaH span:first-child{color:var(--muted);min-width:120px}
+.fbRow{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 8px;background:var(--card)}
+.fbTag{border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap}.fbTag.incident{background:#FBE7E7;color:#991B1B}.fbTag.comment{background:#E6EEFB;color:#1E40AF}
+.fbBody{flex:1;min-width:0;font-size:14px}.fbBody small{color:var(--muted)}
+.fbSide{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.fbSent{font-size:12.5px;color:#166534;font-weight:700}
+@media (max-width:700px){.ndaBig{grid-template-columns:1fr}.ndaGrid{grid-template-columns:1fr 1fr}.fbRow{flex-wrap:wrap}.fbSide{flex-direction:row;width:100%;justify-content:flex-end}}
 </style>
 </head>
 <body>
@@ -1247,9 +1285,18 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
           <label class="hubSwitch"><input type="checkbox" id="hubOn"> <span>Visible to teachers</span></label>
         </div>
       </div>
-      <div class="hubTabs"><button type="button" id="hubTabTasks" class="on">Tasks</button><button type="button" id="hubTabRules">Rules</button><button type="button" id="hubTabVisits">Class visits</button><button type="button" id="hubTabMeet">Meetings</button></div>
+      <div class="hubTabs"><button type="button" id="hubTabTasks" class="on">Tasks</button><button type="button" id="hubTabRules">Rules</button><button type="button" id="hubTabVisits">Class visits</button><button type="button" id="hubTabMeet">Meetings</button><button type="button" id="hubTabReq">Requests</button><button type="button" id="hubTabFb">Comments</button></div>
       <div id="hubMsg"></div>
 
+      <div id="hubReqBox" hidden>
+        <div class="ndChips" id="ndaChips"></div>
+        <div class="ndaWrap"><div class="ndaList" id="ndaList"></div><div class="ndaDet" id="ndaDet"></div></div>
+      </div>
+      <div id="hubFbBox" hidden>
+        <p class="hint" style="margin:0 0 10px">Comments and incidents from class grading and the factory, last 14 days. <b>Incidents always reach the board.</b> Choose which comments the board should see.</p>
+        <div class="ndChips" id="fbChips"></div>
+        <div id="fbList"></div>
+      </div>
       <div id="hubTasksBox">
         <button class="btn save" type="button" id="hubNewTask">+ New task</button>
         <div class="hubForm" id="hubTaskForm" hidden>
@@ -1990,13 +2037,18 @@ async function homeInit() {
     const ap = O.assessments.filter(a => a.status === 'Marked' && !a.approved && a.source !== 'import').length;
     if (ap) items.push({ lvl: 'blue', tag: 'TO APPROVE', text: `<b>${ap} marked result(s)</b> waiting for your اعتماد`, act: 'assess', btn: 'Open' });
   } catch (e) { /* assessments not installed yet */ }
+  try {
+    const N = (await post('needList')).requests || [];
+    N.filter(r => r.status === 'new' || r.status === 'boardq').slice(0, 5).forEach(r => items.push({ lvl: r.urgency === 'urgent' || r.status === 'boardq' ? 'red' : 'amb', tag: r.status === 'boardq' ? 'BOARD ASKS' : r.urgency === 'urgent' ? 'URGENT REQUEST' : 'REQUEST',
+      text: `<b>${aEsc(r.item)}${Number(r.qty) > 1 ? ' × ' + aEsc(r.qty) : ''}</b> · ${aEsc(r.teacher)}${r.waiting ? ' · waiting ' + r.waiting + ' day' + (r.waiting > 1 ? 's' : '') : ''}`, act: 'req', btn: 'Open' }));
+  } catch (e) { /* requests not installed yet */ }
   $('aAttn').innerHTML = items.length ? items.map(i => `<div class="aRow"><span class="aTag ${i.lvl}">${i.tag}</span><div class="t">${i.text}</div><button type="button" class="btn alt small" data-act="${aEsc(i.act)}">${i.btn}</button></div>`).join('')
     : '<div class="aEmpty">Nothing needs you right now.</div>';
 }
 async function homeGoHub(view, then) {
   showPane('team');
   if (window.hubInit) await window.hubInit();
-  const t = { tasks: 'hubTabTasks', rules: 'hubTabRules', visits: 'hubTabVisits', meet: 'hubTabMeet' }[view];
+  const t = { tasks: 'hubTabTasks', rules: 'hubTabRules', visits: 'hubTabVisits', meet: 'hubTabMeet', req: 'hubTabReq', fb: 'hubTabFb' }[view];
   if (t) $(t).click();
   if (then) then();
 }
@@ -5650,6 +5702,7 @@ else adminGateShow(gateNote);
     $('hubOn').checked = HUB.enabled;
     $('htAssigned').innerHTML = '<option value="ALL">The whole team</option>' + HUB.teachers.map(n => `<option>${esc(n)}</option>`).join('');
     draw();
+    ndaLoad();
   }
   window.hubInit = load;
   if (!$('paneTeam').hidden && ADMIN_KEY) load();   // the page opened straight on Team hub
@@ -5668,12 +5721,12 @@ else adminGateShow(gateNote);
     $('hubTabMeet').innerHTML = tile(pm, 0, 'Meetings', 'planned');
     $('hubTasksBox').hidden = view !== 'tasks'; $('hubRulesBox').hidden = view !== 'rules'; $('hubVisitsBox').hidden = view !== 'visits'; $('hubMeetBox').hidden = view !== 'meet';
     $('hubTabTasks').classList.toggle('on', view === 'tasks'); $('hubTabRules').classList.toggle('on', view === 'rules'); $('hubTabVisits').classList.toggle('on', view === 'visits'); $('hubTabMeet').classList.toggle('on', view === 'meet');
-    drawVisits(); drawMeetings();
+    drawVisits(); drawMeetings(); ndaDraw();
     const forWho = a => a === 'ALL' ? 'the whole team' : a;
     const rep = { none: '', weekly: ' · every week', monthly: ' · every month' };
     const open = t => t.statuses.filter(x => x.status === 'overdue' || x.status === 'pending');
     const tasks = HUB.tasks.slice().sort((a, b) => (open(b).some(x => x.status === 'overdue') - open(a).some(x => x.status === 'overdue')) || (open(b).length > 0) - (open(a).length > 0) || (a.occurrence < b.occurrence ? -1 : 1));
-    const remindBar = (list, kind, id, due) => list.length ? `<div class="hubWho"><span>Not done yet:</span> <em>${list.map(n => `<b>${esc(first(n))}</b>`).join(', ')}</em><button class="btn alt small" type="button" data-remind="${kind}|${id}|${due || ''}">🔔 Remind ${list.length === 1 ? first(list[0]) : 'all ' + list.length}</button></div>` : '';
+    const remindBar = (list, kind, id, due) => list.length ? `<div class="hubWho"><span>Not done yet:</span> <em>${list.map(n => `<b>${esc(first(n))}</b>`).join(', ')}</em><button class="btn alt small" type="button" data-hremind="${kind}|${id}|${due || ''}">🔔 Remind ${list.length === 1 ? first(list[0]) : 'all ' + list.length}</button></div>` : '';
     $('hubTaskList').innerHTML = tasks.length ? tasks.map(t => `<div class="hubItem${open(t).some(x => x.status === 'overdue') ? ' late' : ''}">
         <h3>${esc(t.title)} ${t.kind === 'reporting' ? '<span class="tag rep">Reporting · KPIs</span>' : ''}${t.kind === 'safety' ? '<span class="tag safety">Safety · high priority</span>' : ''} ${t.visibility === 'private' ? '<span class="tag">Private</span>' : ''}</h3>
         <div class="hubMeta">For ${esc(forWho(t.assigned))} · due <b>${day(t.occurrence)}</b>${rep[t.repeat] || ''} · by ${esc(first(t.by))}</div>
@@ -5993,6 +6046,106 @@ else adminGateShow(gateNote);
   };
 
   // ----- controls -----
+
+  // ----- team requests and comments for the board (server: Needs.gs) -----
+  const ND_TYPE = { tools: 'Tools & equipment', materials: 'Materials & consumables', maintenance: 'Maintenance & repairs', training: 'Training', other: 'Other' };
+  const ND_ST = { new: 'Waiting for your review', info: 'Waiting for the teacher', board: 'With the board', boardq: 'The board asked a question', approved: 'Approved, to order', ordered: 'Ordered', received: 'Received', declined: 'Declined', cancelled: 'Cancelled' };
+  const ND_GROUPS = [['review', 'To review', r => ['new', 'boardq'].includes(r.status)], ['board', 'With the board', r => r.status === 'board'],
+    ['doing', 'Being handled', r => ['info', 'approved', 'ordered'].includes(r.status)], ['closed', 'Closed', r => ['received', 'declined', 'cancelled'].includes(r.status)]];
+  let ND = null, NDF = null, ndGroup = 'review', ndSel = '', fbKind = 'all';
+  async function ndaLoad() {
+    try { [ND, NDF] = await Promise.all([post('needList'), post('fbList')]); } catch (e) { return; }
+    draw();
+  }
+  window.ndaLoad = ndaLoad;
+  const ndLabel = r => esc(r.item) + (Number(r.qty) > 1 ? ' × ' + esc(r.qty) : '');
+  const ndOrd = r => r.type === 'maintenance' ? 'Repair started' : r.type === 'training' ? 'Booked' : 'Ordered';
+  function ndaDraw() {
+    $('hubTabReq').classList.toggle('on', view === 'req'); $('hubTabFb').classList.toggle('on', view === 'fb');
+    $('hubReqBox').hidden = view !== 'req'; $('hubFbBox').hidden = view !== 'fb';
+    const tile = (big, warn, label, sub) => `<b class="${warn ? 'warn' : ''}">${big}</b><span>${label}</span><small>${sub}</small>`;
+    if (!ND) { $('hubTabReq').innerHTML = tile('…', 0, 'Requests', 'loading'); $('hubTabFb').innerHTML = tile('…', 0, 'Comments', 'loading'); return; }
+    const rev = ND.requests.filter(ND_GROUPS[0][2]), open = ND.requests.filter(r => ['info', 'board', 'boardq', 'approved', 'ordered'].includes(r.status));
+    const hot = rev.some(r => r.urgency === 'urgent' || r.waiting >= 2);
+    $('hubTabReq').innerHTML = tile(rev.length, hot, 'Requests', rev.length ? 'waiting for you' : open.length + ' in progress');
+    const week = NDF.items.filter(x => x.date >= hubAgo(7)), inc = week.filter(x => x.kind === 'incident').length, com = week.filter(x => x.kind === 'comment').length;
+    $('hubTabFb').innerHTML = tile(com, 0, 'Comments', inc ? inc + ' incident' + (inc > 1 ? 's' : '') + ' this week' : 'this week');
+    if (view === 'req') ndaReq();
+    if (view === 'fb') ndaFb();
+  }
+  function hubAgo(n) { const d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString('en-CA'); }
+  function ndaReq() {
+    $('ndaChips').innerHTML = ND_GROUPS.map(([k, l, f]) => `<button type="button" data-ndg="${k}" class="${ndGroup === k ? 'on' : ''}">${l} · ${ND.requests.filter(f).length}</button>`).join('');
+    const list = ND.requests.filter(ND_GROUPS.find(g => g[0] === ndGroup)[2]);
+    if (!list.some(r => r.id === ndSel)) ndSel = list[0] ? list[0].id : '';
+    $('ndaList').innerHTML = list.length ? list.map(r => `<button type="button" class="ndaItem${r.id === ndSel ? ' on' : ''}${r.urgency === 'urgent' ? ' urg' : ''}" data-ndsel="${r.id}">
+      <span class="ndaTop"><b>${ndLabel(r)}</b><small>${r.waiting ? r.waiting + ' day' + (r.waiting > 1 ? 's' : '') : 'today'}</small></span>
+      <span class="ndaSub">${esc(r.teacher)} · ${esc(ND_TYPE[r.type] || r.type)}${r.neededBy ? ' · by ' + day(r.neededBy) : ''}${r.urgency === 'urgent' ? ' · <b class="ndUrg">urgent</b>' : ''}</span>
+      ${r.comps.length ? `<span class="ndaComps">${(r.compNames || r.comps).map(c => `<i>${esc(c)}</i>`).join('')}</span>` : ''}</button>`).join('')
+      : '<div class="hint">Nothing here.</div>';
+    const r = ND.requests.find(x => x.id === ndSel);
+    $('ndaDet').innerHTML = r ? ndaDetail(r) : '';
+  }
+  function ndaDetail(r) {
+    const hist = r.history.map(h => `<div class="ndaH"><span>${esc(h.at)}</span><span>${esc(h.by)}: ${esc(h.text)}</span></div>`).join('');
+    let act = '';
+    if (r.status === 'new') act = `<div class="ndaLbl">Your decision</div>
+      <div class="ndaBig"><button type="button" data-nddo="handle" class="dark"><b>We'll handle it</b><small>Seniors follow it up</small></button>
+      <button type="button" data-nddo="share"><b>Share with board</b><small>They see it, no action</small></button>
+      <button type="button" data-nddo="escalate" class="esc"><b>Escalate to board</b><small>Board must approve</small></button></div>
+      <label class="ndaNote">Note <span class="hint">(optional; needed for a question or a decline. The board sees it when you escalate.)</span><textarea id="ndaNote" rows="2" maxlength="1000"></textarea></label>
+      <div class="ndaRow"><button class="btn alt" type="button" data-nddo="info">Ask for more info</button><button class="btn alt ndDecl" type="button" data-nddo="decline">Decline with a reason</button></div>`;
+    else if (r.status === 'info') act = `<div class="ndaQ"><b>You asked:</b> ${esc(r.question)}</div><div class="hint">Waiting for ${esc(first(r.teacher))}'s answer.</div>`;
+    else if (r.status === 'board') act = `<div class="hint">Waiting for the board's decision${r.waiting ? ' for ' + r.waiting + ' day' + (r.waiting > 1 ? 's' : '') : ''}.</div>`;
+    else if (r.status === 'boardq') act = `<div class="ndaQ"><b>The board asks:</b> ${esc(r.question)}</div><label class="ndaNote">Your answer to the board<textarea id="ndaNote" rows="2" maxlength="1000"></textarea></label><div class="ndaRow"><button class="btn save" type="button" data-nddo="banswer">Send answer to the board</button></div>`;
+    else if (r.status === 'approved') act = `<div class="ndaRow"><button class="btn save" type="button" data-nddo="ordered">${ndOrd(r)}</button><button class="btn alt" type="button" data-nddo="close">Mark received</button></div><div class="hint">You'll be reminded if it passes its date before it's received.</div>`;
+    else if (r.status === 'ordered') act = `<div class="hint">${ndOrd(r)} on ${esc(String(r.ordered).slice(0, 10))}. ${esc(first(r.teacher))} confirms when it arrives.</div><div class="ndaRow"><button class="btn alt" type="button" data-nddo="close">Mark received</button></div>`;
+    return `<div class="ndaHead"><div><h3>${ndLabel(r)}</h3><div class="hint" style="margin:2px 0 0">From ${esc(r.teacher)} · sent ${esc(r.created)} · ${esc(ND_TYPE[r.type] || r.type)}</div></div><span class="ndaSt s-${r.status}">${esc(r.status === 'ordered' ? ndOrd(r) : ND_ST[r.status] || r.status)}</span></div>
+      <div class="ndaGrid"><div><span>Needed by</span><b>${r.neededBy ? day(r.neededBy) : '—'}</b></div><div><span>Urgency</span><b>${r.urgency === 'urgent' ? 'Urgent' : 'Normal'}</b></div><div><span>Competencies</span><b>${r.comps.length ? (r.compNames || r.comps).map(esc).join(', ') : '—'}</b></div></div>
+      <div class="ndaWhy"><b>Why:</b> ${esc(r.why)}</div>
+      ${r.link ? `<div><a href="${esc(r.link)}" target="_blank" rel="noopener">Open the photo or link ↗</a></div>` : ''}
+      ${r.answer && r.status !== 'boardq' ? `<div class="ndaQ"><b>Answer:</b> ${esc(r.answer)}</div>` : ''}
+      ${r.seniorNote ? `<div class="hint">Senior's note: ${esc(r.seniorNote)}</div>` : ''}${r.boardNote ? `<div class="hint">Board's note: ${esc(r.boardNote)}</div>` : ''}
+      <div class="ndaAct">${act}</div>
+      <details class="ndaHist"><summary>History</summary>${hist}</details>`;
+  }
+  function ndaFb() {
+    const items = NDF.items.filter(x => fbKind === 'all' || x.kind === fbKind);
+    $('fbChips').innerHTML = [['all', 'All'], ['incident', 'Incidents'], ['comment', 'Comments']].map(([k, l]) => `<button type="button" data-fbk="${k}" class="${fbKind === k ? 'on' : ''}">${l} · ${NDF.items.filter(x => k === 'all' || x.kind === k).length}</button>`).join('');
+    $('fbList').innerHTML = items.length ? items.map((x, i) => `<div class="fbRow"><span class="fbTag ${x.kind}">${x.kind === 'incident' ? 'Incident' : 'Comment'}</span>
+      <div class="fbBody"><b>${esc(x.student)}</b> · ${esc(x.cls)}<div>${esc(x.text || (x.incidents ? x.incidents + ' incident(s), no comment' : ''))}</div><small>${x.source === 'factory' ? 'Factory evaluation' : 'Class'} · ${esc(x.teacher)} · ${day(x.date)}</small></div>
+      <div class="fbSide">${x.kind === 'incident' ? '<span class="hint">The board sees it</span>' : x.sentBy ? `<span class="fbSent">✓ Sent by ${esc(first(x.sentBy))}</span><button class="btn alt small" type="button" data-fbsend="${NDF.items.indexOf(x)}" data-on="0">Undo</button>` : `<button class="btn alt small" type="button" data-fbsend="${NDF.items.indexOf(x)}" data-on="1">Send to board</button>`}</div></div>`).join('')
+      : '<div class="hint">No comments or incidents in the last 14 days.</div>';
+  }
+  document.addEventListener('click', async e => {
+    const g = e.target.closest('[data-ndg]'); if (g) { ndGroup = g.dataset.ndg; ndSel = ''; return ndaReq(); }
+    const sl = e.target.closest('[data-ndsel]'); if (sl) { ndSel = sl.dataset.ndsel; return ndaReq(); }
+    const k = e.target.closest('[data-fbk]'); if (k) { fbKind = k.dataset.fbk; return ndaFb(); }
+    const fb = e.target.closest('[data-fbsend]');
+    if (fb) {
+      if (!needSenior()) return;
+      const it = NDF.items[Number(fb.dataset.fbsend)], on = fb.dataset.on === '1';
+      fb.disabled = true;
+      try { const r = await post('fbForward', { fbKey: it.key, on, item: it, senior: senior() }); it.sentBy = r.sentBy; say(on ? 'Sent to the board.' : 'Taken back from the board.', true); ndaFb(); } catch (err) { fb.disabled = false; say(err.message); }
+      return;
+    }
+    const d = e.target.closest('[data-nddo]'); if (!d) return;
+    if (!needSenior()) return;
+    const r = ND.requests.find(x => x.id === ndSel), how = d.dataset.nddo, note = ($('ndaNote') || {}).value || '';
+    if ((how === 'info' || how === 'decline') && !note.trim()) { say(how === 'info' ? 'Write your question in the note box first.' : 'Write the reason in the note box first.'); $('ndaNote').focus(); return; }
+    if (how === 'decline' && !confirm(`Decline “${r.item}”?`)) return;
+    d.disabled = true;
+    try {
+      if (['handle', 'share', 'escalate', 'info', 'decline'].includes(how)) await post('needDecide', { id: r.id, route: how, note, senior: senior() });
+      if (how === 'ordered') await post('needOrdered', { id: r.id, senior: senior() });
+      if (how === 'close') await post('needClose', { id: r.id, senior: senior() });
+      if (how === 'banswer') { if (!note.trim()) { d.disabled = false; return say('Write your answer first.'); } await post('needBoardAnswer', { id: r.id, answer: note, senior: senior() }); }
+      say({ handle: 'Approved. The seniors follow it up.', share: 'Approved and shared with the board.', escalate: 'Sent to the board.', info: 'Question sent to the teacher.', decline: 'Declined. The teacher sees your reason.', ordered: 'Marked. The teacher was told.', close: 'Closed as received.', banswer: 'Answer sent to the board.' }[how], true);
+      await ndaLoad();
+    } catch (err) { d.disabled = false; say(err.message); }
+  });
+  $('hubTabReq').onclick = () => { view = 'req'; draw(); };
+  $('hubTabFb').onclick = () => { view = 'fb'; draw(); };
   $('hubTabMeet').onclick = () => { view = 'meet'; draw(); };
   $('hubTabVisits').onclick = () => { view = 'visits'; draw(); };
   $('hubTabTasks').onclick = () => { view = 'tasks'; draw(); };
@@ -6025,9 +6178,9 @@ else adminGateShow(gateNote);
     catch (e) { say(e.message); } finally { $('htSave').disabled = false; }
   };
   document.addEventListener('click', async e => {
-    const b = e.target.closest('[data-remind]'); if (!b || !HUB) return;
+    const b = e.target.closest('[data-hremind]'); if (!b || !HUB) return;
     if (!needSenior()) return;
-    const [kind, id, due] = b.dataset.remind.split('|');
+    const [kind, id, due] = b.dataset.hremind.split('|');
     const item = kind === 'rule' ? HUB.rules.find(r => r.id === id) : HUB.tasks.find(t => t.id === id);
     const who = kind === 'rule' ? item.notRead : item.statuses.filter(x => x.status === 'overdue' || x.status === 'pending').map(x => x.teacher);
     b.disabled = true;
