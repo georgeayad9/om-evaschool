@@ -47,6 +47,7 @@
 .hubTabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:4px 0 14px}
 .hubTabs button{border:0;background:transparent;padding:9px 14px;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
 .hubTabs button.on{color:var(--ink);border-bottom-color:var(--brand)}
+.asPlanW{margin-top:6px;padding:7px 10px;border-radius:9px;background:var(--brand-soft);color:var(--ink);font-size:13px}
 .hubTabs .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;border-radius:999px;background:var(--line);font-size:12px}
 .hubForm{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;background:var(--bg)}
 .hubForm label{display:block;font-size:13px;color:var(--muted);margin:0 0 10px}
@@ -860,6 +861,13 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
 .gateWho{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
 .gateWho button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px;font-weight:700;font-size:15px;cursor:pointer}
 .gateWho button.on{border:2px solid var(--ink);background:#FFF8E1}[data-theme="dark"] .gateWho button.on{background:#3A3215}
+
+/* monthly report */
+.repBar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;justify-content:space-between}.repBar label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.repGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.repCard{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}.repCard h3{margin:0 0 8px;font-size:15px}
+.repRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.repRow:last-child{border-bottom:0}
+.repRow b{text-align:right;font-size:16px}.repRow small{grid-column:1/-1;text-align:right;color:var(--muted);font-size:12px;margin-top:-4px}
 </style>
 </head>
 <body>
@@ -957,6 +965,7 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
         <button type="button" class="q" data-q="task">Add a task for the team</button>
         <button type="button" class="q" data-q="tt">Mark a teacher absent / cover</button>
         <button type="button" class="q" data-q="kpi">Enter this month’s KPIs</button>
+        <button type="button" class="q" id="repBtn">📊 Monthly report</button>
       </section>
     </div>
   </div>
@@ -1410,10 +1419,11 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
       <button class="btn alt" type="button" id="asFClear">Clear</button>
     </div>
     <div id="asMsg"></div>
-    <nav class="hubTabs" id="asTabs"><button type="button" data-ast="grid" class="on">Final status</button><button type="button" data-ast="list">Assessments <span class="n" id="asOpenN"></span></button><button type="button" data-ast="kpi">First try by teacher</button><button type="button" data-ast="check">Data check <span class="n" id="asChkN"></span></button></nav>
+    <nav class="hubTabs" id="asTabs"><button type="button" data-ast="grid" class="on">Final status</button><button type="button" data-ast="list">Assessments <span class="n" id="asOpenN"></span></button><button type="button" data-ast="plan">Teaching plan</button><button type="button" data-ast="kpi">First try by teacher</button><button type="button" data-ast="check">Data check <span class="n" id="asChkN"></span></button></nav>
     <section data-asp="grid"><div class="asLvl" id="asLvl"><button type="button" data-lvl="Junior">Juniors</button><button type="button" data-lvl="Wheeler">Wheelers</button><button type="button" data-lvl="Senior">Seniors</button><span class="asExp"><button class="btn alt sm" type="button" id="asPdf">PDF</button><button class="btn alt sm" type="button" id="asXls">Excel</button></span></div><div class="asLegend"><span class="asL A">A</span> 1st try <span class="asL B">B</span> 2nd <span class="asL C">C</span> 3rd <span class="asL D">D</span> 4th (last) <span class="asL F">F</span> failed · repeats the year <span class="asL Rw">B</span> waiting for retake (best now) <span class="asL Rw last">D</span> last chance <span class="asL O">…</span> planned <span class="asL N">·</span> not yet <label class="asOnlyF"><input type="checkbox" id="asFOnly"> only students who need a retake or failed</label></div><div id="asGrid"></div></section>
     <section data-asp="list" hidden><div id="asList"></div></section>
     <section data-asp="check" hidden><div id="asCheck"></div></section>
+    <section data-asp="plan" hidden><div id="tpBox"></div></section>
     <section data-asp="kpi" hidden><p class="hint">Share of students who passed every learning outcome on the first attempt, by the teacher who <b>taught</b> the competency. It follows the year, month, week and year group filters above. This is what the Assessments KPI (40 points) will use.</p><div id="asKpi"></div></section>
   </div>
   <!-- ===================== TIMETABLE ===================== -->
@@ -5236,14 +5246,33 @@ $('backupBtn').onclick = async () => {
 };
 
 // ----- test copy only: replace the test data with a fresh copy of the live data -----
+// asks for your password on the LIVE site (the live site checks it; it is not kept anywhere)
+function askLivePassword(user) {
+  return new Promise(done => {
+    const o = document.createElement('div'); o.className = 'ovl'; o.style.zIndex = 9999;
+    o.innerHTML = `<div class="ovlCard" role="dialog"><div class="ovlHead"><h2>Your live password</h2></div>
+      <p class="muted">${esc(user || 'You')}: type the password you use on the <b>live</b> admin page. The live site checks it and sends its data; it is not saved.</p>
+      <input type="password" id="livePw" autocomplete="off" style="width:100%">
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn alt" type="button" data-x>Cancel</button><button class="btn save" type="button" data-ok>Copy</button></div></div>`;
+    document.body.appendChild(o);
+    const end = v => { o.remove(); done(v); };
+    o.querySelector('[data-x]').onclick = () => end('');
+    o.querySelector('[data-ok]').onclick = () => end(o.querySelector('#livePw').value);
+    o.querySelector('#livePw').addEventListener('keydown', e => { if (e.key === 'Enter') end(e.target.value); });
+    setTimeout(() => o.querySelector('#livePw').focus(), 0);
+  });
+}
 if (window.FEEDBACK_CONFIG && window.FEEDBACK_CONFIG.env === 'test') {
   $('copyLiveBtn').hidden = false;
   $('copyLiveBtn').onclick = async () => {
     const b = $('copyLiveBtn');
-    if (!confirm('Replace ALL test data with a fresh copy of the live data?\n\nThe live site is only read, never changed.')) return;
+    if (!confirm('Replace ALL test data with a fresh copy of the live data?\n\nThe live site is only read, never changed. Your test sign-ins and PINs stay as they are.')) return;
+    const user = localStorage.getItem('adminUser') || '';
+    const livePassword = await askLivePassword(user);
+    if (!livePassword) return;
     b.disabled = true; b.textContent = 'Copying live data…';
     try {
-      const out = await post('__importLive', {});
+      const out = await post('__importLive', { user, livePassword });
       b.textContent = `Copied ${out.tabs} tabs, ${out.rows} rows. Reloading…`;
       setTimeout(() => location.reload(), 1500);
     } catch (e) {
@@ -5252,6 +5281,7 @@ if (window.FEEDBACK_CONFIG && window.FEEDBACK_CONFIG.env === 'test') {
     }
   };
 }
+
 
 // ===================== EVALUATIONS: the board inside the admin page =====================
 // A copy of the board page (board/index.html) is kept inside this file, so it always opens, wherever this
@@ -5733,6 +5763,66 @@ else adminGateShow(gateNote);
     <p class="muted small">Leave a pair empty to keep that password. After 10 wrong tries a password is blocked for 15 minutes.</p>
   </div>
 </div>
+<div class="ovl" id="repOvl" hidden>
+  <div class="ovlCard wide" role="dialog" aria-labelledby="repTitle">
+    <div class="ovlHead"><h2 id="repTitle">Monthly report</h2><button class="btn alt" type="button" data-close>✕</button></div>
+    <div class="repBar"><label>Month <input type="month" id="repMonth"></label><button class="btn save" type="button" id="repPrint">Print / save as PDF</button></div>
+    <p class="muted" style="margin:6px 0 12px">Counted from what the team saved in the system that month, next to the month before. No estimates.</p>
+    <div id="repOut" class="muted">Loading…</div>
+  </div>
+</div>
+<script>
+// ===================== MONTHLY USAGE REPORT (server: Needs.gs usageReport) =====================
+(() => {
+  const $ = id => document.getElementById(id);
+  const e = t => String(t == null ? '' : t).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+  const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const mName = m => MON[Number(m.slice(5, 7)) - 1] + ' ' + m.slice(0, 4);
+  let REP = null;
+  const ROWS = r => [
+    ['Class grading', [['Sessions graded', r.grading.sessions], ['Student marks saved', r.grading.students], ['Attendance', r.grading.attendance, '%']]],
+    ['Factory evaluation', [['Evaluations', r.factory.evaluations], ['Class-days covered', r.factory.days], ['Incidents recorded', r.factory.incidents]]],
+    ['Comments and incidents (class)', [['Comments', r.notes.comments], ['Incidents', r.notes.incidents]]],
+    ['Competency assessments', [['First attempts marked', r.assessments.results], ['Passed at the first attempt', r.assessments.firstPassPct, '%']]],
+    ['Team hub', [['Tasks done', r.tasks.done], ['Done on time', r.tasks.onTimePct, '%'], ['Rules read', r.rulesRead], ['Meetings held', r.meetings.held], ['Minutes written', r.meetings.minuted], ['Class visits completed', r.visits.done]]],
+    ['Team requests', [['Requests sent', r.requests.sent], ['Received (closed)', r.requests.received], ['Average days to close', r.requests.avgDays, ' days']]],
+    ['Timetable', [['Cover changes', r.cover.changes], ['Sessions covered by a substitute', r.cover.covered]]],
+    ['Use of the system', [['Changes saved', r.activity.changes], ['People who saved something', r.activity.people]]]
+  ];
+  const val = (v, u) => v == null ? '—' : v + (u || '');
+  function draw() {
+    if (!REP) return;
+    const n = ROWS(REP.now), p = ROWS(REP.prev);
+    $('repOut').innerHTML = `<div class="repGrid">${n.map(([title, items], i) => `<section class="repCard"><h3>${e(title)}</h3>${items.map(([l, v, u], j) => {
+      const pv = p[i][1][j][1], diff = v != null && pv != null && v !== pv ? (v > pv ? '▲' : '▼') + Math.abs(Math.round((v - pv) * 10) / 10) : '';
+      return `<div class="repRow"><span>${e(l)}</span><b>${e(val(v, u))}</b><small title="${e(mName(REP.prev.month))}">${pv == null ? '' : e(val(pv, u))}${diff ? ' · ' + diff : ''}</small></div>`;
+    }).join('')}</section>`).join('')}</div>
+    <p class="muted small">Grey numbers: ${e(mName(REP.prev.month))}. Open requests now: ${REP.openRequests}.${REP.activityFrom && REP.activityFrom.slice(0, 7) > REP.prev.month ? ' The activity log starts on ' + e(REP.activityFrom.slice(0, 10)) + ', so “Use of the system” for older months is incomplete.' : ''}</p>`;
+  }
+  async function load() {
+    $('repOut').innerHTML = '<div class="hint">Loading…</div>';
+    try { REP = await post('usageReport', { month: $('repMonth').value }); draw(); }
+    catch (err) { $('repOut').innerHTML = `<div class="msg err">${e(err.message)}</div>`; }
+  }
+  $('repBtn').onclick = () => { if (!$('repMonth').value) $('repMonth').value = new Date().toISOString().slice(0, 7); $('repOvl').hidden = false; load(); };
+  $('repMonth').onchange = load;
+  $('repPrint').onclick = () => {
+    if (!REP) return;
+    const n = ROWS(REP.now), p = ROWS(REP.prev);
+    const w = window.open('', '_blank');
+    if (!w) return alert('Allow pop-ups to print the report.');
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>OMHG team report ${e(REP.now.month)}</title>
+      <style>body{font-family:Inter,system-ui,sans-serif;color:#18181B;margin:28px}h1{font-size:22px;margin:0}h2{font-size:15px;margin:18px 0 6px}
+      table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #E4E4E0;padding:6px 4px;text-align:left}th{color:#5C5C5C;font-weight:600}
+      td.n{text-align:right;font-weight:700}td.p{text-align:right;color:#5C5C5C}.muted{color:#5C5C5C;font-size:12px}</style></head><body>
+      <h1>OMHG team · monthly report</h1><div class="muted">${e(mName(REP.now.month))} (compared with ${e(mName(REP.prev.month))}) · made ${e(REP.generated)}</div>
+      ${n.map(([t, items], i) => `<h2>${e(t)}</h2><table><tr><th></th><th style="text-align:right">${e(mName(REP.now.month))}</th><th style="text-align:right">${e(mName(REP.prev.month))}</th></tr>${items.map(([l, v, u], j) => `<tr><td>${e(l)}</td><td class="n">${e(val(v, u))}</td><td class="p">${e(val(p[i][1][j][1], u))}</td></tr>`).join('')}</table>`).join('')}
+      <p class="muted">Every number is counted from data saved in the system. Open requests now: ${REP.openRequests}.</p></body></html>`);
+    w.document.close(); setTimeout(() => w.print(), 300);
+  };
+})();
+
+</script>
 <div class="ovl" id="actOvl" hidden>
   <div class="ovlCard wide" role="dialog" aria-labelledby="actTitle">
     <div class="ovlHead"><h2 id="actTitle">Activity log</h2><button class="btn alt" type="button" data-close>✕</button></div>
@@ -6467,6 +6557,7 @@ else adminGateShow(gateNote);
     catch (err) { msg('asMsg', 'Could not load the assessments: ' + err.message); return false; }
     return true;
   }
+  window.asRefresh = async () => { if (await load()) { fillFilters(); if (TAB !== 'plan') draw(); } };
   window.asInit = async () => {
     if (!AS) { $('asGrid').innerHTML = '<div class="hint">Loading…</div>'; if (!(await load())) return; fillFilters(); }
     draw();
@@ -6499,8 +6590,9 @@ else adminGateShow(gateNote);
     $('asOpenN').textContent = AS.assessments.filter(a => a.status === 'Open').length || '';
     document.querySelectorAll('#asTabs [data-ast]').forEach(b => b.classList.toggle('on', b.dataset.ast === TAB));
     document.querySelectorAll('#paneAssess [data-asp]').forEach(s => { s.hidden = s.dataset.asp !== TAB; });
+    $('asFTog').hidden = $('asFBox').hidden = TAB === 'plan';
     $('asChkN').textContent = checks().reduce((n, c) => n + c.items.length, 0) || '';
-    if (TAB === 'grid') drawGrid(); else if (TAB === 'list') drawList(); else if (TAB === 'check') drawCheck(); else drawKpi();
+    if (TAB === 'grid') drawGrid(); else if (TAB === 'list') drawList(); else if (TAB === 'check') drawCheck(); else if (TAB === 'plan') { if (window.tpInit) window.tpInit(); } else drawKpi();
   }
   const cell = (s, c) => {
     if (!s) return '<span class="asL N">·</span>';
@@ -6702,6 +6794,15 @@ else adminGateShow(gateNote);
     const arOf = o => { const j = k.outcomes.indexOf(o); return j === -1 ? '' : k.outcomesAr[j] || ''; };
     $('asNOut').innerHTML = outs.map((o, i) => `<div class="asOutRow"><span>${i + 1}</span><div style="flex:1"><input style="width:100%" value="${e(o)}" placeholder="Learning outcome ${i + 1}" ${re.length && prev ? 'disabled' : ''}>${arOf(o) ? `<small class="asAr" dir="rtl">${e(arOf(o))}</small>` : ''}</div>${re.length && prev ? '' : '<button class="btn alt sm" type="button" data-rmout>✕</button>'}</div>`).join('');
     $('asNAddOut').hidden = !!(re.length && prev);
+    const w = (AS.plan || {})[k.code], dt = $('asNDate');
+    if (w && !re.length) {
+      dt.min = w.from; dt.max = w.to;
+      if (!dt.value || dt.value < w.from || dt.value > w.to) dt.value = w.from;
+      $('asNInfo').insertAdjacentHTML('beforeend', `<div class="asPlanW">Teaching plan: the assessment week (التقييم) of ${e(k.code)} is <b>term ${w.t} · week ${w.n}</b>, ${e(day(w.from))} to ${e(day(w.to))}. Choose a date in that week.</div>`);
+    } else {
+      dt.min = ''; dt.max = '';
+      $('asNInfo').insertAdjacentHTML('beforeend', `<div class="asPlanW">${re.length ? 'Retake: any date.' : `${e(k.code)} is not in the teaching plan yet, so any date is allowed (Assessments → Teaching plan).`}</div>`);
+    }
   }
   async function nSave() {
     const sen = senior(); if (!sen) return;
@@ -7158,6 +7259,8 @@ else adminGateShow(gateNote);
     if (t.closest('.asFilters') || t.id === 'asFOnly') { draw(); return; }
     if (t.id === 'asNCls') { nComps(); return; }
     if (t.id === 'asNComp') { nComp(); return; }
+    if (t.id === 'asNDate' && t.min && t.value && (t.value < t.min || t.value > t.max)) { msg('asNMsg', 'That date is outside the assessment week of the teaching plan: choose a day from ' + day(t.min) + ' to ' + day(t.max) + '.'); return; }
+    if (t.id === 'asNDate') { msg('asNMsg', ''); return; }
     if (t.id === 'asImpFile') { impFile(); return; }
     if (t.dataset && t.dataset.impsheet !== undefined) { if (t.checked) IMP_PICK.add(t.dataset.impsheet); else IMP_PICK.delete(t.dataset.impsheet); impAnalyse(); return; }
     if (t.id === 'asMvFrom') { mvDraw(); return; }
@@ -7169,6 +7272,474 @@ else adminGateShow(gateNote);
   document.addEventListener('input', ev => { if (ev.target.id === 'asFQ') draw(); const w = ev.target.closest && ev.target.closest('#asMarkList .asWhy'); if (w && MK) { MARKS[w.dataset.why].notes[w.dataset.o] = w.value; w.classList.remove('miss'); try { localStorage.setItem('asDraft:' + MK.id, JSON.stringify({ at: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), marks: MARKS })); } catch (err) { /* ignore */ } } });
   let wasPhone = window.innerWidth < 700;
   window.addEventListener('resize', () => { const p = window.innerWidth < 700; if (p !== wasPhone && AS && TAB === 'grid') { wasPhone = p; draw(); } });
+})();
+</script>
+<!-- ===================== TEACHING PLAN (Assessments → Teaching plan) ===================== -->
+<style>
+.tpTop{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;padding:12px 14px!important}
+.tpTop .tpTerms{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tpTerm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;border-radius:10px;padding:6px 10px;font-size:13px;border:1px solid}
+.tpTerm.t1{background:#EFF6FF;border-color:#BFDBFE}.tpTerm.t1 b{color:#1E40AF}
+.tpTerm.t2{background:#FFF7ED;border-color:#FED7AA}.tpTerm.t2 b{color:#9A3412}
+.tpTerm label{display:flex;align-items:center;gap:4px;color:var(--muted)}
+.tpTerm input{height:30px;padding:0 6px;font-size:13px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+.tpBrk{background:#F1F1EE;border-radius:10px;padding:6px 10px;font-size:13px;color:var(--muted)}
+.tpBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.tpBar .sp{flex:1}
+.tpState{font-size:13px;color:var(--muted)}.tpState.dirty{color:#B45309;font-weight:600}
+.tpMain{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.tpCal{flex:999 1 640px;min-width:0;padding:0!important;overflow:hidden}
+.tpScroll{overflow-x:auto}
+.tpIn{min-width:calc(210px + var(--n) * var(--cw))}
+.tpG{display:grid;grid-template-columns:210px repeat(var(--n),minmax(var(--cw),1fr))}
+.tpBand{padding:5px 6px;font-size:12px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpBand.t1{background:#DBEAFE;color:#1E40AF}.tpBand.t2{background:#FFEDD5;color:#9A3412}.tpBand.b{background:#F1F1EE;color:var(--muted)}
+.tpHd{border-bottom:1px solid var(--line)}
+.tpWk{padding:4px 0;text-align:center;border-left:1px solid var(--line);font-size:11px;font-weight:700;line-height:1.25}
+.tpWk small{display:block;font-weight:400;color:var(--muted);font-size:10.5px}
+.tpWk.now{background:#FFF8E1;color:#92400E}.tpWk.b{background:#F1F1EE;color:var(--muted)}
+.tpGrp{display:flex;gap:10px;align-items:baseline;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);font-size:14px}
+.tpGrp span{font-size:12px;color:var(--muted)}
+.tpRow{grid-template-rows:46px;height:46px;overflow:hidden;border-bottom:1px solid var(--line);position:relative;touch-action:pan-y}
+.tpRow.sel{background:color-mix(in srgb,var(--brand) 9%,transparent)}
+.tpName{grid-column:1;grid-row:1;align-self:start;margin:0;height:46px;padding:4px 12px;display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--line);min-width:0;cursor:pointer;background:none;border-top:0;border-bottom:0;border-left:0;text-align:left;color:var(--ink);font:inherit}
+.tpName b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpName span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpName span.bad{color:var(--danger);font-weight:600}
+.tpCell{grid-row:1;border-left:1px solid var(--line);opacity:.6}
+.tpCell.now{background:#FFF8E1;opacity:1}.tpCell.b{background:#F1F1EE;opacity:1}
+.tpRow.tpE .tpCell:not(.b){cursor:crosshair}
+.tpRow.tpE .tpCell:not(.b):hover{background:color-mix(in srgb,var(--brand) 25%,transparent)}
+.tpBarX{grid-row:1;margin:8px 0 8px 2px;border:2px solid var(--r);background:var(--b);color:var(--f);border-radius:8px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;min-width:0;overflow:hidden;white-space:nowrap;cursor:grab;z-index:1;user-select:none;touch-action:none}
+.tpBarX.as{border-top-right-radius:0;border-bottom-right-radius:0}
+.tpBarX.cl{border-left-style:dashed;border-top-left-radius:0;border-bottom-left-radius:0}
+.tpBarX.cr{border-right-style:dashed;border-top-right-radius:0;border-bottom-right-radius:0}
+.tpBarX.on{box-shadow:0 0 0 2px var(--ink)}
+.tpBarX.bad{--b:#FBE7E7;--r:#DC2626;--f:#991B1B}
+.tpBarX .t{overflow:hidden;text-overflow:ellipsis;padding:0 4px;flex:1;text-align:center}
+.tpH{width:12px;align-self:stretch;cursor:ew-resize;display:flex;align-items:center;justify-content:center;flex:none;touch-action:none}
+.tpH::after{content:"";width:4px;height:18px;border-radius:2px;background:var(--f);opacity:.35}
+.tpBrkX{grid-row:1;margin:8px 0;background:repeating-linear-gradient(90deg,#E7E5E0 0 4px,transparent 4px 7px);border-top:2px dashed #A3A3A0;border-bottom:2px dashed #A3A3A0;z-index:2;pointer-events:none}
+.tpAs{grid-row:1;margin:8px 2px 8px 0;border:2px dashed var(--r);border-left:0;background:var(--a);color:var(--f);border-radius:0 8px 8px 0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;min-width:0;overflow:hidden;z-index:1;pointer-events:none}
+.tpMk{grid-row:1;align-self:start;justify-self:center;margin-top:1px;width:12px;height:12px;transform:rotate(45deg);border-radius:2px;border:2px solid var(--card);z-index:3;background:var(--ink)}
+.tpMk.out{background:#DC2626}.tpMk.re{background:var(--muted)}
+.tpK0{--b:#BBF7D0;--r:#15803D;--f:#14532D;--a:#DCFCE7}.tpK1{--b:#DDD6FE;--r:#6D28D9;--f:#3B0764;--a:#EDE9FE}
+.tpK2{--b:#FED7AA;--r:#C2410C;--f:#7C2D12;--a:#FFEDD5}.tpK3{--b:#BAE6FD;--r:#0369A1;--f:#0C4A6E;--a:#E0F2FE}
+.tpK4{--b:#FEF3C7;--r:#CA8A04;--f:#713F12;--a:#FEF9E7}.tpK5{--b:#FBCFE8;--r:#BE185D;--f:#831843;--a:#FCE7F3}
+.tpSide{flex:1 1 290px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.tpSide .card{margin:0;padding:14px!important}
+.tpSide h3{margin:0 0 6px;font-size:15px}
+.tpSel{border-color:var(--ink)!important}
+.tpSel .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.tpSel label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+.tpSel select{height:36px;font-size:13px}
+.tpBox{background:var(--bg);border-radius:10px;padding:9px 10px;font-size:13px;margin:6px 0}
+.tpBox small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.tpSpan{background:#EEF2FF;color:#3730A3;border-radius:10px;padding:8px 10px;font-size:12.5px;margin:6px 0}
+.tpBadTxt{background:var(--err-bg);color:var(--err-ink);border-radius:10px;padding:8px 10px;font-size:12.5px;margin:6px 0}
+.tpAsRow{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:6px 10px;border-radius:9px;margin-top:5px;background:var(--bg)}
+.tpAsRow.ok{background:var(--ok-bg);color:var(--ok-ink)}.tpAsRow.out{background:var(--err-bg);color:var(--err-ink)}
+.tpItem{display:flex;align-items:center;gap:8px;border:1px solid #F0C36D;background:#FFFBF2;border-radius:10px;padding:7px 9px;margin-top:6px;cursor:grab;touch-action:none;user-select:none}
+.tpItem .g{color:var(--muted);letter-spacing:-2px}.tpItem div{flex:1;min-width:0}
+.tpItem b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tpItem span{font-size:11.5px;color:var(--muted)}
+.tpGhost{position:fixed;z-index:9999;pointer-events:none;background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.tpKey div{display:flex;align-items:center;gap:8px;font-size:12.5px;margin-top:6px}
+.tpKey i{display:inline-block;width:26px;height:13px;border-radius:4px;flex:none}
+.tpKey i.d{width:11px;height:11px;transform:rotate(45deg);border-radius:2px;margin:0 7px}
+[data-theme="dark"] .tpTerm.t1{background:#16263F;border-color:#25406A}[data-theme="dark"] .tpTerm.t1 b{color:#93C5FD}
+[data-theme="dark"] .tpTerm.t2{background:#3A2614;border-color:#6B4220}[data-theme="dark"] .tpTerm.t2 b{color:#FDBA74}
+[data-theme="dark"] .tpBand.t1{background:#1E3A66;color:#BFDBFE}[data-theme="dark"] .tpBand.t2{background:#5A3416;color:#FED7AA}
+[data-theme="dark"] .tpBrk,[data-theme="dark"] .tpBand.b,[data-theme="dark"] .tpWk.b,[data-theme="dark"] .tpCell.b{background:#30333A}
+[data-theme="dark"] .tpWk.now,[data-theme="dark"] .tpCell.now{background:#3A3320;color:#FDE68A}
+[data-theme="dark"] .tpBrkX{background:repeating-linear-gradient(90deg,#4D5360 0 4px,transparent 4px 7px);border-color:#6B7280}
+[data-theme="dark"] .tpSpan{background:#272A55;color:#C7D2FE}
+[data-theme="dark"] .tpItem{background:#3A3320;border-color:#7A5F1E}
+[data-theme="dark"] .tpK0{--b:#1E4D2E;--r:#4ADE80;--f:#DCFCE7;--a:#173A24}[data-theme="dark"] .tpK1{--b:#3B2F6B;--r:#A78BFA;--f:#EDE9FE;--a:#2C2550}
+[data-theme="dark"] .tpK2{--b:#5A3416;--r:#FB923C;--f:#FFEDD5;--a:#45290F}[data-theme="dark"] .tpK3{--b:#123E5C;--r:#38BDF8;--f:#E0F2FE;--a:#0F2F45}
+[data-theme="dark"] .tpK4{--b:#4D3D12;--r:#FACC15;--f:#FEF9C3;--a:#3A2F0E}[data-theme="dark"] .tpK5{--b:#5B1E3D;--r:#F472B6;--f:#FCE7F3;--a:#45172F}
+[data-theme="dark"] .tpBarX.bad{--b:#4A1F1F;--r:#F87171;--f:#FFB8B0}
+@media (max-width:699px){.tpG{grid-template-columns:150px repeat(var(--n),minmax(var(--cw),1fr))}.tpIn{min-width:calc(150px + var(--n) * var(--cw))}.tpName{padding:4px 8px}}
+</style>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const e = t => String(t === undefined || t === null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const GR = ['Junior', 'Wheeler', 'Senior'];
+  const GNAME = { Junior: ['Juniors', 'الصف الأول'], Wheeler: ['Wheelers', 'الصف الثاني'], Senior: ['Seniors', 'الصف الثالث'] };
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const ms = s => { const [y, m, d] = String(s).split('-').map(Number); return Date.UTC(y, m - 1, d); };
+  const isDay = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
+  const add = (s, n) => new Date(ms(s) + n * 86400000).toISOString().slice(0, 10);
+  const dm = s => { const [, m, d] = String(s).split('-').map(Number); return d + ' ' + MON[m - 1]; };
+  const dmy = s => dm(s) + ' ' + String(s).slice(0, 4);
+  const count = term => isDay(term.from) && isDay(term.to) && term.to >= term.from ? Math.floor((ms(term.to) - ms(term.from)) / 86400000 / 7) + 1 : 0;
+  const wTxt = w => w ? 'T' + w.t + ' · W' + w.n : '';
+
+  let P = null, T = null, IT = {}, SAVED = '', UNDO = [], SEL = '', DRAG = null, BUSY = false;
+  let VIEW = localStorage.getItem('tpView') || 'year', YR = localStorage.getItem('tpYear') || 'all';
+  const snap = () => JSON.stringify({ T, IT });
+  const dirty = () => P && snap() !== SAVED;
+  const push = () => { UNDO.push(snap()); if (UNDO.length > 60) UNDO.shift(); };
+
+  // ---------- weeks of the year (term 1 then term 2; the break is not a week) ----------
+  let W = [];
+  function weeks() {
+    W = [];
+    [1, 2].forEach(t => { const term = T['t' + t], n = count(term); for (let i = 1; i <= n; i++) { const from = add(term.from, (i - 1) * 7), to = add(from, 6); W.push({ t, n: i, from, to: to > term.to ? term.to : to }); } });
+  }
+  const gOf = w => w ? W.findIndex(x => x.t === w.t && x.n === w.n) : -1;
+  const n1 = () => W.filter(w => w.t === 1).length;
+  const weekOfDate = d => W.findIndex(w => d >= w.from && d <= w.to);
+  // the item's problem, as the server checks it ("" when fine)
+  function problem(it) {
+    const s = gOf(it.s), en = gOf(it.e);
+    if (s < 0) return `Week ${it.s.n} of term ${it.s.t} doesn't exist any more (term ${it.s.t} has ${count(T['t' + it.s.t])} weeks).`;
+    if (en < 0) return `Week ${it.e.n} of term ${it.e.t} doesn't exist any more (term ${it.e.t} has ${count(T['t' + it.e.t])} weeks).`;
+    if (en < s) return 'Teaching ends before it starts.';
+    if (en >= W.length - 1) return 'Teaching can\'t end in the last week of term 2: there is no week left for the assessment.';
+    return '';
+  }
+  const asWeek = it => { const en = gOf(it.e); return en >= 0 && en < W.length - 1 ? W[en + 1] : null; };
+  const comp = code => P.comps.find(c => c.code === code);
+  const colorOf = c => { const ts = [...new Set(P.comps.map(x => x.taughtBy || ''))].sort(); return 'tpK' + (ts.indexOf(c.taughtBy || '') % 6); };
+  const termsBad = () => {
+    if (!count(T.t1) || !count(T.t2)) return 'Give both terms a first and a last day (the last day after the first).';
+    if (T.t2.from <= T.t1.to) return 'Term 2 must start after term 1 ends.';
+    if (count(T.t1) > 30 || count(T.t2) > 30) return 'A term can\'t be longer than 30 weeks.';
+    return '';
+  };
+  const say = (t, ok) => { const m = $('tpMsg'); if (m) m.innerHTML = t ? `<div class="msg ${ok ? 'ok' : 'err'}">${e(t)}</div>` : ''; };
+
+  // ---------- load ----------
+  async function load() {
+    const senior = localStorage.getItem('hubSenior') || '';
+    P = await post('planGet', { senior });
+    T = { t1: { from: P.terms.t1.from, to: P.terms.t1.to }, t2: { from: P.terms.t2.from, to: P.terms.t2.to } };
+    IT = {};
+    P.items.forEach(i => { if (i.start && i.end && comp(i.code)) IT[i.code] = { s: i.start, e: i.end }; });
+    SAVED = snap(); UNDO = [];
+  }
+  window.tpInit = async () => {
+    const box = $('tpBox'); if (!box) return;
+    if (!P) {
+      box.innerHTML = '<div class="hint">Loading the teaching plan…</div>';
+      try { await load(); } catch (err) { box.innerHTML = `<div class="msg err">Could not load the teaching plan: ${e(err.message)}</div>`; return; }
+    }
+    draw();
+  };
+
+  // ---------- drawing ----------
+  function columns() {
+    const cols = [];
+    W.forEach((w, g) => {
+      if (VIEW === 't1' && w.t === 2) return;
+      if (VIEW === 't2' && w.t === 1) return;
+      if (VIEW === 'year' && w.t === 2 && w.n === 1) cols.push({ brk: true });
+      cols.push({ g, w });
+    });
+    return cols;
+  }
+  function draw() {
+    const box = $('tpBox'); if (!box || !P) return;
+    const keepX = box.querySelector('.tpScroll') ? box.querySelector('.tpScroll').scrollLeft : 0;
+    weeks();
+    const bad = termsBad();
+    box.innerHTML = top() + bar() + '<div id="tpMsg"></div>' + (bad ? `<div class="msg err">${e(bad)}</div>` :
+      `<div class="tpMain"><div class="card tpCal"><div class="tpScroll">${grid()}</div></div><aside class="tpSide">${side()}</aside></div>`);
+    const sc = box.querySelector('.tpScroll'); if (sc) sc.scrollLeft = keepX;
+  }
+  function top() {
+    const t = k => `<span class="tpTerm ${k}"><b>Term ${k[1]}</b><label>from <input type="date" data-tpterm="${k}.from" value="${e(T[k].from)}"></label><label>to <input type="date" data-tpterm="${k}.to" value="${e(T[k].to)}"></label><span>${count(T[k])} weeks</span></span>`;
+    const brk = count(T.t1) && count(T.t2) && T.t2.from > T.t1.to ? `<span class="tpBrk">Break · ${dm(add(T.t1.to, 1))} → ${dm(add(T.t2.from, -1))}</span>` : '';
+    return `<div class="card tpTop"><div class="tpTerms"><b style="font-size:15px">School year ${e(P.year.replace('-', '/'))}</b>${t('t1')}${brk}${t('t2')}</div>` +
+      `<span class="hint" style="margin:0">${P.terms.saved ? 'Weeks are counted from each term\'s first day. Only weeks inside a term are teaching weeks.' : '<b>Check the term dates</b>: these are the usual dates, nobody has saved them yet.'}</span></div>`;
+  }
+  function bar() {
+    const seg = (list, cur, attr) => `<div class="feSeg">${list.map(([k, l]) => `<button type="button" ${attr}="${k}" class="${k === cur ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+    const nBad = Object.keys(IT).filter(c => problem(IT[c])).length;
+    const st = BUSY ? 'Saving…' : nBad ? `${nBad} plan(s) to fix before saving` : dirty() ? 'Unsaved changes' : 'All changes saved';
+    return `<div class="tpBar">${seg([['year', 'Whole year'], ['t1', 'Term 1'], ['t2', 'Term 2']], VIEW, 'data-tpview')}` +
+      seg([['all', 'All years'], ['Junior', 'Juniors'], ['Wheeler', 'Wheelers'], ['Senior', 'Seniors']], YR, 'data-tpyr') +
+      `<span class="sp"></span><span class="tpState ${dirty() || nBad ? 'dirty' : ''}">${st}</span>` +
+      `<button class="btn alt sm" type="button" id="tpUndo" ${UNDO.length ? '' : 'disabled'}>↶ Undo</button>` +
+      `<button class="btn alt sm" type="button" id="tpPrint">Print / PDF</button>` +
+      `<button class="btn save sm" type="button" id="tpSave" ${dirty() && !BUSY ? '' : 'disabled'}>Save plan</button></div>`;
+  }
+  function grid() {
+    const cols = columns(), wide = VIEW !== 'year', today = weekOfDate(P.today);
+    const cOf = g => cols.findIndex(c => c.g === g), brkI = cols.findIndex(c => c.brk);
+    const gc = (a, b) => `grid-column:${a + 2} / ${b + 3}`;
+    let h = `<div class="tpIn" style="--n:${cols.length};--cw:${wide ? 46 : 24}px">`;
+    // term bands
+    const a1 = cols.filter(c => !c.brk && c.w.t === 1).length, a2 = cols.filter(c => !c.brk && c.w.t === 2).length;
+    let at = 0; h += '<div class="tpG"><div></div>';
+    if (a1) { h += `<div class="tpBand t1" style="${gc(at, at + a1 - 1)}">Term 1 · ${dm(T.t1.from)} → ${dm(T.t1.to)}</div>`; at += a1; }
+    if (brkI >= 0) { h += `<div class="tpBand b" style="${gc(at, at)}" title="Break">‖</div>`; at++; }
+    if (a2) h += `<div class="tpBand t2" style="${gc(at, at + a2 - 1)}">Term 2 · ${dm(T.t2.from)} → ${dm(T.t2.to)}</div>`;
+    h += '</div><div class="tpG tpHd" id="tpHead"><div style="padding:6px 12px;font-size:12px;color:var(--muted);font-weight:600">Competency</div>';
+    cols.forEach((c, i) => {
+      h += c.brk ? `<div class="tpWk b" data-col="${i}" title="Break ${dm(add(T.t1.to, 1))} → ${dm(add(T.t2.from, -1))}">‖</div>`
+        : `<div class="tpWk ${c.g === today ? 'now' : ''}" data-col="${i}" title="Term ${c.w.t} · week ${c.w.n} · ${dm(c.w.from)} → ${dm(c.w.to)}">${wide ? 'W' : ''}${c.w.n}${wide ? `<small>${dm(c.w.from)}</small>` : ''}</div>`;
+    });
+    h += '</div>';
+    const yrs = GR.filter(g => YR === 'all' || YR === g);
+    yrs.forEach(g => {
+      const list = P.comps.filter(c => c.grade === g);
+      if (!list.length) return;
+      const done = list.filter(c => IT[c.code]).length;
+      h += `<div class="tpGrp"><b>${GNAME[g][0]}</b><span>${GNAME[g][1]} · ${done} of ${list.length} planned</span></div>`;
+      list.forEach(c => { h += row(c, cols, cOf, brkI, gc, today); });
+    });
+    return h + '</div>';
+  }
+  function row(c, cols, cOf, brkI, gc, today) {
+    const it = IT[c.code], cells = cols.map((x, i) => `<div class="tpCell ${x.brk ? 'b' : x.g === today ? 'now' : ''}" style="grid-column:${i + 2}" data-col="${i}"></div>`).join('');
+    const meta = [c.hours ? c.hours + ' h' : '', c.taughtBy ? c.taughtBy.split(' ')[0] : '', c.track].filter(Boolean).join(' · ');
+    let body = '', sub = '';
+    if (!it) sub = `<span>Not planned · drag across the weeks</span>`;
+    else {
+      const pr = problem(it), s = gOf(it.s), en = gOf(it.e);
+      const across = it.s.t !== it.e.t;
+      sub = pr ? `<span class="bad">⚠ fix: ${e(pr)}</span>` : `<span>${e(meta)}${across ? ' · both terms' : ''}</span>`;
+      // where the bar is in this view (a bar may begin or end outside it)
+      let gs = s >= 0 ? s : 0, ge = en >= 0 ? en : (s >= 0 ? s : 0);
+      if (ge < gs) ge = gs;
+      let cs = cOf(gs), ce = cOf(ge), cutL = false, cutR = false;
+      const vis = cols.filter(x => !x.brk);
+      if (cs < 0 && ce < 0) {
+        // the whole bar is in the other term
+        body = '';
+        if (vis.length && gs < vis[0].g && ge > vis[vis.length - 1].g) { cs = 0; ce = cols.length - 1; cutL = cutR = true; }
+      } else {
+        if (cs < 0) { cs = 0; cutL = true; }
+        if (ce < 0) { ce = cols.length - 1; cutR = true; }
+      }
+      if (cs >= 0 && ce >= 0) {
+        const aw = pr ? -1 : en + 1, ac = aw >= 0 ? cOf(aw) : -1;
+        const cls = ['tpBarX', pr ? 'bad' : '', SEL === c.code ? 'on' : '', cutL ? 'cl' : '', cutR ? 'cr' : '', ac >= 0 && !cutR ? 'as' : ''].join(' ');
+        const n = en >= s ? en - s + 1 : 0;
+        body += `<div class="${cls}" style="${gc(cs, ce)}" data-tpbar="${e(c.code)}" title="${e(c.code + ' ' + (c.short || c.name))} · ${wTxt(it.s)} → ${wTxt(it.e)} · ${n} teaching weeks">` +
+          `${cutL ? '' : `<span class="tpH" data-tph="s"></span>`}<span class="t">${cutL ? '← ' : ''}${e(c.short || c.name)}${cutR ? ' →' : ac < 0 && aw >= 0 ? ' · التقييم in term ' + W[aw].t + ' →' : ''}</span>${cutR ? '' : `<span class="tpH" data-tph="e"></span>`}</div>`;
+        if (VIEW === 'year' && across && brkI >= 0 && !pr) body += `<div class="tpBrkX" style="${gc(brkI, brkI)}" title="Break: the weeks don't count"></div>`;
+        if (ac >= 0 && !cutR) body += `<div class="tpAs" style="${gc(ac, ac)}" title="التقييم · assessment week ${wTxt(W[aw])} · ${dm(W[aw].from)} → ${dm(W[aw].to)}">${VIEW === 'year' ? '◆' : 'التقييم'}</div>`;
+      }
+      // the assessments of this competency this year
+      const aw = pr ? null : asWeek(it);
+      P.assessments.filter(a => a.code === c.code).forEach(a => {
+        const g = weekOfDate(a.date), ci = g >= 0 ? cOf(g) : -1;
+        if (ci < 0) return;
+        const out = a.attempt === 1 && aw && (a.date < aw.from || a.date > aw.to);
+        body += `<span class="tpMk ${a.attempt > 1 ? 're' : out ? 'out' : ''}" style="grid-column:${ci + 2}" title="${e(a.cls)} · ${e(a.date)}${a.attempt > 1 ? ' · retake' : out ? ' · outside its assessment week' : ''}"></span>`;
+      });
+    }
+    return `<div class="tpG tpRow ${it ? '' : 'tpE'} ${colorOf(c)} ${SEL === c.code ? 'sel' : ''}" data-tprow="${e(c.code)}">` +
+      `<button type="button" class="tpName" data-tpsel="${e(c.code)}"><b>${e(c.code)} · ${e(c.short || c.name)}</b>${sub}</button>${cells}${body}</div>`;
+  }
+  function side() {
+    let h = '';
+    const c = SEL && comp(SEL), it = c && IT[c.code];
+    if (c) {
+      h += `<div class="card tpSel"><div class="hint" style="margin:0 0 2px">Selected</div><h3>${e(c.code)} · ${e(c.short || c.name)}</h3>` +
+        `<div style="font-size:12.5px;color:var(--muted)">${e(c.name)}${c.nameAr ? `<br><span dir="rtl">${e(c.nameAr)}</span>` : ''}</div>`;
+      if (!it) h += `<div class="tpBox">Not planned yet. Drag across its row in the calendar, or <button class="btn alt sm" type="button" data-tpadd="${e(c.code)}">Plan it</button></div>`;
+      else {
+        const pr = problem(it), opt = (cur, end) => W.map((w, g) => end && g === W.length - 1 ? '' : `<option value="${g}" ${w.t === cur.t && w.n === cur.n ? 'selected' : ''}>Term ${w.t} · W${w.n} (${dm(w.from)})</option>`).join('') + (gOf(cur) < 0 ? `<option selected value="">Term ${cur.t} · W${cur.n} (gone)</option>` : '');
+        h += `<div class="two"><label>Teaching starts<select data-tpse="s">${opt(it.s)}</select></label><label>Teaching ends<select data-tpse="e">${opt(it.e, true)}</select></label></div>`;
+        if (pr) h += `<div class="tpBadTxt">⚠ ${e(pr)}</div>`;
+        else {
+          const aw = asWeek(it), s = gOf(it.s), en = gOf(it.e), a1 = W.slice(s, en + 1).filter(w => w.t === 1).length, a2 = en - s + 1 - a1;
+          h += `<div class="tpBox"><b>التقييم</b> · assessment week: <b>Term ${aw.t} · W${aw.n}</b><br>${dmy(aw.from)} → ${dmy(aw.to)}<small>Always the next teaching week after teaching ends. It moves by itself when you move the end.</small></div>`;
+          h += `<div style="font-size:12.5px">${en - s + 1} teaching weeks${c.hours ? ' · ' + c.hours + ' hours' : ''}${c.taughtBy ? ' · taught by ' + e(c.taughtBy) : ''}</div>`;
+          if (a1 && a2) h += `<div class="tpSpan">Runs across both terms: ${a1} week${a1 > 1 ? 's' : ''} in term 1 + ${a2} week${a2 > 1 ? 's' : ''} in term 2. The break weeks are not counted.</div>`;
+        }
+        const aw = pr ? null : asWeek(it);
+        const cls = P.classes.filter(k => k.grade === c.grade && (!k.track || !c.track || k.track === c.track));
+        h += '<div class="hint" style="margin:10px 0 0;font-weight:600">Assessments this year</div>';
+        cls.forEach(k => {
+          const list = P.assessments.filter(a => a.code === c.code && a.cls === k.name).sort((x, y) => x.date < y.date ? -1 : 1);
+          if (!list.length) { h += `<div class="tpAsRow"><span><b>${e(k.name)}</b> · not planned yet</span><span>—</span></div>`; return; }
+          list.forEach(a => {
+            const out = a.attempt === 1 && aw && (a.date < aw.from || a.date > aw.to);
+            h += `<div class="tpAsRow ${a.attempt > 1 ? '' : out ? 'out' : aw ? 'ok' : ''}"><span><b>${e(k.name)}</b> · ${e(dmy(a.date))}${a.attempt > 1 ? ' · retake ' + a.attempt : ''}</span><span>${a.attempt > 1 ? '' : out ? '✕ outside its week' : aw ? '✓ in its week' : ''}</span></div>`;
+          });
+        });
+        h += `<div class="hint" style="margin:8px 0 0">New assessments of ${e(c.code)} (first attempt) can only be dated inside its assessment week, once you save. Retakes can be any date.</div>` +
+          `<button class="btn alt sm" type="button" data-tpdel="${e(c.code)}" style="margin-top:10px">Remove from the plan</button>`;
+      }
+      h += '</div>';
+    } else h += '<div class="card tpSel"><h3>Select a competency</h3><div class="hint" style="margin:0">Click a bar or a name to see its weeks, its assessment week and its assessments. Drag a bar to move it, or drag its ends to change its weeks.</div></div>';
+    const yrs = GR.filter(g => YR === 'all' || YR === g), left = P.comps.filter(k => yrs.includes(k.grade) && !IT[k.code]);
+    h += `<div class="card"><h3 style="display:flex;justify-content:space-between">Not planned <span class="hint" style="margin:0;font-weight:400">${left.length}</span></h3>` +
+      (left.length ? '<div class="hint" style="margin:0">Drag one onto its row in the calendar, at the week it starts.</div>' + left.map(k => `<div class="tpItem" data-tpitem="${e(k.code)}"><span class="g">⋮⋮</span><div><b>${e(k.code)} · ${e(k.short || k.name)}</b><span>${e(GNAME[k.grade][0])}${k.track ? ' · ' + e(k.track) : ''}${k.term ? ' · usually term ' + e(k.term) : ''}${k.hours ? ' · ' + e(k.hours) + ' h' : ''}</span></div><button class="btn alt sm" type="button" data-tpadd="${e(k.code)}">Plan</button></div>`).join('')
+        : '<div class="hint" style="margin:0">Every competency here is planned. ✓</div>') + '</div>';
+    h += `<div class="card tpKey"><h3>Key</h3>
+      <div><i class="tpK0" style="background:var(--b);border:2px solid var(--r)"></i>Teaching weeks (colour = teacher)</div>
+      <div><i class="tpK0" style="background:var(--a);border:2px dashed var(--r)"></i><span>التقييم</span> the week after teaching ends</div>
+      <div><i style="background:repeating-linear-gradient(90deg,#BDBBB5 0 4px,transparent 4px 7px);border-top:2px dashed #A3A3A0;border-bottom:2px dashed #A3A3A0;border-radius:0"></i>Break: the competency pauses</div>
+      <div><i class="d" style="background:var(--ink)"></i>Assessment of a class</div>
+      <div><i class="d" style="background:#DC2626"></i>First attempt outside its assessment week</div>
+      <div><i class="d" style="background:var(--muted)"></i>Retake</div>
+      <div><i style="background:#FFF8E1;border-left:2px solid #F7C948;border-radius:0"></i>This week</div></div>`;
+    return h;
+  }
+
+  // ---------- changing ----------
+  const setIt = (code, s, en) => { IT[code] = { s: { t: W[s].t, n: W[s].n }, e: { t: W[en].t, n: W[en].n } }; };
+  function planDefault(code) {
+    const c = comp(code), t = c && c.term === 2 ? 2 : 1, s = Math.max(0, W.findIndex(w => w.t === t));
+    push(); setIt(code, s, Math.min(s + 3, W.length - 2)); SEL = code; draw();
+  }
+  // which week column is under the pointer (the break column gives the nearest week on the side asked)
+  function colAt(x) {
+    const cells = [...document.querySelectorAll('#tpHead [data-col]')];
+    if (!cells.length) return null;
+    let i = cells.findIndex(c => { const r = c.getBoundingClientRect(); return x >= r.left && x < r.right; });
+    if (i < 0) i = x < cells[0].getBoundingClientRect().left ? 0 : cells.length - 1;
+    return i;
+  }
+  function gAt(x, side) {
+    const cols = columns(), i = colAt(x);
+    if (i === null) return -1;
+    if (cols[i].brk) return side === 'end' ? n1() - 1 : n1();
+    return cols[i].g;
+  }
+  const last = () => W.length - 2;          // teaching can end at most in the week before the last one
+  function dragMove(ev) {
+    if (!DRAG) return;
+    if (DRAG.kind === 'item') {
+      if (!DRAG.ghost) { if (Math.abs(ev.clientX - DRAG.x0) + Math.abs(ev.clientY - DRAG.y0) < 6) return;
+        DRAG.ghost = document.createElement('div'); DRAG.ghost.className = 'tpGhost'; DRAG.ghost.textContent = DRAG.label; document.body.appendChild(DRAG.ghost); }
+      DRAG.ghost.style.left = (ev.clientX + 12) + 'px'; DRAG.ghost.style.top = (ev.clientY + 10) + 'px';
+      return;
+    }
+    const g = gAt(ev.clientX, DRAG.kind === 'e' ? 'end' : 'start');
+    if (g < 0) return;
+    if (!DRAG.moved && Math.abs(ev.clientX - DRAG.x0) < 4) return;
+    let s = DRAG.s, en = DRAG.e;
+    if (DRAG.kind === 'move') { const len = DRAG.e - DRAG.s; s = Math.max(0, Math.min(g - DRAG.off, last() - len)); en = s + len; }
+    else if (DRAG.kind === 's') s = Math.min(g, en);
+    else if (DRAG.kind === 'e') en = Math.min(Math.max(g, s), last());
+    else if (DRAG.kind === 'new') { s = Math.min(DRAG.a, g); en = Math.min(Math.max(DRAG.a, g), last()); if (s > en) s = en; }
+    const key = s + ':' + en;
+    if (!DRAG.moved) { DRAG.moved = true; push(); }
+    if (key === DRAG.key) return;
+    DRAG.key = key; setIt(DRAG.code, s, en); draw();
+  }
+  function dragEnd(ev) {
+    if (!DRAG) return;
+    const d = DRAG; DRAG = null;
+    document.body.style.userSelect = '';
+    if (d.kind === 'item') {
+      if (d.ghost) d.ghost.remove();
+      if (!d.ghost) { SEL = d.code; draw(); return; }
+      const el = document.elementFromPoint(ev.clientX, ev.clientY), inCal = el && el.closest('.tpCal');
+      if (!inCal) return;
+      const g = gAt(ev.clientX, 'start');
+      if (g < 0) return;
+      const s = Math.min(g, last());
+      push(); setIt(d.code, s, Math.min(s + 3, last())); SEL = d.code; draw();
+      say(`${d.code} planned from ${wTxt(W[s])}. Drag its ends to set its weeks.`, true);
+      return;
+    }
+    if (!d.moved) { SEL = d.code; draw(); }
+  }
+  document.addEventListener('pointermove', dragMove);
+  document.addEventListener('pointerup', dragEnd);
+  document.addEventListener('pointercancel', () => { if (DRAG && DRAG.ghost) DRAG.ghost.remove(); DRAG = null; });
+  document.addEventListener('pointerdown', ev => {
+    const t = ev.target;
+    if (!t.closest || !t.closest('#tpBox') || ev.button > 0 || t.closest('button,select,input')) return;
+    const bar = t.closest('[data-tpbar]'), item = t.closest('[data-tpitem]'), cell = t.closest('.tpRow.tpE .tpCell:not(.b)');
+    if (bar) {
+      const code = bar.dataset.tpbar, it = IT[code], s = gOf(it.s), en = gOf(it.e);
+      if (s < 0 || en < 0) { SEL = code; draw(); return; }        // a broken plan is fixed with the start/end lists
+      const h = t.closest('[data-tph]'), g = gAt(ev.clientX, 'start');
+      DRAG = { kind: h ? h.dataset.tph : 'move', code, s, e: en, off: g - s, x0: ev.clientX, moved: false };
+    } else if (item) {
+      DRAG = { kind: 'item', code: item.dataset.tpitem, label: item.querySelector('b').textContent, x0: ev.clientX, y0: ev.clientY };
+    } else if (cell) {
+      const code = cell.closest('[data-tprow]').dataset.tprow, g = gAt(ev.clientX, 'start');
+      push(); setIt(code, g, Math.min(g, last())); SEL = code;
+      DRAG = { kind: 'new', code, a: Math.min(g, last()), s: g, e: g, x0: ev.clientX, moved: true };
+      draw();
+    } else return;
+    ev.preventDefault();
+    document.body.style.userSelect = 'none';
+  });
+
+  document.addEventListener('click', ev => {
+    const t = ev.target;
+    if (!t.closest || !t.closest('#tpBox')) return;
+    const v = t.closest('[data-tpview]'), y = t.closest('[data-tpyr]');
+    if (v) { VIEW = v.dataset.tpview; localStorage.setItem('tpView', VIEW); draw(); return; }
+    if (y) { YR = y.dataset.tpyr; localStorage.setItem('tpYear', YR); draw(); return; }
+    if (t.closest('[data-tpsel]')) { const c = t.closest('[data-tpsel]').dataset.tpsel; SEL = SEL === c ? '' : c; draw(); if (SEL && window.innerWidth < 900) { const x = document.querySelector('.tpSel'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
+    if (t.closest('[data-tpadd]')) { planDefault(t.closest('[data-tpadd]').dataset.tpadd); return; }
+    if (t.closest('[data-tpdel]')) { push(); delete IT[t.closest('[data-tpdel]').dataset.tpdel]; draw(); return; }
+    if (t.closest('#tpUndo')) { const s = UNDO.pop(); if (s) { const o = JSON.parse(s); T = o.T; IT = o.IT; draw(); } return; }
+    if (t.closest('#tpSave')) { save(); return; }
+    if (t.closest('#tpPrint')) { print(); return; }
+  });
+  document.addEventListener('change', ev => {
+    const t = ev.target;
+    if (!t.closest || !t.closest('#tpBox')) return;
+    if (t.dataset.tpterm) {
+      const [k, f] = t.dataset.tpterm.split('.');
+      if (!isDay(t.value)) { t.value = T[k][f]; return; }
+      if (T[k][f] === t.value) return;
+      push(); T[k][f] = t.value; weeks();
+      const nb = Object.keys(IT).filter(c => problem(IT[c])).length;
+      draw();
+      if (!termsBad() && nb) say(`${nb} plan(s) now fall on weeks the terms don't have. They are shown in red: fix them before saving.`);
+      return;
+    }
+    if (t.dataset.tpse && SEL && IT[SEL] && t.value !== '') {
+      const g = Number(t.value), it = IT[SEL];
+      push();
+      if (t.dataset.tpse === 's') { const en = gOf(it.e); IT[SEL].s = { t: W[g].t, n: W[g].n }; if (en >= 0 && en < g) IT[SEL].e = { t: W[g].t, n: W[g].n }; }
+      else { const s = gOf(it.s); IT[SEL].e = { t: W[g].t, n: W[g].n }; if (s > g) IT[SEL].s = { t: W[g].t, n: W[g].n }; }
+      draw();
+    }
+  });
+
+  // ---------- saving ----------
+  async function save() {
+    if (BUSY) return;
+    const tb = termsBad(); if (tb) { say(tb); return; }
+    const bad = Object.keys(IT).filter(c => problem(IT[c]));
+    if (bad.length) { SEL = bad[0]; draw(); say(`Fix ${bad.join(', ')} first: ${problem(IT[bad[0]])}`); return; }
+    const senior = localStorage.getItem('hubSenior') || '';
+    const items = Object.keys(IT).map(code => ({ code, start: 'T' + IT[code].s.t + 'W' + IT[code].s.n, end: 'T' + IT[code].e.t + 'W' + IT[code].e.n }));
+    BUSY = true; draw();
+    try {
+      const r = await post('planSave', { senior, stamp: P.stamp, terms: T, items });
+      P.stamp = r.stamp; P.terms.saved = true; SAVED = snap();
+      BUSY = false; draw(); say(`Plan saved: ${r.saved} competencies. New assessments now follow these weeks.`, true);
+      if (window.asRefresh) window.asRefresh();
+    } catch (err) { BUSY = false; draw(); say(err.message); }
+  }
+  window.addEventListener('beforeunload', ev => { if (dirty()) { ev.preventDefault(); ev.returnValue = ''; } });
+
+  // ---------- print ----------
+  function print() {
+    if (typeof prPrint !== 'function' || termsBad()) return;
+    const th = 'style="border:.5px solid #999;padding:3px 5px;background:#eee;font-size:10px;text-align:left"', td = 'style="border:.5px solid #999;padding:3px 5px;font-size:10px"';
+    const yrs = GR.filter(g => YR === 'all' || YR === g);
+    let html = `<p style="font-size:11px;margin:0 0 3mm">Term 1: ${dmy(T.t1.from)} → ${dmy(T.t1.to)} (${count(T.t1)} weeks) · Term 2: ${dmy(T.t2.from)} → ${dmy(T.t2.to)} (${count(T.t2)} weeks)${dirty() ? ' · <b>not saved yet</b>' : ''}</p>`;
+    yrs.forEach(g => {
+      const list = P.comps.filter(c => c.grade === g); if (!list.length) return;
+      html += `<h3>${GNAME[g][0]} · ${GNAME[g][1]}</h3><table style="width:100%;border-collapse:collapse;margin-bottom:3mm"><tr><th ${th}>Code</th><th ${th}>Competency</th><th ${th}>الجدارة</th><th ${th}>Teacher</th><th ${th}>Teaching</th><th ${th}>Weeks</th><th ${th}>التقييم (assessment week)</th></tr>` +
+        list.map(c => {
+          const it = IT[c.code];
+          if (!it) return `<tr><td ${td}>${e(c.code)}</td><td ${td}>${e(c.short || c.name)}</td><td ${td} dir="rtl">${e(c.nameAr)}</td><td ${td}>${e(c.taughtBy)}</td><td ${td} colspan="3">not planned</td></tr>`;
+          const pr = problem(it), s = gOf(it.s), en = gOf(it.e), aw = pr ? null : asWeek(it);
+          return `<tr><td ${td}>${e(c.code)}</td><td ${td}>${e(c.short || c.name)}</td><td ${td} dir="rtl">${e(c.nameAr)}</td><td ${td}>${e(c.taughtBy)}</td>` +
+            `<td ${td}>${pr ? '⚠ ' + e(pr) : `${wTxt(it.s)} (${dm(W[s].from)}) → ${wTxt(it.e)} (${dm(W[en].to)})`}</td><td ${td}>${pr ? '' : en - s + 1}</td><td ${td}>${aw ? `${wTxt(aw)} · ${dm(aw.from)} → ${dm(aw.to)}` : ''}</td></tr>`;
+        }).join('') + '</table>';
+    });
+    prPrint({ pages: [{ title: 'Teaching plan ' + P.year.replace('-', '/'), sub: 'خطة التدريس · OMHG', html }], landscape: true, file: 'Teaching plan ' + P.year });
+  }
+  window.tpReset = () => { P = null; };
 })();
 </script>
 
