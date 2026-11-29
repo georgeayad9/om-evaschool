@@ -854,6 +854,12 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
 .fbBody{flex:1;min-width:0;font-size:14px}.fbBody small{color:var(--muted)}
 .fbSide{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.fbSent{font-size:12.5px;color:#166534;font-weight:700}
 @media (max-width:700px){.ndaBig{grid-template-columns:1fr}.ndaGrid{grid-template-columns:1fr 1fr}.fbRow{flex-wrap:wrap}.fbSide{flex-direction:row;width:100%;justify-content:flex-end}}
+
+/* sign in: who are you */
+.gateLbl{font-size:13px;font-weight:600;margin:6px 0}
+.gateWho{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.gateWho button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px;font-weight:700;font-size:15px;cursor:pointer}
+.gateWho button.on{border:2px solid var(--ink);background:#FFF8E1}[data-theme="dark"] .gateWho button.on{background:#3A3215}
 </style>
 </head>
 <body>
@@ -883,8 +889,21 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
 <div id="adminGate" class="gateWrap" hidden>
   <div class="card gateCard">
     <h2>Admin sign in</h2>
-    <label for="gateKey">Admin password</label>
-    <input type="password" id="gateKey" autocomplete="current-password" placeholder="The ADMIN_KEY from Code.gs">
+    <div class="gateLbl">Who are you?</div>
+    <div class="gateWho" id="gateWho"><span class="hint">Loading…</span></div>
+    <div id="gateSetup" hidden>
+      <p class="hint" style="margin:4px 0 8px">First time: make your own password. Type the shared admin password once to prove it's you; after both seniors have their own, the shared one stops working.</p>
+      <label for="gateShared">Shared admin password</label>
+      <input type="password" id="gateShared" autocomplete="off">
+      <label for="gateNew1">Your new password <span class="hint">(10+ characters, letters and numbers)</span></label>
+      <input type="password" id="gateNew1" autocomplete="new-password">
+      <label for="gateNew2">Type it again</label>
+      <input type="password" id="gateNew2" autocomplete="new-password">
+    </div>
+    <div id="gatePwWrap">
+      <label for="gateKey">Your password</label>
+      <input type="password" id="gateKey" autocomplete="current-password">
+    </div>
     <label class="keep"><input type="checkbox" id="gateKeep" checked> Stay signed in on this device</label>
     <button class="btn save" id="gateBtn" type="button" style="width:100%">Sign in</button>
     <div id="gateMsg"></div>
@@ -1575,7 +1594,7 @@ function showMsg(text, ok) {
 }
 
 const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
-const validPin = p => /^\d{4,6}$/.test(p);
+const validPin = p => p === 'OWN' || /^\d{4,6}$/.test(p);
 
 // buttons: [{label, kind ('alt' or 'rm'), fn}]
 function makeItem(main, extra, buttons) {
@@ -1655,9 +1674,9 @@ function renderTeachers() {
   state.teachers.forEach(t => {
     ul.appendChild(makeItem(
       t.name,
-      t.pin ? `PIN ${t.pin}` : 'No PIN set (teacher cannot sign in)',
+      t.pin === 'OWN' ? 'Own PIN ✓ (made by the teacher, hidden)' : t.pin ? `Temporary PIN ${t.pin} · the teacher makes their own at the next sign-in` : 'No PIN set (teacher cannot sign in)',
       [
-        { label: 'Change PIN', kind: 'alt', fn: () => changePin(t.name) },
+        { label: t.pin === 'OWN' ? 'Reset PIN' : 'Change PIN', kind: 'alt', fn: () => changePin(t.name) },
         { label: 'Remove', kind: 'rm', fn: () => removeTeacher(t.name) }
       ]
     ));
@@ -1706,7 +1725,7 @@ function addTeacher() {
 
 function changePin(name) {
   const t = state.teachers.find(x => x.name === name);
-  const pin = window.prompt(`New PIN for ${name} (4 to 6 digits):`, '');
+  const pin = window.prompt(`Temporary PIN for ${name} (4 to 6 digits). They use it once to make their own 6-digit PIN; their old PIN and sign-ins stop working after you save:`, '');
   if (pin === null) return;
   if (!validPin(pin.trim())) return showMsg('The PIN must be 4 to 6 digits. PIN not changed.', false);
   t.pin = pin.trim();
@@ -5546,10 +5565,15 @@ function adminGateShow(note) {
   $('loadBtn').hidden = $('saveBtn').hidden = true;
   $('gateKey').value = '';
   $('gateMsg').innerHTML = note ? `<div class="msg err">${esc(note)}</div>` : '';
-  setTimeout(() => $('gateKey').focus(), 0);
+  gateLoad();
 }
 
 function adminStart() {
+  if (String(ADMIN_KEY).startsWith('at_')) {
+    const u = localStorage.getItem('adminUser') || '';
+    if (u) localStorage.setItem('hubSenior', u);
+    post('adminMe').then(r => { if (r.user) { localStorage.setItem('adminUser', r.user); localStorage.setItem('hubSenior', r.user); } }).catch(() => {});
+  }
   $('adminGate').hidden = true;
   $('main').hidden = false;
   $('signOutBtn').hidden = false;
@@ -5563,6 +5587,7 @@ function adminStart() {
 
 // Forget the key on this device; the page reloads so nothing signed-in stays open (e.g. the board)
 function adminSignOut(note) {
+  if (String(ADMIN_KEY).startsWith('at_')) { try { navigator.sendBeacon ? navigator.sendBeacon(SHEET_URL, JSON.stringify({ action: 'adminLogout', key: ADMIN_KEY })) : post('adminLogout'); } catch (e) { /* the token expires anyway */ } }
   localStorage.removeItem('adminKey');
   sessionStorage.removeItem('adminKey');
   if (note) sessionStorage.setItem('adminGateNote', note);
@@ -5575,22 +5600,55 @@ $('signOutBtn').onclick = () => {
   adminSignOut();
 };
 
+// Each senior signs in with their own password (server: Security.gs, senior accounts).
+// The page keeps a sign-in token, never the password.
+let GATE = { seniors: [], user: localStorage.getItem('adminUser') || '' };
+async function gateLoad() {
+  try { GATE.seniors = (await post('adminAccounts')).seniors; } catch (e) { GATE.seniors = []; }
+  if (!GATE.seniors.some(x => x.name === GATE.user)) GATE.user = '';
+  gateDraw();
+}
+function gateDraw() {
+  $('gateWho').innerHTML = GATE.seniors.length ? GATE.seniors.map(x => `<button type="button" data-gwho="${esc(x.name)}" class="${x.name === GATE.user ? 'on' : ''}">${esc(x.name.split(' ')[0])}</button>`).join('') : '<span class="hint">Could not reach the server.</span>';
+  const me = GATE.seniors.find(x => x.name === GATE.user);
+  $('gateSetup').hidden = !me || me.ready;
+  $('gatePwWrap').hidden = !me || !me.ready;
+  $('gateBtn').textContent = me && !me.ready ? 'Make my password and sign in' : 'Sign in';
+  $('gateBtn').disabled = !me;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-gwho]'); if (!b) return; GATE.user = b.dataset.gwho; gateDraw(); (GATE.seniors.find(x => x.name === GATE.user).ready ? $('gateKey') : $('gateShared')).focus(); });
 async function adminSignIn() {
-  const key = $('gateKey').value.trim();
-  if (!key) return ($('gateMsg').innerHTML = '<div class="msg err">Type the admin password.</div>');
+  const me = GATE.seniors.find(x => x.name === GATE.user);
+  const err = t => { $('gateMsg').innerHTML = `<div class="msg err">${esc(t)}</div>`; };
+  if (!me) return err('Choose who you are first.');
+  const keep = $('gateKeep').checked;
+  let out;
   $('gateBtn').disabled = true;
-  $('gateBtn').textContent = 'Checking…';
   try {
-    ADMIN_KEY = key;
-    await post('adminLists');                  // the server checks the key
-    (($('gateKeep').checked) ? localStorage : sessionStorage).setItem('adminKey', key);
+    ADMIN_KEY = '';
+    if (me.ready) {
+      const pw = $('gateKey').value;
+      if (!pw) return err('Type your password.');
+      out = await post('adminLogin', { user: me.name, password: pw, keep });
+    } else {
+      const sh = $('gateShared').value, p1 = $('gateNew1').value, p2 = $('gateNew2').value;
+      if (!sh) return err('Type the shared admin password.');
+      if (p1.length < 10 || !/[A-Za-z\u0600-\u06FF]/.test(p1) || !/[0-9]/.test(p1)) return err('Your new password needs at least 10 characters, with letters and numbers.');
+      if (p1 !== p2) return err('The two new passwords are not the same.');
+      out = await post('adminSetup', { user: me.name, shared: sh, password: p1, keep });
+    }
+    ADMIN_KEY = out.token;
+    localStorage.removeItem('adminKey'); sessionStorage.removeItem('adminKey');
+    (keep ? localStorage : sessionStorage).setItem('adminKey', out.token);
+    localStorage.setItem('adminUser', out.user);
+    localStorage.setItem('hubSenior', out.user);          // every senior choice on the page is now automatic
+    ['gateKey', 'gateShared', 'gateNew1', 'gateNew2'].forEach(i => { $(i).value = ''; });
     adminStart();
   } catch (e) {
     ADMIN_KEY = '';
-    $('gateMsg').innerHTML = `<div class="msg err">${/unauthorized/i.test(e.message) ? 'That admin password is not correct.' : esc('Could not check the password: ' + e.message)}</div>`;
+    err(/unauthorized/i.test(e.message) ? 'That shared admin password is not correct.' : e.message);
   } finally {
     $('gateBtn').disabled = false;
-    $('gateBtn').textContent = 'Sign in';
   }
 }
 $('gateBtn').onclick = adminSignIn;
@@ -5660,9 +5718,12 @@ else adminGateShow(gateNote);
   <div class="ovlCard" role="dialog" aria-labelledby="pwTitle">
     <div class="ovlHead"><h2 id="pwTitle">Passwords</h2><button class="btn alt" type="button" data-close>✕</button></div>
     <p class="muted">At least 10 characters, with letters and numbers. Write them somewhere safe: nobody can read them back, not even from this page.</p>
-    <h3>Admin password <span class="muted">(this page)</span></h3>
-    <label>New admin password <input type="password" id="pwA1" autocomplete="new-password"></label>
+    <h3>Your password <span class="muted" id="pwMe"></span></h3>
+    <label>Current password <input type="password" id="pwCur" autocomplete="current-password"></label>
+    <label>New password <input type="password" id="pwA1" autocomplete="new-password"></label>
     <label>Type it again <input type="password" id="pwA2" autocomplete="new-password"></label>
+    <h3>The other senior <span class="muted">(only if they forgot theirs)</span></h3>
+    <label><span id="pwOtherL">Temporary password for the other senior</span> <input type="password" id="pwO1" autocomplete="new-password"></label>
     <h3>Board password <span class="muted">(board page)</span></h3>
     <label>New board password <input type="password" id="pwB1" autocomplete="new-password"></label>
     <label>Type it again <input type="password" id="pwB2" autocomplete="new-password"></label>
@@ -5699,6 +5760,7 @@ else adminGateShow(gateNote);
     try { HUB = await post('hubAdmin'); } catch (e) { say(e.message); return; }
     const keep = localStorage.getItem('hubSenior') || '';
     $('hubSenior').innerHTML = '<option value="">Choose…</option>' + HUB.seniors.map(n => `<option ${n === keep ? 'selected' : ''}>${esc(n)}</option>`).join('');
+    $('hubSenior').disabled = String(ADMIN_KEY).startsWith('at_');   // signed in with your own account: it's you
     $('hubOn').checked = HUB.enabled;
     $('htAssigned').innerHTML = '<option value="ALL">The whole team</option>' + HUB.teachers.map(n => `<option>${esc(n)}</option>`).join('');
     draw();
@@ -6315,27 +6377,35 @@ else adminGateShow(gateNote);
   showItems(); setInterval(showItems, 1500);
 
   // ----- passwords -----
-  $('pwBtn').onclick = () => { ['pwA1','pwA2','pwB1','pwB2'].forEach(i => $(i).value = ''); $('pwMsg').innerHTML = ''; open('pwOvl'); $('pwA1').focus(); };
-  $('pwShow').onchange = () => ['pwA1','pwA2','pwB1','pwB2'].forEach(i => $(i).type = $('pwShow').checked ? 'text' : 'password');
+  const PWF = ['pwCur','pwA1','pwA2','pwO1','pwB1','pwB2'];
+  $('pwBtn').onclick = () => {
+    PWF.forEach(i => $(i).value = ''); $('pwMsg').innerHTML = '';
+    const me = localStorage.getItem('adminUser') || '', acct = String(ADMIN_KEY).startsWith('at_');
+    $('pwMe').textContent = acct ? '(' + me + ')' : '(sign in with your own account to change it)';
+    ['pwCur','pwA1','pwA2','pwO1'].forEach(i => { $(i).disabled = !acct; });
+    $('pwOtherL').textContent = 'Temporary password for ' + (['George Ayad', 'Ramy Nabih'].find(n => n !== me) || 'the other senior').split(' ')[0];
+    open('pwOvl'); (acct ? $('pwCur') : $('pwB1')).focus();
+  };
+  $('pwShow').onchange = () => PWF.forEach(i => $(i).type = $('pwShow').checked ? 'text' : 'password');
   const say = (cls, t) => { $('pwMsg').innerHTML = `<div class="msg ${cls}">${t.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</div>`; };
   $('pwSave').onclick = async () => {
     const a1 = $('pwA1').value, a2 = $('pwA2').value, b1 = $('pwB1').value, b2 = $('pwB2').value;
-    if (!a1 && !b1) return say('err', 'Type a new password first.');
+    if (!a1 && !b1 && !$('pwO1').value) return say('err', 'Type a new password first.');
     if (a1 !== a2) return say('err', 'The two admin passwords are not the same.');
     if (b1 !== b2) return say('err', 'The two board passwords are not the same.');
     for (const [p, l] of [[a1, 'admin'], [b1, 'board']]) {
       if (p && (p.length < 10 || !/[A-Za-z\u0600-\u06FF]/.test(p) || !/[0-9]/.test(p))) return say('err', `The ${l} password needs at least 10 characters, with letters and numbers.`);
     }
+    const o1 = $('pwO1').value, cur = $('pwCur').value, me = localStorage.getItem('adminUser') || '';
+    if (o1 && (o1.length < 10 || !/[A-Za-z\u0600-\u06FF]/.test(o1) || !/[0-9]/.test(o1))) return say('err', 'The temporary password needs at least 10 characters, with letters and numbers.');
+    if (a1 && !cur) return say('err', 'Type your current password first.');
     $('pwSave').disabled = true;
     try {
-      await post('setPasswords', { adminPassword: a1 || undefined, boardPassword: b1 || undefined });
-      if (a1) {   // stay signed in with the new password
-        if (localStorage.getItem('adminKey')) localStorage.setItem('adminKey', a1);
-        if (sessionStorage.getItem('adminKey')) sessionStorage.setItem('adminKey', a1);
-        ADMIN_KEY = a1;
-      }
-      say('ok', 'Saved. ' + (a1 ? 'Use the new admin password from now on. ' : '') + (b1 ? 'Give the new board password to the board members.' : ''));
-      ['pwA1','pwA2','pwB1','pwB2'].forEach(i => $(i).value = '');
+      if (a1) await post('adminPassword', { current: cur, password: a1 });
+      if (o1) await post('adminResetOther', { user: ['George Ayad', 'Ramy Nabih'].find(n => n !== me), password: o1 });
+      if (b1) await post('setPasswords', { boardPassword: b1 });
+      say('ok', 'Saved. ' + (a1 ? 'Use your new password next time you sign in. ' : '') + (o1 ? 'Give the temporary password to the other senior; they can change it here. ' : '') + (b1 ? 'Give the new board password to the board members.' : ''));
+      PWF.forEach(i => $(i).value = '');
     } catch (e) { say('err', e.message); }
     finally { $('pwSave').disabled = false; }
   };

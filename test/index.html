@@ -636,10 +636,17 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
     <label for="gName">Your name</label>
     <select id="gName"></select>
     <label for="gPin" style="margin-top:12px;">PIN</label>
-    <input type="password" id="gPin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="4-digit PIN">
+    <input type="password" id="gPin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Your PIN">
     <label class="gKeep" style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:500"><input type="checkbox" id="gKeep" checked style="width:auto;margin:0"> Keep me signed in on this device</label>
     <button class="primary" id="gBtn" type="button" style="margin-top:14px;">Sign in</button>
     <div id="gMsg"></div>
+    <div id="gNewPin" hidden>
+      <h3 style="margin:16px 0 4px">Make your own PIN</h3>
+      <p class="hint" style="margin:0 0 8px">Choose 6 digits only you know. Not 123456 or 000000. Nobody else can see it, not even George or Ramy.</p>
+      <input type="password" id="gNew1" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="New 6-digit PIN">
+      <input type="password" id="gNew2" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Type it again" style="margin-top:8px">
+      <button class="primary" id="gNewBtn" type="button" style="margin-top:12px">Save my PIN and sign in</button>
+    </div>
   </div>
 
   <!-- THE APP: visible only after sign-in -->
@@ -1025,6 +1032,9 @@ const gate = $('gate'), gName = $('gName'), gPin = $('gPin'), gBtn = $('gBtn'), 
 let TEACHERS = [];                                   // teacher names from the Setup tab
 let CLASSES = {};                                    // { class name: [student names] }
 // "Keep me signed in": the name and PIN are kept on this device until Sign out
+// a PIN saved by the older page (before sign-in tokens): sign in once again, so the PIN is no longer kept on the device
+try { ['keepPin'].forEach(k => { const v = localStorage.getItem(k); if (v && !v.startsWith('tt_')) { localStorage.removeItem('keepPin'); localStorage.removeItem('keepTeacher'); } });
+  const sp = sessionStorage.getItem('pin'); if (sp && !sp.startsWith('tt_')) { sessionStorage.removeItem('pin'); sessionStorage.removeItem('teacher'); } } catch (e) { /* private mode */ }
 try { if (!sessionStorage.getItem('teacher') && localStorage.getItem('keepTeacher')) { sessionStorage.setItem('teacher', localStorage.getItem('keepTeacher')); sessionStorage.setItem('pin', localStorage.getItem('keepPin') || ''); } } catch (e) { /* private mode */ }
 let me = sessionStorage.getItem('teacher') || '';    // signed-in teacher
 let rows = [];            // { name, ev, inc, com, sel }
@@ -1469,7 +1479,7 @@ document.addEventListener('click', async e => {
 });
 
 // True when the PIN or name was refused (wrong, changed, or locked out).
-const isAuthError = e => /Wrong name or PIN|Too many wrong PINs/.test(e.message);
+const isAuthError = e => /Wrong name or PIN|Too many wrong PINs|Your sign-in has ended/.test(e.message);
 
 // ---------- theme ----------
 // Theme: Light, Dark or Auto (follows the phone or laptop setting); the button goes Light → Dark → Auto
@@ -1522,14 +1532,15 @@ async function signIn() {
   if (!/^\d{4,6}$/.test(p)) return showIn(gMsg, 'Enter your PIN (4 to 6 digits).', false);
   gBtn.disabled = true;
   try {
-    const out = await post('login', { teacher: name, pin: p });
-    me = out.teacher;
-    sessionStorage.setItem('teacher', me);
-    sessionStorage.setItem('pin', p);
-    localStorage.setItem('lastTeacher', me);
-    if ($('gKeep').checked) { localStorage.setItem('keepTeacher', me); localStorage.setItem('keepPin', p); }
-    else { localStorage.removeItem('keepTeacher'); localStorage.removeItem('keepPin'); }
-    showApp();
+    const out = await post('login', { teacher: name, pin: p, keep: $('gKeep').checked });
+    if (out.needNewPin) {         // a temporary PIN from the seniors: make your own first
+      G_TEMP = { name, pin: p };
+      $('gNewPin').hidden = false; gBtn.hidden = true; gPin.disabled = true;
+      showIn(gMsg, 'Welcome ' + out.teacher.split(' ')[0] + '! Make your own 6-digit PIN to continue.', true);
+      $('gNew1').focus();
+      return;
+    }
+    signedIn(out);
   } catch (e) {
     showIn(gMsg, e.message, false);
   } finally {
@@ -1537,12 +1548,41 @@ async function signIn() {
   }
 }
 
+// after a sign-in: the device keeps a sign-in token, never the PIN (server: Code.gs, teachers' own PINs)
+let G_TEMP = null;
+function signedIn(out) {
+  me = out.teacher;
+  const tok = out.token;
+  sessionStorage.setItem('teacher', me);
+  sessionStorage.setItem('pin', tok);
+  localStorage.setItem('lastTeacher', me);
+  if ($('gKeep').checked) { localStorage.setItem('keepTeacher', me); localStorage.setItem('keepPin', tok); }
+  else { localStorage.removeItem('keepTeacher'); localStorage.removeItem('keepPin'); }
+  if (Array.isArray(out.lists)) { buildLists(out.lists); try { localStorage.setItem('listsCache', JSON.stringify(out.lists)); } catch (e) { /* full */ } }
+  gPin.value = ''; gPin.disabled = false; gBtn.hidden = false; $('gNewPin').hidden = true; G_TEMP = null;
+  showApp();
+}
+$('gNewBtn').onclick = async () => {
+  const a = $('gNew1').value.trim(), b = $('gNew2').value.trim();
+  if (!/^\d{6}$/.test(a)) return showIn(gMsg, 'Your PIN must be exactly 6 digits.', false);
+  if (a !== b) return showIn(gMsg, 'The two PINs are not the same.', false);
+  $('gNewBtn').disabled = true;
+  try { const out = await post('setMyPin', { teacher: G_TEMP.name, pin: G_TEMP.pin, newPin: a, keep: $('gKeep').checked }); $('gNew1').value = $('gNew2').value = ''; signedIn(out); }
+  catch (e) { showIn(gMsg, e.message, false); }
+  finally { $('gNewBtn').disabled = false; }
+};
+
 function signOut(note) {
+  try { const t = sessionStorage.getItem('pin'); if (t && t.startsWith('tt_')) post('signOutToken', { teacher: me, pin: t }).catch(() => {}); } catch (e) { /* the token ends by itself */ }
   me = '';
   sessionStorage.removeItem('teacher');
   sessionStorage.removeItem('pin');
   localStorage.removeItem('keepTeacher');
   localStorage.removeItem('keepPin');
+  try {   // keep only the teachers' names on the device after signing out
+    const c = JSON.parse(localStorage.getItem('listsCache') || '[]');
+    localStorage.setItem('listsCache', JSON.stringify(c.filter(r => r.Type === 'Teacher').map(r => ({ Type: 'Teacher', Name: r.Name }))));
+  } catch (e) { localStorage.removeItem('listsCache'); }
   rows = [];
   dirty = false;
   pendingSaveId = null;
@@ -4093,6 +4133,11 @@ clsSel.onchange = () => {
 // device and checks the Sheet in the background. If the Sheet differs, the lists are updated in place.
 async function fetchLists() {
   if (!SHEET_URL) throw new Error('no url');
+  // signed in: the full lists (classes and students) need the PIN; signed out: only the teachers' names
+  if (sessionStorage.getItem('teacher') && sessionStorage.getItem('pin')) {
+    try { return (await post('myLists', { teacher: sessionStorage.getItem('teacher'), pin: sessionStorage.getItem('pin') })).lists; }
+    catch (e) { /* wrong or changed PIN: fall back to the names only */ }
+  }
   const t0 = performance.now();
   const res = await fetch(`${SHEET_URL}?action=lists&key=${encodeURIComponent(SHEET_KEY)}`);
   if (!res.ok) throw new Error('HTTP ' + res.status);
