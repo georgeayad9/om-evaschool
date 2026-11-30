@@ -1381,17 +1381,18 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-anngo]'); if (!a) return;
   const go = a.dataset.anngo;
   if (go.indexOf('hb:') === 0) return hbShow(go.slice(3));
+  if (go === 'cap') { localStorage.setItem('asView', 'cap'); const t = document.querySelector('#nav .tab[data-sec="assess"]'); if (t) t.click(); return; }
   const tab = document.querySelector(`#nav .tab[data-sec="${go}"]`); if (tab) tab.click();
 });
 function hubDraw() {
   const H = HUB_T;
   // announcements: schedule changes, visits (newest first)
-  const ANN_IC = { schedule: '🗓', visit: '👁', task: '✅', rule: '📌', meeting: '🤝', request: '📦' };
+  const ANN_IC = { schedule: '🗓', visit: '👁', task: '✅', rule: '📌', meeting: '🤝', request: '📦', capstone: '🎓' };
   $('hubAnnWrap').hidden = false;
   if (!(H.announcements || []).length) setTimeout(() => { $('hubAnnT').innerHTML = '<div class="hbEmpty">No updates.</div>'; });
   $('hubAnnAll').hidden = !(H.announcements || []).some(a => !a.read);
   // tapping an update opens the page it is about
-  const annGo = a => /assessment|results approved|focus with/i.test(a.text) ? 'assess' : a.kind === 'schedule' || /session|timetable|class .* (cancelled|removed)|substitut/i.test(a.text) ? 'time' : a.kind === 'visit' ? 'hb:visit' : a.kind === 'meeting' ? 'hb:meet' : a.kind === 'rule' ? 'hb:rules' : a.kind === 'task' ? 'hb:todo' : a.kind === 'request' ? 'hb:req' : '';
+  const annGo = a => a.kind === 'capstone' ? 'cap' : /assessment|results approved|focus with/i.test(a.text) ? 'assess' : a.kind === 'schedule' || /session|timetable|class .* (cancelled|removed)|substitut/i.test(a.text) ? 'time' : a.kind === 'visit' ? 'hb:visit' : a.kind === 'meeting' ? 'hb:meet' : a.kind === 'rule' ? 'hb:rules' : a.kind === 'task' ? 'hb:todo' : a.kind === 'request' ? 'hb:req' : '';
   $('hubAnnT').innerHTML = (H.announcements || []).map(a => { const go = annGo(a); return `<div class="ann ${a.read ? '' : 'new'}${go ? ' go' : ''}"${go ? ` data-anngo="${go}" role="button" tabindex="0"` : ''}><span class="ic">${ANN_IC[a.kind] || '📣'}</span>
     <div>${hubEsc(a.text)}<small>${hubDay(a.time)} ${hubEsc(a.time.slice(11, 16))}${go ? ' · <b>Open ›</b>' : ''}</small></div></div>`; }).join('');
   // class visits: upcoming, then reports
@@ -4293,5 +4294,192 @@ loadLists();
   try { if (me) window.asTLoad(); } catch (err) { /* not signed in yet */ }
 })();
 </script>
+<!-- ===================== CAPSTONE (teacher) ===================== -->
+<style>
+.ctSw{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 12px;background:var(--card)}
+.ctSw button{flex:1;border:0;background:none;color:var(--ink);padding:10px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.ctSw button.on{background:var(--ink);color:var(--card)}
+.ctTeam{display:flex;flex-direction:column;gap:7px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:11px 12px;margin-bottom:8px;cursor:pointer;font:inherit}
+.ctTeam .h{display:flex;justify-content:space-between;gap:8px}.ctTeam .h small{color:var(--muted)}
+.ctBl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.ctBl span{height:22px;border-radius:5px;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.ctNote{font-size:12.5px;font-weight:600}
+.ctItem{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:8px;overflow:hidden}
+.ctItem>button{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 12px;cursor:pointer}
+.ctItem>button b{font-size:14.5px}.ctItem>button small{display:block;color:var(--muted);font-size:12px}
+.ctItem.open{border:2px solid var(--ink)}
+.ctBody{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
+.ctBody label.ck{display:flex;gap:9px;align-items:flex-start;font-size:14px;padding:8px 9px;border:1px solid var(--line);border-radius:9px}
+.ctBody label.ck input{width:20px;height:20px;flex:none}
+.ctBody textarea,.ctIdea textarea,.ctJr textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;padding:9px;font:inherit;font-size:14px;background:var(--card);color:var(--ink)}
+.ctBtns{display:flex;gap:8px}.ctBtns button{flex:1;min-height:46px}
+.ctChip{font-size:11.5px;font-weight:700;border-radius:99px;padding:3px 9px;white-space:nowrap}
+.ctS-n{background:#F1F1EE;color:#52525B}.ctS-p{background:#DBEAFE;color:#075985}.ctS-w{background:#FEF3C7;color:#92400E}.ctS-a{background:#DCFCE7;color:#15803D}.ctS-r{background:#FEE2E2;color:#B91C1C}
+[data-theme="dark"] .ctS-n{background:#30333A;color:#C4C4CC}[data-theme="dark"] .ctS-p{background:#123E5C;color:#BAE6FD}[data-theme="dark"] .ctS-w{background:#4D3D12;color:#FDE68A}
+[data-theme="dark"] .ctS-a{background:#173A24;color:#9FE0B0}[data-theme="dark"] .ctS-r{background:#4A1F1F;color:#FFB4AB}
+.ctPpl{font-family:'IBM Plex Sans Arabic',inherit;font-size:13px;color:var(--muted)}
+.ctJr{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;margin-bottom:8px}
+.ctJr .nm{font-family:'IBM Plex Sans Arabic',inherit;font-size:15px;font-weight:600;margin-bottom:6px}
+.ctQ{margin-bottom:8px}.ctQ small{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.ctQ .o{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.ctQ .o button{min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 13px inherit;font-family:inherit;cursor:pointer}
+.ctQ .o button.B{background:#2563EB;border-color:#2563EB;color:#fff}.ctQ .o button.G{background:#16A34A;border-color:#16A34A;color:#fff}
+.ctQ .o button.Y{background:#EAB308;border-color:#EAB308;color:#1d1d1d}.ctQ .o button.R{background:#DC2626;border-color:#DC2626;color:#fff}
+.ctPick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ctPick button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 13px;font:600 13px inherit;font-family:inherit;cursor:pointer}
+.ctPick button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+</style>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const e = t => String(t === undefined || t === null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const ST = { n: 'Not started', p: 'In progress', w: 'Sent to senior', a: 'Approved', r: 'Returned' };
+  const BLK = { n: ['#E4E4E0', '#52525B'], p: ['#93C5FD', '#0C4A6E'], w: ['#F7C948', '#713F12'], a: ['#16A34A', '#fff'], r: ['#DC2626', '#fff'] };
+  const SHORT = { portfolio: 'Pf', bmc: 'BMC', board: 'DB', prototype: 'Pr' };
+  let MINE = null, VIEW = localStorage.getItem('asView') || 'comp', CLS = '', D = null, TEAM = '', ITEM = '', MODE = 'teams', JN = Number(localStorage.getItem('capJn') || 1), JT = '', BUSY = false;
+  const msg = (t, ok) => { const m = $('ctMsg'); if (m) m.innerHTML = t ? `<div class="msg ${ok ? 'ok' : 'err'}">${e(t)}</div>` : ''; };
+
+  // the Assessments tab: competencies (as before) or capstone
+  const origTTab = window.asTTab;
+  window.asTTab = async () => {
+    VIEW = localStorage.getItem('asView') || 'comp';
+    if (!$('ctSw')) {
+      const sw = document.createElement('div'); sw.className = 'ctSw'; sw.id = 'ctSw'; sw.hidden = true;
+      sw.innerHTML = '<button type="button" data-ctv="comp">Competencies</button><button type="button" data-ctv="cap">Capstone</button>';
+      const card = document.createElement('div'); card.className = 'card'; card.id = 'ctCard'; card.hidden = true;
+      $('asTCard').before(sw); $('asTCard').before(card);
+    }
+    if (!MINE) { try { MINE = await post('capMine', session()); } catch (err) { MINE = { classes: [] }; } }
+    const has = MINE.classes && MINE.classes.length;
+    $('ctSw').hidden = !has;
+    if (!has) VIEW = 'comp';
+    show();
+  };
+  function show() {
+    document.querySelectorAll('#ctSw [data-ctv]').forEach(b => b.classList.toggle('on', b.dataset.ctv === VIEW));
+    const cap = VIEW === 'cap';
+    $('asTCard').hidden = cap; $('ctCard').hidden = !cap;
+    if (cap) { if (!CLS || !MINE.classes.includes(CLS)) CLS = MINE.classes[0]; load(); }
+    else if (origTTab) origTTab();
+  }
+  // hide our parts when the teacher leaves the Assessments tab
+  new MutationObserver(() => { if ($('asTCard') && $('ctSw') && document.querySelector('#nav .tab[data-sec="assess"]') && !document.querySelector('#nav .tab[data-sec="assess"]').classList.contains('on')) { $('ctSw').hidden = true; $('ctCard').hidden = true; } })
+    .observe(document.querySelector('#nav'), { attributes: true, subtree: true, attributeFilter: ['class'] });
+
+  async function load(keep) {
+    if (!keep) $('ctCard').innerHTML = '<div class="hint">Loading capstone…</div>';
+    try { D = await post('capClass', Object.assign(session(), { cls: CLS })); } catch (err) { $('ctCard').innerHTML = `<div class="msg err">${e(err.message)}</div>`; return; }
+    draw();
+  }
+  const team = () => D.teams.find(t => t.code === TEAM);
+  function blocks(t) {
+    const jd = t.journals.filter(j => j.of && j.done === j.of).length;
+    return D.meta.order.map(k => { const s = t.items[k].status; return `<span style="background:${BLK[s][0]};color:${BLK[s][1]}">${SHORT[k]}</span>`; }).join('') +
+      `<span style="background:${jd === 4 ? BLK.a[0] : jd ? BLK.p[0] : BLK.n[0]};color:${jd === 4 ? '#fff' : jd ? BLK.p[1] : BLK.n[1]}">J${jd}</span>`;
+  }
+  function draw() {
+    const c = $('ctCard'); if (!c || !D) return;
+    let h = `<div class="hT"><h2>${e(D.cls)} · Capstone</h2></div>`;
+    if (MINE.classes.length > 1) h += `<div class="ctPick">${MINE.classes.map(x => `<button type="button" data-ctcls="${e(x)}" class="${x === CLS ? 'on' : ''}">${e(x)}</button>`).join('')}</div>`;
+    h += `<div class="asTTabs"><button type="button" data-ctmode="teams" class="${MODE === 'teams' ? 'on' : ''}">Teams</button><button type="button" data-ctmode="jr" class="${MODE === 'jr' ? 'on' : ''}">Journals</button></div><div id="ctMsg"></div>`;
+    if (!D.teams.length) h += '<p class="hint">The seniors have not made the teams of this class yet.</p>';
+    else if (MODE === 'jr') h += journals();
+    else if (TEAM && team()) h += teamView(team());
+    else {
+      const ret = D.teams.filter(t => D.meta.order.some(k => t.items[k].status === 'r')).length;
+      if (ret) h += `<div class="msg err" style="margin-bottom:10px">${ret} team${ret > 1 ? 's have' : ' has'} work returned by the seniors: see the red blocks.</div>`;
+      h += D.teams.map(t => {
+        const r = D.meta.order.find(k => t.items[k].status === 'r'), w = D.meta.order.filter(k => t.items[k].status === 'w').length;
+        const note = r ? `<span class="ctNote" style="color:#B91C1C">Returned: ${e(D.meta.items[r].label)} · ${e(t.items[r].comment)}</span>` : w ? `<span class="ctNote" style="color:#92400E">${w} waiting for the seniors</span>` : `<span class="ctNote" style="color:var(--muted);font-weight:400">${e(t.idea || 'No idea written yet')}</span>`;
+        return `<button type="button" class="ctTeam" data-ctteam="${e(t.code)}"><div class="h"><b>Team ${t.team}</b><small>${e(t.code)} · ${t.members.length} students</small></div><div class="ctBl">${blocks(t)}</div>${note}</button>`;
+      }).join('') + '<p class="hint">Pf Portfolio · BMC · DB Display board · Pr Prototype · J journals marked (of 4). Grey not started · blue in progress · yellow sent · green approved · red returned.</p>';
+    }
+    c.innerHTML = h;
+  }
+  function teamView(t) {
+    let h = `<button type="button" class="ghost" data-ctback style="margin-bottom:8px">‹ All teams</button>` +
+      `<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:19px">Team ${t.team}</b><span class="hint">${e(t.code)}</span></div>` +
+      `<div class="ctPpl" dir="rtl" style="margin:2px 0 10px">${t.members.map(e).join(' · ')}</div>` +
+      `<div class="ctIdea" style="margin-bottom:10px"><label class="hint" style="font-weight:600">The team's idea<textarea id="ctIdea" rows="2" placeholder="What problem, what solution?">${e(t.idea)}</textarea></label><button type="button" class="ghost" id="ctIdeaSave" style="margin-top:4px">Save idea</button></div>`;
+    D.meta.order.forEach(k => {
+      const x = t.items[k], it = D.meta.items[k], open = ITEM === k;
+      h += `<div class="ctItem ${open ? 'open' : ''}"><button type="button" data-ctitem="${k}"><span><b>${e(it.label)}</b><small>${x.pct}%${x.updated ? ' · ' + e(x.updated) : ''}</small></span><span class="ctChip ctS-${x.status}">${ST[x.status]}</span></button>`;
+      if (open) {
+        h += '<div class="ctBody">';
+        if (x.status === 'r') h += `<div class="msg err" style="margin:0">Returned by ${e(x.senior)}: ${e(x.comment)}</div>`;
+        if (x.status === 'a') h += `<div class="msg ok" style="margin:0">Approved by ${e(x.senior)}. If you change it, it needs approving again.</div>`;
+        h += it.checks.map((c, i) => `<label class="ck"><input type="checkbox" data-ctck="${i}" ${x.checks[i] ? 'checked' : ''}>${e(c)}</label>`).join('') +
+          `<label class="hint" style="font-weight:600">What did the team do? (evidence)<textarea id="ctEv" rows="3" placeholder="e.g. interviewed 2 operators, problem statement written, photo in the portfolio">${e(x.evidence)}</textarea></label>` +
+          `<div class="ctBtns"><button type="button" class="ghost" data-ctsave="0" ${BUSY ? 'disabled' : ''}>Save progress</button><button type="button" class="primary" data-ctsave="1" ${BUSY ? 'disabled' : ''}>Done, send to senior</button></div></div>`;
+      }
+      h += '</div>';
+    });
+    return h;
+  }
+  function journals() {
+    if (!JT || !D.teams.some(t => t.code === JT)) JT = D.teams[0].code;
+    const t = D.teams.find(x => x.code === JT);
+    let h = `<div class="ctPick">${[1, 2, 3, 4].map(n => `<button type="button" data-ctjn="${n}" class="${n === JN ? 'on' : ''}">Journal ${n}</button>`).join('')}</div>` +
+      `<div class="ctPick">${D.teams.map(x => { const j = x.journals[JN - 1]; return `<button type="button" data-ctjt="${e(x.code)}" class="${x.code === JT ? 'on' : ''}">Team ${x.team} · ${j.done}/${j.of}</button>`; }).join('')}</div>` +
+      '<p class="hint" style="margin:0 0 8px">Blue 85%+ · Green 65–84% · Yellow 50–64% · Red under 50%. Each tap is saved.</p>';
+    t.members.forEach(m => {
+      const row = D.marks.find(x => x.code === t.code && x.student === m && x.journal === JN) || { q: ['', '', ''], feedback: '' };
+      h += `<div class="ctJr"><div class="nm" dir="rtl">${e(m)}</div>` + D.meta.questions.map((q, i) => `<div class="ctQ"><small>${e(q)}</small><div class="o">${[['B', 'Blue'], ['G', 'Green'], ['Y', 'Yellow'], ['R', 'Red']].map(([v, l]) => `<button type="button" class="${row.q[i] === v ? v : ''}" data-ctq="${i}|${v}" data-st="${e(m)}" aria-pressed="${row.q[i] === v}">${l}</button>`).join('')}</div></div>`).join('') +
+        `<textarea rows="1" data-ctfb="${e(m)}" placeholder="Feedback for the student (optional)">${e(row.feedback)}</textarea></div>`;
+    });
+    return h;
+  }
+  async function saveJr(student) {
+    const row = D.marks.find(x => x.code === JT && x.student === student && x.journal === JN);
+    try { await post('capJournalSave', Object.assign(session(), { code: JT, student, journal: JN, q: row.q, feedback: row.feedback || '' }));
+      const t = D.teams.find(x => x.code === JT), j = t.journals[JN - 1];
+      j.done = D.marks.filter(x => x.code === JT && x.journal === JN && t.members.includes(x.student) && x.q.every(Boolean)).length;
+      document.querySelectorAll('#ctCard [data-ctjt]').forEach(b => { if (b.dataset.ctjt === JT) b.textContent = `Team ${t.team} · ${j.done}/${j.of}`; });
+    } catch (err) { msg(err.message); }
+  }
+  document.addEventListener('click', async ev => {
+    const t = ev.target;
+    if (!t.closest) return;
+    const v = t.closest('#ctSw [data-ctv]');
+    if (v) { VIEW = v.dataset.ctv; localStorage.setItem('asView', VIEW); show(); return; }
+    if (!t.closest('#ctCard')) return;
+    const q = s => t.closest(s);
+    if (q('[data-ctcls]')) { CLS = q('[data-ctcls]').dataset.ctcls; TEAM = ''; ITEM = ''; load(); return; }
+    if (q('[data-ctmode]')) { MODE = q('[data-ctmode]').dataset.ctmode; draw(); return; }
+    if (q('[data-ctteam]')) { TEAM = q('[data-ctteam]').dataset.ctteam; ITEM = ''; draw(); window.scrollTo({ top: $('ctCard').offsetTop - 70 }); return; }
+    if (q('[data-ctback]')) { TEAM = ''; ITEM = ''; draw(); return; }
+    if (q('[data-ctitem]')) { const k = q('[data-ctitem]').dataset.ctitem; ITEM = ITEM === k ? '' : k; draw(); return; }
+    if (q('#ctIdeaSave')) { try { await post('capSave', Object.assign(session(), { code: TEAM, idea: $('ctIdea').value })); await load(true); msg('Idea saved.', true); } catch (err) { msg(err.message); } return; }
+    if (q('[data-ctsave]')) {
+      const submit = q('[data-ctsave]').dataset.ctsave === '1', checks = [...document.querySelectorAll('#ctCard [data-ctck]')].map(x => x.checked), evidence = $('ctEv').value;
+      BUSY = true;
+      try { const r = await post('capSave', Object.assign(session(), { code: TEAM, item: ITEM, checks, evidence, submit }));
+        BUSY = false; const done = ITEM; ITEM = submit ? '' : ITEM; await load(true);
+        msg(submit ? `${D.meta.items[done].label} sent to the seniors (${r.pct}%).` : `Saved (${r.pct}%).`, true);
+      } catch (err) { BUSY = false; msg(err.message); }
+      return;
+    }
+    if (q('[data-ctjn]')) { JN = Number(q('[data-ctjn]').dataset.ctjn); localStorage.setItem('capJn', JN); draw(); return; }
+    if (q('[data-ctjt]')) { JT = q('[data-ctjt]').dataset.ctjt; draw(); return; }
+    if (q('[data-ctq]')) {
+      const b = q('[data-ctq]'), [i, val] = b.dataset.ctq.split('|'), st = b.dataset.st;
+      let row = D.marks.find(x => x.code === JT && x.student === st && x.journal === JN);
+      if (!row) { row = { code: JT, student: st, journal: JN, q: ['', '', ''], feedback: '' }; D.marks.push(row); }
+      row.q[Number(i)] = row.q[Number(i)] === val ? '' : val;
+      b.parentNode.querySelectorAll('button').forEach(x => { const on = x.dataset.ctq === i + '|' + row.q[Number(i)]; x.className = on ? row.q[Number(i)] : ''; x.setAttribute('aria-pressed', on); });
+      saveJr(st); return;
+    }
+  });
+  document.addEventListener('change', ev => {
+    const t = ev.target;
+    if (!t.closest || !t.closest('#ctCard') || !t.dataset.ctfb) return;
+    const st = t.dataset.ctfb;
+    let row = D.marks.find(x => x.code === JT && x.student === st && x.journal === JN);
+    if (!row) { row = { code: JT, student: st, journal: JN, q: ['', '', ''], feedback: '' }; D.marks.push(row); }
+    row.feedback = t.value; saveJr(st);
+  });
+})();
+</script>
+
 </body>
 </html>

@@ -941,6 +941,7 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
     <button type="button" id="tabTT"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></span><span class="lbl">Timetable</span></button>
     <button type="button" id="tabEvalAll"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><span class="lbl">Evaluations</span></button>
     <button type="button" id="tabAssess"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="lbl">Assessments</span></button>
+    <button type="button" id="tabCap"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M7 10.5V16c0 1.5 2.5 3 5 3s5-1.5 5-3v-5.5"/></svg></span><span class="lbl">Capstone</span></button>
     <div class="sideH">Team</div>
     <button type="button" id="tabTeam"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="lbl">Team hub</span></button>
     <button type="button" id="tabKpi"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg></span><span class="lbl">Teacher KPIs</span></button>
@@ -1401,6 +1402,7 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
     </div>
   </div>
   <!-- ===================== ASSESSMENTS ===================== -->
+  <div id="paneCap" hidden><div id="capBox"></div></div>
   <div id="paneAssess" hidden>
     <div class="asTop">
       <div><h1 class="asH1">Assessments</h1><div class="hint" id="asYearTxt" style="margin:2px 0 0">Loading…</div></div>
@@ -1983,7 +1985,7 @@ const PDFJS_BASES = [`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/b
 
 // ---------- page tabs: lists | timetable ----------
 const PANES = { home: ['paneHome', 'tabHome'], lists: ['paneLists', 'tabLists'], tt: ['paneTT', 'tabTT'], grades: ['paneGrades', 'tabGrades'],
-  evals: ['paneEvals', 'tabEvals'], assess: ['paneAssess', 'tabAssess'], team: ['paneTeam', 'tabTeam'], kpi: ['paneKpi', 'tabKpi'],
+  evals: ['paneEvals', 'tabEvals'], assess: ['paneAssess', 'tabAssess'], cap: ['paneCap', 'tabCap'], team: ['paneTeam', 'tabTeam'], kpi: ['paneKpi', 'tabKpi'],
   students: ['paneStudents', 'tabStudents'], teachers: ['paneTeachers', 'tabTeachers'] };
 function showPane(p) {
   if (!PANES[p]) p = 'lists';
@@ -1998,11 +2000,11 @@ function showPane(p) {
   if (isEval) localStorage.setItem('adminEvalKind', p);
   $('loadBtn').hidden = $('saveBtn').hidden = p !== 'lists';
   // the ⋯ More tab shows which of its screens is open
-  const more = { lists: 'Setup', assess: 'Assessments', team: 'Team hub', kpi: 'Teacher KPIs' }[p];
+  const more = { lists: 'Setup', assess: 'Assessments', cap: 'Capstone', team: 'Team hub', kpi: 'Teacher KPIs' }[p];
   $('tabMore').classList.toggle('on', !!more);
   $('tabMore').innerHTML = more ? `⋯ More<small>${more}</small>` : '⋯ More';
   $('moreList').hidden = true;
-  $('main').classList.toggle('wide', p === 'evals' || p === 'grades' || p === 'tt' || p === 'kpi' || p === 'assess');
+  $('main').classList.toggle('wide', p === 'evals' || p === 'grades' || p === 'tt' || p === 'kpi' || p === 'assess' || p === 'cap');
   localStorage.setItem('adminPane', p);
   if (p === 'tt' && !W.loaded) loadWeek();
   if (p === 'grades') grInit();
@@ -2014,6 +2016,7 @@ function showPane(p) {
   if (p === 'team' && window.hubInit) window.hubInit();
   if (p === 'home') homeInit();
   if (p === 'assess' && window.asInit) window.asInit();
+  if (p === 'cap' && window.capInit) window.capInit();
   if (p === 'lists' && window.asSetupInit && ADMIN_KEY) window.asSetupInit();
 }
 
@@ -2071,6 +2074,11 @@ async function homeInit() {
     N.filter(r => r.status === 'new' || r.status === 'boardq').slice(0, 5).forEach(r => items.push({ lvl: r.urgency === 'urgent' || r.status === 'boardq' ? 'red' : 'amb', tag: r.status === 'boardq' ? 'BOARD ASKS' : r.urgency === 'urgent' ? 'URGENT REQUEST' : 'REQUEST',
       text: `<b>${aEsc(r.item)}${Number(r.qty) > 1 ? ' × ' + aEsc(r.qty) : ''}</b> · ${aEsc(r.teacher)}${r.waiting ? ' · waiting ' + r.waiting + ' day' + (r.waiting > 1 ? 's' : '') : ''}`, act: 'req', btn: 'Open' }));
   } catch (e) { /* requests not installed yet */ }
+  try {
+    const K = await post('capAdmin');
+    let w = 0; (K.teams || []).forEach(t => Object.keys(t.items).forEach(k => { if (t.items[k].status === 'w') w++; }));
+    if (w) items.push({ lvl: 'blue', tag: 'CAPSTONE', text: `<b>${w} capstone update${w > 1 ? 's' : ''}</b> waiting for your approval`, act: 'cap', btn: 'Open' });
+  } catch (e) { /* capstone not installed yet */ }
   $('aAttn').innerHTML = items.length ? items.map(i => `<div class="aRow"><span class="aTag ${i.lvl}">${i.tag}</span><div class="t">${i.text}</div><button type="button" class="btn alt small" data-act="${aEsc(i.act)}">${i.btn}</button></div>`).join('')
     : '<div class="aEmpty">Nothing needs you right now.</div>';
 }
@@ -2090,6 +2098,7 @@ document.addEventListener('click', e => {
   if (act === 'tt') return showPane('tt');
   if (act.indexOf('req:') === 0) { showPane('tt'); ttTab('cover'); return loadWeek(act.slice(4)); }
   if (act === 'kpi') return showPane('kpi');
+  if (act === 'cap') { localStorage.setItem('capTab', 'inbox'); return showPane('cap'); }
   if (act === 'assess') { showPane('assess'); setTimeout(() => { const b = document.querySelector('#asTabs [data-ast="list"]'); if (b) b.click(); }, 400); return; }
   if (act === 'visit') return homeGoHub('visits', () => $('hubUnplanned').click());
   if (act === 'meet') return homeGoHub('', () => window.hubPlanMeeting && window.hubPlanMeeting());
@@ -7878,7 +7887,7 @@ window.pinRun = (action, body, what) => new Promise(done => {
   const $ = id => document.getElementById(id);
   // every page: key, label, the old sidebar button it opens
   const PAGES = [
-    { k: 'home', l: 'Home', b: 'tabHome' }, { k: 'tt', l: 'Timetable', b: 'tabTT' }, { k: 'assess', l: 'Assessments', b: 'tabAssess' },
+    { k: 'home', l: 'Home', b: 'tabHome' }, { k: 'tt', l: 'Timetable', b: 'tabTT' }, { k: 'assess', l: 'Assessments', b: 'tabAssess' }, { k: 'cap', l: 'Capstone', b: 'tabCap' },
     { k: 'team', l: 'Team hub', b: 'tabTeam' }, { k: 'eval', l: 'Evaluations', b: 'tabEvalAll' }, { k: 'kpi', l: 'Teacher KPIs', b: 'tabKpi' },
     { k: 'students', l: 'Students', b: 'tabStudents' }, { k: 'teachers', l: 'Teachers', b: 'tabTeachers' }, { k: 'lists', l: 'Setup', b: 'tabLists' }];
   PAGES.forEach(p => { const b = $(p.b); p.ic = b ? (b.querySelector('.ic') || { innerHTML: '' }).innerHTML : ''; });
@@ -8032,5 +8041,391 @@ window.pinRun = (action, body, what) => new Promise(done => {
   });
 })();
 </script>
+<!-- ===================== CAPSTONE (admin) ===================== -->
+<style>
+.cpTop{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+.cpTop h2{margin:0;font-size:22px}
+.cpTabs{display:flex;gap:6px;flex-wrap:wrap;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
+.cpTabs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font:600 13.5px inherit;font-family:inherit;cursor:pointer}
+.cpTabs button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.cpTabs .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:99px;background:var(--brand);color:#1d1d1d;font-size:11.5px}
+.cpStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.cpStat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.cpStat small{display:block;font-size:12px;color:var(--muted);font-weight:600}.cpStat b{font-size:22px}
+.cpStat.y{background:var(--brand-soft)}.cpStat.r{background:var(--err-bg)}
+.cpMain{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.cpL{flex:999 1 560px;min-width:0}.cpR{flex:1 1 330px;min-width:0}
+.cpCard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.cpCard h3{margin:0 0 8px;font-size:15px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.cpCard h3 small{font-weight:400;color:var(--muted);font-size:12.5px}
+.cpSide{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:14px;position:sticky;top:76px}
+.cpChip{display:inline-block;font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.cpS-n{background:#F1F1EE;color:#52525B}.cpS-p{background:#DBEAFE;color:#075985}.cpS-w{background:#FEF3C7;color:#92400E}.cpS-a{background:#DCFCE7;color:#15803D}.cpS-r{background:#FEE2E2;color:#B91C1C}
+[data-theme="dark"] .cpS-n{background:#30333A;color:#C4C4CC}[data-theme="dark"] .cpS-p{background:#123E5C;color:#BAE6FD}[data-theme="dark"] .cpS-w{background:#4D3D12;color:#FDE68A}
+[data-theme="dark"] .cpS-a{background:#173A24;color:#9FE0B0}[data-theme="dark"] .cpS-r{background:#4A1F1F;color:#FFB4AB}
+.cpRow{display:flex;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:10px 4px;cursor:pointer;font:inherit}
+.cpRow:last-child{border-bottom:0}.cpRow.on{background:var(--brand-soft)}
+.cpRow .bar{width:6px;border-radius:3px;flex:none}.cpRow div{flex:1;min-width:0}.cpRow b{font-size:14px}
+.cpRow .t{display:flex;justify-content:space-between;gap:8px}.cpRow .s{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpTeams{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.cpTeam{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:7px}
+.cpTeam.on{border:2px solid var(--ink)}
+.cpTeam .h{display:flex;justify-content:space-between;gap:6px}.cpTeam .h small{color:var(--muted);font-variant-numeric:tabular-nums}
+.cpTeam .i{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpBlocks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.cpBlocks span{height:22px;border-radius:5px;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.cpTeam .f{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}.cpTeam .f b{color:#B45309}
+.cpMx{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.cpMx table{border-collapse:collapse;width:100%;min-width:760px;font-size:12.5px}
+.cpMx th{background:var(--bg);padding:7px 6px;border-bottom:1px solid var(--line);font-weight:600;color:var(--muted);text-align:center}
+.cpMx th:first-child,.cpMx td:first-child{text-align:left;padding-left:12px;white-space:nowrap}
+.cpMx td{border-bottom:1px solid var(--line);padding:3px;text-align:center}
+.cpMx tr.cls td{background:var(--bg);font-weight:700}
+.cpMx button{width:100%;min-width:48px;height:30px;border:0;border-radius:6px;font:700 11.5px inherit;font-family:inherit;cursor:pointer}
+.cpMx button.on{outline:2px solid var(--ink)}
+.cpChecks{display:flex;flex-direction:column;gap:4px;margin:6px 0}
+.cpChecks label{display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:5px 7px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.cpChecks input{width:17px;height:17px;flex:none;margin-top:1px}
+.cpSide textarea,.cpSet textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:13.5px;background:var(--card);color:var(--ink)}
+.cpBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.cpBtns .btn{flex:1}
+.cpOk{background:#16A34A!important;color:#fff!important}
+.cpEv{background:var(--bg);border-radius:10px;padding:9px 11px;font-size:13.5px;margin:6px 0;white-space:pre-wrap}
+.cpLog{font-size:12.5px;border-left:3px solid var(--line);padding:2px 0 2px 9px;margin:6px 0}.cpLog small{color:var(--muted)}
+.cpPpl{display:flex;flex-wrap:wrap;gap:5px}
+.cpPpl span,.cpPpl button{font-family:'IBM Plex Sans Arabic',inherit;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:4px 10px;font-size:12.5px}
+.cpPpl button{cursor:pointer}.cpPpl button.sel{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.cpJr{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+.cpJr td{border-top:1px solid var(--line);padding:5px 3px;vertical-align:middle}
+.cpJr td:first-child{font-family:'IBM Plex Sans Arabic',inherit}
+.cpJrS{border-top:1px solid var(--line);padding:6px 0}.cpJrS .nm{font-family:'IBM Plex Sans Arabic',inherit;font-size:13px;margin-bottom:4px}
+.cpJrS .qs{display:flex;flex-wrap:wrap;gap:6px 10px}
+.cpCol{display:flex;gap:2px;align-items:center}.cpCol small{font-size:10.5px;color:var(--muted);font-weight:700;margin-right:2px}.cpCol button{width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:var(--card);font:700 11px inherit;font-family:inherit;cursor:pointer;color:var(--ink)}
+.cpCol button.B{background:#2563EB;color:#fff;border-color:#2563EB}.cpCol button.G{background:#16A34A;color:#fff;border-color:#16A34A}
+.cpCol button.Y{background:#EAB308;color:#1d1d1d;border-color:#EAB308}.cpCol button.R{background:#DC2626;color:#fff;border-color:#DC2626}
+.cpDots{display:flex;gap:3px;flex-wrap:wrap}.cpDots i{display:inline-block;padding:0 5px;border-radius:4px;font-style:normal;font-size:11px;font-weight:700;color:#fff}
+.cpSet .team{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);cursor:pointer}
+.cpSet .team.drop{outline:2px dashed var(--ink)}
+.cpSet .team .h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.cpSet input[type=text]{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;background:var(--card);color:var(--ink);margin-top:6px}
+.cpImp td{padding:4px 6px;border-top:1px solid var(--line);font-size:13px;vertical-align:top}
+.cpImp select{max-width:220px;font-family:'IBM Plex Sans Arabic',inherit}
+@media (max-width:899px){.cpSide{position:static}}
+</style>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const e = t => String(t === undefined || t === null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const ST = { n: 'Not started', p: 'In progress', w: 'Waiting approval', a: 'Approved', r: 'Returned' };
+  const BLK = { n: ['#E4E4E0', '#52525B'], p: ['#93C5FD', '#0C4A6E'], w: ['#F7C948', '#713F12'], a: ['#16A34A', '#fff'], r: ['#DC2626', '#fff'] };
+  const COL = { B: '#2563EB', G: '#16A34A', Y: '#CA8A04', R: '#DC2626' };
+  const SHORT = { portfolio: 'Pf', bmc: 'BMC', board: 'DB', prototype: 'Pr' };
+  const norm = s => String(s || '').normalize('NFKD').replace(/[ً-ٰٟ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim().toLowerCase();
+  const when = s => { if (!s) return ''; const [d, t] = String(s).split(' '); const [y, m, dd] = d.split('-').map(Number); const dt = new Date(y, m - 1, dd);
+    return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dt.getDay()] + ' ' + dd + '/' + m + (t ? ' ' + t : ''); };
+  const daysAgo = s => { if (!s) return 999; const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return Math.round((Date.now() - new Date(y, m - 1, d).getTime()) / 86400000); };
+  let C = null, TAB = localStorage.getItem('capTab') || 'inbox', CLS = 'all', SEL = null, JR = null, BUSY = false, SET = null, IMP = null, PICK = null, FILTER = 'w';
+  const senior = () => localStorage.getItem('hubSenior') || '';
+  const teamOf = code => C.teams.find(t => t.code === code);
+  const label = t => t.cls + ' · Team ' + t.team;
+  const say = (t, ok) => { const m = $('cpMsg'); if (m) m.innerHTML = t ? `<div class="msg ${ok ? 'ok' : 'err'}">${e(t)}</div>` : ''; };
+
+  async function load() { C = await post('capAdmin', { senior: senior() }); }
+  window.capInit = async () => {
+    const box = $('capBox'); if (!box) return;
+    TAB = localStorage.getItem('capTab') || TAB;
+    if (!C) { box.innerHTML = '<div class="hint">Loading capstone…</div>'; try { await load(); } catch (err) { box.innerHTML = `<div class="msg err">${e(err.message)}</div>`; return; } }
+    draw();
+  };
+  async function reload(msg) { try { await load(); } catch (err) { say(err.message); return; } draw(); if (msg) say(msg, true); }
+
+  // ---------- numbers ----------
+  function waiting() { const out = []; C.teams.forEach(t => C.meta.order.forEach(k => { if (t.items[k].status === 'w') out.push({ t, k }); })); return out.sort((a, b) => a.t.items[a.k].updated < b.t.items[b.k].updated ? 1 : -1); }
+  function returned() { const out = []; C.teams.forEach(t => C.meta.order.forEach(k => { if (t.items[k].status === 'r') out.push({ t, k }); })); return out; }
+  const stale = () => C.teams.filter(t => daysAgo(t.last) >= 14);
+  const jrPct = n => { const of = C.teams.reduce((a, t) => a + t.journals[n - 1].of, 0); return of ? Math.round(C.teams.reduce((a, t) => a + t.journals[n - 1].done, 0) / of * 100) : 0; };
+  const itemPct = k => C.teams.length ? Math.round(C.teams.filter(t => t.items[k].status === 'a').length / C.teams.length * 100) : 0;
+
+  function draw() {
+    const box = $('capBox'); if (!box || !C) return;
+    const w = waiting().length;
+    const tabs = [['inbox', 'Approvals', w], ['board', 'Team board'], ['matrix', 'Progress'], ['setup', 'Teams setup']];
+    let h = `<div class="cpTop"><div><h2>Capstone</h2><div class="hint" style="margin:0">${e(C.year.replace('-', '/'))} · ${C.teams.length} teams · ${C.classes.reduce((a, c) => a + c.students.length, 0)} students</div></div>` +
+      `<button class="btn alt" type="button" id="cpReload">Reload</button></div>` +
+      `<div class="cpTabs">${tabs.map(([k, l, n]) => `<button type="button" data-cptab="${k}" class="${TAB === k ? 'on' : ''}">${l}${n ? `<span class="n">${n}</span>` : ''}</button>`).join('')}</div><div id="cpMsg"></div>`;
+    if (!C.teams.length && TAB !== 'setup') h += `<div class="cpCard"><b>No teams yet.</b><div class="hint" style="margin:4px 0 8px">Start in Teams setup: import your Excel or let the page split each class into teams of 5 or fewer.</div><button class="btn" type="button" data-cptab="setup">Open Teams setup</button></div>`;
+    else if (TAB === 'inbox') h += inbox();
+    else if (TAB === 'board') h += board();
+    else if (TAB === 'matrix') h += matrix();
+    else h += setup();
+    box.innerHTML = h;
+  }
+
+  // ---------- stats ----------
+  function stats() {
+    const s = stale().length;
+    return `<div class="cpStats"><div class="cpStat y"><small>Waiting for you</small><b>${waiting().length}</b></div>` +
+      C.meta.order.map(k => `<div class="cpStat"><small>${e(C.meta.items[k].label)} approved</small><b>${itemPct(k)}%</b></div>`).join('') +
+      `<div class="cpStat"><small>Journals marked</small><b style="font-size:14px;display:block;margin-top:5px">${[1, 2, 3, 4].map(n => 'J' + n + ' ' + jrPct(n) + '%').join(' · ')}</b></div>` +
+      `<div class="cpStat ${s ? 'r' : ''}"><small>No update in 2 weeks</small><b>${s}</b></div></div>`;
+  }
+
+  // ---------- approvals ----------
+  function inbox() {
+    const list = FILTER === 'w' ? waiting() : FILTER === 'r' ? returned() : null;
+    let h = stats() + '<div class="cpMain"><div class="cpL">';
+    h += `<div class="cpTabs">${[['w', 'Waiting'], ['r', 'Returned'], ['log', 'All updates']].map(([k, l]) => `<button type="button" data-cpf="${k}" class="${FILTER === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+    h += '<div class="cpCard">';
+    if (list) {
+      if (!list.length) h += `<div class="hint">${FILTER === 'w' ? 'Nothing waiting. ✓' : 'Nothing returned.'}</div>`;
+      list.forEach(({ t, k }) => { const x = t.items[k], on = SEL && SEL.code === t.code && SEL.item === k;
+        h += `<button type="button" class="cpRow ${on ? 'on' : ''}" data-cpsel="${e(t.code)}|${k}"><span class="bar" style="background:${BLK[x.status][0]}"></span><div><div class="t"><b>${e(label(t))}</b><small>${e(when(x.updated))}</small></div>` +
+          `<div style="font-size:13px"><b>${e(C.meta.items[k].label)}</b> · ${x.pct}% · ${e((x.teacher || '').split(' ')[0])}</div><div class="s">${e(x.status === 'r' ? 'Returned: ' + x.comment : x.evidence)}</div></div></button>`; });
+    } else {
+      if (!C.log.length) h += '<div class="hint">No updates yet.</div>';
+      C.log.slice(0, 60).forEach(l => { const t = teamOf(l.code);
+        h += `<div class="cpLog"><b>${e(l.who)}</b> ${e(l.action)} ${t ? e(label(t)) : ''}${l.item && C.meta.items[l.item] ? ' · ' + e(C.meta.items[l.item].label) : ''} <small>${e(when(l.at))}</small>${l.text ? `<div>${e(l.text)}</div>` : ''}</div>`; });
+    }
+    h += '</div>';
+    const s = stale();
+    if (s.length) h += `<div class="cpCard"><h3>No update in 2 weeks <small>${s.length} teams</small></h3><div class="cpPpl">${s.map(t => `<span>${e(label(t))}</span>`).join('')}</div>` +
+      `<div class="cpBtns"><button class="btn alt" type="button" id="cpRemind" style="flex:none">Remind their teachers</button></div></div>`;
+    return h + '</div><div class="cpR">' + side() + '</div></div>';
+  }
+
+  // ---------- side panel: one piece of work, or one team ----------
+  function side() {
+    if (!SEL) return '<div class="cpSide"><b>Pick an item</b><div class="hint" style="margin:4px 0 0">Choose something on the left to see the evidence, the checklist and the history, then approve or return it.</div></div>';
+    const t = teamOf(SEL.code); if (!t) return '';
+    if (!SEL.item) return teamSide(t);
+    const k = SEL.item, x = t.items[k], it = C.meta.items[k], fac = (C.classes.find(c => c.name === t.cls) || {}).facilitators || [];
+    const log = C.log.filter(l => l.code === t.code && l.item === k).slice(0, 6);
+    let h = `<div class="cpSide"><div class="hint" style="margin:0"><a href="#" data-cpteam="${e(t.code)}">${e(label(t))}</a> · ${e(t.code)} · ${e(fac.join(', ') || 'no facilitator')}</div>` +
+      `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px"><b style="font-size:18px">${e(it.label)}</b><span class="cpChip cpS-${x.status}">${ST[x.status]}</span></div>` +
+      (t.idea ? `<div class="hint" style="margin:2px 0 0">Idea: ${e(t.idea)}</div>` : '');
+    if (x.evidence) h += `<div class="cpEv">${e(x.evidence)}<div class="hint" style="margin:4px 0 0">${e(x.teacher)} · ${e(when(x.updated))}</div></div>`;
+    if (x.status === 'r' && x.comment) h += `<div class="msg err" style="margin:6px 0">Returned by ${e(x.senior)}: ${e(x.comment)}</div>`;
+    h += `<div class="hint" style="margin:8px 0 0;font-weight:600">Checklist (${x.pct}%) · you can change the ticks</div><div class="cpChecks">` +
+      it.checks.map((c, i) => `<label><input type="checkbox" data-cpck="${i}" ${x.checks[i] ? 'checked' : ''}>${e(c)}</label>`).join('') + '</div>' +
+      `<label class="hint" style="font-weight:600;display:block;margin-top:6px">Comment to the teacher${x.status === 'w' ? ' (needed to return)' : ''}<textarea id="cpCmt" rows="2"></textarea></label>` +
+      `<div class="cpBtns"><button class="btn cpOk" type="button" data-cpdec="approve" ${BUSY ? 'disabled' : ''}>Approve</button><button class="btn alt" type="button" data-cpdec="return" ${BUSY ? 'disabled' : ''}>Return</button>` +
+      (TAB === 'inbox' && FILTER === 'w' ? '<button class="btn alt" type="button" id="cpNext">Next ›</button>' : '') + '</div>';
+    if (log.length) h += '<div class="hint" style="margin:10px 0 0;font-weight:600">History</div>' + log.map(l => `<div class="cpLog"><b>${e(l.who)}</b> ${e(l.action)} <small>${e(when(l.at))}</small>${l.text ? `<div>${e(l.text)}</div>` : ''}</div>`).join('');
+    return h + '</div>';
+  }
+  function teamSide(t) {
+    const fac = (C.classes.find(c => c.name === t.cls) || {}).facilitators || [];
+    let h = `<div class="cpSide"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:18px">${e(label(t))}</b><span class="hint" style="margin:0">${e(t.code)}</span></div>` +
+      `<div class="hint" style="margin:2px 0 6px">${e(fac.join(', ') || 'No facilitator')} · last update ${e(t.last ? when(t.last) : 'never')}</div>` +
+      `<label class="hint" style="font-weight:600;display:block">Idea<textarea id="cpIdea" rows="2">${e(t.idea)}</textarea></label><div class="cpBtns" style="margin-top:4px"><button class="btn alt" type="button" id="cpIdeaSave" style="flex:none">Save idea</button></div>` +
+      '<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">' +
+      C.meta.order.map(k => { const x = t.items[k]; return `<button type="button" class="cpRow" style="border:1px solid var(--line);border-radius:10px;padding:8px 10px" data-cpsel="${e(t.code)}|${k}"><div><div class="t"><b>${e(C.meta.items[k].label)}</b><span class="cpChip cpS-${x.status}">${ST[x.status]}</span></div><div class="s">${x.pct}%${x.evidence ? ' · ' + e(x.evidence) : ''}</div></div></button>`; }).join('') + '</div>';
+    h += `<div class="hint" style="margin:12px 0 4px;font-weight:600">Members</div><div class="cpPpl">${t.members.map(m => `<span dir="rtl">${e(m)}</span>`).join('')}</div>`;
+    h += journalBlock(t);
+    return h + '</div>';
+  }
+  // ---------- journals of one team (marking works here too) ----------
+  function journalBlock(t) {
+    const n = (JR && JR.n) || 1;
+    let h = `<div class="hint" style="margin:14px 0 4px;font-weight:600;display:flex;justify-content:space-between;align-items:center">Journals<span class="cpTabs" style="margin:0">${[1, 2, 3, 4].map(i => `<button type="button" data-cpjn="${i}" class="${i === n ? 'on' : ''}" style="padding:4px 10px">${i}</button>`).join('')}</span></div>`;
+    if (!JR || JR.cls !== t.cls) return h + '<div class="hint">Loading marks…</div>';
+    h += `<div class="hint" style="margin:0">TB ${e(C.meta.questions[0])} · DT ${e(C.meta.questions[1])} · CI ${e(C.meta.questions[2])}<br>Blue 85%+ · Green 65–84% · Yellow 50–64% · Red under 50%</div>`;
+    const AB = ['TB', 'DT', 'CI'];
+    t.members.forEach(m => {
+      const row = JR.marks.find(x => x.code === t.code && x.student === m && x.journal === n) || { q: ['', '', ''] };
+      h += `<div class="cpJrS"><div class="nm" dir="rtl">${e(m)}</div><div class="qs">` + [0, 1, 2].map(i => `<div class="cpCol" title="${e(C.meta.questions[i])}"><small>${AB[i]}</small>${['B', 'G', 'Y', 'R'].map(v => `<button type="button" class="${row.q[i] === v ? v : ''}" data-cpq="${e(t.code)}|${n}|${i}|${v}" data-st="${e(m)}" aria-label="${e(C.meta.questions[i])}: ${v}">${v}</button>`).join('')}</div>`).join('') + '</div></div>';
+    });
+    return h;
+  }
+  async function loadJr(cls) { try { const r = await post('capClass', { asAdmin: true, senior: senior(), cls }); JR = { cls, marks: r.marks, n: JR ? JR.n : 1 }; } catch (err) { say(err.message); } draw(); }
+
+  // ---------- team board ----------
+  const classChips = () => `<div class="cpTabs">${[['all', 'All classes']].concat(C.classes.map(c => [c.name, c.name])).map(([k, l]) => `<button type="button" data-cpcls="${e(k)}" class="${CLS === k ? 'on' : ''}">${e(l)}</button>`).join('')}</div>`;
+  function blocks(t) {
+    const jd = t.journals.filter(j => j.of && j.done === j.of).length;
+    return C.meta.order.map(k => { const s = t.items[k].status; return `<span style="background:${BLK[s][0]};color:${BLK[s][1]}" title="${e(C.meta.items[k].label)}: ${ST[s]} ${t.items[k].pct}%">${SHORT[k]}</span>`; }).join('') +
+      `<span style="background:${jd === 4 ? BLK.a[0] : jd ? BLK.p[0] : BLK.n[0]};color:${jd === 4 ? '#fff' : jd ? BLK.p[1] : BLK.n[1]}" title="Journals fully marked: ${jd} of 4">J${jd}</span>`;
+  }
+  function board() {
+    let h = stats() + classChips() + '<div class="cpMain"><div class="cpL">';
+    C.classes.filter(c => CLS === 'all' || CLS === c.name).forEach(c => {
+      const ts = C.teams.filter(t => t.cls === c.name);
+      if (!ts.length) return;
+      const ap = ts.reduce((a, t) => a + C.meta.order.filter(k => t.items[k].status === 'a').length, 0);
+      h += `<div class="cpCard"><h3>${e(c.name)} <small>${e(c.facilitators.join(', ') || 'no facilitator')} · ${ts.length} teams · ${Math.round(ap / (ts.length * 4) * 100)}% approved</small></h3><div class="cpTeams">` +
+        ts.map(t => { const wt = C.meta.order.filter(k => t.items[k].status === 'w').length, rt = C.meta.order.filter(k => t.items[k].status === 'r').length;
+          return `<button type="button" class="cpTeam ${SEL && SEL.code === t.code ? 'on' : ''}" data-cpteam="${e(t.code)}"><div class="h"><b>Team ${t.team}</b><small>${e(t.code)}</small></div><div class="i">${e(t.idea || 'No idea written yet')}</div>` +
+            `<div class="cpBlocks">${blocks(t)}</div><div class="f"><span>${t.members.length} students · ${daysAgo(t.last) >= 14 ? 'no update in 2 weeks' : e(t.last ? when(t.last).split(' ').slice(0, 2).join(' ') : '')}</span>${rt ? `<b style="color:#B91C1C">returned</b>` : wt ? `<b>${wt} to approve</b>` : ''}</div></button>`; }).join('') + '</div></div>';
+    });
+    h += `<div class="hint">Pf Portfolio · BMC · DB Display board · Pr Prototype · J journals fully marked (of 4). Grey not started, blue in progress, yellow waiting approval, green approved, red returned.</div>`;
+    return h + '</div><div class="cpR">' + side() + '</div></div>';
+  }
+
+  // ---------- progress matrix ----------
+  function matrix() {
+    let h = classChips() + '<div class="cpMain"><div class="cpL"><div class="cpMx"><table><thead><tr><th>Team</th>' + [1, 2, 3, 4].map(n => `<th>Journal ${n}</th>`).join('') +
+      C.meta.order.map(k => `<th>${e(C.meta.items[k].label)}</th>`).join('') + '<th>Last update</th></tr></thead><tbody>';
+    C.classes.filter(c => CLS === 'all' || CLS === c.name).forEach(c => {
+      const ts = C.teams.filter(t => t.cls === c.name); if (!ts.length) return;
+      const jr = n => { const d = ts.reduce((a, t) => a + t.journals[n - 1].done, 0), o = ts.reduce((a, t) => a + t.journals[n - 1].of, 0); return d + '/' + o; };
+      h += `<tr class="cls"><td>${e(c.name)}</td>${[1, 2, 3, 4].map(n => `<td>${jr(n)}</td>`).join('')}${C.meta.order.map(k => `<td>${ts.filter(t => t.items[k].status === 'a').length}/${ts.length} ✓</td>`).join('')}<td></td></tr>`;
+      ts.forEach(t => {
+        h += `<tr><td><a href="#" data-cpteam="${e(t.code)}"><b>Team ${t.team}</b></a> <small class="hint">${e(t.code)}</small></td>` +
+          t.journals.map(j => { const full = j.of && j.done === j.of; return `<td><button type="button" data-cpteam="${e(t.code)}" data-jn="${j.n}" style="background:${full ? BLK.a[0] : j.done ? BLK.w[0] : BLK.n[0]};color:${full ? '#fff' : j.done ? BLK.w[1] : BLK.n[1]}">${j.done}/${j.of}${j.colors.R ? ' •' : ''}</button></td>`; }).join('') +
+          C.meta.order.map(k => { const x = t.items[k], on = SEL && SEL.code === t.code && SEL.item === k; return `<td><button type="button" class="${on ? 'on' : ''}" data-cpsel="${e(t.code)}|${k}" style="background:${BLK[x.status][0]};color:${BLK[x.status][1]}" title="${ST[x.status]}">${x.status === 'n' ? '—' : x.pct + '%'}</button></td>`; }).join('') +
+          `<td style="font-size:11.5px;color:var(--muted);white-space:nowrap">${e(t.last ? when(t.last) : 'never')}</td></tr>`;
+      });
+    });
+    h += '</tbody></table></div><div class="hint" style="margin-top:6px">Journals: students fully marked (a red dot = a Red answer). Work: % of its checklist, coloured by its status. Click a cell to open it.</div>';
+    return h + '</div><div class="cpR">' + side() + '</div></div>';
+  }
+
+  // ---------- teams setup ----------
+  function setupFor(cls) {
+    const c = C.classes.find(x => x.name === cls);
+    SET = { cls, teams: C.teams.filter(t => t.cls === cls).map(t => ({ team: t.team, members: t.members.slice(), idea: t.idea })), fac: c ? c.facilitators.slice() : [], dirty: false };
+    IMP = null; PICK = null;
+  }
+  const code = (cls, n) => { const c = C.classes.find(x => x.name === cls); return c ? String(c.entry) + String(c.no).padStart(2, '0') + String(n).padStart(2, '0') : ''; };
+  function setup() {
+    if (!SET || !C.classes.some(c => c.name === SET.cls)) setupFor((C.classes[0] || {}).name || '');
+    const c = C.classes.find(x => x.name === SET.cls); if (!c) return '<div class="hint">Add classes in Setup first.</div>';
+    const used = new Set(SET.teams.flatMap(t => t.members)), left = c.students.filter(s => !used.has(s));
+    let h = `<div class="cpTabs">${C.classes.map(x => `<button type="button" data-cpset="${e(x.name)}" class="${SET.cls === x.name ? 'on' : ''}">${e(x.name)} <small>(${C.teams.filter(t => t.cls === x.name).length})</small></button>`).join('')}</div><div class="cpSet">`;
+    h += `<div class="cpCard"><h3>Capstone facilitators of ${e(c.name)} <small>they see and update these teams on their page · from the timetable unless you change them</small></h3><div class="cpPpl">` +
+      C.teachers.map(t => `<button type="button" data-cpfac="${e(t)}" class="${SET.fac.includes(t) ? 'sel' : ''}" style="font-family:inherit">${e(t)}</button>`).join('') + `</div><div class="cpBtns"><button class="btn alt" type="button" id="cpFacSave" style="flex:none">Save facilitators</button></div></div>`;
+    h += `<div class="cpCard"><h3>Teams of ${e(c.name)} <small>${c.students.length} students · code = ${c.entry} + ${String(c.no).padStart(2, '0')} + team number</small></h3>` +
+      `<div class="cpBtns" style="margin:0 0 10px"><button class="btn alt" type="button" id="cpAuto" style="flex:none">Make teams for me</button><label class="btn alt" style="flex:none;cursor:pointer">Import Excel<input type="file" id="cpFile" accept=".xlsx" hidden></label>` +
+      `<button class="btn alt" type="button" id="cpAdd" style="flex:none">+ Team</button><span style="flex:1"></span><button class="btn save" type="button" id="cpSetSave" style="flex:none" ${SET.dirty && !BUSY ? '' : 'disabled'}>Save teams</button></div>`;
+    if (IMP) h += importView(c);
+    h += `<div class="hint" style="margin:0 0 8px">${PICK ? `<b>${e(PICK.name)}</b> selected: tap a team to move them there, or "Not in a team".` : 'Tap a student, then tap the team to move them to. A team has 5 students or fewer.'}</div>`;
+    h += '<div class="cpTeams">' + SET.teams.map((t, i) => `<div class="team ${PICK ? 'drop' : ''}" data-cpto="${i}"><div class="h"><b>Team ${t.team} <small class="hint">${code(SET.cls, t.team)}</small></b><span class="hint" style="margin:0;color:${t.members.length > 5 ? 'var(--danger)' : ''}">${t.members.length}/5 <button type="button" class="btn alt" data-cprm="${i}" style="padding:2px 8px;font-size:12px">✕</button></span></div>` +
+      `<div class="cpPpl">${t.members.map(m => `<button type="button" dir="rtl" data-cppick="${e(m)}" data-from="${i}" class="${PICK && PICK.name === m ? 'sel' : ''}">${e(m)}</button>`).join('') || '<span class="hint">empty</span>'}</div>` +
+      `<input type="text" data-cpidea="${i}" placeholder="Idea (optional)" value="${e(t.idea)}"></div>`).join('') + '</div>';
+    h += `<div class="cpCard" style="margin-top:12px" data-cpto="-1"><h3>Not in a team <small>${left.length}</small></h3><div class="cpPpl">${left.map(m => `<button type="button" dir="rtl" data-cppick="${e(m)}" data-from="-1" class="${PICK && PICK.name === m ? 'sel' : ''}">${e(m)}</button>`).join('') || '<span class="hint">Everyone is in a team. ✓</span>'}</div></div>`;
+    return h + '</div></div>';
+  }
+  function autoSplit() {
+    const c = C.classes.find(x => x.name === SET.cls), list = c.students.slice();
+    const n = Math.ceil(list.length / 5) || 1, teams = Array.from({ length: n }, (_, i) => ({ team: i + 1, members: [], idea: '' }));
+    list.forEach((s, i) => teams[i % n].members.push(s));       // round robin: sizes differ by at most 1
+    SET.teams = teams; SET.dirty = true; PICK = null;
+  }
+  // ---------- Excel import: "Team Number" (J2-Team 1) + "Member 1…6" ----------
+  async function importFile(file) {
+    const c = C.classes.find(x => x.name === SET.cls);
+    const grid = await readXlsxFirstSheet(await file.arrayBuffer());
+    const short = (c.name[0] + c.no).toLowerCase(), teams = [];
+    grid.forEach(r => {
+      const head = String(r[0] || '').trim(), m = /^([a-z]\d+)\s*-?\s*team\s*(\d+)/i.exec(head);
+      if (!m || m[1].toLowerCase() !== short) return;
+      const names = r.slice(1).map(x => String(x || '').trim()).filter(Boolean);
+      teams.push({ team: Number(m[2]), rows: names.map(n => match(n, c)) });
+    });
+    if (!teams.length) throw new Error(`No rows for ${c.name} in this file. The first column must look like "${c.name[0]}${c.no}-Team 1".`);
+    IMP = { teams };
+  }
+  function match(name, c) {
+    const k = norm(name), exact = c.students.filter(s => norm(s) === k);
+    if (exact.length === 1) return { name, pick: exact[0], options: exact, how: 'ok' };
+    const starts = c.students.filter(s => norm(s).startsWith(k + ' ') || norm(s) === k);
+    if (starts.length === 1) return { name, pick: starts[0], options: starts, how: 'ok' };
+    if (starts.length > 1) return { name, pick: '', options: starts, how: 'pick' };
+    const toks = k.split(' '), loose = c.students.filter(s => { const n = norm(s); return toks.every(t => n.includes(t)); });
+    if (loose.length === 1) return { name, pick: loose[0], options: loose, how: 'ok' };
+    if (loose.length > 1) return { name, pick: '', options: loose, how: 'pick' };
+    const other = C.classes.find(x => x.name !== c.name && x.students.some(s => norm(s) === k || norm(s).startsWith(k + ' ')));
+    return { name, pick: '', options: [], how: 'miss', other: other ? other.name : '' };
+  }
+  function importView(c) {
+    const all = IMP.teams.flatMap(t => t.rows), ok = all.filter(r => r.pick).length, pick = all.filter(r => !r.pick && r.how === 'pick').length, miss = all.filter(r => r.how === 'miss').length;
+    let h = `<div class="cpCard" style="background:var(--bg)"><h3>Check the Excel matches <small>${ok} matched · ${pick} to choose · ${miss} not found</small></h3><table class="cpImp" style="width:100%">`;
+    IMP.teams.forEach((t, ti) => t.rows.forEach((r, ri) => {
+      h += `<tr><td>${ri === 0 ? `<b>Team ${t.team}</b>` : ''}</td><td dir="rtl" style="font-family:'IBM Plex Sans Arabic',inherit">${e(r.name)}</td><td>` +
+        (r.options.length ? `<select data-cpimp="${ti}|${ri}"><option value="">${r.how === 'pick' ? 'Choose…' : '—'}</option>${r.options.map(o => `<option ${o === r.pick ? 'selected' : ''}>${e(o)}</option>`).join('')}</select>` : `<span style="color:var(--danger)">Not in ${e(c.name)}${r.other ? ' (found in ' + e(r.other) + ')' : ''}</span>`) +
+        `</td><td>${r.pick ? '✓' : r.how === 'pick' ? '?' : '✕'}</td></tr>`;
+    }));
+    return h + `</table><div class="cpBtns"><button class="btn" type="button" id="cpImpUse" style="flex:none">Use these teams</button><button class="btn alt" type="button" id="cpImpX" style="flex:none">Cancel</button></div><div class="hint">Names not chosen stay out of the teams; add them by hand after.</div></div>`;
+  }
+
+  const focusSide = () => { if (window.innerWidth < 900) { const x = document.querySelector('#capBox .cpSide'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
+  // ---------- events ----------
+  document.addEventListener('click', async ev => {
+    const t = ev.target;
+    if (!t.closest || !t.closest('#capBox')) return;
+    const q = s => t.closest(s);
+    if (q('[data-cptab]')) { TAB = q('[data-cptab]').dataset.cptab; localStorage.setItem('capTab', TAB); if (TAB !== 'setup') SEL = SEL && SEL.item ? SEL : SEL; draw(); return; }
+    if (q('#cpReload')) { C = null; JR = null; SET = null; window.capInit(); return; }
+    if (q('[data-cpf]')) { FILTER = q('[data-cpf]').dataset.cpf; draw(); return; }
+    if (q('[data-cpcls]')) { CLS = q('[data-cpcls]').dataset.cpcls; draw(); return; }
+    if (q('[data-cpsel]')) { const [code, item] = q('[data-cpsel]').dataset.cpsel.split('|'); SEL = { code, item }; draw(); focusSide(); return; }
+    if (q('[data-cpteam]')) { ev.preventDefault(); const el = q('[data-cpteam]'), code = el.dataset.cpteam; SEL = { code, item: '' }; if (el.dataset.jn) JR = Object.assign(JR || {}, { n: Number(el.dataset.jn) });
+      const tm = teamOf(code); draw(); focusSide(); if (tm && (!JR || JR.cls !== tm.cls)) loadJr(tm.cls); return; }
+    if (q('[data-cpjn]')) { JR = Object.assign(JR || {}, { n: Number(q('[data-cpjn]').dataset.cpjn) }); draw(); return; }
+    if (q('[data-cpq]')) {
+      const b = q('[data-cpq]'), [code, n, i, v] = b.dataset.cpq.split('|'), student = b.dataset.st;
+      let row = JR.marks.find(x => x.code === code && x.student === student && x.journal === Number(n));
+      if (!row) { row = { code, student, journal: Number(n), q: ['', '', ''], feedback: '' }; JR.marks.push(row); }
+      row.q[Number(i)] = row.q[Number(i)] === v ? '' : v;
+      draw();
+      try { await post('capJournalSave', { asAdmin: true, senior: senior(), code, student, journal: Number(n), q: row.q, feedback: row.feedback || '' });
+        const tm = teamOf(code), j = tm.journals[Number(n) - 1], rows = JR.marks.filter(x => x.code === code && x.journal === Number(n) && tm.members.includes(x.student));
+        j.done = rows.filter(x => x.q.every(c => c)).length; j.colors = { B: 0, G: 0, Y: 0, R: 0 }; rows.forEach(x => x.q.forEach(c => { if (c) j.colors[c]++; }));
+      } catch (err) { say(err.message); }
+      return;
+    }
+    if (q('[data-cpdec]')) {
+      const d = q('[data-cpdec]').dataset.cpdec, checks = [...document.querySelectorAll('#capBox [data-cpck]')].map(x => x.checked), comment = ($('cpCmt') || {}).value || '';
+      BUSY = true;
+      try { await post('capDecide', { senior: senior(), code: SEL.code, item: SEL.item, decision: d, comment, checks });
+        const next = TAB === 'inbox' && FILTER === 'w' ? waiting().find(x => !(x.t.code === SEL.code && x.k === SEL.item)) : null;
+        BUSY = false; const msg = d === 'approve' ? 'Approved.' : 'Returned to the teacher.';
+        await reload(msg);
+        if (next) { SEL = { code: next.t.code, item: next.k }; draw(); say(msg + ' Next item opened.', true); }
+      } catch (err) { BUSY = false; say(err.message); }
+      return;
+    }
+    if (q('#cpNext')) { const l = waiting(), i = l.findIndex(x => x.t.code === SEL.code && x.k === SEL.item), n = l[(i + 1) % l.length]; if (n) { SEL = { code: n.t.code, item: n.k }; draw(); } return; }
+    if (q('#cpIdeaSave')) { try { await post('capSave', { asAdmin: true, senior: senior(), code: SEL.code, idea: $('cpIdea').value }); await reload('Idea saved.'); } catch (err) { say(err.message); } return; }
+    if (q('#cpRemind')) { try { const r = await post('capRemind', { senior: senior(), codes: stale().map(x => x.code) }); say(`Reminder sent to ${r.teachers} teacher(s).`, true); } catch (err) { say(err.message); } return; }
+    // setup
+    if (q('[data-cpset]')) { if (SET && SET.dirty && !confirm('Your team changes are not saved. Leave them?')) return; setupFor(q('[data-cpset]').dataset.cpset); draw(); return; }
+    if (q('[data-cpfac]')) { const n = q('[data-cpfac]').dataset.cpfac; SET.fac = SET.fac.includes(n) ? SET.fac.filter(x => x !== n) : SET.fac.concat(n); draw(); return; }
+    if (q('#cpFacSave')) { try { await post('capFacSave', { senior: senior(), cls: SET.cls, teachers: SET.fac }); const keep = SET; await reload('Facilitators saved.'); SET = keep; draw(); say('Facilitators saved.', true); } catch (err) { say(err.message); } return; }
+    if (q('#cpAuto')) { if (SET.teams.some(x => x.members.length) && !confirm('Replace the teams on screen with new ones?')) return; autoSplit(); draw(); return; }
+    if (q('#cpAdd')) { const n = Math.max(0, ...SET.teams.map(x => x.team)) + 1; SET.teams.push({ team: n, members: [], idea: '' }); SET.dirty = true; draw(); return; }
+    if (q('[data-cprm]')) { const i = Number(q('[data-cprm]').dataset.cprm); if (SET.teams[i].members.length && !confirm('Remove this team? Its students go to "Not in a team".')) return; SET.teams.splice(i, 1); SET.dirty = true; draw(); return; }
+    if (q('[data-cppick]')) { const b = q('[data-cppick]'); PICK = PICK && PICK.name === b.dataset.cppick ? null : { name: b.dataset.cppick, from: Number(b.dataset.from) }; draw(); return; }
+    if (q('[data-cpto]') && PICK && !t.closest('input')) {
+      const to = Number(q('[data-cpto]').dataset.cpto);
+      if (to === PICK.from) { PICK = null; draw(); return; }
+      if (to >= 0 && SET.teams[to].members.length >= 5) { say(`Team ${SET.teams[to].team} already has 5 students.`); return; }
+      if (PICK.from >= 0) SET.teams[PICK.from].members = SET.teams[PICK.from].members.filter(m => m !== PICK.name);
+      if (to >= 0) SET.teams[to].members.push(PICK.name);
+      PICK = null; SET.dirty = true; draw(); return;
+    }
+    if (q('#cpImpX')) { IMP = null; draw(); return; }
+    if (q('#cpImpUse')) {
+      const used = new Set();
+      SET.teams = IMP.teams.sort((a, b) => a.team - b.team).map(tm => ({ team: tm.team, idea: '', members: tm.rows.map(r => r.pick).filter(p => p && !used.has(p) && used.add(p)) }));
+      IMP = null; SET.dirty = true; draw(); say('Teams filled from the Excel. Check them, then Save teams.', true); return;
+    }
+    if (q('#cpSetSave')) {
+      BUSY = true; draw();
+      try { const r = await post('capTeamsSave', { senior: senior(), cls: SET.cls, teams: SET.teams.map(x => ({ team: x.team, members: x.members, idea: x.idea })) });
+        BUSY = false; const cls = SET.cls; await reload(); setupFor(cls); draw(); say(`Saved ${r.teams} teams for ${cls}.${r.left.length ? ' ' + r.left.length + ' students are not in a team.' : ''}`, true);
+      } catch (err) { BUSY = false; draw(); say(err.message); }
+      return;
+    }
+  });
+  document.addEventListener('change', async ev => {
+    const t = ev.target;
+    if (!t.closest || !t.closest('#capBox')) return;
+    if (t.id === 'cpFile' && t.files[0]) { try { await importFile(t.files[0]); draw(); } catch (err) { say('Could not read the file: ' + err.message); } return; }
+    if (t.dataset.cpimp) { const [ti, ri] = t.dataset.cpimp.split('|').map(Number); IMP.teams[ti].rows[ri].pick = t.value; draw(); return; }
+    if (t.dataset.cpidea !== undefined) { SET.teams[Number(t.dataset.cpidea)].idea = t.value; SET.dirty = true; const b = $('cpSetSave'); if (b) b.disabled = false; }
+  });
+  window.addEventListener('beforeunload', ev => { if (SET && SET.dirty) { ev.preventDefault(); ev.returnValue = ''; } });
+})();
+</script>
+
 </body>
 </html>
