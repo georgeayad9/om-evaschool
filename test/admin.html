@@ -668,6 +668,38 @@ button.feDot{cursor:pointer}button.feDot:hover{filter:brightness(.96)}
 
 #wkGrid td.offcell{background:#F4F4F2;color:#777}#wkGrid td.offcell.del{background:repeating-linear-gradient(45deg,#fafafa,#fafafa 6px,#f0f0f0 6px,#f0f0f0 12px)}
 #ttPop button.danger{color:#b91c1c}
+/* cover day board */
+:root{--k-teal:#E1F5EE;--k-teal-i:#0F5B4A;--k-org:#FDF0E3;--k-org-i:#8A3A0C;--k-grn:#EAF7EE;--k-grn-i:#166534}
+[data-theme="dark"]{--k-teal:#123B33;--k-teal-i:#9FE3CF;--k-org:#45290F;--k-org-i:#FFCFA3;--k-grn:#163824;--k-grn-i:#A7E8BC}
+.dbTop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.dbTop h2{margin:0}
+.dbDays{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.dbDays button{font:inherit;font-size:13px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.dbDays button small{color:var(--muted)}.dbDays button b{margin-left:6px;font-size:12px;color:var(--ok-ink,#166534)}.dbDays button.hasGap b{color:var(--k-red-i)}
+.dbDays button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}.dbDays button.on small,.dbDays button.on b{color:inherit}
+.dbDesk{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}.dbGridBox{flex:999 1 640px;min-width:0;overflow-x:auto}
+.dbGrid{width:100%;min-width:720px;border-collapse:collapse;table-layout:fixed}.dbGrid th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:4px}.dbGrid th small{display:block;font-weight:400}
+.dbGrid tbody th{color:var(--ink);font-size:13px;width:70px}.dbGrid td{padding:3px}
+.dbC{display:block;width:100%;min-height:50px;text-align:left;padding:5px 7px;border-radius:9px;border:1px solid var(--k-cls-b);background:var(--k-cls);color:var(--ink);font:inherit;cursor:pointer;overflow:hidden}
+.dbC b{display:block;font-size:13px}.dbC small{display:block;font-size:11px;line-height:1.25;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dbC i{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--k-grn-i)}
+.dbC.gap{background:var(--k-red);border:2px solid #DC2626}.dbC.gap b,.dbC.gap small{color:var(--k-red-i)}
+.dbC.cvd,.dbC.cov{background:var(--k-blue);border-color:transparent}.dbC.cvd small,.dbC.cov small{color:var(--k-blue-i)}
+.dbC.mrg{background:var(--k-teal);border-color:transparent}.dbC.mrg small{color:var(--k-teal-i)}.dbC.out{background:var(--k-org);border-color:transparent}.dbC.out small{color:var(--k-org-i)}
+.dbC.giv{background:var(--k-pur);border-color:transparent}.dbC.giv small{color:var(--k-pur-i)}.dbC.off{background:var(--k-off);border-color:transparent;text-decoration:line-through}
+.dbC.freed{background:var(--k-grn);border:2px dashed #16A34A}.dbC.freed small{color:var(--k-grn-i)}.dbC.none{background:transparent;border:1px dashed var(--line)}.dbC.none small{color:var(--muted)}
+.dbC.away{background:transparent;border:0;cursor:default}.dbC.fac{background:var(--k-fac);text-align:center;cursor:default;padding:14px}
+.dbC.sel{outline:3px solid var(--ink);outline-offset:1px}
+.dbFree td{font-size:11.5px;color:var(--k-grn-i);vertical-align:top;padding:6px 4px;border-top:2px solid var(--line)}.dbFree th{color:var(--k-grn-i)!important;border-top:2px solid var(--line)}
+.dbKey{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:10px}.dbKey i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.dbKey i.cls{background:var(--k-cls);border:1px solid var(--k-cls-b)}.dbKey i.gap{background:var(--k-red);border:1px solid #DC2626}.dbKey i.cvd{background:var(--k-blue)}.dbKey i.mrg{background:var(--k-teal)}.dbKey i.out{background:var(--k-org)}.dbKey i.giv{background:var(--k-pur)}.dbKey i.freed{background:var(--k-grn);border:1px dashed #16A34A}.dbKey i.none{border:1px dashed var(--muted)}
+.dbSide{flex:1 1 300px;max-width:360px;border:1px solid var(--line);border-radius:14px;padding:14px;position:sticky;top:12px;font-size:13.5px}
+.dbSide h3,.dbSheet h3{margin:2px 0 8px;font-size:16px}.dbWhen{font-size:12px;color:var(--muted)}.dbNow{margin:0 0 8px;color:var(--ink)}.dbL{font-size:12.5px;font-weight:700;margin:10px 0 6px}
+.dbPick{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:9px 11px;margin-bottom:6px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:46px}
+.dbPick small{display:block;font-size:12px;color:var(--muted)}.dbPick em{font-style:normal;font-size:12px;font-weight:700;color:var(--k-grn-i)}.dbPick.best{border:2px solid var(--ink);background:var(--brand-soft,#FEF6DA)}.dbPick.mrg{background:var(--k-teal)}
+.dbRow2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dbOut{display:flex;gap:6px;margin-top:8px}.dbOut input{flex:1;min-height:38px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--card);color:var(--ink)}
+.dbPhone{display:flex;flex-direction:column;gap:8px}.dbCard{display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.dbCard.gap{background:var(--k-red);border:2px solid #FCA5A5}.dbCard .t{width:46px;font-size:12px;color:var(--muted)}.dbCard .t b{display:block;font-size:15px;color:var(--ink)}.dbCard .c small{display:block;font-size:12.5px;color:var(--muted)}.dbCard.gap .c small{color:var(--k-red-i);font-weight:600}
+.dbSheet{position:fixed;left:0;right:0;bottom:0;z-index:95;max-height:80vh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -12px 32px rgba(0,0,0,.18);padding:12px 16px 22px}
+.dbSheet .grip{width:40px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 10px}
+
 .ttPopF{display:flex;flex-direction:column;gap:4px;padding:6px 10px;font-size:13px;font-weight:600}.ttPopF select,.ttPopF input{font:inherit;font-weight:400;min-height:38px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box}
 .ttPopC{display:flex;gap:8px;align-items:center;padding:6px 10px;font-size:13px}.ttPopN{display:block;padding:4px 10px 6px;color:var(--muted);font-size:12px;margin:0}
 #ttPop .btn.small{margin:4px 10px 8px;width:calc(100% - 20px);background:var(--brand,#F7C948);color:#18181B;text-align:center;font-weight:600}.ttPop.wide{width:290px}
@@ -1482,16 +1514,20 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
 
     <!-- COVER: everything that needs a decision -->
     <section data-ttp="cover" hidden>
-      <div class="ttCoverBar">
-        <div class="feSeg" id="cvSeg"><button type="button" data-cv="todo" class="on">To do</button><button type="button" data-cv="all">Everything</button></div>
-        <span class="hint" style="margin:0">Requests, absences and substitutions of the week above, in one list.</span>
-        <button class="btn" id="cvFill" type="button">Fill all with suggestions</button>
+      <div class="card" id="dbCard">
+        <div class="dbTop"><h2>Day board</h2><button class="btn" id="cvFill" type="button">Fill all with suggestions</button></div>
+        <div class="dbDays" id="dbDays"></div>
+        <div class="dbDesk" id="dbDesk"><div class="dbGridBox" id="dbGridBox"></div><aside class="dbSide" id="dbSide" aria-live="polite"></aside></div>
+        <div class="dbPhone" id="dbPhone" hidden></div>
       </div>
+      <div class="dbSheet" id="dbSheet" role="dialog" aria-label="Choose who covers" hidden></div>
+      <!-- the old list of absences with a dropdown each is replaced by the day board above (kept hidden: the board uses the same data) -->
+      <div class="ttCoverBar" hidden><div class="feSeg" id="cvSeg"><button type="button" data-cv="todo" class="on">To do</button><button type="button" data-cv="all">Everything</button></div></div>
       <div class="card" id="reqCard" hidden>
         <h2 id="reqHead">Substitution requests</h2>
         <div id="reqList"></div>
       </div>
-      <div class="card">
+      <div class="card" hidden>
         <h2 id="needHead">Needs cover</h2>
         <div id="needList"></div>
         <p class="hint" style="margin-bottom:0">Suggest picks the free teacher with the most room left and the fewest classes that day.</p>
@@ -2955,12 +2991,208 @@ function renderWeek() {
   renderNeeds(counts);
   renderSum(counts);
   renderRequests(counts);
+  renderBoard(counts);
   ttTodayLine();
   ttLoadBars(counts);
   const nOpen = W.cover.filter(isOpenCover).length + (W.requests || []).filter(q => q.status === 'pending').length;
   $('ttCoverN').hidden = !nOpen; $('ttCoverN').textContent = nOpen;
   const lbl = document.querySelector('#tabTT .lbl'); if (lbl) lbl.innerHTML = 'Timetable' + (nOpen ? `<span class="sideBadge">${nOpen}</span>` : '');
 }
+// ===================== COVER: team day board (laptop) and today's gaps (phone) =====================
+// One day, every teacher, every session. Click a red cell (needs cover) to pick who takes it, a free or
+// freed cell to give that teacher a cover or an extra class, a class to change it. On a phone the same
+// day is a list of gaps; a choice there is saved at once.
+const CVB = { day: null, week: '', sel: null, sheet: null };
+const DB_TIMES = ['7:30', '8:25', '9:20', '10:45', '11:40', '12:35', '2:00', '2:55'];
+const dbPhone = () => window.matchMedia('(max-width: 700px)').matches;
+// the other half of a split class, taught at the same time by another teacher who is in class then
+function mergeHalves(r) {
+  if (r.type !== 'Absent') return [];
+  return W.planned.filter(q => q.teacher !== r.teacher && q.date === r.date && q.session === r.session && q.cls === r.cls && !q.factory &&
+    !coverAt(q.teacher, q.date, q.session) && !subAt(q.teacher, q.date, q.session) && !offAt(q.teacher, q.date, q.session) && !absentThatDay(q.teacher, q.date));
+}
+// free teachers for a change, best first: not reaching 6 that day, most room this week, fewest that day
+function dbRanked(r, counts) {
+  const k = x => counts[x] || { room: 0, perDay: {} };
+  return freeTeachers(r).sort((a, b) => ((k(a).perDay[r.date] || 0) + 1 >= W.dayWarning) - ((k(b).perDay[r.date] || 0) + 1 >= W.dayWarning) ||
+    (k(a).perDay[r.date] || 0) - (k(b).perDay[r.date] || 0) || k(b).room - k(a).room || a.localeCompare(b));
+}
+// why a free teacher is free in that session (their own class there was moved or taken by an academic teacher)
+function dbFreedNote(x, date, s) {
+  const g = subAt(x, date, s);
+  return g ? (g.how === 'academic' ? 'freed · ' + g.cls + ' → academic' : g.how === 'moved' ? 'freed · ' + g.cls + ' moved' : 'freed · ' + g.cls + ' given') : '';
+}
+// what one teacher has in one session of the day
+function dbCell(t, date, s) {
+  const p = W.planned.find(x => x.teacher === t && x.date === date && x.session === s && !x.factory);
+  const covering = W.cover.find(c => c.date === date && c.session === s && c.substitute === t && (c.type === 'Extra' || ((c.type === 'Absent' || c.type === 'Sub') && !c.how)));
+  const asCover = c => ({ k: 'cov', cls: c.cls, note: c.type === 'Extra' ? 'extra class' : 'covers ' + firstName(c.teacher), row: c });
+  if (p) {
+    const c = coverAt(t, date, s), g = subAt(t, date, s), off = offAt(t, date, s), mg = mergedInto(t, date, s);
+    if (off) return { k: 'off', cls: p.cls, note: off.type === 'Deleted' ? 'removed' : 'cancelled', p };
+    if (c) return isOpenCover(c) ? { k: 'gap', cls: p.cls, note: 'absent · needs cover', row: c, p }
+      : { k: c.how === 'merged' ? 'mrg' : c.how === 'outside' ? 'out' : 'cvd', cls: p.cls, note: coverNote(c), row: c, p };
+    if (g) {
+      if (isOpenCover(g)) return { k: 'gap', cls: p.cls, note: 'to give · choose who', row: g, p };
+      if (covering) return asCover(covering);
+      if (g.how) return { k: 'freed', cls: p.cls, note: (g.how === 'moved' ? 'moved' : 'academic') + ' · free', row: g, p };
+      return { k: 'giv', cls: p.cls, note: coverNote(g), row: g, p };
+    }
+    return { k: 'cls', cls: p.cls + (mg ? ' +' : ''), note: mg ? 'both halves' : p.subject, p };
+  }
+  if (covering) return asCover(covering);
+  const mv = movedInto(t, date, s);
+  if (mv) return { k: 'cls', cls: mv.cls, note: 'moved here', row: mv };
+  if (absentThatDay(t, date)) return { k: 'away', cls: '', note: '' };
+  return { k: 'none', cls: '', note: 'free' };
+}
+function dbGapsOn(date) { return W.cover.filter(c => c.date === date && isOpenCover(c)).length; }
+function renderBoard(counts) {
+  const card = $('dbCard'); if (!card || !W.loaded) return;
+  if (CVB.week !== W.weekStart) {
+    CVB.week = W.weekStart; CVB.sel = null;
+    const today = isoDay(new Date()), i = TT_DAYS.findIndex((_, d) => addDays(W.weekStart, d) === today);
+    CVB.day = i >= 0 ? i : Math.max(0, TT_DAYS.findIndex((_, d) => dbGapsOn(addDays(W.weekStart, d))));
+  }
+  const date = addDays(W.weekStart, CVB.day);
+  $('dbDays').innerHTML = TT_DAYS.map((dn, d) => { const n = dbGapsOn(addDays(W.weekStart, d));
+    return `<button type="button" data-dbday="${d}" class="${d === CVB.day ? 'on' : ''}${n ? ' hasGap' : ''}">${dn.slice(0, 3)} <small>${shortDate(addDays(W.weekStart, d))}</small><b>${n ? n + ' gap' + (n > 1 ? 's' : '') : '✓'}</b></button>`; }).join('');
+  if (dbPhone()) return dbPhoneList(date, counts);
+  $('dbPhone').hidden = true; $('dbDesk').hidden = false;
+  const names = W.teachers.filter(t => W.planned.some(p => p.teacher === t) || W.cover.some(c => c.teacher === t || c.substitute === t));
+  let h = '<table class="dbGrid"><thead><tr><th></th>' + DB_TIMES.map((tm, i) => `<th>S${i + 1}<small>${tm}</small></th>`).join('') + '</tr></thead><tbody>';
+  names.forEach(t => {
+    h += `<tr><th scope="row" title="${esc(t)}">${esc(firstName(t))}</th>`;
+    if (atFactory(t, date)) { h += `<td colspan="8"><div class="dbC fac">Factory day${factoryClass(t, date) ? ' · ' + esc(factoryClass(t, date)) : ''}</div></td></tr>`; return; }
+    for (let s = 1; s <= 8; s++) {
+      const c = dbCell(t, date, s), on = CVB.sel && CVB.sel.t === t && CVB.sel.s === s;
+      const plus = c.k === 'freed' ? '<i>+ assign</i>' : '';   // plain free cells stay quiet; clicking them still works
+      h += `<td><button type="button" class="dbC ${c.k}${on ? ' sel' : ''}" data-dbt="${esc(t)}" data-dbs="${s}"${c.k === 'away' ? ' disabled' : ''} aria-label="${esc(firstName(t))}, session ${s}: ${esc(c.cls || '')} ${esc(c.note)}"><b>${esc(c.cls)}</b><small>${esc(c.note)}</small>${plus}</button></td>`;
+    }
+    h += '</tr>';
+  });
+  h += '<tr class="dbFree"><th scope="row">Free</th>' + [1, 2, 3, 4, 5, 6, 7, 8].map(s => {
+    const f = freeTeachers({ teacher: '', date, session: s });
+    return `<td>${f.length ? f.map(x => esc(firstName(x)) + (dbFreedNote(x, date, s) ? '*' : '')).join(', ') : '—'}</td>`; }).join('') + '</tr></tbody></table>';
+  h += '<div class="dbKey"><span><i class="cls"></i>Class</span><span><i class="gap"></i>Needs cover</span><span><i class="cvd"></i>Covered</span><span><i class="mrg"></i>Merged</span><span><i class="out"></i>Outside team</span><span><i class="giv"></i>Given</span><span><i class="freed"></i>Freed (moved or academic): can take another class</span><span><i class="none"></i>Free</span></div>' +
+    '<p class="hint" style="margin:6px 0 0">* freed: their own class in that session was moved or taken by an academic teacher.</p>';
+  $('dbGridBox').innerHTML = h;
+  dbSide(date, counts);
+}
+// the side panel (laptop) or the sheet (phone) for the chosen cell: returns the HTML; data-dbgo buttons act
+function dbChoices(r, counts) {
+  const list = dbRanked(r, counts).filter(x => x !== teamSub(r));
+  const k = x => counts[x] || { total: 0, max: 0, perDay: {} };
+  let h = list.length ? '<div class="dbL">Free now, best first</div>' : '<p class="hint">No team teacher is free in this session.</p>';
+  list.forEach((x, i) => { const why = dbFreedNote(x, r.date, r.session);
+    h += `<button type="button" class="dbPick${i === 0 ? ' best' : ''}" data-dbgo="team|${esc(x)}"><span><b>${esc(x)}</b><small>${why ? esc(why) + ' · ' : ''}${k(x).perDay[r.date] || 0} today · ${k(x).total} of ${k(x).max} this week</small></span><em>Assign</em></button>`; });
+  mergeHalves(r).forEach(q => { h += `<button type="button" class="dbPick mrg" data-dbgo="merge|${esc(q.teacher)}"><span><b>Merge · ${esc(q.teacher)}</b><small>teaches the other ${esc(q.cls)} half now · takes both</small></span><em>Assign</em></button>`; });
+  if (r.type === 'Absent') h += `<div class="dbRow2"><button type="button" class="btn alt small" data-dbgo="outside">Outside the team…</button>${isOpenCover(r) ? '' : '<button type="button" class="btn alt small" data-dbgo="none">Remove cover</button>'}</div>
+    <div class="dbOut" hidden><input id="dbOutName" maxlength="60" placeholder="Name (optional), e.g. أ. هاني – Math" aria-label="Who covers outside the team"><button type="button" class="btn small" data-dbgo="outsideSave">Save</button></div>`;
+  else h += '<div class="dbRow2"><button type="button" class="btn alt small" data-dbgo="undo">Undo the substitution</button></div>';
+  return h;
+}
+function dbSide(date, counts) {
+  const side = $('dbSide'), sel = CVB.sel;
+  const dn = TT_DAYS[CVB.day];
+  if (!sel || sel.date !== date) {
+    const gaps = W.cover.filter(c => c.date === date && isOpenCover(c));
+    side.innerHTML = `<h3>${esc(dn)} ${esc(shortDate(date))}</h3><p class="hint" style="margin:4px 0 10px">${gaps.length ? gaps.length + ' class' + (gaps.length > 1 ? 'es need' : ' needs') + ' cover. Click a red cell.' : 'Every class is covered.'}</p>` +
+      'Click a red cell to choose who covers, a green cell to give that teacher a cover or an extra class, or a class to change it.';
+    return;
+  }
+  const c = dbCell(sel.t, date, sel.s), when = `${dn.slice(0, 3)} ${shortDate(date)} · S${sel.s} · ${DB_TIMES[sel.s - 1]}`;
+  if (c.row && (c.k === 'gap' || c.k === 'cvd' || c.k === 'mrg' || c.k === 'out' || c.k === 'giv')) {
+    const r = c.row;
+    side.innerHTML = `<div class="dbWhen">${esc(when)}</div><h3>${esc(firstName(r.teacher))} · ${esc(r.cls)} ${c.k === 'gap' ? 'needs cover' : ''}</h3>` +
+      (c.k !== 'gap' ? `<p class="dbNow">${esc(coverNote(r))}</p><div class="dbL">Change to</div>` : '') + dbChoices(r, counts);
+    side.dataset.row = String(W.cover.indexOf(r));
+  } else if (c.k === 'cov') {
+    const r = c.row;
+    side.innerHTML = `<div class="dbWhen">${esc(when)}</div><h3>${esc(firstName(sel.t))} ${r.type === 'Extra' ? 'has an extra ' + esc(r.cls) + ' class' : 'covers ' + esc(firstName(r.teacher)) + "'s " + esc(r.cls)}</h3>` +
+      `<div class="dbRow2"><button type="button" class="btn alt small" data-dbgo="${r.type === 'Extra' ? 'dropExtra' : 'none'}">${r.type === 'Extra' ? 'Remove the extra class' : 'Remove (back to needs cover)'}</button></div>`;
+    side.dataset.row = String(W.cover.indexOf(r));
+  } else if (c.k === 'none' || c.k === 'freed') {
+    const t = sel.t, why = c.k === 'freed' ? dbFreedNote(t, date, sel.s) : '';
+    const gaps = W.cover.filter(g => g.date === date && g.session === sel.s && isOpenCover(g) && g.teacher !== t);
+    side.innerHTML = `<div class="dbWhen">${esc(when)}</div><h3>${esc(firstName(t))} is free${why ? ' · ' + esc(why.replace('freed · ', '')) : ''}</h3>` +
+      (c.k === 'freed' ? '<p class="hint" style="margin:2px 0 8px">Their own class here was moved or taken by an academic teacher, so this session is free for another class.</p>' : '') +
+      `<div class="dbL">Cover a gap in this session</div>${gaps.length ? gaps.map(g => `<button type="button" class="dbPick" data-dbgo="cover|${W.cover.indexOf(g)}"><span><b>${esc(g.cls)}</b><small>${esc(g.teacher)} · ${g.type === 'Sub' ? 'given' : 'absent'}</small></span><em>Assign</em></button>`).join('') : '<p class="hint" style="margin:2px 0">No gap in this session.</p>'}` +
+      `<div class="dbL">Or an extra class</div><div class="dbRow2">${W.extraClasses.map(k => `<button type="button" class="btn alt small" data-dbgo="extra|${esc(k)}">${esc(k)}</button>`).join('')}</div>`;
+    side.dataset.row = '';
+  } else side.innerHTML = `<div class="dbWhen">${esc(when)}</div><h3>${esc(c.cls || 'Nothing here')}</h3><p class="hint">${esc(c.note || '')}</p>`;
+}
+// applies a choice from the panel or the sheet to change r (or to the selected free teacher)
+function dbApply(go, r, counts) {
+  const [what, arg] = go.split('|');
+  if (what === 'team') { if (!okToAdd(arg, r.date, counts)) return false; r.how = ''; r.substitute = arg; return `${arg} covers ${r.cls}`; }
+  if (what === 'merge') { r.how = 'merged'; r.substitute = arg; return `${arg} takes both halves of ${r.cls}`; }
+  if (what === 'outsideSave') { r.how = 'outside'; r.substitute = ($('dbOutName') || {}).value ? $('dbOutName').value.trim() : ''; return `${r.cls} covered outside the team`; }
+  if (what === 'none') { r.how = ''; r.substitute = ''; return `${r.cls} needs cover again`; }
+  if (what === 'undo') { W.cover.splice(W.cover.indexOf(r), 1); return `${r.cls} goes back to ${r.teacher}`; }
+  if (what === 'dropExtra') { W.cover.splice(W.cover.indexOf(r), 1); return 'Extra class removed'; }
+  return false;
+}
+document.addEventListener('click', async e => {
+  const dd = e.target.closest('[data-dbday]');
+  if (dd) { CVB.day = Number(dd.dataset.dbday); CVB.sel = null; CVB.sheet = null; renderBoard(weekCounts()); return; }
+  const cell = e.target.closest('[data-dbt]');
+  if (cell) {
+    const t = cell.dataset.dbt, s = Number(cell.dataset.dbs), date = addDays(W.weekStart, CVB.day), c = dbCell(t, date, s);
+    if (c.k === 'cls' && c.p) { CVB.sel = null; ttPopOpen(cell, c.p, TT_DAYS[CVB.day]); return; }   // a normal class: the class menu
+    CVB.sel = { t, s, date }; renderBoard(weekCounts()); return;
+  }
+  const go = e.target.closest('[data-dbgo]');
+  if (!go || !(go.closest('#dbSide') || go.closest('#dbSheet'))) return;
+  const v = go.dataset.dbgo, phone = !!go.closest('#dbSheet'), box = phone ? $('dbSheet') : $('dbSide');
+  if (v === 'outside') { const o = box.querySelector('.dbOut'); o.hidden = false; o.querySelector('input').focus(); return; }
+  if (v === 'close') { CVB.sheet = null; $('dbSheet').hidden = true; return; }
+  const counts = weekCounts(), date = addDays(W.weekStart, CVB.day);
+  let msg = false;
+  if (v.indexOf('cover|') === 0 || v.indexOf('extra|') === 0) {
+    const t = CVB.sel.t, s = CVB.sel.s;
+    if (!okToAdd(t, date, counts)) return;
+    if (v.indexOf('cover|') === 0) { const g = W.cover[Number(v.slice(6))]; g.how = ''; g.substitute = t; msg = `${t} covers ${g.cls}`; }
+    else { W.cover.push({ type: 'Extra', teacher: '', substitute: t, date, session: s, cls: v.slice(6), subject: 'Extra class' }); msg = `Extra ${v.slice(6)} class for ${t}`; }
+  } else {
+    const r = W.cover[Number(box.dataset.row)];
+    if (!r) return;
+    msg = dbApply(v, r, counts);
+  }
+  if (!msg) return;
+  if (phone) {
+    CVB.sheet = null; $('dbSheet').hidden = true;
+    markWeekDirty();
+    const ok = await saveWeekNow();
+    ttMsg(ok ? msg + '. Saved, and the teachers are told.' : 'Not saved: ' + ok_err, !!ok);
+  } else { markWeekDirty(); ttMsg(msg + '. Press Save week to keep it.', true); }
+});
+// ----- phone: the day's changes as a list; tap one to choose, saved at once -----
+function dbPhoneList(date, counts) {
+  $('dbDesk').hidden = true; $('dbPhone').hidden = false;
+  const rows = W.cover.filter(c => c.date === date && (c.type === 'Absent' || c.type === 'Sub'))
+    .sort((a, b) => isOpenCover(b) - isOpenCover(a) || a.session - b.session);
+  $('dbPhone').innerHTML = rows.length ? rows.map(r => `<button type="button" class="dbCard${isOpenCover(r) ? ' gap' : ''}" data-dbrow="${W.cover.indexOf(r)}">
+      <span class="t"><b>S${r.session}</b><small>${DB_TIMES[r.session - 1]}</small></span>
+      <span class="c"><b>${esc(r.cls)} · ${esc(firstName(r.teacher))} ${r.type === 'Sub' ? '(not absent)' : 'absent'}</b><small>${isOpenCover(r) ? 'Needs cover · tap to choose' : esc(coverNote(r))}</small></span></button>`).join('')
+    : '<p class="hint">No absences or substitutions this day.</p>';
+  if (CVB.sheet !== null && W.cover[CVB.sheet]) dbOpenSheet(CVB.sheet, counts);
+}
+function dbOpenSheet(i, counts) {
+  const r = W.cover[i]; CVB.sheet = i;
+  const sh = $('dbSheet');
+  sh.dataset.row = String(i);
+  sh.innerHTML = `<div class="grip"></div><div class="dbWhen">S${r.session} · ${DB_TIMES[r.session - 1]} · ${esc(firstName(r.teacher))}'s ${esc(r.cls)}</div><h3>${isOpenCover(r) ? 'Who takes it?' : esc(coverNote(r))}</h3>` +
+    (r.type === 'Sub' && r.how ? '<p class="hint">Moved or taken by an academic teacher: change it on a laptop.</p>' : dbChoices(r, counts)) +
+    '<button type="button" class="btn alt" data-dbgo="close" style="width:100%;margin-top:8px">Close</button>';
+  sh.hidden = false;
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-dbrow]'); if (!c) return;
+  dbOpenSheet(Number(c.dataset.dbrow), weekCounts());
+});
+window.addEventListener('resize', () => { if (W.loaded && TT_TAB === 'cover') renderBoard(weekCounts()); });
+
 function ttTodayLine() {
   const today = isoDay(new Date()), inWeek = today >= W.weekStart && today <= addDays(W.weekStart, 6);
   const day = inWeek ? today : null;
@@ -3054,7 +3286,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 // and is not absent that day
 function freeTeachers(r) {
   return W.teachers.filter(x => x !== r.teacher &&
-    !W.planned.some(p => p.teacher === x && p.date === r.date && p.session === r.session) &&
+    !W.planned.some(p => p.teacher === x && p.date === r.date && p.session === r.session && !subAt(x, r.date, r.session)) &&
     !W.cover.some(c => c !== r && (c.type === 'Extra' || !c.how) && c.substitute === x && c.date === r.date && c.session === r.session) &&
     !movedInto(x, r.date, r.session) &&
     !absentThatDay(x, r.date));
@@ -3207,6 +3439,11 @@ $('wkSave').onclick = async () => {
   const noSub = subs.filter(isOpenCover);
   if (noSub.length) return ttMsg(`Choose who takes ${noSub[0].teacher}'s class on ${shortDate(noSub[0].date)}, session ${noSub[0].session} (under Needs cover), or undo that substitution.`, false);
   if (!window.confirm(`Save the week of ${shortDate(W.weekStart)}?\n\n${abs.length} absent session(s), ${abs.length - open} covered, ${open} without a substitute, ${subs.length} substitution(s), ${extra} extra class(es).`)) return;
+  await saveWeekNow();
+};
+let ok_err = '';
+// saves the week as it is now (Save week, and every choice made on a phone); returns true when saved
+async function saveWeekNow() {
   const btn = $('wkSave');
   btn.disabled = true;
   btn.textContent = 'Saving…';
@@ -3222,13 +3459,17 @@ $('wkSave').onclick = async () => {
     W.hist = [ttSnap()];
     ttSaveLabel();
     ttMsg('Week saved. Teachers see it on their Timetable tab.', true);
+    return true;
   } catch (e) {
     btn.disabled = false;
+    ok_err = e.message;
     ttMsg('Could not save the week: ' + e.message, false);
+    return false;
   } finally {
     btn.textContent = 'Save week';
+    ttSaveLabel();
   }
-};
+}
 
 function renderVersions() {
   const ul = $('verList');
