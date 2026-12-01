@@ -579,8 +579,13 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
 .profT .profMk{white-space:nowrap;text-align:center}.profT tr.profSum td{border-top:2px solid var(--ink);background:var(--bg);font-size:13.5px}
 
 /* Team hub → Requests */
-.hbTabs{grid-template-columns:repeat(6,1fr)!important}
-@media (max-width:520px){.hbTabs{grid-template-columns:repeat(3,1fr)!important}}
+.hbTabs{grid-template-columns:repeat(7,1fr)!important}
+@media (max-width:520px){.hbTabs{grid-template-columns:repeat(4,1fr)!important}}
+.kaForm{display:flex;flex-direction:column;gap:10px}.kaForm label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
+.kaForm input:not([type=radio]),.kaForm textarea{font:inherit;font-weight:400;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.kaStage{display:flex;gap:8px}.kaStage input{width:auto!important;min-height:0!important;margin:0;flex:none}.kaStage label{justify-content:flex-start;text-align:start}.kaStage label{flex:1;flex-direction:row!important;align-items:center;gap:8px!important;padding:10px;border:1px solid var(--line);border-radius:10px;font-weight:500!important}
+.kaItem{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.kaItem small{display:block;color:var(--muted);font-size:12.5px}
+.kaSt{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:#FEF3C7;color:#78350F;white-space:nowrap}.kaSt.reviewed{background:#DCFCE7;color:#166534}
 .ndBar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
 .ndForm{display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px;background:var(--card)}
 .ndForm label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted);margin:0}
@@ -939,6 +944,7 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
         <button type="button" data-hb="visit"><b id="hbNvisit">0</b><span>Visits</span></button>
         <button type="button" data-hb="rules"><b id="hbNrules">0</b><span>Rules</span></button>
         <button type="button" data-hb="req"><b id="hbNreq">0</b><span>Requests</span></button>
+        <button type="button" data-hb="act"><b id="hbNact">+</b><span>Activities</span></button>
       </nav>
       <section data-hbp="todo">
         <div id="hubMine"></div>
@@ -955,6 +961,19 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
       <section data-hbp="meet" hidden><div id="hubMeetWrap"><div id="hubMeetT"></div></div></section>
       <section data-hbp="visit" hidden><div id="hubVisWrap"><div id="hubVisT"></div></div></section>
       <section data-hbp="rules" hidden><div id="hubRulesT"></div></section>
+      <section data-hbp="act" hidden>
+        <form id="kaForm" class="kaForm">
+          <div class="ndLbl">Extra activity this month</div>
+          <label>What did you do?<input id="kaTitle" maxlength="120" placeholder="e.g. Motor-control demo for J1"></label>
+          <label>Details (optional)<textarea id="kaDet" maxlength="600" rows="3"></textarea></label>
+          <div class="kaStage" role="radiogroup" aria-label="How far did it go?"><label><input type="radio" name="kaSt" value="done" checked> Idea and done</label><label><input type="radio" name="kaSt" value="idea"> Idea only</label></div>
+          <button class="primary" type="submit" id="kaSend">Send to the seniors</button>
+          <div id="kaMsg"></div>
+        </form>
+        <div class="ndLbl" style="margin-top:14px">Sent</div>
+        <div id="kaList"></div>
+        <p class="hint">A senior reviews your activities each month. You can send them until the 10th of the next month.</p>
+      </section>
       <section data-hbp="req" hidden>
         <div class="ndBar"><span class="hint" style="margin:0">Ask George and Ramy for tools, materials, repairs or training.</span><button class="primary" type="button" id="ndNewBtn">+ New request</button></div>
         <form id="ndForm" class="ndForm" hidden>
@@ -1375,7 +1394,37 @@ function hbShow(k) {
   document.querySelectorAll('#hbTabs [data-hb]').forEach(b => b.classList.toggle('on', b.dataset.hb === k));
   document.querySelectorAll('#hubCard [data-hbp]').forEach(p => { p.hidden = p.dataset.hbp !== k; });
   if (k === 'req') ndLoad();
+  if (k === 'act') kaLoad();
 }
+// ----- extra activities for the KPIs (server: Kpi.gs) -----
+async function kaLoad() {
+  try {
+    const out = await post('kpiActMine', session());
+    const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const st = { new: 'Waiting for review', reviewed: 'Reviewed', cancelled: 'Cancelled' };
+    const list = out.acts.filter(a => a.status !== 'cancelled');
+    $('hbNact').textContent = list.filter(a => a.month === out.month).length || '+';
+    $('kaList').innerHTML = list.length ? list.map(a => `<div class="kaItem"><div><b>${esc(a.title)}</b><small>${esc(a.month)} · ${a.stage === 'idea' ? 'idea only' : 'idea and done'}${a.details ? ' · ' + esc(a.details) : ''}</small></div>
+      <span class="kaSt ${a.status}">${st[a.status] || esc(a.status)}</span>${a.status === 'new' ? `<button type="button" class="ghost" data-kacancel="${esc(a.id)}" style="padding:5px 10px;font-size:13px">Cancel</button>` : ''}</div>`).join('')
+      : '<p class="hint" style="margin:4px 0">Nothing sent yet.</p>';
+  } catch (e) { if (isAuthError(e)) return signOut(e.message); showIn($('kaMsg'), e.message, false); }
+}
+$('kaForm').onsubmit = async ev => {
+  ev.preventDefault();
+  const b = $('kaSend'); b.disabled = true;
+  try {
+    await post('kpiActSend', { ...session(), title: $('kaTitle').value, details: $('kaDet').value, stage: document.querySelector('input[name="kaSt"]:checked').value });
+    $('kaTitle').value = ''; $('kaDet').value = '';
+    showIn($('kaMsg'), 'Sent. George and Ramy are told.', true);
+    kaLoad();
+  } catch (e) { showIn($('kaMsg'), e.message, false); }
+  b.disabled = false;
+};
+document.addEventListener('click', async e => {
+  const c = e.target.closest('[data-kacancel]'); if (!c) return;
+  if (!confirm('Cancel this activity?')) return;
+  try { await post('kpiActCancel', { ...session(), id: c.dataset.kacancel }); kaLoad(); } catch (err) { showIn($('kaMsg'), err.message, false); }
+});
 document.addEventListener('click', e => { const b = e.target.closest('#hbTabs [data-hb]'); if (b) hbShow(b.dataset.hb); });
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-anngo]'); if (!a) return;

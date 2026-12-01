@@ -671,6 +671,8 @@ button.feDot{cursor:pointer}button.feDot:hover{filter:brightness(.96)}
 /* cover day board */
 :root{--k-teal:#E1F5EE;--k-teal-i:#0F5B4A;--k-org:#FDF0E3;--k-org-i:#8A3A0C;--k-grn:#EAF7EE;--k-grn-i:#166534}
 [data-theme="dark"]{--k-teal:#123B33;--k-teal-i:#9FE3CF;--k-org:#45290F;--k-org-i:#FFCFA3;--k-grn:#163824;--k-grn-i:#A7E8BC}
+.doffAdd{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.doffAdd input{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--ink)}.doffAdd #doffName{flex:1;min-width:180px}
+.doffRow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.doffRow small{display:block;color:var(--muted);font-size:12px}
 .dbTop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.dbTop h2{margin:0}
 .dbDays{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.dbDays button{font:inherit;font-size:13px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .dbDays button small{color:var(--muted)}.dbDays button b{margin-left:6px;font-size:12px;color:var(--ok-ink,#166534)}.dbDays button.hasGap b{color:var(--k-red-i)}
@@ -1561,6 +1563,12 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
     <!-- SETUP: factory days, upload, saved timetables -->
     <section data-ttp="setup" hidden>
       <div class="card">
+        <h2>Days off for the whole team</h2>
+        <p class="hint" style="margin-top:-6px">Official holidays and school days off. There are no classes that day, and it is not counted in the teacher KPIs (student and teacher attendance).</p>
+        <div class="doffAdd"><input type="date" id="doffDate" aria-label="Day off date"><input id="doffName" maxlength="60" placeholder="Name, e.g. Armed Forces Day" aria-label="Day off name"><button class="btn" id="doffBtn" type="button">Add day off</button></div>
+        <div id="doffList"></div>
+      </div>
+      <div class="card">
         <h2>Factory days this week</h2>
         <div id="facList"></div>
       </div>
@@ -2159,11 +2167,8 @@ $('aFind').addEventListener('keydown', e => {
 let KPI_TEACHERS = null;
 async function kpiInit() {
   if (!window.KPI) return;
-  if (!KPI_TEACHERS) {
-    KPI_TEACHERS = [];
-    try { KPI_TEACHERS = (await post('adminLists')).filter(r => r.Type === 'Teacher').map(r => r.Name); } catch (e) { /* columns and rules still show */ }
-  }
-  window.KPI.render($('kpiBox'), { teachers: KPI_TEACHERS, lang: 'en' });
+  // seniors: extra activities and behaviour marks; the board signs its changes on the board page (kpi.js, Kpi.gs)
+  window.KPI.render($('kpiBox'), { lang: 'en', role: 'seniors', call: (action, data) => post(action, { ...(data || {}), senior: localStorage.getItem('hubSenior') || '' }) });
 }
 Object.keys(PANES).forEach(k => { $(PANES[k][1]).onclick = () => showPane(k); });
 $('tabEvalAll').onclick = () => showPane(localStorage.getItem('adminEvalKind') === 'evals' ? 'evals' : 'grades');
@@ -2208,6 +2213,7 @@ async function loadWeek(date) {
   ttMsg('Loading the week…', true);
   try {
     const out = await post('ttWeek', { date: want });
+    W.daysOff = out.daysOff || [];
     Object.assign(W, { dayMenu: null, loaded: true, weekStart: out.weekStart, teachers: out.teachers, plannedAll: out.planned,
       cover: out.cover, limits: out.limits || {}, versions: out.versions, dirty: false, adding: null, cellMenu: null, requests: out.requests || [],
       extraClasses: out.extraClasses || W.extraClasses, perDay: out.perDay || 5, dayWarning: out.dayWarning || 6 });
@@ -2872,7 +2878,8 @@ function renderWeek() {
       th.appendChild(sel);
       setTimeout(() => sel.focus(), 0);
     } else {
-      th.innerHTML = `${dn}<small>${shortDate(date)}${given ? ' · factory day' + (factoryClass(t, date) ? ' (' + esc(factoryClass(t, date)) + ')' : '') : moved ? ' · no factory' : offAll ? ' · absent' : factoryDay ? ' · factory' : n ? ' · ' + n + ' classes' : ''}</small>`;
+      const off = (W.daysOff || []).find(x => x.date === date);
+      th.innerHTML = off ? `${dn}<small>${shortDate(date)} · day off · ${esc(off.name)}</small>` : `${dn}<small>${shortDate(date)}${given ? ' · factory day' + (factoryClass(t, date) ? ' (' + esc(factoryClass(t, date)) + ')' : '') : moved ? ' · no factory' : offAll ? ' · absent' : factoryDay ? ' · factory' : n ? ' · ' + n + ' classes' : ''}</small>`;
       if (t) {
         th.title = factoryDay || given ? 'Move or cancel this factory day' : 'Absent all day, factory day, or normal day';
         th.onclick = () => { W.adding = null; W.dayMenu = { date }; renderWeek(); };
@@ -2992,12 +2999,32 @@ function renderWeek() {
   renderSum(counts);
   renderRequests(counts);
   renderBoard(counts);
+  doffDraw();
   ttTodayLine();
   ttLoadBars(counts);
   const nOpen = W.cover.filter(isOpenCover).length + (W.requests || []).filter(q => q.status === 'pending').length;
   $('ttCoverN').hidden = !nOpen; $('ttCoverN').textContent = nOpen;
   const lbl = document.querySelector('#tabTT .lbl'); if (lbl) lbl.innerHTML = 'Timetable' + (nOpen ? `<span class="sideBadge">${nOpen}</span>` : '');
 }
+// ===================== DAYS OFF for the whole team (server: Kpi.gs) =====================
+function doffDraw() {
+  const l = W.daysOff || [];
+  $('doffList').innerHTML = l.length ? l.slice().reverse().map(d => `<div class="doffRow"><span><b>${esc(d.name)}</b><small>${esc(TT_DAYS[new Date(d.date + 'T12:00').getDay()] || new Date(d.date + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long' }))} ${esc(shortDate(d.date))} ${esc(d.date.slice(0, 4))}</small></span><button type="button" class="btn alt small" data-doffdel="${esc(d.date)}">Remove</button></div>`).join('')
+    : '<p class="hint">No days off added yet.</p>';
+}
+$('doffBtn').onclick = async () => {
+  const date = $('doffDate').value, name = $('doffName').value.trim();
+  if (!date) return ttMsg('Choose the date of the day off.', false);
+  if (W.dirty) return ttMsg('Save or undo the changes of this week first.', false);
+  try { const out = await post('ttDayOffSave', { date, name }); W.daysOff = out.daysOff; $('doffName').value = ''; ttMsg(`${name || 'Day off'} on ${shortDate(date)} added: no classes that day.`, true); await loadWeek(W.weekStart); }
+  catch (e) { ttMsg('Could not add the day off: ' + e.message, false); }
+};
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-doffdel]'); if (!b) return;
+  if (!confirm('Remove this day off? Its classes come back from the timetable.')) return;
+  try { const out = await post('ttDayOffDelete', { date: b.dataset.doffdel }); W.daysOff = out.daysOff; await loadWeek(W.weekStart); } catch (err) { ttMsg(err.message, false); }
+});
+
 // ===================== COVER: team day board (laptop) and today's gaps (phone) =====================
 // One day, every teacher, every session. Click a red cell (needs cover) to pick who takes it, a free or
 // freed cell to give that teacher a cover or an extra class, a class to change it. On a phone the same

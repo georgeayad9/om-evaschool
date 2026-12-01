@@ -703,20 +703,14 @@ async function drawMeet(fetchNew) {
     <div class="meetBody">${MEET.report(m, { lang: LANG })}</div></details>`).join("") || `<div class="card muted">${t("meetNone")}</div>`;
 }
 
-// ---------- teacher KPIs ----------
-let KPI_TEACHERS = null;
+// ---------- teacher KPIs (kpi.js; server Kpi.gs): the board signs each change with the member's own PIN ----------
 async function drawKpi() {
   if (!window.KPI) return;
-  const box = $("kpiBox");
-  if (!KPI_TEACHERS) {
-    KPI_TEACHERS = [];
-    try {   // the teacher list comes from Setup (same list as the teacher page)
-      const cfg = window.FEEDBACK_CONFIG || {};
-      const rows = await (await fetch(BOARD_URL + "?action=lists&key=" + encodeURIComponent(cfg.key || ""))).json();
-      if (Array.isArray(rows)) KPI_TEACHERS = rows.filter(r => r.Type === "Teacher").map(r => r.Name);
-    } catch (e) { /* the table still shows its columns and rules */ }
-  }
-  window.KPI.render(box, { teachers: KPI_TEACHERS, lang: LANG });
+  window.KPI.render($("kpiBox"), { lang: LANG, role: "board", call: async (action, data) => {
+    const out = await boardPost(action, data);
+    if (out && out.error) throw new Error(out.error);
+    return out;
+  } });
 }
 
 function avgOf(list) {

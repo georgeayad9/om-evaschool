@@ -1,151 +1,286 @@
-// Teacher KPIs: one monthly sheet per teacher, 100 points (60 technical + 40 assessments).
-// Shared by the admin page (seniors) and the board page. For now the scores are empty:
-// they will be filled in by future updates (automatic parts) and by the seniors and the board.
+// Teacher KPIs: one month, every teacher, 100 points. Shared by the admin page (seniors) and the board page.
+// Server: Kpi.gs. The seniors give extra activities and behaviour; the board signs changes to the automatic
+// numbers and types EVA competencies, each change with the member's own PIN.
 (function () {
   const KPIS = [
-    { id: 'stAtt', pts: 12, who: 'auto',
-      en: 'Student attendance', ar: 'حضور الطلاب',
-      ruleEn: "Exact attendance % in the teacher's own sessions (late counts as present). 100% = 12 · 75–99% = 9 · 50–74% = 5 · below 50% = 0.",
-      ruleAr: 'نسبة حضور الطلاب الفعلية في حصص المعلم (التأخير يُحسب حضورًا). ١٠٠٪ = ١٢ · من ٧٥ إلى ٩٩٪ = ٩ · من ٥٠ إلى ٧٤٪ = ٥ · أقل من ٥٠٪ = صفر.' },
-    { id: 'tAtt', pts: 7, who: 'board',
-      en: 'Teacher attendance', ar: 'حضور المعلم',
-      ruleEn: '0 absent days = 7 · 1 day = 6 · 2 days = 5 · 3 days = 4 · 4 days or more = 0. Entered by the board.',
-      ruleAr: 'بدون غياب = ٧ · يوم واحد = ٦ · يومان = ٥ · ٣ أيام = ٤ · ٤ أيام فأكثر = صفر. يُدخله مجلس الإدارة.' },
-    { id: 'rep', pts: 7, who: 'auto',
-      en: 'Reporting & system', ar: 'التقارير والالتزام بالنظام',
-      ruleEn: 'Done on time: grades recorded, monthly plan, lesson preparation, questions or exams submitted, daily or weekly work plan, capstone follow-up, the agreed workshop custody system.',
-      ruleAr: 'الالتزام في المواعيد: رصد الدرجات، الخطة الشهرية، التحضيرات، تسليم الأسئلة أو الامتحانات، الالتزام بجداول العمل (الخطة اليومية أو الأسبوعية)، متابعة الكابستون، الالتزام بالنظام المتفق عليه في عهدة الورش.' },
-    { id: 'extra', pts: 7, who: 'seniors',
-      en: 'Extra activities', ar: 'الأنشطة الإضافية',
-      ruleEn: 'Idea + execution = 7 · idea only = 5 · none = 0.',
-      ruleAr: 'فكرة + تنفيذ = ٧ · فكرة فقط = ٥ · لا يوجد = صفر.' },
-    { id: 'beh', pts: 7, who: 'seniors',
-      en: 'Behaviour, attitude & communication', ar: 'السلوك والاتجاهات والتواصل',
-      ruleEn: "The seniors' judgement, with a comment, based on the month's conduct notes.",
-      ruleAr: 'تقدير السينيورز مع تعليق، بناءً على ملاحظات السلوك خلال الشهر.' },
-    { id: 'comp', pts: 20, who: 'seniors',
-      en: 'EVA competencies & values', ar: 'جدارات وقيم إيفا',
-      ruleEn: "The seniors' judgement, with a comment: teamwork, EVA's core values, initiatives that improve student outcomes and support the school.",
-      ruleAr: 'تقدير السينيورز مع تعليق: العمل الجماعي، قيم إيفا الأساسية، المبادرات التي تحسّن نتائج الطلاب وتدعم تطوير المدرسة.' }
+    { id: 'stAtt', pts: 12, who: 'auto', en: 'Student attendance', ar: 'حضور الطلاب',
+      ruleEn: "Weekly attendance % in the teacher's own classes, averaged over the month, × 12. Classes he covers (and the other half of a merged class) are not counted; a moved class counts at its new time.",
+      ruleAr: 'نسبة حضور الطلاب أسبوعيًا في حصص المعلم نفسه، ومتوسطها خلال الشهر × ١٢. لا تُحسب الحصص التي يغطيها لغيره، وتُحسب الحصة المنقولة في موعدها الجديد.' },
+    { id: 'tAtt', pts: 7, who: 'auto', en: 'Teacher attendance', ar: 'حضور المعلم',
+      ruleEn: '(School days − absent days) ÷ school days × 7. Days off for the whole team are not school days; a factory day is not an absence.',
+      ruleAr: '(أيام الدراسة − أيام الغياب) ÷ أيام الدراسة × ٧. أيام الإجازة للفريق كله لا تُحسب، ويوم المصنع ليس غيابًا.' },
+    { id: 'rep', pts: 7, who: 'auto', en: 'Reporting & system', ar: 'التقارير والالتزام بالنظام',
+      ruleEn: 'Average of: class grading sent ÷ sessions taught, factory evaluations ÷ factory days, assigned tasks done ÷ tasks assigned, × 7. A part with nothing assigned is left out.',
+      ruleAr: 'متوسط: رصد درجات الحصص ÷ الحصص، وتقييمات المصنع ÷ أيام المصنع، والمهام المنجزة ÷ المهام المكلّف بها، × ٧. الجزء الذي لا يوجد فيه تكليف لا يُحسب.' },
+    { id: 'extra', pts: 7, who: 'seniors', en: 'Extra activities', ar: 'الأنشطة الإضافية',
+      ruleEn: 'The teacher sends activities from Team hub; a senior reviews them and gives 0–7 (idea and done = 7, idea only = 5 as a guide). A senior can also type the mark directly.',
+      ruleAr: 'يرسل المعلم أنشطته من مركز الفريق، ويراجعها السينيور ويعطي من ٠ إلى ٧ (فكرة وتنفيذ = ٧، فكرة فقط = ٥ كدليل). ويمكن للسينيور كتابة الدرجة مباشرة.' },
+    { id: 'beh', pts: 7, who: 'seniors', en: 'Behaviour, attitude & communication', ar: 'السلوك والاتجاهات والتواصل',
+      ruleEn: 'A senior gives 0–7 with a comment, so the board sees why.', ruleAr: 'يعطي السينيور من ٠ إلى ٧ مع تعليق يوضح السبب.' },
+    { id: 'comp', pts: 20, who: 'board', en: 'EVA competencies & values', ar: 'جدارات وقيم إيفا',
+      ruleEn: 'The board types the number (signed with the member\'s PIN).', ruleAr: 'يكتب مجلس الإدارة الدرجة (بتوقيع العضو برقمه السري).' },
+    { id: 'assess', pts: 40, who: 'auto', en: 'Assessments', ar: 'التقييمات',
+      ruleEn: "The best first-attempt pass rate of the month's competency assessments the teacher taught, × 40. No assessment that month: his last quiz, share of students with 90% or more, × 40.",
+      ruleAr: 'أعلى نسبة نجاح من المحاولة الأولى في تقييمات الجدارات التي درّسها المعلم خلال الشهر × ٤٠. إن لم يوجد تقييم: آخر اختبار قصير له، نسبة الطلاب الحاصلين على ٩٠٪ فأكثر × ٤٠.' }
   ];
-  const ASSESS = { id: 'assess', pts: 40, who: 'later',
-    en: 'Assessments', ar: 'التقييمات',
-    ruleEn: "Share of the teacher's students (classes from the timetable) who pass the competency assessment on the first try. All of them = 40. The bands will be set with the vice dean.",
-    ruleAr: 'نسبة طلاب المعلم (الفصول حسب الجدول) الناجحين في تقييم الجدارة من المحاولة الأولى. نجاح الجميع = ٤٠. تُحدَّد الشرائح لاحقًا مع الوكيل.' };
-
-  const TEACHER_AR = {
-    'george ayad': 'جورج عياد', 'ramy nabih': 'رامي نبيه', 'maria morcos': 'ماريا مرقس',
-    'dalia mahmoud': 'داليا محمود', 'sufian abdalla': 'سفيان عبدالله', 'jan ossama': 'جان اسامة'
-  };
+  const TEACHER_AR = { 'george ayad': 'جورج عياد', 'ramy nabih': 'رامي نبيه', 'maria morcos': 'ماريا مرقس', 'dalia mahmoud': 'داليا محمود', 'sufian abdalla': 'سفيان عبدالله', 'jan ossama': 'جان اسامة' };
+  const BOARD_AR = { 'mariam fayez': 'مريم فايز', 'mohamed mahdy': 'محمد مهدي', 'robert raouf': 'روبرت رؤوف' };
   const T = {
-    en: { title: 'Teacher KPIs', month: 'Month', teacher: 'Teacher', technical: 'Technical', total: 'Total',
-      rules: 'How each KPI is scored', soon: 'Scores will be filled in by future updates.',
-      open: 'Open until {d}', locked: 'Locked on {d}',
-      auto: 'Automatic', board: 'Board', seniors: 'Seniors', later: 'Later',
-      period: 'Monthly. A month can be edited until the 10th of the next month, then it is locked.',
-      who: 'Filled by', points: 'points', none: 'No teachers found. Add them in Setup.',
-      note: 'Technical KPIs: 60 points. Assessments: 40 points. Total: 100.' },
-    ar: { title: 'مؤشرات أداء المعلمين', month: 'الشهر', teacher: 'المعلم', technical: 'الفني', total: 'الإجمالي',
-      rules: 'طريقة احتساب كل مؤشر', soon: 'ستُضاف الدرجات في تحديثات قادمة.',
-      open: 'مفتوح حتى {d}', locked: 'أُغلق في {d}',
-      auto: 'تلقائي', board: 'مجلس الإدارة', seniors: 'السينيورز', later: 'لاحقًا',
-      period: 'شهري. يمكن التعديل على الشهر حتى يوم ١٠ من الشهر التالي، ثم يُغلق.',
-      who: 'يُدخله', points: 'درجة', none: 'لا يوجد معلمون. أضفهم من صفحة الإعداد.',
-      note: 'المؤشرات الفنية: ٦٠ درجة. التقييمات: ٤٠ درجة. الإجمالي: ١٠٠.' }
+    en: { title: 'Teacher KPIs', month: 'Month', teacher: 'Teacher', total: 'Total', rules: 'How each KPI is scored',
+      open: 'Open for changes until {d}, then locked', locked: 'Locked since {d}', auto: 'auto', board: 'board', seniors: 'seniors',
+      loading: 'Calculating…', fill: 'to fill', complete: 'complete', missing: 'missing parts', none: 'No teachers found.',
+      legendEd: 'Yellow = changed by hand (who signed is shown). Click a teacher for how each number is made.',
+      detail: 'How the numbers are made', close: 'Close', save: 'Save', cancel: 'Cancel',
+      weeks: 'Week of {w}: {s} sessions · {p}% present', avg: 'Average {p}% × 12', noData: 'No class grading yet in his own sessions.',
+      days: '{d} school days', absentOn: 'Absent: {list}', noAbsent: 'No absent days',
+      part_grading: 'Class grading sent', part_factory: 'Factory evaluations', part_tasks: 'Assigned tasks done', noParts: 'Nothing was assigned yet this month.',
+      asDone: '{code} · {cls} · {date} · assessed by {by}: {n} of {of} passed on the first attempt ({p}%)',
+      quizDone: 'No assessment this month · last quiz "{t}" ({cls}, {date}): {n} of {of} got 90% or more ({p}%)', noAssess: 'No assessment and no quiz yet.',
+      givenBy: 'Given by {by} · {at}', changedBy: 'Changed by {by} · {at}', why: 'Why: {r}', autoWas: 'Automatic number: {v}',
+      historyT: 'Changes', backAuto: 'back to automatic',
+      signT: 'Change a number · signed', newVal: 'New number (0–{max})', signedBy: 'Signed by', yourPin: 'Your own PIN (6 digits)',
+      reasonReq: 'Why (required)', reasonOpt: 'Note (optional)', signSave: 'Sign and save', toAuto: 'Undo: back to automatic',
+      firstPin: 'First time: choose your own 6-digit PIN', pin2: 'Type it again', pinMatch: 'The two PINs are not the same.',
+      pinMade: 'Your PIN is saved. Keep it to yourself.', chooseName: 'Choose your name.',
+      markT: 'Senior mark', markVal: 'Mark (0–7)', commentReq: 'Comment (required)', commentOpt: 'Note (optional)', clear: 'Remove the mark',
+      onlyBoard: 'Only the board changes this number (on the board page).', onlySeniors: 'The seniors (George or Ramy) give this mark.',
+      actsT: 'Extra activities sent this month', actsNone: 'No activities sent yet this month.', review: 'Give the mark', idea: 'idea only', done: 'idea and done',
+      reviewed: 'reviewed', waiting: 'waiting', typeDirect: 'Sent some other way (e.g. WhatsApp)? Click the teacher\'s Extra activities cell and type the mark.',
+      pinsT: 'Board members\' PINs', pinSet: 'set', pinNot: 'not set yet', pinReset: 'Reset', pinResetQ: 'Reset {n}\'s PIN? They choose a new one the next time they sign.',
+      saved: 'Saved.', lockedMsg: 'This month is locked.', err: 'Could not load the KPIs: ' },
+    ar: { title: 'مؤشرات أداء المعلمين', month: 'الشهر', teacher: 'المعلم', total: 'الإجمالي', rules: 'طريقة احتساب كل مؤشر',
+      open: 'مفتوح للتعديل حتى {d} ثم يُغلق', locked: 'مغلق منذ {d}', auto: 'تلقائي', board: 'مجلس الإدارة', seniors: 'السينيورز',
+      loading: 'جارٍ الحساب…', fill: 'للإدخال', complete: 'مكتمل', missing: 'ناقص', none: 'لا يوجد معلمون.',
+      legendEd: 'الأصفر = تعديل يدوي (يظهر اسم الموقّع). اضغط على المعلم لترى كيف حُسبت كل درجة.',
+      detail: 'كيف حُسبت الدرجات', close: 'إغلاق', save: 'حفظ', cancel: 'إلغاء',
+      weeks: 'أسبوع {w}: {s} حصص · حضور {p}٪', avg: 'المتوسط {p}٪ × ١٢', noData: 'لا يوجد رصد حصص بعد في حصصه.',
+      days: '{d} يوم دراسة', absentOn: 'الغياب: {list}', noAbsent: 'لا يوجد غياب',
+      part_grading: 'رصد درجات الحصص', part_factory: 'تقييمات المصنع', part_tasks: 'المهام المنجزة', noParts: 'لا توجد تكليفات بعد هذا الشهر.',
+      asDone: '{code} · {cls} · {date} · المقيّم {by}: نجح {n} من {of} من المحاولة الأولى ({p}٪)',
+      quizDone: 'لا يوجد تقييم هذا الشهر · آخر اختبار "{t}" ({cls}، {date}): {n} من {of} حصلوا على ٩٠٪ فأكثر ({p}٪)', noAssess: 'لا يوجد تقييم ولا اختبار بعد.',
+      givenBy: 'أعطاها {by} · {at}', changedBy: 'عدّلها {by} · {at}', why: 'السبب: {r}', autoWas: 'الدرجة التلقائية: {v}',
+      historyT: 'التعديلات', backAuto: 'رجوع للتلقائي',
+      signT: 'تعديل درجة · بتوقيع', newVal: 'الدرجة الجديدة (٠–{max})', signedBy: 'التوقيع باسم', yourPin: 'رقمك السري (٦ أرقام)',
+      reasonReq: 'السبب (مطلوب)', reasonOpt: 'ملاحظة (اختياري)', signSave: 'وقّع واحفظ', toAuto: 'تراجع: رجوع للدرجة التلقائية',
+      firstPin: 'أول مرة: اختر رقمًا سريًا من ٦ أرقام', pin2: 'اكتبه مرة أخرى', pinMatch: 'الرقمان غير متطابقين.',
+      pinMade: 'تم حفظ رقمك السري. احتفظ به لنفسك.', chooseName: 'اختر اسمك.',
+      markT: 'درجة السينيور', markVal: 'الدرجة (٠–٧)', commentReq: 'تعليق (مطلوب)', commentOpt: 'ملاحظة (اختياري)', clear: 'حذف الدرجة',
+      onlyBoard: 'مجلس الإدارة فقط يعدّل هذه الدرجة (من صفحة المجلس).', onlySeniors: 'السينيورز (جورج أو رامي) يعطون هذه الدرجة.',
+      actsT: 'الأنشطة الإضافية المرسلة هذا الشهر', actsNone: 'لم تُرسل أنشطة بعد هذا الشهر.', review: 'إعطاء الدرجة', idea: 'فكرة فقط', done: 'فكرة وتنفيذ',
+      reviewed: 'تمت المراجعة', waiting: 'في الانتظار', typeDirect: 'أُرسل بطريقة أخرى (مثل واتساب)؟ اضغط خانة الأنشطة الإضافية للمعلم واكتب الدرجة.',
+      pinsT: 'الأرقام السرية لأعضاء المجلس', pinSet: 'محدد', pinNot: 'غير محدد بعد', pinReset: 'إعادة تعيين', pinResetQ: 'إعادة تعيين الرقم السري لـ {n}؟ سيختار رقمًا جديدًا عند التوقيع القادم.',
+      saved: 'تم الحفظ.', lockedMsg: 'هذا الشهر مغلق.', err: 'تعذّر تحميل المؤشرات: ' }
   };
-  const MONTHS = {
-    en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
-    ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
-  };
-  const esc = s => String(s).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+  const MONTHS = { en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'] };
+  const esc = s => String(s === undefined || s === null ? '' : s).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+  const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => o[k] !== undefined ? o[k] : '');
 
   const CSS = `
-.kpiWrap{direction:inherit}
+.kpiWrap{position:relative}
 .kpiHead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:6px}
-.kpiHead h2{margin:0;font-size:20px}
-.kpiHead select{min-width:170px}
-.kpiStatus{font-size:13px;color:var(--muted,#6b6b6b);margin:2px 0 12px}
-.kpiStatus b{color:var(--ink,#1d1d1d)}
+.kpiHead h2{margin:0;font-size:20px}.kpiHead select{min-width:170px}
+.kpiStatus{font-size:13px;color:var(--muted,#6b6b6b);margin:2px 0 12px}.kpiStatus b{color:var(--ink,#1d1d1d)}
 .kpiScroll{overflow-x:auto;border:1px solid var(--line,var(--border,#e8e2cf));border-radius:12px}
-.kpiT{width:100%;border-collapse:collapse;font-size:13px;min-width:860px}
+.kpiT{width:100%;border-collapse:collapse;font-size:13px;min-width:900px}
 .kpiT th{background:var(--brand-soft,#FFF3C4);font-weight:600;text-align:center;padding:8px 6px;vertical-align:bottom;border-bottom:1px solid var(--line,var(--border,#e8e2cf))}
 .kpiT th .pts{display:block;font-size:12px;color:var(--muted,#6b6b6b);font-weight:500;margin-top:2px}
-.kpiT th .who{display:inline-block;margin-top:5px;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px}
-.who.auto{background:#e6f4ea;color:#17652a}.who.board{background:#e3edfb;color:#0c447c}
-.who.seniors{background:#fde7d9;color:#8a3a0c}.who.later{background:#ececec;color:#555}
+.kpiT th .who,.kpiRule .who{display:inline-block;margin-top:5px;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px}
+.who.auto{background:#e6f4ea;color:#17652a}.who.board{background:#fdebd9;color:#8a3a0c}.who.seniors{background:#e3edfb;color:#0c447c}
 .kpiT th.tName,.kpiT td.tName{text-align:start;padding-inline-start:12px;min-width:150px}
-.kpiT td{text-align:center;padding:10px 6px;border-bottom:1px solid var(--line,var(--border,#e8e2cf));color:var(--muted,#6b6b6b)}
-.kpiT td.tName{color:var(--ink,#1d1d1d);font-weight:600}
+.kpiT td{text-align:center;padding:6px;border-bottom:1px solid var(--line,var(--border,#e8e2cf))}
+.kpiT td.tName button{font:inherit;font-weight:600;color:var(--ink,#1d1d1d);background:none;border:0;padding:6px 0;cursor:pointer;text-align:start;text-decoration:underline;text-decoration-color:var(--line,#ddd)}
 .kpiT td.tName small{display:block;font-weight:400;color:var(--muted,#6b6b6b);font-size:12px}
-.kpiT .sum{background:rgba(247,201,72,.12);font-weight:600}
-.kpiT tr:last-child td{border-bottom:0}
-.kpiSoon{font-size:13px;color:var(--muted,#6b6b6b);margin:10px 2px 18px}
-.kpiRules{margin-top:6px}
-.kpiRules h3{font-size:16px;margin:0 0 4px}
-.kpiRules .period{font-size:13px;color:var(--muted,#6b6b6b);margin:0 0 10px}
+.kpiC{font:inherit;min-width:58px;min-height:40px;padding:5px 8px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--ink,#1d1d1d);cursor:pointer;font-variant-numeric:tabular-nums;font-size:14px}
+.kpiC:hover{border-color:var(--line,#ddd)}.kpiC.empty{border:1px dashed var(--line,#cfcfcf);color:var(--muted,#6b6b6b);font-size:12px}
+.kpiC.ed{background:#FEF9C3;border-color:#FACC15;font-weight:600}.kpiC.ed small{display:block;font-size:10.5px;font-weight:500;color:#713F12}
+.kpiT .sum{background:rgba(247,201,72,.12);font-weight:700;font-size:15px}.kpiT .sum small{display:block;font-size:11px;font-weight:500}
+.kpiT tr.sel td{background:rgba(247,201,72,.08)}
+.kpiNote{font-size:13px;color:var(--muted,#6b6b6b);margin:10px 2px}
+.kpiDet{border:1px solid var(--line,#e8e2cf);border-radius:12px;padding:14px 16px;margin-top:14px}
+.kpiDet h3{margin:0 0 8px;font-size:17px}.kpiDetG{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.kpiBox{border:1px solid var(--line,#e8e2cf);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55}
+.kpiBox b.v{float:inline-end;font-size:17px}.kpiBox .h{font-weight:700;margin-bottom:4px}.kpiBox .m{color:var(--muted,#6b6b6b);font-size:12.5px}
+.kpiActs{margin-top:16px}.kpiActs h3{font-size:16px;margin:0 0 6px}
+.kpiAct{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border-top:1px solid var(--line,#e8e2cf);padding:10px 0}
+.kpiAct ul{margin:4px 0 0;padding-inline-start:18px;font-size:13px}.kpiAct small{color:var(--muted,#6b6b6b)}
+.kpiAct .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.kpiAct input{font:inherit;padding:7px 8px;border:1px solid var(--line,#d4d4d8);border-radius:8px;background:var(--card,#fff);color:var(--ink,#1d1d1d)}
+.kpiBtn{font:inherit;font-weight:600;font-size:13.5px;padding:9px 14px;border-radius:999px;border:0;background:var(--ink,#18181B);color:var(--card,#fff);cursor:pointer;min-height:40px}
+.kpiBtn.alt{background:transparent;color:var(--ink,#18181B);border:1px solid var(--line,#d4d4d8)}.kpiBtn.y{background:#F7C948;color:#18181B}
+.kpiRules{margin-top:18px}.kpiRules h3{font-size:16px;margin:0 0 4px}
 .kpiRule{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:11px 0;border-top:1px solid var(--line,var(--border,#e8e2cf))}
-.kpiRule .p{font-weight:700;font-size:18px;min-width:40px;text-align:center}
-.kpiRule .p small{display:block;font-size:10.5px;font-weight:500;color:var(--muted,#6b6b6b)}
-.kpiRule b{font-size:14px}
-.kpiRule .who{margin-inline-start:8px;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px}
+.kpiRule .p{font-weight:700;font-size:18px;min-width:40px;text-align:center}.kpiRule b{font-size:14px}.kpiRule .who{margin-inline-start:8px}
 .kpiRule p{margin:3px 0 0;font-size:13px;color:var(--muted,#6b6b6b);line-height:1.5}
+.kpiPins{margin-top:16px;font-size:13px}.kpiPins span{display:inline-flex;gap:6px;align-items:center;margin:4px 12px 4px 0}
+.kpiOvl{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:16px}
+.kpiDlg{background:var(--card,#fff);color:var(--ink,#1d1d1d);border-radius:16px;width:100%;max-width:430px;max-height:90vh;overflow:auto;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:10px}
+.kpiDlg h3{margin:0;font-size:18px}.kpiDlg .sub{font-size:12.5px;color:var(--muted,#6b6b6b)}
+.kpiDlg label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.kpiDlg input,.kpiDlg select,.kpiDlg textarea{width:100%;box-sizing:border-box;min-width:0;font:inherit;font-weight:400;padding:9px 10px;border:1px solid var(--line,#d4d4d8);border-radius:10px;background:var(--card,#fff);color:var(--ink,#1d1d1d)}
+.kpiDlg textarea{min-height:60px}.kpiDlg .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.kpiDlg .autoV{padding:9px 10px;border-radius:10px;background:rgba(0,0,0,.04);font-size:12px}.kpiDlg .autoV b{display:block;font-size:19px}
+.kpiDlg .msg{font-size:13px;color:#b91c1c;min-height:1em}.kpiDlg .ok{color:#166534}
+.kpiDlg .btns{display:flex;gap:8px;flex-wrap:wrap}.kpiDlg .btns .kpiBtn{flex:1}
+.kpiDlg .hist{font-size:12.5px;line-height:1.55;border-top:1px solid var(--line,#e8e2cf);padding-top:8px}
+.kpiDlg a{color:inherit}
 @media print{.kpiHead select{display:none}.kpiScroll{overflow:visible;border:0}}
 `;
-  function addCss() {
-    if (document.getElementById('kpiCss')) return;
-    const s = document.createElement('style'); s.id = 'kpiCss'; s.textContent = CSS; document.head.appendChild(s);
-  }
-
-  // months of the school year so far (Sep to now), newest first
+  function addCss() { if (document.getElementById('kpiCss2')) return; const s = document.createElement('style'); s.id = 'kpiCss2'; s.textContent = CSS; document.head.appendChild(s); }
   function monthList(now) {
     const out = [], startY = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
-    for (let d = new Date(startY, 8, 1); d <= now; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) out.push(new Date(d));
+    for (let d = new Date(startY, 8, 1); d <= now; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) out.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'));
     return out.reverse();
   }
+  const S = { month: null, data: null, sel: null, box: null, opts: null, pins: null };
 
-  const state = { month: null };
+  function nameOf(n, lang) { const k = String(n).trim().toLowerCase(); return lang === 'ar' ? (TEACHER_AR[k] || BOARD_AR[k] || n) : n; }
+  function monthName(m, lang) { const [y, mo] = m.split('-').map(Number); return MONTHS[lang][mo - 1] + ' ' + y; }
+  function dayTxt(d, lang) { if (!d) return ''; const [y, m, dd] = String(d).slice(0, 10).split('-').map(Number); return dd + ' ' + MONTHS[lang][m - 1].slice(0, lang === 'ar' ? 20 : 3); }
 
-  // container: element to draw into; opts: { teachers: [names], lang: 'en'|'ar', now: Date }
-  function render(container, opts) {
+  async function render(container, opts) {
     addCss();
-    const lang = opts.lang === 'ar' ? 'ar' : 'en', t = T[lang], now = opts.now || new Date();
-    const months = monthList(now);
-    if (!state.month || !months.some(m => +m === +state.month)) state.month = months[0];
-    const m = state.month;
-    const lockDay = new Date(m.getFullYear(), m.getMonth() + 1, 10);
-    const fmt = d => d.getDate() + ' ' + MONTHS[lang][d.getMonth()] + ' ' + d.getFullYear();
-    const status = (now <= new Date(lockDay.getFullYear(), lockDay.getMonth(), lockDay.getDate(), 23, 59) ? t.open : t.locked).replace('{d}', fmt(lockDay));
-    const name = n => lang === 'ar' && TEACHER_AR[n.trim().toLowerCase()] ? TEACHER_AR[n.trim().toLowerCase()] : n;
-    const sub = n => lang === 'ar' ? (TEACHER_AR[n.trim().toLowerCase()] ? n : '') : (TEACHER_AR[n.trim().toLowerCase()] || '');
-    const head = k => `<th><span>${esc(k[lang])}</span><span class="pts">${k.pts}</span><span class="who ${k.who}">${t[k.who]}</span></th>`;
-    const teachers = (opts.teachers || []).slice();
-    const empty = '<td>—</td>';
-
-    container.innerHTML = `<div class="kpiWrap" dir="${lang === 'ar' ? 'rtl' : 'ltr'}">
-      <div class="kpiHead">
-        <h2>${t.title}</h2>
-        <label>${t.month} <select class="kpiMonth">${months.map((d, i) =>
-          `<option value="${i}" ${+d === +m ? 'selected' : ''}>${MONTHS[lang][d.getMonth()]} ${d.getFullYear()}</option>`).join('')}</select></label>
-      </div>
-      <div class="kpiStatus"><b>${MONTHS[lang][m.getMonth()]} ${m.getFullYear()}</b> · ${status} · ${t.note}</div>
-      <div class="kpiScroll"><table class="kpiT">
-        <thead><tr><th class="tName">${t.teacher}</th>${KPIS.map(head).join('')}
-          <th class="sum"><span>${t.technical}</span><span class="pts">60</span></th>${head(ASSESS)}
-          <th class="sum"><span>${t.total}</span><span class="pts">100</span></th></tr></thead>
-        <tbody>${teachers.length ? teachers.map(n => `<tr><td class="tName">${esc(name(n))}${sub(n) ? `<small>${esc(sub(n))}</small>` : ''}</td>${KPIS.map(() => empty).join('')}<td class="sum">—</td>${empty}<td class="sum">—</td></tr>`).join('')
-          : `<tr><td class="tName" colspan="10">${t.none}</td></tr>`}</tbody>
-      </table></div>
-      <p class="kpiSoon">${t.soon}</p>
-      <div class="kpiRules">
-        <h3>${t.rules}</h3>
-        <p class="period">${t.period}</p>
-        ${KPIS.concat([ASSESS]).map(k => `<div class="kpiRule"><div class="p">${k.pts}<small>${t.points}</small></div>
-          <div><b>${esc(k[lang])}</b><span class="who ${k.who}">${t.who}: ${t[k.who]}</span>
-          <p>${esc(lang === 'ar' ? k.ruleAr : k.ruleEn)}</p></div></div>`).join('')}
-      </div>
-    </div>`;
-    container.querySelector('.kpiMonth').onchange = e => { state.month = months[+e.target.value]; render(container, opts); };
+    S.box = container; S.opts = opts;
+    const lang = opts.lang === 'ar' ? 'ar' : 'en', months = monthList(opts.now || new Date());
+    if (!S.month || months.indexOf(S.month) === -1) S.month = months[0];
+    container.innerHTML = `<div class="kpiWrap" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"><div class="kpiHead"><h2>${T[lang].title}</h2>
+      <label>${T[lang].month} <select class="kpiMonth">${months.map(m => `<option value="${m}" ${m === S.month ? 'selected' : ''}>${monthName(m, lang)}</option>`).join('')}</select></label></div>
+      <div class="kpiBody"><p class="kpiNote">${T[lang].loading}</p></div></div>`;
+    container.querySelector('.kpiMonth').onchange = e => { S.month = e.target.value; S.sel = null; render(container, opts); };
+    try {
+      S.data = await opts.call(opts.role === 'board' ? 'kpiBoardMonth' : 'kpiMonth', { month: S.month });
+      if (opts.role !== 'board' || !S.pins) { try { S.pins = (await opts.call('kpiBoardPinStatus', {})).members; } catch (e) { S.pins = null; } }
+    } catch (e) { container.querySelector('.kpiBody').innerHTML = `<p class="kpiNote">${esc(T[lang].err + e.message)}</p>`; return; }
+    draw();
+  }
+  function draw() {
+    const opts = S.opts, lang = opts.lang === 'ar' ? 'ar' : 'en', t = T[lang], D = S.data, body = S.box.querySelector('.kpiBody');
+    const status = fill(D.locked ? t.locked : t.open, { d: dayTxt(D.lockDay, lang) });
+    const head = k => `<th><span>${esc(k[lang])}</span><span class="pts">/ ${k.pts}</span><span class="who ${k.who}">${t[k.who]}</span></th>`;
+    const cell = (r, k) => {
+      const c = r.k[k.id], ed = c.by && (c.role === 'board' || (k.who !== 'auto'));
+      const handEd = c.by && (c.role === 'board' && k.who === 'auto');
+      if (c.value === null) return `<td><button type="button" class="kpiC empty" data-kc="${esc(r.teacher)}|${k.id}">${t.fill}</button></td>`;
+      return `<td><button type="button" class="kpiC${handEd ? ' ed' : ''}" data-kc="${esc(r.teacher)}|${k.id}" title="${esc(c.by ? fill(c.role === 'board' && k.who === 'auto' ? t.changedBy : t.givenBy, { by: c.by, at: c.at }) : '')}">${c.value}${handEd ? `<small>✎ ${esc(nameOf(c.by, lang).split(' ')[0])}</small>` : ''}</button></td>`;
+    };
+    let h = `<div class="kpiStatus"><b>${monthName(D.month, lang)}</b> · ${status}</div>
+      <div class="kpiScroll"><table class="kpiT"><thead><tr><th class="tName">${t.teacher}</th>${KPIS.map(head).join('')}<th class="sum">${t.total}<span class="pts">/ 100</span></th></tr></thead><tbody>` +
+      (D.rows.length ? D.rows.map(r => `<tr class="${S.sel === r.teacher ? 'sel' : ''}"><td class="tName"><button type="button" data-kt="${esc(r.teacher)}">${esc(nameOf(r.teacher, lang))}</button>${lang === 'en' && TEACHER_AR[r.teacher.toLowerCase()] ? `<small>${TEACHER_AR[r.teacher.toLowerCase()]}</small>` : ''}</td>` +
+        KPIS.map(k => cell(r, k)).join('') + `<td class="sum">${r.total}<small style="color:${r.missing.length ? '#B45309' : '#166534'}">${r.missing.length ? t.missing : t.complete}</small></td></tr>`).join('')
+        : `<tr><td class="tName" colspan="9">${t.none}</td></tr>`) + `</tbody></table></div><p class="kpiNote">${t.legendEd}</p>`;
+    if (S.sel) h += detailHTML(D.rows.find(r => r.teacher === S.sel), lang);
+    if (opts.role !== 'board') h += actsHTML(lang);
+    if (S.pins && opts.role !== 'board') h += `<div class="kpiPins"><b>${t.pinsT}:</b> ${S.pins.map(p => `<span>${esc(p.name)} · ${p.set ? t.pinSet : t.pinNot}${p.set ? ` <button type="button" class="kpiBtn alt" style="min-height:30px;padding:4px 10px" data-kpinr="${esc(p.name)}">${t.pinReset}</button>` : ''}</span>`).join('')}</div>`;
+    h += `<div class="kpiRules"><h3>${t.rules}</h3>${KPIS.map(k => `<div class="kpiRule"><div class="p">${k.pts}</div><div><b>${esc(k[lang])}</b><span class="who ${k.who}">${t[k.who]}</span><p>${esc(lang === 'ar' ? k.ruleAr : k.ruleEn)}</p></div></div>`).join('')}</div>`;
+    body.innerHTML = h;
+    body.onclick = onClick;
+  }
+  function lines(r, k, lang) {
+    const t = T[lang], c = r.k[k.id], d = c.detail, L = [];
+    if (k.id === 'stAtt') { if (d && d.weeks && d.weeks.length) { d.weeks.forEach(w => L.push(fill(t.weeks, { w: dayTxt(w.week, lang), s: w.sessions, p: w.pct }))); L.push(fill(t.avg, { p: d.pct })); } else L.push(t.noData); }
+    if (k.id === 'tAtt' && d) { L.push(fill(t.days, { d: d.days })); L.push(d.absent.length ? fill(t.absentOn, { list: d.absent.map(x => dayTxt(x, lang)).join(', ') }) : t.noAbsent); }
+    if (k.id === 'rep') { if (d && d.parts.length) d.parts.forEach(p => L.push(t['part_' + p.part] + ': ' + p.done + ' / ' + p.of)); else L.push(t.noParts); }
+    if (k.id === 'assess') { if (d) L.push(d.kind === 'assessment' ? fill(t.asDone, { code: d.code, cls: d.cls, date: dayTxt(d.date, lang), by: d.assessor || '—', n: d.pass, of: d.of, p: d.pct }) : fill(t.quizDone, { t: d.title, cls: d.cls, date: dayTxt(d.date, lang), n: d.pass, of: d.of, p: d.pct })); else L.push(t.noAssess); }
+    if (c.by) { L.push(fill(k.who === 'auto' ? t.changedBy : t.givenBy, { by: nameOf(c.by, lang), at: c.at })); if (c.comment) L.push(fill(t.why, { r: c.comment })); if (k.who === 'auto') L.push(fill(t.autoWas, { v: c.auto === null ? '—' : c.auto })); }
+    if (k.id === 'extra' && r.acts.length) r.acts.forEach(a => L.push('• ' + a.title + ' (' + (a.stage === 'idea' ? t.idea : t.done) + ')'));
+    return L;
+  }
+  function detailHTML(r, lang) {
+    if (!r) return '';
+    const t = T[lang];
+    return `<div class="kpiDet"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>${esc(nameOf(r.teacher, lang))} · ${r.total} / 100</h3><button type="button" class="kpiBtn alt" data-kclose="1">${t.close}</button></div>
+      <div class="kpiDetG">${KPIS.map(k => `<div class="kpiBox"><b class="v">${r.k[k.id].value === null ? '—' : r.k[k.id].value}<small style="font-size:12px;font-weight:500"> / ${k.pts}</small></b><div class="h">${esc(k[lang])}</div>${lines(r, k, lang).map(x => `<div class="m">${esc(x)}</div>`).join('')}</div>`).join('')}</div></div>`;
+  }
+  function actsHTML(lang) {
+    const t = T[lang], rows = S.data.rows.filter(r => r.acts.length);
+    return `<div class="kpiActs"><h3>${t.actsT}</h3>` + (rows.length ? rows.map(r => {
+      const pend = r.acts.some(a => a.status === 'new');
+      return `<div class="kpiAct"><div><b>${esc(nameOf(r.teacher, lang))}</b> <small>· ${pend ? t.waiting : t.reviewed}${r.k.extra.value !== null ? ' · ' + r.k.extra.value + ' / 7' : ''}</small>
+        <ul>${r.acts.map(a => `<li>${esc(a.title)} <small>(${a.stage === 'idea' ? t.idea : t.done} · ${dayTxt(a.sent, lang)})</small>${a.details ? `<br><small>${esc(a.details)}</small>` : ''}</li>`).join('')}</ul></div>
+        <button type="button" class="kpiBtn${pend ? ' y' : ' alt'}" data-kc="${esc(r.teacher)}|extra">${t.review}</button></div>`;
+    }).join('') : `<p class="kpiNote">${t.actsNone}</p>`) + `<p class="kpiNote">${t.typeDirect}</p></div>`;
+  }
+  function onClick(e) {
+    const tn = e.target.closest('[data-kt]'); if (tn) { S.sel = S.sel === tn.dataset.kt ? null : tn.dataset.kt; draw(); return; }
+    if (e.target.closest('[data-kclose]')) { S.sel = null; draw(); return; }
+    const pr = e.target.closest('[data-kpinr]');
+    if (pr) { const lang = S.opts.lang === 'ar' ? 'ar' : 'en'; if (!confirm(fill(T[lang].pinResetQ, { n: pr.dataset.kpinr }))) return;
+      S.opts.call('kpiBoardPinReset', { member: pr.dataset.kpinr }).then(() => render(S.box, S.opts)).catch(err => alert(err.message)); return; }
+    const c = e.target.closest('[data-kc]'); if (!c) return;
+    const [teacher, id] = c.dataset.kc.split('|');
+    openDialog(S.data.rows.find(r => r.teacher === teacher), KPIS.find(k => k.id === id));
+  }
+  function dialog(html) {
+    const o = document.createElement('div'); o.className = 'kpiOvl';
+    o.innerHTML = `<div class="kpiDlg" role="dialog" aria-modal="true" dir="${S.opts.lang === 'ar' ? 'rtl' : 'ltr'}">${html}</div>`;
+    document.body.appendChild(o);
+    o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-kx]')) o.remove(); });
+    setTimeout(() => { const f = o.querySelector('input,select,textarea'); if (f) f.focus(); }, 0);
+    return o;
+  }
+  function histHTML(c, lang) {
+    const t = T[lang];
+    return c.history && c.history.length ? `<div class="hist"><b>${t.historyT}</b><br>${c.history.map(h => `${esc(h.at)} · ${esc(nameOf(h.by, lang))} · ${esc(h.from === 'auto' ? t.auto : h.from)} → ${esc(h.to === 'auto' ? t.backAuto : h.to)}${h.reason ? ' · ' + esc(h.reason) : ''}`).join('<br>')}</div>` : '';
+  }
+  function openDialog(r, k) {
+    const lang = S.opts.lang === 'ar' ? 'ar' : 'en', t = T[lang], c = r.k[k.id], role = S.opts.role, D = S.data;
+    const head = `<div class="sub">${monthName(D.month, lang)} · ${esc(nameOf(r.teacher, lang))}</div><h3>${esc(k[lang])} · ${c.value === null ? '—' : c.value} / ${k.pts}</h3>`;
+    const info = lines(r, k, lang).map(x => `<div class="sub">${esc(x)}</div>`).join('');
+    const canBoard = role === 'board' && k.who !== 'seniors', canSenior = role !== 'board' && k.who === 'seniors';
+    if (D.locked || (!canBoard && !canSenior)) {
+      dialog(head + info + `<div class="sub" style="color:inherit">${D.locked ? t.lockedMsg : role === 'board' ? t.onlySeniors : t.onlyBoard}</div>` + histHTML(c, lang) + `<div class="btns"><button type="button" class="kpiBtn alt" data-kx="1">${t.close}</button></div>`);
+      return;
+    }
+    if (canSenior) {
+      const o = dialog(head + info + `<label>${t.markVal}<input type="number" min="0" max="7" step="0.5" class="kv" value="${c.value === null ? '' : c.value}"></label>
+        <label>${k.id === 'beh' ? t.commentReq : t.commentOpt}<textarea class="kr">${esc(c.comment || '')}</textarea></label><div class="msg"></div>
+        <div class="btns"><button type="button" class="kpiBtn y" data-go="1">${t.save}</button>${c.value !== null ? `<button type="button" class="kpiBtn alt" data-clr="1">${t.clear}</button>` : ''}<button type="button" class="kpiBtn alt" data-kx="1">${t.cancel}</button></div>` + histHTML(c, lang));
+      const msg = o.querySelector('.msg');
+      const send = async extra => {
+        msg.textContent = '';
+        try {
+          if (k.id === 'extra' && !extra.clear && r.acts.some(a => a.status === 'new')) await S.opts.call('kpiActReview', { month: D.month, teacher: r.teacher, value: o.querySelector('.kv').value, note: o.querySelector('.kr').value });
+          else await S.opts.call('kpiMark', Object.assign({ month: D.month, teacher: r.teacher, kpi: k.id, value: o.querySelector('.kv').value, comment: o.querySelector('.kr').value }, extra));
+          o.remove(); render(S.box, S.opts);
+        } catch (err) { msg.textContent = err.message; }
+      };
+      o.querySelector('[data-go]').onclick = () => send({});
+      const cl = o.querySelector('[data-clr]'); if (cl) cl.onclick = () => send({ clear: true });
+      return;
+    }
+    // board: signed change
+    const pins = S.pins || [];
+    const o = dialog(`<div class="sub">${t.signT}</div>` + head + info +
+      `<div class="two"><div class="autoV">${k.who === 'auto' ? fill(t.autoWas, { v: '' }) : ''}<b>${k.who === 'auto' ? (c.auto === null ? '—' : c.auto) : (c.value === null ? '—' : c.value)}</b></div>
+        <label>${fill(t.newVal, { max: k.pts })}<input type="number" min="0" max="${k.pts}" step="0.1" class="kv" value="${c.value === null ? '' : c.value}"></label></div>
+       <label>${t.signedBy}<select class="km"><option value="">—</option>${D.board.map(b => `<option value="${esc(b)}">${esc(nameOf(b, lang))}</option>`).join('')}</select></label>
+       <div class="pinBox"></div>
+       <label>${k.who === 'auto' ? t.reasonReq : t.reasonOpt}<textarea class="kr"></textarea></label><div class="msg"></div>
+       <div class="btns"><button type="button" class="kpiBtn y" data-go="1">${t.signSave}</button><button type="button" class="kpiBtn alt" data-kx="1">${t.cancel}</button></div>
+       ${k.who === 'auto' && c.by ? `<div class="sub"><a href="#" data-auto="1">${t.toAuto}</a></div>` : ''}` + histHTML(c, lang));
+    const msg = o.querySelector('.msg'), km = o.querySelector('.km'), pinBox = o.querySelector('.pinBox');
+    const remembered = localStorage.getItem('kpiMember'); if (remembered && D.board.indexOf(remembered) !== -1) km.value = remembered;
+    const pinUi = () => {
+      const p = pins.find(x => x.name === km.value);
+      pinBox.innerHTML = !km.value ? '' : p && !p.set
+        ? `<div class="sub" style="color:inherit;font-weight:600">${t.firstPin}</div><div class="two"><label>${t.yourPin}<input type="password" inputmode="numeric" maxlength="6" class="kp"></label><label>${t.pin2}<input type="password" inputmode="numeric" maxlength="6" class="kp2"></label></div>`
+        : `<label>${t.yourPin}<input type="password" inputmode="numeric" maxlength="6" class="kp" autocomplete="off"></label>`;
+    };
+    km.onchange = pinUi; pinUi();
+    const go = async extra => {
+      msg.textContent = '';
+      if (!km.value) { msg.textContent = t.chooseName; return; }
+      const pin = (o.querySelector('.kp') || {}).value || '', p2 = o.querySelector('.kp2');
+      try {
+        if (p2) { if (pin !== p2.value) { msg.textContent = t.pinMatch; return; } await S.opts.call('kpiBoardPinSet', { member: km.value, pin }); const p = pins.find(x => x.name === km.value); if (p) p.set = true; }
+        await S.opts.call('kpiBoardSign', Object.assign({ month: D.month, teacher: r.teacher, kpi: k.id, member: km.value, pin, value: o.querySelector('.kv').value, reason: o.querySelector('.kr').value }, extra));
+        localStorage.setItem('kpiMember', km.value);
+        o.remove(); render(S.box, S.opts);
+      } catch (err) { msg.textContent = err.message === 'PIN_NOT_SET' ? t.firstPin : err.message; }
+    };
+    o.querySelector('[data-go]').onclick = () => go({});
+    const au = o.querySelector('[data-auto]'); if (au) au.onclick = ev => { ev.preventDefault(); go({ toAuto: true }); };
   }
 
-  window.KPI = { render, KPIS, ASSESS };
+  window.KPI = { render, KPIS };
 })();
