@@ -502,7 +502,7 @@ Object.assign(T.ar, { tabHome: "الرئيسية", hmNums: "المدرسة في 
   sumGood: "سير العمل جيد بشكل عام.", sumWatchF: " فصل {cls} يحتاج متابعة في تقييم المصنع.", sumLate: " {n} من المعلمين متأخرون في مهامهم.", sumInc: " سُجلت {n} حوادث.",
   sumDec1: " يوجد طلب واحد في انتظار قرارك.", sumInc1: " سُجلت حادثة واحدة.", lateN1: "متأخر في مهمة واحدة", sumLate1: " معلم واحد متأخر في مهامه.", decisionsN1: "قرار واحد", daysN1: "يوم واحد", waitN1: "في الانتظار منذ يوم واحد", absN1: "غياب واحد",
   tools: "أدوات ومعدات", materials: "خامات ومستهلكات", maintenance: "صيانة وإصلاح", training: "تدريب", other: "أخرى" });
-window.TEACHER_AR = { "George Ayad": "جورج عياد", "Ramy Nabih": "رامي نبيه", "Maria Morcos": "ماريا مرقس", "Dalia Mahmoud": "داليا محمود", "Sufian Abdalla": "سفيان عبدالله", "Jan Ossama": "جان اسامة" };
+window.TEACHER_AR = { "George Ayad": "جورج عياد", "Ramy Nabih": "رامي نبيه", "Maria Morcos": "ماريا مرقس", "Dalia Mahmoud": "داليا محمود", "Sufian Abdalla": "سفيان عبدالله", "Jan Ossama": "جان اسامة", "Mohamed Sherief": "محمد شريف" };
 const AR_CLS = { "Junior 1": "J1", "Junior 2": "J2", "Wheeler 1": "W1", "Wheeler 2": "W2", "Senior 1": "S1", "Senior 2": "S2" };
 let HOME = null, HOME_INC = "all", HOME_BUSY = false;
 const hEsc = x => String(x == null ? "" : x).replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
@@ -710,6 +710,11 @@ async function drawKpi() {
     const out = await boardPost(action, data);
     if (out && out.error) throw new Error(out.error);
     return out;
+  }, saveXlsx: (sheets, name) => {
+    if (!window.XLSX) { alert("The Excel tool did not load. Check the internet connection and refresh the page."); return; }
+    const wb = XLSX.utils.book_new();
+    sheets.forEach(s => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s.rows), s.name.slice(0, 31)));
+    XLSX.writeFile(wb, name + ".xlsx");
   } });
 }
 

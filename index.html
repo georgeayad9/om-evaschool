@@ -1410,16 +1410,16 @@ const KM_NAMES = [['stAtt', 'Student attendance', 12, 'auto'], ['tAtt', 'Teacher
 let KM_MONTH = '', KM_MONTH_SEND = '';
 async function kmLoad() {
   const box = $('kmBox'), esc = t => String(t === undefined || t === null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const now = new Date(), cur = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
-  const prevD = new Date(now.getFullYear(), now.getMonth() - 1, 1), prev = prevD.getFullYear() + '-' + String(prevD.getMonth() + 1).padStart(2, '0');
-  if (!KM_MONTH) KM_MONTH = now.getDate() <= 10 ? prev : cur;      // until the 10th, last month is still open
-  const mName = m => new Date(m + '-15').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  // KPI periods run from the 11th to the 10th of the next month (the seniors or the board can move them)
   const day = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const span = p => new Date(p.from + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' – ' + new Date(p.to + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   box.innerHTML = '<p class="hint">Calculating your KPIs…</p>';
   try {
-    const o = await post('kpiMine', { ...session(), month: KM_MONTH });
+    const o = await post('kpiMine', { ...session(), month: KM_MONTH || undefined });
+    KM_MONTH = o.month;
+    const cur = (o.periods || [])[0] ? o.periods[0].key : o.month, mName = m => { const p = (o.periods || []).find(x => x.key === m); return p ? span(p) : m; };
     const r = o.row;
-    let h = `<div class="kmHead"><div><div class="ndLbl" style="margin:0">My KPIs</div><select id="kmMonth" aria-label="Month">${[cur, prev].map(m => `<option value="${m}" ${m === KM_MONTH ? 'selected' : ''}>${mName(m)}</option>`).join('')}</select></div>
+    let h = `<div class="kmHead"><div><div class="ndLbl" style="margin:0">My KPIs</div><select id="kmMonth" aria-label="Period">${(o.periods || []).map(p => `<option value="${p.key}" ${p.key === KM_MONTH ? 'selected' : ''}>${span(p)}</option>`).join('')}</select></div>
       <div class="kmTotal"><b>${r ? r.total : '—'}</b><small>/ 100${o.locked ? ' · final' : ' · open until ' + day(o.lockDay)}</small></div></div>`;
     if (!r) { box.innerHTML = h + '<p class="hint">You are not in the teacher list.</p>'; return bindKm(); }
     const wait = { seniors: 'waiting for George or Ramy', board: 'waiting for the board', auto: 'no data yet' };
@@ -1437,7 +1437,7 @@ async function kmLoad() {
       ((r.k.rep.detail || {}).parts || []).map(p => `<li>${{ grading: 'Class grading sent', factory: 'Factory evaluations', tasks: 'Assigned tasks done' }[p.part]}: ${p.done} of ${p.of}</li>`).join('') +
       (as ? `<li>Assessments: ${as.kind === 'assessment' ? esc(as.code) + ' · ' + esc(as.cls) + ' · ' + as.pass + ' of ' + as.of + ' passed on the first attempt' : 'last quiz “' + esc(as.title) + '” · ' + as.pass + ' of ' + as.of + ' got 90% or more'} (${as.pct}%)</li>` : '') + '</ul></details>';
     box.innerHTML = h;
-    $('kaFor').textContent = o.locked ? `${mName(KM_MONTH)} is closed: new activities go to ${mName(cur)}` : `Extra activity for ${mName(KM_MONTH)}`;
+    $('kaFor').textContent = o.locked ? `${mName(KM_MONTH)} is closed: new activities go to ${mName(cur)}` : `Extra activity for ${mName(KM_MONTH)}`;   // period dates
     if (o.locked) KM_MONTH_SEND = cur; else KM_MONTH_SEND = KM_MONTH;
   } catch (e) { box.innerHTML = `<p class="hint">${esc(e.message)}</p>`; }
   bindKm();
@@ -2961,7 +2961,7 @@ $('sExport').onclick = () => {
 // the quiz if there was one (column shaded and titled "quiz"), else the assignment, else 10 automatically.
 const TEACHER_AR = {
   'george ayad': 'جورج عياد', 'ramy nabih': 'رامي نبيه', 'maria morcos': 'ماريا مرقس',
-  'dalia mahmoud': 'داليا محمود', 'sufian abdalla': 'سفيان عبدالله', 'jan ossama': 'جان اسامة'
+  'dalia mahmoud': 'داليا محمود', 'sufian abdalla': 'سفيان عبدالله', 'jan ossama': 'جان اسامة', 'mohamed sherief': 'محمد شريف'
 };
 const DEPT_AR = { operation: 'تشغيل', utilities: 'مرافق' };
 const AR_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];

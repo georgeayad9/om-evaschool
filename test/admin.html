@@ -2168,7 +2168,8 @@ let KPI_TEACHERS = null;
 async function kpiInit() {
   if (!window.KPI) return;
   // seniors: extra activities and behaviour marks; the board signs its changes on the board page (kpi.js, Kpi.gs)
-  window.KPI.render($('kpiBox'), { lang: 'en', role: 'seniors', call: (action, data) => post(action, { ...(data || {}), senior: localStorage.getItem('hubSenior') || '' }) });
+  window.KPI.render($('kpiBox'), { lang: 'en', role: 'seniors', call: (action, data) => post(action, { ...(data || {}), senior: localStorage.getItem('hubSenior') || '' }),
+    saveXlsx: (sheets, name) => prDownload(xlsxBlob(sheets.map(s => ({ name: s.name, bold: [0], rows: s.rows.length > 1 ? s.rows : s.rows.concat([['(none)']]) }))), name + '.xlsx') });
 }
 Object.keys(PANES).forEach(k => { $(PANES[k][1]).onclick = () => showPane(k); });
 $('tabEvalAll').onclick = () => showPane(localStorage.getItem('adminEvalKind') === 'evals' ? 'evals' : 'grades');
@@ -5045,7 +5046,7 @@ $('cmpPrint').onclick = () => {
 
 const TEACHER_AR = {
   'george ayad': 'جورج عياد', 'ramy nabih': 'رامي نبيه', 'maria morcos': 'ماريا مرقس',
-  'dalia mahmoud': 'داليا محمود', 'sufian abdalla': 'سفيان عبدالله', 'jan ossama': 'جان اسامة'
+  'dalia mahmoud': 'داليا محمود', 'sufian abdalla': 'سفيان عبدالله', 'jan ossama': 'جان اسامة', 'mohamed sherief': 'محمد شريف'
 };
 const DEPT_AR = { operation: 'تشغيل', utilities: 'مرافق' };
 const AR_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];

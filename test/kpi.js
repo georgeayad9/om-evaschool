@@ -23,7 +23,7 @@
       ruleEn: "The best first-attempt pass rate of the month's competency assessments the teacher taught, × 40. No assessment that month: his last quiz, share of students with 90% or more, × 40.",
       ruleAr: 'أعلى نسبة نجاح من المحاولة الأولى في تقييمات الجدارات التي درّسها المعلم خلال الشهر × ٤٠. إن لم يوجد تقييم: آخر اختبار قصير له، نسبة الطلاب الحاصلين على ٩٠٪ فأكثر × ٤٠.' }
   ];
-  const TEACHER_AR = { 'george ayad': 'جورج عياد', 'ramy nabih': 'رامي نبيه', 'maria morcos': 'ماريا مرقس', 'dalia mahmoud': 'داليا محمود', 'sufian abdalla': 'سفيان عبدالله', 'jan ossama': 'جان اسامة' };
+  const TEACHER_AR = { 'george ayad': 'جورج عياد', 'ramy nabih': 'رامي نبيه', 'maria morcos': 'ماريا مرقس', 'dalia mahmoud': 'داليا محمود', 'sufian abdalla': 'سفيان عبدالله', 'jan ossama': 'جان اسامة', 'mohamed sherief': 'محمد شريف' };
   const BOARD_AR = { 'mariam fayez': 'مريم فايز', 'mohamed mahdy': 'محمد مهدي', 'robert raouf': 'روبرت رؤوف' };
   const T = {
     en: { title: 'Teacher KPIs', month: 'Month', teacher: 'Teacher', total: 'Total', rules: 'How each KPI is scored',
@@ -49,6 +49,11 @@
       pinsT: 'Board members\' PINs', pinSet: 'set', pinNot: 'not set yet', pinReset: 'Reset', pinResetQ: 'Reset {n}\'s PIN? They choose a new one the next time they sign.',
       saved: 'Saved.', lockedMsg: 'This month is locked.', err: 'Could not load the KPIs: ',
       missingL: 'Missing: {list}', more: '+{n} more', remindActs: 'Remind to send activities', remindGrades: 'Remind about what is missing',
+      period: 'Period', adjust: 'Adjust the period', periodT: 'KPI period', pFrom: 'First day', pTo: 'Last day', pLock: 'Changes allowed until',
+      pNote: 'Normally the 11th to the 10th of the next month. Every number is recalculated for the new dates; the next and previous periods move with it.',
+      pReset: 'Back to the 11th – 10th', pCustom: 'dates set by hand', exportX: 'Export Excel', printP: 'Print teacher pages', printOne: 'Print this teacher',
+      printLang: 'Language', undoMine: 'Undo this mark (only {by} can, with their PIN)', how: 'How it was calculated', score: 'Score',
+      sigSenior: 'Senior', sigBoard: 'Board member', sigTeacher: 'Teacher', name: 'Name', signature: 'Signature', date: 'Date', comments: 'Comments and reasons',
       remindAllActs: 'Remind everyone who sent no activities ({n})', remindAllGrades: 'Remind everyone with missing grading or tasks ({n})', told: 'Reminder sent to: {list}', toldNone: 'Nobody needed a reminder.' },
     ar: { title: 'مؤشرات أداء المعلمين', month: 'الشهر', teacher: 'المعلم', total: 'الإجمالي', rules: 'طريقة احتساب كل مؤشر',
       open: 'مفتوح للتعديل حتى {d} ثم يُغلق', locked: 'مغلق منذ {d}', auto: 'تلقائي', board: 'مجلس الإدارة', seniors: 'السينيورز',
@@ -73,6 +78,11 @@
       pinsT: 'الأرقام السرية لأعضاء المجلس', pinSet: 'محدد', pinNot: 'غير محدد بعد', pinReset: 'إعادة تعيين', pinResetQ: 'إعادة تعيين الرقم السري لـ {n}؟ سيختار رقمًا جديدًا عند التوقيع القادم.',
       saved: 'تم الحفظ.', lockedMsg: 'هذا الشهر مغلق.', err: 'تعذّر تحميل المؤشرات: ',
       missingL: 'ناقص: {list}', more: '+{n} أخرى', remindActs: 'تذكير بإرسال الأنشطة', remindGrades: 'تذكير بالناقص',
+      period: 'الفترة', adjust: 'تعديل الفترة', periodT: 'فترة المؤشرات', pFrom: 'أول يوم', pTo: 'آخر يوم', pLock: 'التعديل مسموح حتى',
+      pNote: 'عادةً من يوم ١١ حتى يوم ١٠ من الشهر التالي. تُعاد حساب كل الدرجات حسب التواريخ الجديدة، وتتحرك الفترتان السابقة والتالية معها.',
+      pReset: 'رجوع إلى ١١ – ١٠', pCustom: 'تواريخ معدلة يدويًا', exportX: 'تصدير Excel', printP: 'طباعة صفحات المعلمين', printOne: 'طباعة هذا المعلم',
+      printLang: 'اللغة', undoMine: 'إلغاء هذه الدرجة (فقط {by} برقمه السري)', how: 'طريقة الحساب', score: 'الدرجة',
+      sigSenior: 'السينيور', sigBoard: 'عضو مجلس الإدارة', sigTeacher: 'المعلم', name: 'الاسم', signature: 'التوقيع', date: 'التاريخ', comments: 'التعليقات والأسباب',
       remindAllActs: 'تذكير كل من لم يرسل أنشطة ({n})', remindAllGrades: 'تذكير كل من لديه رصد أو مهام ناقصة ({n})', told: 'تم إرسال التذكير إلى: {list}', toldNone: 'لا أحد يحتاج تذكيرًا.' }
   };
   const MONTHS = { en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
@@ -100,6 +110,7 @@
 .kpiC.ed{background:#FEF9C3;border-color:#FACC15;font-weight:600}.kpiC.ed small{display:block;font-size:10.5px;font-weight:500;color:#713F12}
 .kpiT .sum{background:rgba(247,201,72,.12);font-weight:700;font-size:15px}.kpiT .sum small{display:block;font-size:11px;font-weight:500}
 .kpiT tr.sel td{background:rgba(247,201,72,.08)}
+.kpiTools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.kpiPrintBox{display:inline-flex;gap:8px;flex-wrap:wrap}
 .kpiNote{font-size:13px;color:var(--muted,#6b6b6b);margin:10px 2px}
 .kpiDet{border:1px solid var(--line,#e8e2cf);border-radius:12px;padding:14px 16px;margin-top:14px}
 .kpiDet h3{margin:0 0 8px;font-size:17px}.kpiDetG{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
@@ -131,15 +142,19 @@
 @media print{.kpiHead select{display:none}.kpiScroll{overflow:visible;border:0}}
 `;
   function addCss() { if (document.getElementById('kpiCss2')) return; const s = document.createElement('style'); s.id = 'kpiCss2'; s.textContent = CSS; document.head.appendChild(s); }
+  // KPI periods from September: the key is the month a period starts in (11th to the 10th of the next month)
   function monthList(now) {
     const out = [], startY = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
-    for (let d = new Date(startY, 8, 1); d <= now; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) out.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'));
+    const cur = now.getDate() >= 11 ? new Date(now.getFullYear(), now.getMonth(), 1) : new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    for (let d = new Date(startY, 8, 1); d <= cur; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) out.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'));
     return out.reverse();
   }
   const S = { month: null, data: null, sel: null, box: null, opts: null, pins: null };
 
   function nameOf(n, lang) { const k = String(n).trim().toLowerCase(); return lang === 'ar' ? (TEACHER_AR[k] || BOARD_AR[k] || n) : n; }
   function monthName(m, lang) { const [y, mo] = m.split('-').map(Number); return MONTHS[lang][mo - 1] + ' ' + y; }
+  function periodLabel(m, lang) { const [y, mo] = m.split('-').map(Number), n = mo === 12 ? 0 : mo; return '11 ' + MONTHS[lang][mo - 1].slice(0, lang === 'ar' ? 20 : 3) + ' – 10 ' + MONTHS[lang][n].slice(0, lang === 'ar' ? 20 : 3) + ' ' + (mo === 12 ? y + 1 : y); }
+  function rangeTxt(D, lang) { return dayTxt(D.from, lang) + ' – ' + dayTxt(D.to, lang) + ' ' + D.to.slice(0, 4); }
   function dayTxt(d, lang) { if (!d) return ''; const [y, m, dd] = String(d).slice(0, 10).split('-').map(Number); return dd + ' ' + MONTHS[lang][m - 1].slice(0, lang === 'ar' ? 20 : 3); }
 
   async function render(container, opts) {
@@ -148,7 +163,7 @@
     const lang = opts.lang === 'ar' ? 'ar' : 'en', months = monthList(opts.now || new Date());
     if (!S.month || months.indexOf(S.month) === -1) S.month = months[0];
     container.innerHTML = `<div class="kpiWrap" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"><div class="kpiHead"><h2>${T[lang].title}</h2>
-      <label>${T[lang].month} <select class="kpiMonth">${months.map(m => `<option value="${m}" ${m === S.month ? 'selected' : ''}>${monthName(m, lang)}</option>`).join('')}</select></label></div>
+      <label>${T[lang].period} <select class="kpiMonth">${months.map(m => `<option value="${m}" ${m === S.month ? 'selected' : ''}>${periodLabel(m, lang)}</option>`).join('')}</select></label></div>
       <div class="kpiBody"><p class="kpiNote">${T[lang].loading}</p></div></div>`;
     container.querySelector('.kpiMonth').onchange = e => { S.month = e.target.value; S.sel = null; render(container, opts); };
     try {
@@ -167,7 +182,9 @@
       if (c.value === null) return `<td><button type="button" class="kpiC empty" data-kc="${esc(r.teacher)}|${k.id}">${t.fill}</button></td>`;
       return `<td><button type="button" class="kpiC${handEd ? ' ed' : ''}" data-kc="${esc(r.teacher)}|${k.id}" title="${esc(c.by ? fill(c.role === 'board' && k.who === 'auto' ? t.changedBy : t.givenBy, { by: c.by, at: c.at }) : '')}">${c.value}${handEd ? `<small>✎ ${esc(nameOf(c.by, lang).split(' ')[0])}</small>` : ''}</button></td>`;
     };
-    let h = `<div class="kpiStatus"><b>${monthName(D.month, lang)}</b> · ${status}</div>
+    let h = `<div class="kpiStatus"><b>${rangeTxt(D, lang)}</b>${D.custom ? ' (' + t.pCustom + ')' : ''} · ${status}</div>
+      <div class="kpiTools"><button type="button" class="kpiBtn alt" data-kper="1">${t.adjust}</button><button type="button" class="kpiBtn alt" data-kxls="1">${t.exportX}</button>
+        <span class="kpiPrintBox"><button type="button" class="kpiBtn alt" data-kprint="en">${t.printP} · English</button><button type="button" class="kpiBtn alt" data-kprint="ar">${t.printP} · العربية</button></span></div>
       <div class="kpiScroll"><table class="kpiT"><thead><tr><th class="tName">${t.teacher}</th>${KPIS.map(head).join('')}<th class="sum">${t.total}<span class="pts">/ 100</span></th></tr></thead><tbody>` +
       (D.rows.length ? D.rows.map(r => `<tr class="${S.sel === r.teacher ? 'sel' : ''}"><td class="tName"><button type="button" data-kt="${esc(r.teacher)}">${esc(nameOf(r.teacher, lang))}</button>${lang === 'en' && TEACHER_AR[r.teacher.toLowerCase()] ? `<small>${TEACHER_AR[r.teacher.toLowerCase()]}</small>` : ''}</td>` +
         KPIS.map(k => cell(r, k)).join('') + `<td class="sum">${r.total}<small style="color:${r.missing.length ? '#B45309' : '#166534'}">${r.missing.length ? t.missing : t.complete}</small></td></tr>`).join('')
@@ -194,7 +211,7 @@
   function detailHTML(r, lang) {
     if (!r) return '';
     const t = T[lang];
-    return `<div class="kpiDet"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>${esc(nameOf(r.teacher, lang))} · ${r.total} / 100</h3><span style="display:flex;gap:6px;flex-wrap:wrap">${S.opts.role !== 'board' && !S.data.locked ? `${hasMissing(r) ? `<button type="button" class="kpiBtn alt" data-krem="grades|${esc(r.teacher)}">${t.remindGrades}</button>` : ''}<button type="button" class="kpiBtn alt" data-krem="acts|${esc(r.teacher)}">${t.remindActs}</button>` : ''}<button type="button" class="kpiBtn alt" data-kclose="1">${t.close}</button></span></div>
+    return `<div class="kpiDet"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>${esc(nameOf(r.teacher, lang))} · ${r.total} / 100</h3><span style="display:flex;gap:6px;flex-wrap:wrap">${S.opts.role !== 'board' && !S.data.locked ? `${hasMissing(r) ? `<button type="button" class="kpiBtn alt" data-krem="grades|${esc(r.teacher)}">${t.remindGrades}</button>` : ''}<button type="button" class="kpiBtn alt" data-krem="acts|${esc(r.teacher)}">${t.remindActs}</button>` : ''}<button type="button" class="kpiBtn alt" data-kprint="${lang}|${esc(r.teacher)}">${t.printOne}</button><button type="button" class="kpiBtn alt" data-kclose="1">${t.close}</button></span></div>
       <div class="kpiDetG">${KPIS.map(k => `<div class="kpiBox"><b class="v">${r.k[k.id].value === null ? '—' : r.k[k.id].value}<small style="font-size:12px;font-weight:500"> / ${k.pts}</small></b><div class="h">${esc(k[lang])}</div>${lines(r, k, lang).map(x => `<div class="m">${esc(x)}</div>`).join('')}</div>`).join('')}</div></div>`;
   }
   function hasMissing(r) { return ((r.k.rep.detail || {}).parts || []).some(p => p.missing && p.missing.length); }
@@ -212,6 +229,10 @@
   function onClick(e) {
     const tn = e.target.closest('[data-kt]'); if (tn) { S.sel = S.sel === tn.dataset.kt ? null : tn.dataset.kt; draw(); return; }
     if (e.target.closest('[data-kclose]')) { S.sel = null; draw(); return; }
+    if (e.target.closest('[data-kper]')) return periodDialog();
+    if (e.target.closest('[data-kxls]')) return exportXlsx();
+    const kp = e.target.closest('[data-kprint]');
+    if (kp) { const [lg, who] = kp.dataset.kprint.split('|'); return printPages(lg, who ? S.data.rows.filter(r => r.teacher === who) : S.data.rows); }
     const rm = e.target.closest('[data-krem]');
     if (rm) {
       const lang = S.opts.lang === 'ar' ? 'ar' : 'en', [kind, teacher] = rm.dataset.krem.split('|'); rm.disabled = true;
@@ -243,7 +264,7 @@
   }
   function openDialog(r, k) {
     const lang = S.opts.lang === 'ar' ? 'ar' : 'en', t = T[lang], c = r.k[k.id], role = S.opts.role, D = S.data;
-    const head = `<div class="sub">${monthName(D.month, lang)} · ${esc(nameOf(r.teacher, lang))}</div><h3>${esc(k[lang])} · ${c.value === null ? '—' : c.value} / ${k.pts}</h3>`;
+    const head = `<div class="sub">${rangeTxt(D, lang)} · ${esc(nameOf(r.teacher, lang))}</div><h3>${esc(k[lang])} · ${c.value === null ? '—' : c.value} / ${k.pts}</h3>`;
     const info = lines(r, k, lang).map(x => `<div class="sub">${esc(x)}</div>`).join('');
     const canBoard = role === 'board' && k.who !== 'seniors', canSenior = role !== 'board' && k.who === 'seniors';
     if (D.locked || (!canBoard && !canSenior)) {
@@ -276,7 +297,7 @@
        <div class="pinBox"></div>
        <label>${k.who === 'auto' ? t.reasonReq : t.reasonOpt}<textarea class="kr"></textarea></label><div class="msg"></div>
        <div class="btns"><button type="button" class="kpiBtn y" data-go="1">${t.signSave}</button><button type="button" class="kpiBtn alt" data-kx="1">${t.cancel}</button></div>
-       ${k.who === 'auto' && c.by ? `<div class="sub"><a href="#" data-auto="1">${t.toAuto}</a></div>` : ''}` + histHTML(c, lang));
+       ${c.by && c.role === 'board' ? `<div class="sub"><a href="#" data-auto="1">${k.who === 'auto' ? t.toAuto : fill(t.undoMine, { by: nameOf(c.by, lang) })}</a>${k.who === 'auto' ? ' · ' + esc(fill(t.undoMine, { by: nameOf(c.by, lang) })) : ''}</div>` : ''}` + histHTML(c, lang));
     const msg = o.querySelector('.msg'), km = o.querySelector('.km'), pinBox = o.querySelector('.pinBox');
     const remembered = localStorage.getItem('kpiMember'); if (remembered && D.board.indexOf(remembered) !== -1) km.value = remembered;
     const pinUi = () => {
@@ -298,7 +319,68 @@
       } catch (err) { msg.textContent = err.message === 'PIN_NOT_SET' ? t.firstPin : err.message; }
     };
     o.querySelector('[data-go]').onclick = () => go({});
-    const au = o.querySelector('[data-auto]'); if (au) au.onclick = ev => { ev.preventDefault(); go({ toAuto: true }); };
+    const au = o.querySelector('[data-auto]'); if (au) au.onclick = ev => { ev.preventDefault(); if (c.by && km.value !== c.by) { km.value = c.by; pinUi(); } if (!(o.querySelector('.kp') || {}).value) { msg.textContent = T[lang].yourPin; o.querySelector('.kp') && o.querySelector('.kp').focus(); return; } go(k.who === 'auto' ? { toAuto: true } : { clear: true }); };
+  }
+
+  // ----- the period's dates (seniors and the board) -----
+  function periodDialog() {
+    const lang = S.opts.lang === 'ar' ? 'ar' : 'en', t = T[lang], D = S.data;
+    const o = dialog(`<h3>${t.periodT} · ${periodLabel(D.month, lang)}</h3><div class="sub">${t.pNote}</div>
+      <div class="two"><label>${t.pFrom}<input type="date" class="pf" value="${D.from}"></label><label>${t.pTo}<input type="date" class="pt" value="${D.to}"></label></div>
+      <label>${t.pLock}<input type="date" class="pl" value="${D.lockDay}"></label><div class="msg"></div>
+      <div class="btns"><button type="button" class="kpiBtn y" data-go="1">${t.save}</button>${D.custom ? `<button type="button" class="kpiBtn alt" data-rs="1">${t.pReset}</button>` : ''}<button type="button" class="kpiBtn alt" data-kx="1">${t.cancel}</button></div>`);
+    const act = S.opts.role === 'board' ? 'kpiBoardPeriodSave' : 'kpiPeriodSave', msg = o.querySelector('.msg');
+    const send = async extra => { msg.textContent = ''; try { await S.opts.call(act, Object.assign({ month: D.month, from: o.querySelector('.pf').value, to: o.querySelector('.pt').value, lock: o.querySelector('.pl').value }, extra)); o.remove(); render(S.box, S.opts); } catch (err) { msg.textContent = err.message; } };
+    o.querySelector('[data-go]').onclick = () => send({});
+    const rs = o.querySelector('[data-rs]'); if (rs) rs.onclick = () => send({ reset: true });
+  }
+  // ----- Excel: every teacher, every KPI, the details, the changes and the activities -----
+  function exportXlsx() {
+    const D = S.data, lang = S.opts.lang === 'ar' ? 'ar' : 'en', t = T[lang];
+    const sum = [['Teacher', 'Arabic name'].concat(KPIS.map(k => k.en + ' (' + k.pts + ')'), ['Total (100)', 'Missing'])];
+    D.rows.forEach(r => sum.push([r.teacher, TEACHER_AR[r.teacher.toLowerCase()] || ''].concat(KPIS.map(k => r.k[k.id].value === null ? '' : r.k[k.id].value), [r.total, r.missing.map(id => KPIS.find(k => k.id === id).en).join(', ')])));
+    const det = [['Teacher', 'KPI', 'Points', 'Score', 'Automatic number', 'Given / changed by', 'When', 'Comment / reason', 'How it was calculated']];
+    D.rows.forEach(r => KPIS.forEach(k => { const c = r.k[k.id]; det.push([r.teacher, k.en, k.pts, c.value === null ? '' : c.value, k.who === 'auto' ? (c.auto === null ? '' : c.auto) : '', c.by || '', c.at || '', c.comment || '', lines(r, k, 'en').filter(x => !/^(Given by|Changed by|Why:|Automatic number)/.test(x)).join(' | ')]); }));
+    const hist = [['Teacher', 'KPI', 'From', 'To', 'By', 'Reason', 'When']];
+    D.rows.forEach(r => KPIS.forEach(k => (r.k[k.id].history || []).forEach(h => hist.push([r.teacher, k.en, h.from, h.to, h.by, h.reason, h.at]))));
+    const acts = [['Teacher', 'Activity', 'Details', 'Stage', 'Sent', 'Status']];
+    D.rows.forEach(r => r.acts.forEach(a => acts.push([r.teacher, a.title, a.details || '', a.stage === 'idea' ? 'idea only' : 'idea and done', a.sent, a.status])));
+    const name = `Teacher KPIs ${D.from} to ${D.to}`;
+    S.opts.saveXlsx([{ name: 'KPIs', rows: sum }, { name: 'Details', rows: det }, { name: 'Changes', rows: hist }, { name: 'Activities', rows: acts }], name);
+  }
+  // ----- one A4 page per teacher, in English or Arabic -----
+  function printPages(lang, rows) {
+    const t = T[lang], D = S.data, ar = lang === 'ar';
+    const css = `@media print{body>*:not(#kpiPrint){display:none!important}#kpiPrint{display:block!important}html,body{background:#fff!important}}
+#kpiPrint{display:none;color:#000;font-family:Arial,"Segoe UI",Tahoma,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@page{size:A4 portrait;margin:12mm}
+#kpiPrint .pg{break-after:page;page-break-after:always}#kpiPrint .pg:last-child{break-after:auto;page-break-after:auto}
+#kpiPrint .top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.5px solid #000;padding-bottom:3mm;margin-bottom:4mm}
+#kpiPrint .top b{font-size:13px}#kpiPrint h1{font-size:20px;margin:0}#kpiPrint .sub{font-size:11px;color:#333}
+#kpiPrint table{width:100%;border-collapse:collapse;font-size:11px}#kpiPrint th,#kpiPrint td{border:.6px solid #999;padding:4px 5px;vertical-align:top;text-align:start}
+#kpiPrint th{background:#f1f1f1}#kpiPrint td.n{text-align:center;white-space:nowrap;font-weight:700}#kpiPrint tr.tot td{background:#FFF3C4;font-weight:700;font-size:13px}
+#kpiPrint .how{font-size:10px;color:#222;line-height:1.45}#kpiPrint .sig{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm;margin-top:10mm;font-size:11px}
+#kpiPrint .sig div{border-top:.6px solid #000;padding-top:2mm;min-height:16mm}#kpiPrint .cm{margin-top:5mm;font-size:10.5px}`;
+    let st = document.getElementById('kpiPrCss');
+    if (!st) { st = document.createElement('style'); st.id = 'kpiPrCss'; st.dataset.print = '1'; document.head.appendChild(st); }
+    st.textContent = css;
+    let box = document.getElementById('kpiPrint');
+    if (!box) { box = document.createElement('div'); box.id = 'kpiPrint'; document.body.appendChild(box); }
+    const nm = n => ar ? (TEACHER_AR[n.toLowerCase()] || n) : n, other = n => ar ? n : (TEACHER_AR[n.toLowerCase()] || '');
+    box.setAttribute('dir', ar ? 'rtl' : 'ltr');
+    box.innerHTML = rows.map(r => {
+      const notes = KPIS.filter(k => r.k[k.id].comment).map(k => `<div>• <b>${esc(k[lang])}:</b> ${esc(r.k[k.id].comment)} (${esc(nameOf(r.k[k.id].by, lang))})</div>`).join('');
+      return `<section class="pg"><div class="top"><div><b>OMHG EVA SCHOOL</b><div class="sub">${t.title}</div></div><div class="sub">${t.period}: ${rangeTxt(D, lang)}</div></div>
+        <h1>${esc(nm(r.teacher))}</h1><div class="sub" style="margin-bottom:4mm">${esc(other(r.teacher))}</div>
+        <table><thead><tr><th>${ar ? 'المؤشر' : 'KPI'}</th><th style="width:16mm">${t.score}</th><th>${t.how}</th></tr></thead><tbody>` +
+        KPIS.map(k => `<tr><td><b>${esc(k[lang])}</b><div class="how">${t[k.who]}</div></td><td class="n">${r.k[k.id].value === null ? '—' : r.k[k.id].value} / ${k.pts}</td><td class="how">${lines(r, k, lang).map(esc).join('<br>')}</td></tr>`).join('') +
+        `<tr class="tot"><td>${t.total}</td><td class="n">${r.total} / 100</td><td>${r.missing.length ? t.missing : t.complete}</td></tr></tbody></table>` +
+        (notes ? `<div class="cm"><b>${t.comments}</b>${notes}</div>` : '') +
+        `<div class="sig"><div>${t.sigTeacher}</div><div>${t.sigSenior}</div><div>${t.sigBoard}</div></div></section>`;
+    }).join('');
+    document.querySelectorAll('style[data-print]').forEach(x => { x.disabled = x.id !== 'kpiPrCss'; });
+    const title = document.title; document.title = (rows.length === 1 ? rows[0].teacher + ' · ' : '') + 'KPIs ' + D.from + ' to ' + D.to;
+    setTimeout(() => { window.print(); document.title = title; }, 200);
   }
 
   window.KPI = { render, KPIS };
