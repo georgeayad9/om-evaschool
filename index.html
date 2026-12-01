@@ -581,6 +581,13 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
 /* Team hub → Requests */
 .hbTabs{grid-template-columns:repeat(7,1fr)!important}
 @media (max-width:520px){.hbTabs{grid-template-columns:repeat(4,1fr)!important}}
+.kmBox{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:16px}
+.kmHead{display:flex;justify-content:space-between;align-items:center;gap:10px}.kmHead{flex-wrap:wrap}.kmHead select{min-width:170px;margin-top:4px;min-height:38px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--card);color:var(--ink)}
+.kmTotal{text-align:end}.kmTotal b{display:block;font-size:30px;line-height:1.1}.kmTotal small{color:var(--muted);font-size:12px}
+.kmList{margin-top:10px}.kmRow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.kmRow small{display:block;color:var(--muted);font-size:12px}.kmRow b{font-size:17px;white-space:nowrap}.kmRow b small{display:inline;font-weight:500}.kmRow.wait b{color:var(--muted)}
+.kmMiss{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.kmMiss ul{margin:4px 0 0;padding-left:20px;font-size:13.5px;line-height:1.6;color:#B45309}
+[data-theme="dark"] .kmMiss ul{color:#F5C56B}.kmHow{margin-top:8px;font-size:13px}.kmHow summary{cursor:pointer;color:var(--muted)}.kmHow ul{padding-left:20px;line-height:1.6}
 .kaForm{display:flex;flex-direction:column;gap:10px}.kaForm label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
 .kaForm input:not([type=radio]),.kaForm textarea{font:inherit;font-weight:400;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .kaStage{display:flex;gap:8px}.kaStage input{width:auto!important;min-height:0!important;margin:0;flex:none}.kaStage label{justify-content:flex-start;text-align:start}.kaStage label{flex:1;flex-direction:row!important;align-items:center;gap:8px!important;padding:10px;border:1px solid var(--line);border-radius:10px;font-weight:500!important}
@@ -944,7 +951,7 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
         <button type="button" data-hb="visit"><b id="hbNvisit">0</b><span>Visits</span></button>
         <button type="button" data-hb="rules"><b id="hbNrules">0</b><span>Rules</span></button>
         <button type="button" data-hb="req"><b id="hbNreq">0</b><span>Requests</span></button>
-        <button type="button" data-hb="act"><b id="hbNact">+</b><span>Activities</span></button>
+        <button type="button" data-hb="act"><b id="hbNact">+</b><span>My KPIs</span></button>
       </nav>
       <section data-hbp="todo">
         <div id="hubMine"></div>
@@ -962,8 +969,9 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
       <section data-hbp="visit" hidden><div id="hubVisWrap"><div id="hubVisT"></div></div></section>
       <section data-hbp="rules" hidden><div id="hubRulesT"></div></section>
       <section data-hbp="act" hidden>
+        <div id="kmBox" class="kmBox"></div>
         <form id="kaForm" class="kaForm">
-          <div class="ndLbl">Extra activity this month</div>
+          <div class="ndLbl" id="kaFor">Extra activity this month</div>
           <label>What did you do?<input id="kaTitle" maxlength="120" placeholder="e.g. Motor-control demo for J1"></label>
           <label>Details (optional)<textarea id="kaDet" maxlength="600" rows="3"></textarea></label>
           <div class="kaStage" role="radiogroup" aria-label="How far did it go?"><label><input type="radio" name="kaSt" value="done" checked> Idea and done</label><label><input type="radio" name="kaSt" value="idea"> Idea only</label></div>
@@ -1396,8 +1404,49 @@ function hbShow(k) {
   if (k === 'req') ndLoad();
   if (k === 'act') kaLoad();
 }
+// ----- my KPIs: the numbers and what is still missing (server: Kpi.gs) -----
+const KM_NAMES = [['stAtt', 'Student attendance', 12, 'auto'], ['tAtt', 'Teacher attendance', 7, 'auto'], ['rep', 'Reporting & system', 7, 'auto'],
+  ['extra', 'Extra activities', 7, 'seniors'], ['beh', 'Behaviour, attitude & communication', 7, 'seniors'], ['comp', 'EVA competencies & values', 20, 'board'], ['assess', 'Assessments', 40, 'auto']];
+let KM_MONTH = '', KM_MONTH_SEND = '';
+async function kmLoad() {
+  const box = $('kmBox'), esc = t => String(t === undefined || t === null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const now = new Date(), cur = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  const prevD = new Date(now.getFullYear(), now.getMonth() - 1, 1), prev = prevD.getFullYear() + '-' + String(prevD.getMonth() + 1).padStart(2, '0');
+  if (!KM_MONTH) KM_MONTH = now.getDate() <= 10 ? prev : cur;      // until the 10th, last month is still open
+  const mName = m => new Date(m + '-15').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  const day = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  box.innerHTML = '<p class="hint">Calculating your KPIs…</p>';
+  try {
+    const o = await post('kpiMine', { ...session(), month: KM_MONTH });
+    const r = o.row;
+    let h = `<div class="kmHead"><div><div class="ndLbl" style="margin:0">My KPIs</div><select id="kmMonth" aria-label="Month">${[cur, prev].map(m => `<option value="${m}" ${m === KM_MONTH ? 'selected' : ''}>${mName(m)}</option>`).join('')}</select></div>
+      <div class="kmTotal"><b>${r ? r.total : '—'}</b><small>/ 100${o.locked ? ' · final' : ' · open until ' + day(o.lockDay)}</small></div></div>`;
+    if (!r) { box.innerHTML = h + '<p class="hint">You are not in the teacher list.</p>'; return bindKm(); }
+    const wait = { seniors: 'waiting for George or Ramy', board: 'waiting for the board', auto: 'no data yet' };
+    h += '<div class="kmList">' + KM_NAMES.map(([id, name, pts, who]) => { const c = r.k[id];
+      return `<div class="kmRow${c.value === null ? ' wait' : ''}"><span>${name}<small>${c.value === null ? wait[who] : c.changed ? 'set by the board' : who === 'auto' ? 'automatic' : who === 'board' ? 'from the board' : 'from the seniors'}</small></span><b>${c.value === null ? '—' : c.value}<small> / ${pts}</small></b></div>`; }).join('') + '</div>';
+    // what is still missing
+    const miss = [];
+    ((r.k.rep.detail || {}).parts || []).forEach(p => (p.missing || []).forEach(x => miss.push(p.part === 'tasks' ? `Task “${esc(x.title)}” · due ${day(x.date)}` : `${p.part === 'factory' ? 'Factory evaluation' : 'Class grading'}${x.cls ? ' · ' + esc(x.cls) : ''} · ${day(x.date)}`)));
+    if (!r.acts.length && !o.locked) miss.push('Extra activities: nothing sent yet this month (use the form below)');
+    h += `<div class="kmMiss"><div class="ndLbl">${miss.length ? 'Still missing (' + miss.length + ')' : 'Nothing missing'}</div>${miss.length ? '<ul>' + miss.slice(0, 15).map(x => `<li>${x}</li>`).join('') + (miss.length > 15 ? `<li>and ${miss.length - 15} more</li>` : '') + '</ul>' : '<p class="hint" style="margin:0">Everything that counts in your KPIs is submitted so far.</p>'}</div>`;
+    const st = r.k.stAtt.detail, as = r.k.assess.detail;
+    h += '<details class="kmHow"><summary>How my numbers are made</summary><ul>' +
+      (st && st.weeks && st.weeks.length ? st.weeks.map(w => `<li>Student attendance, week of ${day(w.week)}: ${w.sessions} sessions · ${w.pct}% present</li>`).join('') : '') +
+      (r.k.tAtt.detail ? `<li>Teacher attendance: ${r.k.tAtt.detail.days} school days · ${r.k.tAtt.detail.absent.length} absent</li>` : '') +
+      ((r.k.rep.detail || {}).parts || []).map(p => `<li>${{ grading: 'Class grading sent', factory: 'Factory evaluations', tasks: 'Assigned tasks done' }[p.part]}: ${p.done} of ${p.of}</li>`).join('') +
+      (as ? `<li>Assessments: ${as.kind === 'assessment' ? esc(as.code) + ' · ' + esc(as.cls) + ' · ' + as.pass + ' of ' + as.of + ' passed on the first attempt' : 'last quiz “' + esc(as.title) + '” · ' + as.pass + ' of ' + as.of + ' got 90% or more'} (${as.pct}%)</li>` : '') + '</ul></details>';
+    box.innerHTML = h;
+    $('kaFor').textContent = o.locked ? `${mName(KM_MONTH)} is closed: new activities go to ${mName(cur)}` : `Extra activity for ${mName(KM_MONTH)}`;
+    if (o.locked) KM_MONTH_SEND = cur; else KM_MONTH_SEND = KM_MONTH;
+  } catch (e) { box.innerHTML = `<p class="hint">${esc(e.message)}</p>`; }
+  bindKm();
+}
+function bindKm() { const s = $('kmMonth'); if (s) s.onchange = () => { KM_MONTH = s.value; kmLoad(); }; }
+
 // ----- extra activities for the KPIs (server: Kpi.gs) -----
 async function kaLoad() {
+  kmLoad();
   try {
     const out = await post('kpiActMine', session());
     const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -1413,9 +1462,10 @@ $('kaForm').onsubmit = async ev => {
   ev.preventDefault();
   const b = $('kaSend'); b.disabled = true;
   try {
-    await post('kpiActSend', { ...session(), title: $('kaTitle').value, details: $('kaDet').value, stage: document.querySelector('input[name="kaSt"]:checked').value });
+    await post('kpiActSend', { ...session(), month: KM_MONTH_SEND || undefined, title: $('kaTitle').value, details: $('kaDet').value, stage: document.querySelector('input[name="kaSt"]:checked').value });
     $('kaTitle').value = ''; $('kaDet').value = '';
     showIn($('kaMsg'), 'Sent. George and Ramy are told.', true);
+    kmLoad();
     kaLoad();
   } catch (e) { showIn($('kaMsg'), e.message, false); }
   b.disabled = false;

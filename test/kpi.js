@@ -47,7 +47,9 @@
       actsT: 'Extra activities sent this month', actsNone: 'No activities sent yet this month.', review: 'Give the mark', idea: 'idea only', done: 'idea and done',
       reviewed: 'reviewed', waiting: 'waiting', typeDirect: 'Sent some other way (e.g. WhatsApp)? Click the teacher\'s Extra activities cell and type the mark.',
       pinsT: 'Board members\' PINs', pinSet: 'set', pinNot: 'not set yet', pinReset: 'Reset', pinResetQ: 'Reset {n}\'s PIN? They choose a new one the next time they sign.',
-      saved: 'Saved.', lockedMsg: 'This month is locked.', err: 'Could not load the KPIs: ' },
+      saved: 'Saved.', lockedMsg: 'This month is locked.', err: 'Could not load the KPIs: ',
+      missingL: 'Missing: {list}', more: '+{n} more', remindActs: 'Remind to send activities', remindGrades: 'Remind about what is missing',
+      remindAllActs: 'Remind everyone who sent no activities ({n})', remindAllGrades: 'Remind everyone with missing grading or tasks ({n})', told: 'Reminder sent to: {list}', toldNone: 'Nobody needed a reminder.' },
     ar: { title: 'مؤشرات أداء المعلمين', month: 'الشهر', teacher: 'المعلم', total: 'الإجمالي', rules: 'طريقة احتساب كل مؤشر',
       open: 'مفتوح للتعديل حتى {d} ثم يُغلق', locked: 'مغلق منذ {d}', auto: 'تلقائي', board: 'مجلس الإدارة', seniors: 'السينيورز',
       loading: 'جارٍ الحساب…', fill: 'للإدخال', complete: 'مكتمل', missing: 'ناقص', none: 'لا يوجد معلمون.',
@@ -69,7 +71,9 @@
       actsT: 'الأنشطة الإضافية المرسلة هذا الشهر', actsNone: 'لم تُرسل أنشطة بعد هذا الشهر.', review: 'إعطاء الدرجة', idea: 'فكرة فقط', done: 'فكرة وتنفيذ',
       reviewed: 'تمت المراجعة', waiting: 'في الانتظار', typeDirect: 'أُرسل بطريقة أخرى (مثل واتساب)؟ اضغط خانة الأنشطة الإضافية للمعلم واكتب الدرجة.',
       pinsT: 'الأرقام السرية لأعضاء المجلس', pinSet: 'محدد', pinNot: 'غير محدد بعد', pinReset: 'إعادة تعيين', pinResetQ: 'إعادة تعيين الرقم السري لـ {n}؟ سيختار رقمًا جديدًا عند التوقيع القادم.',
-      saved: 'تم الحفظ.', lockedMsg: 'هذا الشهر مغلق.', err: 'تعذّر تحميل المؤشرات: ' }
+      saved: 'تم الحفظ.', lockedMsg: 'هذا الشهر مغلق.', err: 'تعذّر تحميل المؤشرات: ',
+      missingL: 'ناقص: {list}', more: '+{n} أخرى', remindActs: 'تذكير بإرسال الأنشطة', remindGrades: 'تذكير بالناقص',
+      remindAllActs: 'تذكير كل من لم يرسل أنشطة ({n})', remindAllGrades: 'تذكير كل من لديه رصد أو مهام ناقصة ({n})', told: 'تم إرسال التذكير إلى: {list}', toldNone: 'لا أحد يحتاج تذكيرًا.' }
   };
   const MONTHS = { en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
     ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'] };
@@ -179,7 +183,9 @@
     const t = T[lang], c = r.k[k.id], d = c.detail, L = [];
     if (k.id === 'stAtt') { if (d && d.weeks && d.weeks.length) { d.weeks.forEach(w => L.push(fill(t.weeks, { w: dayTxt(w.week, lang), s: w.sessions, p: w.pct }))); L.push(fill(t.avg, { p: d.pct })); } else L.push(t.noData); }
     if (k.id === 'tAtt' && d) { L.push(fill(t.days, { d: d.days })); L.push(d.absent.length ? fill(t.absentOn, { list: d.absent.map(x => dayTxt(x, lang)).join(', ') }) : t.noAbsent); }
-    if (k.id === 'rep') { if (d && d.parts.length) d.parts.forEach(p => L.push(t['part_' + p.part] + ': ' + p.done + ' / ' + p.of)); else L.push(t.noParts); }
+    if (k.id === 'rep') { if (d && d.parts.length) d.parts.forEach(p => { L.push(t['part_' + p.part] + ': ' + p.done + ' / ' + p.of);
+      if (p.missing && p.missing.length) L.push(fill(t.missingL, { list: p.missing.slice(0, 5).map(x => (x.cls || x.title || '') + ' ' + dayTxt(x.date, lang)).join(', ') + (p.missing.length > 5 ? ' ' + fill(t.more, { n: p.missing.length - 5 }) : '') })); });
+      else L.push(t.noParts); }
     if (k.id === 'assess') { if (d) L.push(d.kind === 'assessment' ? fill(t.asDone, { code: d.code, cls: d.cls, date: dayTxt(d.date, lang), by: d.assessor || '—', n: d.pass, of: d.of, p: d.pct }) : fill(t.quizDone, { t: d.title, cls: d.cls, date: dayTxt(d.date, lang), n: d.pass, of: d.of, p: d.pct })); else L.push(t.noAssess); }
     if (c.by) { L.push(fill(k.who === 'auto' ? t.changedBy : t.givenBy, { by: nameOf(c.by, lang), at: c.at })); if (c.comment) L.push(fill(t.why, { r: c.comment })); if (k.who === 'auto') L.push(fill(t.autoWas, { v: c.auto === null ? '—' : c.auto })); }
     if (k.id === 'extra' && r.acts.length) r.acts.forEach(a => L.push('• ' + a.title + ' (' + (a.stage === 'idea' ? t.idea : t.done) + ')'));
@@ -188,12 +194,15 @@
   function detailHTML(r, lang) {
     if (!r) return '';
     const t = T[lang];
-    return `<div class="kpiDet"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>${esc(nameOf(r.teacher, lang))} · ${r.total} / 100</h3><button type="button" class="kpiBtn alt" data-kclose="1">${t.close}</button></div>
+    return `<div class="kpiDet"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>${esc(nameOf(r.teacher, lang))} · ${r.total} / 100</h3><span style="display:flex;gap:6px;flex-wrap:wrap">${S.opts.role !== 'board' && !S.data.locked ? `${hasMissing(r) ? `<button type="button" class="kpiBtn alt" data-krem="grades|${esc(r.teacher)}">${t.remindGrades}</button>` : ''}<button type="button" class="kpiBtn alt" data-krem="acts|${esc(r.teacher)}">${t.remindActs}</button>` : ''}<button type="button" class="kpiBtn alt" data-kclose="1">${t.close}</button></span></div>
       <div class="kpiDetG">${KPIS.map(k => `<div class="kpiBox"><b class="v">${r.k[k.id].value === null ? '—' : r.k[k.id].value}<small style="font-size:12px;font-weight:500"> / ${k.pts}</small></b><div class="h">${esc(k[lang])}</div>${lines(r, k, lang).map(x => `<div class="m">${esc(x)}</div>`).join('')}</div>`).join('')}</div></div>`;
   }
+  function hasMissing(r) { return ((r.k.rep.detail || {}).parts || []).some(p => p.missing && p.missing.length); }
   function actsHTML(lang) {
     const t = T[lang], rows = S.data.rows.filter(r => r.acts.length);
-    return `<div class="kpiActs"><h3>${t.actsT}</h3>` + (rows.length ? rows.map(r => {
+    const noActs = S.data.rows.filter(r => !r.acts.length).length, miss = S.data.rows.filter(hasMissing).length;
+    const rem = S.data.locked ? '' : `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px">${noActs ? `<button type="button" class="kpiBtn alt" data-krem="acts|ALL">${fill(t.remindAllActs, { n: noActs })}</button>` : ''}${miss ? `<button type="button" class="kpiBtn alt" data-krem="grades|ALL">${fill(t.remindAllGrades, { n: miss })}</button>` : ''}</div><div class="kpiRemMsg kpiNote"></div>`;
+    return `<div class="kpiActs"><h3>${t.actsT}</h3>${rem}` + (rows.length ? rows.map(r => {
       const pend = r.acts.some(a => a.status === 'new');
       return `<div class="kpiAct"><div><b>${esc(nameOf(r.teacher, lang))}</b> <small>· ${pend ? t.waiting : t.reviewed}${r.k.extra.value !== null ? ' · ' + r.k.extra.value + ' / 7' : ''}</small>
         <ul>${r.acts.map(a => `<li>${esc(a.title)} <small>(${a.stage === 'idea' ? t.idea : t.done} · ${dayTxt(a.sent, lang)})</small>${a.details ? `<br><small>${esc(a.details)}</small>` : ''}</li>`).join('')}</ul></div>
@@ -203,6 +212,16 @@
   function onClick(e) {
     const tn = e.target.closest('[data-kt]'); if (tn) { S.sel = S.sel === tn.dataset.kt ? null : tn.dataset.kt; draw(); return; }
     if (e.target.closest('[data-kclose]')) { S.sel = null; draw(); return; }
+    const rm = e.target.closest('[data-krem]');
+    if (rm) {
+      const lang = S.opts.lang === 'ar' ? 'ar' : 'en', [kind, teacher] = rm.dataset.krem.split('|'); rm.disabled = true;
+      S.opts.call('kpiRemind', { month: S.data.month, kind, teacher }).then(out => {
+        const txt = out.told.length ? fill(T[lang].told, { list: out.told.map(n => nameOf(n, lang)).join(', ') }) : T[lang].toldNone;
+        const box = S.box.querySelector('.kpiRemMsg'); if (box) box.textContent = txt; else alert(txt);
+        if (teacher !== 'ALL') alert(txt);
+      }).catch(err => alert(err.message)).finally(() => { rm.disabled = false; });
+      return;
+    }
     const pr = e.target.closest('[data-kpinr]');
     if (pr) { const lang = S.opts.lang === 'ar' ? 'ar' : 'en'; if (!confirm(fill(T[lang].pinResetQ, { n: pr.dataset.kpinr }))) return;
       S.opts.call('kpiBoardPinReset', { member: pr.dataset.kpinr }).then(() => render(S.box, S.opts)).catch(err => alert(err.message)); return; }
