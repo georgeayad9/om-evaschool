@@ -15,6 +15,7 @@
 <script src="../config.js"></script>
 <script src="../kpi.js"></script>
 <script src="../meetings.js"></script>
+<script src="../help.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -173,6 +174,66 @@ html[lang="ar"] body{font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-ser
 .hmSt{border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700;background:#F1F1EE;color:#3F3F46;white-space:nowrap}
 .hmSt.s-ordered{background:#E6EEFB;color:#1E40AF}.hmSt.s-received,.hmSt.s-approved{background:#E3F4E8;color:#166534}.hmSt.s-declined{background:#FBE7E7;color:#991B1B}
 @media (max-width:760px){.hmNums{grid-template-columns:repeat(2,minmax(0,1fr))}.hmNumB{font-size:28px}.hmSumV{font-size:18px}.hmDec{grid-template-columns:1fr}.hmDecB{grid-template-columns:1fr 1fr}.hmDecB .hmOk{grid-column:span 2}}
+
+/* ===== Dec 2026: 5 tabs, phone bottom bar, cover view, remember me ===== */
+.tab .ic{display:none}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:-6px 0 14px}
+.subtabs[hidden]{display:none}
+.subtabs .stab{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:99px;padding:7px 14px;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.subtabs .stab.on{background:var(--ink);color:var(--card);border-color:var(--ink);font-weight:600}
+.stampRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.stampRow .muted{flex:1}
+.keepRow{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--ink)}
+.keepRow input{min-width:0;min-height:0;width:18px;height:18px}
+.keepNote{font-size:12.5px;color:var(--muted);margin:4px 0 0}
+.cvNav{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.cvDay{font-size:18px;font-weight:700;min-width:180px;text-align:center}
+.cvNav .btn{min-width:44px;font-size:18px;padding:6px 12px}
+.cvNav #cvToday{font-size:14px}
+.cvRO{font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:3px 10px;margin-inline-start:auto}
+.cvChips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.cvChips span{border-radius:99px;padding:5px 12px;font-size:14px;font-weight:600}
+.cvC-gap{background:#FBE7E7;color:#991B1B}.cvC-ok{background:#E3F4E8;color:#166534}.cvC-n{background:#F1F1EE;color:#3F3F46}
+[data-theme="dark"] .cvC-gap{background:#3a1e1e;color:#FCA5A5}[data-theme="dark"] .cvC-ok{background:#16301F;color:#86EFAC}[data-theme="dark"] .cvC-n{background:#26262D;color:#D4D4D8}
+.cvWrap{display:flex;flex-direction:column}
+table.cvG{border-collapse:separate;border-spacing:3px;min-width:640px;width:100%;table-layout:fixed;font-size:13px}
+table.cvG th:first-child{width:140px}
+table.cvG td{height:46px}
+table.cvG th,table.cvG td{border:0;padding:0;text-align:center;vertical-align:middle}
+table.cvG th{font-size:12px;color:var(--muted);padding:2px 0 4px;text-transform:none}
+table.cvG th small{display:block;font-weight:400}
+table.cvG td.nm{text-align:start;font-weight:600;white-space:nowrap;padding-inline-end:8px;font-size:13.5px}
+table.cvG td.nm small{display:block;font-weight:600;font-size:11.5px;color:#B45309}
+.cvx{border-radius:7px;padding:5px 3px;min-height:40px;display:flex;flex-direction:column;justify-content:center;line-height:1.25;background:var(--bg)}
+.cvx b{font-size:13px}.cvx i{font-style:normal;font-size:11px;opacity:.9}
+.cvx.cls{background:#F1F1EE;color:#27272A}.cvx.gap{background:#FBE7E7;color:#991B1B;outline:1.5px solid #F3B4B4}
+.cvx.cov{background:#E3F4E8;color:#166534}.cvx.away,.cvx.off{background:transparent;color:var(--muted);border:1px dashed var(--border)}
+.cvx.away b,.cvx.off b{text-decoration:line-through}
+[data-theme="dark"] .cvx.cls{background:#26262D;color:#E4E4E7}[data-theme="dark"] .cvx.gap{background:#3a1e1e;color:#FCA5A5;outline-color:#7F1D1D}[data-theme="dark"] .cvx.cov{background:#16301F;color:#86EFAC}
+.cvL{display:flex;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.6}
+.cvL:last-child{border-bottom:0}
+.cvL .s{font-weight:700;min-width:84px;color:var(--muted);font-size:14px}
+.cvL.gap{color:#B91C1C}[data-theme="dark"] .cvL.gap{color:#FCA5A5}
+.cvOff{font-size:17px;font-weight:600;padding:22px;text-align:center}
+@media (max-width:700px){
+  main{padding:0 12px 96px}
+  .tabs{position:fixed;inset-inline:0;bottom:0;z-index:50;margin:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-bottom:0;box-shadow:0 -2px 10px rgba(0,0,0,.06);overflow:visible}
+  .tabs .tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;font-size:11.5px;border:0;border-radius:10px;white-space:normal;text-align:center;line-height:1.2}
+  .tabs .tab .ic{display:block;width:22px;height:22px}
+  .tabs .tab.on{background:var(--brand-tint);color:var(--ink);border:0}
+  .subtabs{flex-wrap:nowrap;overflow-x:auto;margin:6px -12px 12px;padding:0 12px 4px}
+  .cvWrap .cvListCard{order:-1}
+  .cvDay{min-width:0;flex:1;font-size:16px}
+  .cvRO{margin-inline-start:0}
+  .copyFoot{padding-bottom:90px}
+  header{padding:8px 12px;gap:6px}
+  header img{height:30px}
+  header .title{font-size:13.5px;min-width:0}
+  header .btn.head{min-height:34px;padding:5px 10px;font-size:13px}
+  table.cvG{min-width:560px}
+  table.cvG th:first-child{width:96px}
+}
+.embedded .coverTab,.embedded .helpBtn{display:none !important}
 </style>
 </head>
 <body>
@@ -181,6 +242,7 @@ html[lang="ar"] body{font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-ser
   <img src="../logo.png" alt="EVA Pharma logo" class="lgLight" onerror="this.remove()">
   <img src="../logo-white.png" alt="EVA Pharma logo" class="lgDark" onerror="this.remove()">
   <span class="title" data-i18n="title"></span>
+  <button class="btn head helpBtn" id="helpBtn" type="button" aria-label="Help">?</button>
   <button class="btn head" id="langBtn" type="button"></button>
   <button class="btn head" id="themeBtn" type="button"></button>
   <button class="btn head" id="signOut" type="button" hidden data-i18n="signOut"></button>
@@ -193,6 +255,8 @@ html[lang="ar"] body{font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-ser
     <h2 data-i18n="signin"></h2>
     <label class="muted" for="pw" data-i18n="pw"></label>
     <input type="password" id="pw" autocomplete="off" style="width:100%">
+    <label class="keepRow"><input type="checkbox" id="keep"> <span data-i18n="keep"></span></label>
+    <div class="keepNote" data-i18n="keepNote"></div>
     <button class="btn dark" id="openBtn" type="button" style="width:100%;margin-top:12px" data-i18n="open"></button>
     <div id="gMsg"></div>
   </div>
@@ -200,17 +264,22 @@ html[lang="ar"] body{font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-ser
   <!-- APP -->
   <div id="app" hidden>
     <div class="tabs noprint">
-      <button class="tab on" data-view="vHome" type="button" data-i18n="tabHome"></button>
-      <button class="tab" data-view="vOverview" type="button" data-i18n="tabOverview"></button>
-      <button class="tab" data-view="vTeachers" type="button" data-i18n="tabTeachers"></button>
-      <button class="tab" data-view="vClasses" type="button" data-i18n="tabClasses"></button>
-      <button class="tab" data-view="vAll" type="button" data-i18n="tabAll"></button>
-      <button class="tab" data-view="vComments" type="button" data-i18n="tabComments"></button>
-      <button class="tab" data-view="vIncidents" type="button" data-i18n="tabIncidents"></button>
-      <button class="tab" data-view="vAbsent" type="button" data-i18n="tabAbsent"></button>
-      <button class="tab meetTab" data-view="vMeet" type="button" data-i18n="tabMeet"></button>
-      <button class="tab kpiTab" data-view="vKpi" type="button" data-i18n="tabKpi"></button>
-      <button class="btn" id="refresh" type="button" style="margin-inline-start:auto" data-i18n="refresh"></button>
+      <button class="tab on" data-group="home" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span data-i18n="tabHome"></span></button>
+      <button class="tab coverTab" data-group="cover" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15h3"/></svg><span data-i18n="tabCover"></span></button>
+      <button class="tab" data-group="stu" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-6 6.5-6s5.9 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .8 3.2 2.8 3.5 5.5"/></svg><span data-i18n="grpStu"></span></button>
+      <button class="tab" data-group="tch" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/></svg><span data-i18n="grpTch"></span></button>
+      <button class="tab meetTab" data-group="meet" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span data-i18n="tabMeet"></span></button>
+    </div>
+    <!-- the parts of "Students" and "Teachers" -->
+    <div class="subtabs noprint" id="subtabs" hidden>
+      <button class="stab" data-group="stu" data-view="vOverview" type="button" data-i18n="tabOverview"></button>
+      <button class="stab" data-group="stu" data-view="vClasses" type="button" data-i18n="tabClasses"></button>
+      <button class="stab" data-group="stu" data-view="vAbsent" type="button" data-i18n="tabAbsent"></button>
+      <button class="stab" data-group="stu" data-view="vIncidents" type="button" data-i18n="tabIncidents"></button>
+      <button class="stab" data-group="stu" data-view="vComments" type="button" data-i18n="tabComments"></button>
+      <button class="stab" data-group="stu" data-view="vAll" type="button" data-i18n="tabAll"></button>
+      <button class="stab" data-group="tch" data-view="vTeachers" type="button" data-i18n="subTch"></button>
+      <button class="stab kpiTab" data-group="tch" data-view="vKpi" type="button" data-i18n="tabKpi"></button>
     </div>
     <!-- DATE FILTER: applies to every tab and every download -->
     <div class="range noprint" id="range">
@@ -225,7 +294,7 @@ html[lang="ar"] body{font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-ser
       </span>
     </div>
     <div class="rangeNote" id="rangeNote"></div>
-    <div class="muted" id="stamp"></div>
+    <div class="stampRow"><div class="muted" id="stamp"></div><button class="btn" id="refresh" type="button" data-i18n="refresh"></button></div>
     <div id="appMsg"></div>
 
     <!-- HOME: the week in a few numbers, decisions, absences, incidents (server: Needs.gs boardHome) -->
@@ -245,6 +314,22 @@ html[lang="ar"] body{font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-ser
       <div class="hmTwo">
         <div class="card hmCard hmWide"><h2 data-i18n="hmMeet"></h2><div id="hmMeet"></div></div>
         <div class="card hmCard"><h2 data-i18n="hmShared"></h2><div id="hmShared"></div><div id="hmReqStats" class="muted"></div></div>
+      </div>
+    </div>
+
+    <!-- COVER: who is absent and who covers, one day; read only (server: Code.gs boardCover) -->
+    <div id="vCover" hidden>
+      <div class="cvNav">
+        <button class="btn" id="cvPrev" type="button" aria-label="Previous day"></button>
+        <div class="cvDay" id="cvDay"></div>
+        <button class="btn" id="cvNext" type="button" aria-label="Next day"></button>
+        <button class="btn" id="cvToday" type="button" data-i18n="cvToday"></button>
+        <span class="cvRO" data-i18n="cvRO"></span>
+      </div>
+      <div class="cvChips" id="cvChips"></div>
+      <div class="cvWrap">
+        <div class="card"><div class="tw" id="cvGrid"></div><div class="muted" data-i18n="cvKey"></div></div>
+        <div class="card cvListCard"><h2 data-i18n="cvChanges"></h2><div id="cvList"></div></div>
       </div>
     </div>
 
@@ -510,6 +595,30 @@ Object.assign(T.ar, { tabHome: "الرئيسية", hmNums: "المدرسة في 
   sumGood: "سير العمل جيد بشكل عام.", sumWatchF: " فصل {cls} يحتاج متابعة في تقييم المصنع.", sumLate: " {n} من المعلمين متأخرون في مهامهم.", sumInc: " سُجلت {n} حوادث.",
   sumDec1: " يوجد طلب واحد في انتظار قرارك.", sumInc1: " سُجلت حادثة واحدة.", lateN1: "متأخر في مهمة واحدة", sumLate1: " معلم واحد متأخر في مهامه.", decisionsN1: "قرار واحد", daysN1: "يوم واحد", waitN1: "في الانتظار منذ يوم واحد", absN1: "غياب واحد",
   tools: "أدوات ومعدات", materials: "خامات ومستهلكات", maintenance: "صيانة وإصلاح", training: "تدريب", other: "أخرى" });
+Object.assign(T.en, { tabCover: "Cover", grpStu: "Students", grpTch: "Teachers", subTch: "Evaluations by teacher",
+  keep: "Remember me on this device for 30 days", keepNote: "Only on your own phone or computer. Sign out to forget it.",
+  again: "Please sign in again.", cvToday: "Today", cvRO: "View only", cvChanges: "Changes on this day",
+  cvKey: "Red: no cover yet · green: covering or an extra class · crossed out: the teacher is away or the class was given, moved or cancelled.",
+  cvNoCover: "no cover", cvToGive: "not given yet", cvCancelled: "cancelled", cvMergedTo: "merged · {x}", cvOutside: "outside the team",
+  cvMovedTo: "moved → {d} {s}", cvAcademic: "academic teacher", cvSwap: "swap", cvMovedHere: "moved here", cvBoth: "both halves",
+  cvExtra: "extra class", cvCovers: "for {x}", cvAbsentDay: "absent", cvFactory: "factory day", cvDayOff: "Day off for the whole team · {x}",
+  cvGaps: "No cover yet · {n}", cvCovered: "Covered · {n}", cvAbsents: "Absent: {x}", cvNone: "No changes on this day. Every class is as planned.",
+  lAbs: "{x} absent — {y} covers", lAbsOpen: "{x} absent — no cover yet", lMerged: "{x} absent — {y} takes both halves",
+  lOutside: "{x} absent — covered outside the team{y}", lMoved: "{x}'s class moved to {d}, {n}", lAcad: "{x}'s class taken by {y}",
+  lAcadDef: "an academic teacher", lSwap: "{x} swapped with {y}", lGiveOpen: "{x}'s class — not given to anyone yet",
+  lGiven: "{x}'s class given to {y}", lExtra: "{y} takes an extra class", lCancel: "{x}'s class cancelled", sess: "S{n}" });
+Object.assign(T.ar, { tabCover: "التغطية", grpStu: "الطلاب", grpTch: "المعلمون", subTch: "التقييمات لكل معلم",
+  keep: "تذكرني على هذا الجهاز لمدة 30 يومًا", keepNote: "على هاتفك أو جهازك الشخصي فقط. سجّل الخروج لإلغاء ذلك.",
+  again: "من فضلك سجّل الدخول مرة أخرى.", cvToday: "اليوم", cvRO: "للعرض فقط", cvChanges: "التغييرات في هذا اليوم",
+  cvKey: "الأحمر: حصة بلا بديل حتى الآن · الأخضر: تغطية أو حصة إضافية · المشطوب: المعلم غائب أو الحصة أُعطيت أو نُقلت أو أُلغيت.",
+  cvNoCover: "بلا بديل", cvToGive: "لم تُسلَّم بعد", cvCancelled: "ملغاة", cvMergedTo: "دُمجت · {x}", cvOutside: "من خارج الفريق",
+  cvMovedTo: "نُقلت ← {d} {s}", cvAcademic: "معلم أكاديمي", cvSwap: "تبديل", cvMovedHere: "نُقلت إلى هنا", cvBoth: "النصفان معًا",
+  cvExtra: "حصة إضافية", cvCovers: "بدل {x}", cvAbsentDay: "غائب", cvFactory: "يوم مصنع", cvDayOff: "إجازة للفريق كله · {x}",
+  cvGaps: "بلا بديل · {n}", cvCovered: "تمت تغطيتها · {n}", cvAbsents: "الغائبون: {x}", cvNone: "لا تغييرات في هذا اليوم. كل الحصص كما في الجدول.",
+  lAbs: "{x} غائب — {y} يغطي", lAbsOpen: "{x} غائب — لا يوجد بديل حتى الآن", lMerged: "{x} غائب — {y} يأخذ النصفين معًا",
+  lOutside: "{x} غائب — التغطية من خارج الفريق{y}", lMoved: "حصة {x} نُقلت إلى {d}، {n}", lAcad: "حصة {x} أخذها {y}",
+  lAcadDef: "معلم أكاديمي", lSwap: "{x} بدّل حصته مع {y}", lGiveOpen: "حصة {x} — لم تُسلَّم لأحد بعد",
+  lGiven: "حصة {x} أُعطيت إلى {y}", lExtra: "{y} يأخذ حصة إضافية", lCancel: "حصة {x} ملغاة", sess: "ح{n}" });
 window.TEACHER_AR = { "George Ayad": "جورج عياد", "Ramy Nabih": "رامي نبيه", "Maria Morcos": "ماريا مرقس", "Dalia Mahmoud": "داليا محمود", "Sufian Abdalla": "سفيان عبدالله", "Jan Ossama": "جان اسامة", "Mohamed Sherief": "محمد شريف" };
 const AR_CLS = { "Junior 1": "J1", "Junior 2": "J2", "Wheeler 1": "W1", "Wheeler 2": "W2", "Senior 1": "S1", "Senior 2": "S2" };
 let HOME = null, HOME_INC = "all", HOME_BUSY = false;
@@ -520,6 +629,12 @@ const hLvl = p => p == null ? "" : p >= 70 ? "good" : p >= 60 ? "follow" : "weak
 const hDay = s => { if (!s) return ""; const d = new Date(String(s).slice(0, 10) + "T12:00"); return isNaN(d) ? s : d.toLocaleDateString(LANG === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { weekday: "long", day: "numeric", month: "long" }); };
 async function boardPost(action, extra) {
   const res = await fetch(BOARD_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action, key: PW }, extra || {})) });
+  const out = await res.json();
+  if (out.error) { if (/^unauthorized$/.test(out.error) && PW) setTimeout(() => signOut(t("again")), 0); throw new Error(out.error); }
+  return out;
+}
+async function rawPost(body) {
+  const res = await fetch(BOARD_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
   const out = await res.json(); if (out.error) throw new Error(out.error); return out;
 }
 async function homeLoad() {
@@ -535,6 +650,7 @@ async function homeLoad() {
 }
 function homeDraw() {
   const H = HOME; if (!H) return;
+  if (!DATA && H.generated) $("stamp").textContent = t("asOf") + " " + H.generated;
   const pctTxt = p => p == null ? "—" : p + "%";
   const trend = (a, b) => a == null || b == null ? "" : a > b ? t("up", { n: a - b }) : a < b ? t("down", { n: b - a }) : t("same");
   // summary sentence
@@ -628,6 +744,9 @@ function applyLang() {
   $("langBtn").textContent = t("langBtn");
   applyThemeText();
   if (DATA) { $("stamp").textContent = t("asOf") + " " + DATA.generated; renderAll(); }
+  else { drawRange(rangeDates()); if (HOME) homeDraw(); }
+  if ($("vCover") && !$("vCover").hidden) coverDraw();
+  if (window.HELP) HELP.lang(LANG);
   if ($("vKpi") && !$("vKpi").hidden) drawKpi();
 }
 
@@ -680,15 +799,154 @@ function table(headers, rows) {
   return wrap;
 }
 
+// Five tabs. "Students" and "Teachers" each have their own parts (the row of round buttons under the tabs).
+const VIEWS = ["vHome", "vCover", "vOverview", "vClasses", "vAbsent", "vIncidents", "vComments", "vAll", "vTeachers", "vKpi", "vMeet"];
+const GROUP_OF = { vHome: "home", vCover: "cover", vMeet: "meet", vTeachers: "tch", vKpi: "tch",
+  vOverview: "stu", vClasses: "stu", vAbsent: "stu", vIncidents: "stu", vComments: "stu", vAll: "stu" };
+const LAST_SUB = { home: "vHome", cover: "vCover", meet: "vMeet", stu: "vOverview", tch: "vTeachers" };
+const needsData = id => GROUP_OF[id] === "stu" || id === "vTeachers";
+let VIEW = "vHome";
 function setView(id) {
-  ["vHome", "vOverview", "vTeachers", "vClasses", "vAll", "vComments", "vIncidents", "vAbsent", "vKpi", "vMeet"].forEach(v => $(v).hidden = v !== id);
-  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.view === id));
-  // the date filter doesn't apply to the KPIs, which have their own month
-  ["range", "rangeNote"].forEach(x => { if ($(x)) $(x).style.display = id === "vKpi" ? "none" : ""; });
+  if (!GROUP_OF[id]) id = "vHome";
+  VIEW = id;
+  const g = GROUP_OF[id];
+  LAST_SUB[g] = id;
+  VIEWS.forEach(v => { if ($(v)) $(v).hidden = v !== id; });
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.group === g));
+  const subs = [...document.querySelectorAll(".stab")];
+  subs.forEach(b => { b.hidden = b.dataset.group !== g; b.classList.toggle("on", b.dataset.view === id); });
+  $("subtabs").hidden = !(g === "stu" || g === "tch");
+  // the date filter doesn't apply to the KPIs (their own period) or the cover (one day)
+  ["range", "rangeNote"].forEach(x => { if ($(x)) $(x).style.display = id === "vKpi" || id === "vCover" ? "none" : ""; });
   if (id === "vKpi") drawKpi();
   if (id === "vMeet") drawMeet(true);
   if (id === "vHome") homeLoad();
+  if (id === "vCover") coverLoad();
+  if (needsData(id)) ensureData();
 }
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => { setView(LAST_SUB[b.dataset.group]); window.scrollTo(0, 0); });
+document.querySelectorAll(".stab").forEach(b => b.onclick = () => setView(b.dataset.view));
+
+// All evaluations are loaded only when a Students or Teachers part is opened (the biggest download).
+let DATA_BUSY = null;
+async function ensureData() {
+  if (DATA || !PW) return;
+  const box = $(VIEW);
+  if (!DATA_BUSY) {
+    $("appMsg").innerHTML = `<div class="muted">${t("loading")}</div>`;
+    DATA_BUSY = fetchData(PW).then(d => { DATA = d; }).finally(() => { DATA_BUSY = null; });
+  }
+  try {
+    await DATA_BUSY;
+    $("appMsg").innerHTML = "";
+    $("stamp").textContent = t("asOf") + " " + DATA.generated;
+    renderAll();
+  } catch (e) {
+    if (/unauthorized/.test(e.message)) return signOut(t("again"));
+    $("appMsg").innerHTML = "";
+    $("appMsg").appendChild(el("div", t("loadErr") + e.message, "msg"));
+  }
+}
+
+// ---------- cover (read only): one day, every teacher, every session ----------
+const CV_TIMES = ["7:30", "8:25", "9:20", "10:45", "11:40", "12:35", "2:00", "2:55"];
+const COV = {};          // week start → the week from the server
+let CV_DAY = "";
+const cvAdd = (d, n) => { const x = new Date(d + "T12:00"); x.setDate(x.getDate() + n); return ymd(x); };
+const cvWeek = d => cvAdd(d, -new Date(d + "T12:00").getDay());
+const cvSchool = (d, step) => { for (let i = 0; i < 7 && new Date(d + "T12:00").getDay() > 4; i++) d = cvAdd(d, step); return d; };
+const cvFirst = n => hName(n || "").split(" ")[0];
+const cvSess = n => t("sess", { n: n });
+const cvDayShort = d => new Date(d + "T12:00").toLocaleDateString(LANG === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { weekday: "short" });
+const cvTo = () => LANG === "ar" ? "← " : "→ ";
+const cvOpen = c => (c.type === "Absent" || c.type === "Sub") && !c.how && !c.substitute;
+async function coverLoad() {
+  if (!CV_DAY) CV_DAY = cvSchool(ymd(new Date()), 1);
+  const ws = cvWeek(CV_DAY);
+  if (!COV[ws]) {
+    $("cvDay").textContent = hDay(CV_DAY);
+    $("cvGrid").innerHTML = `<div class="muted">${t("loading")}</div>`; $("cvList").innerHTML = ""; $("cvChips").innerHTML = "";
+    try { COV[ws] = await boardPost("boardCover", { date: CV_DAY }); }
+    catch (e) { if (!/unauthorized/.test(e.message)) $("cvGrid").innerHTML = `<div class="msg">${hEsc(t("loadErr") + e.message)}</div>`; return; }
+    if (cvWeek(CV_DAY) !== ws) return;        // the day changed while loading
+  }
+  coverDraw();
+}
+function coverDraw() {
+  const W = COV[cvWeek(CV_DAY || "")], d = CV_DAY;
+  const rtl = LANG === "ar";
+  $("cvPrev").textContent = rtl ? "›" : "‹"; $("cvNext").textContent = rtl ? "‹" : "›";
+  if (!W) return;
+  $("cvDay").textContent = hDay(d);
+  const C = W.cover.filter(c => c.date === d), P = W.planned.filter(p => p.date === d);
+  const off = (W.daysOff || []).find(x => x.date === d);
+  if (off) {
+    $("cvChips").innerHTML = ""; $("cvList").innerHTML = "";
+    $("cvGrid").innerHTML = `<div class="cvOff">${hEsc(t("cvDayOff", { x: off.name || "" }))}</div>`;
+    return;
+  }
+  const note = c => c.type === "Extra" ? t("cvExtra") : t("cvCovers", { x: cvFirst(c.teacher) });
+  function cell(x, n) {
+    const p = P.find(q => q.teacher === x && q.session === n);
+    const mine = type => C.find(c => c.type === type && c.teacher === x && c.session === n);
+    const covering = C.find(c => c.session === n && c.substitute === x && (c.type === "Extra" || ((c.type === "Absent" || c.type === "Sub") && !c.how)));
+    const movedIn = W.cover.find(c => c.type === "Sub" && c.how === "moved" && c.teacher === x && c.toDate === d && Number(c.toSession) === n);
+    if (p) {
+      if (C.find(c => (c.type === "Cancelled" || c.type === "Deleted") && c.teacher === x && c.session === n)) return { k: "off", c: p.cls, n: t("cvCancelled") };
+      const a = mine("Absent");
+      if (a) return cvOpen(a) ? { k: "gap", c: p.cls, n: t("cvNoCover") }
+        : { k: "away", c: p.cls, n: a.how === "merged" ? t("cvMergedTo", { x: cvFirst(a.substitute) }) : a.how === "outside" ? t("cvOutside") : cvTo() + cvFirst(a.substitute) };
+      const g = mine("Sub");
+      if (g) {
+        if (cvOpen(g)) return { k: "gap", c: p.cls, n: t("cvToGive") };
+        if (covering) return { k: "cov", c: covering.cls, n: note(covering) };
+        return { k: "away", c: p.cls, n: g.how === "moved" ? t("cvMovedTo", { d: cvDayShort(g.toDate), s: cvSess(g.toSession) })
+          : g.how === "academic" ? t("cvAcademic") : (g.swap ? t("cvSwap") + " · " : "") + cvTo() + cvFirst(g.substitute) };
+      }
+      if (C.find(c => c.type === "Absent" && c.how === "merged" && c.substitute === x && c.session === n)) return { k: "cov", c: p.cls, n: t("cvBoth") };
+      return { k: "cls", c: p.cls, n: "" };
+    }
+    if (covering) return { k: "cov", c: covering.cls, n: note(covering) };
+    if (movedIn) return { k: "cov", c: movedIn.cls, n: t("cvMovedHere") };
+    return null;
+  }
+  const used = P.concat(C.filter(c => c.session > 0)).reduce((m, r) => Math.max(m, Number(r.session) || 0), 0);
+  const last = Math.max(6, Math.min(8, used));
+  const sess = Array.from({ length: last }, (_, i) => i + 1);
+  let gaps = 0;
+  const rows = W.teachers.map(x => {
+    const tag = C.some(c => c.type === "Factory" && c.teacher === x) ? t("cvFactory")
+      : C.some(c => c.type === "Absent" && c.teacher === x) ? t("cvAbsentDay") : "";
+    return `<tr><td class="nm">${hEsc(hName(x))}${tag ? `<small>${hEsc(tag)}</small>` : ""}</td>${sess.map(n => {
+      const v = cell(x, n); if (v && v.k === "gap") gaps++;
+      return `<td>${v ? `<div class="cvx ${v.k}"><b>${hEsc(hCls(v.c))}</b>${v.n ? `<i>${hEsc(v.n)}</i>` : ""}</div>` : ""}</td>`;
+    }).join("")}</tr>`;
+  }).join("");
+  $("cvGrid").innerHTML = `<table class="cvG"><thead><tr><th></th>${sess.map(n => `<th>${cvSess(n)}<small>${CV_TIMES[n - 1] || ""}</small></th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+  // the day's changes in words (first on a phone)
+  const who = n => n ? hName(n) : "";
+  const line = c => {
+    const x = who(c.teacher), y = who(c.substitute);
+    if (c.type === "Absent") return cvOpen(c) ? t("lAbsOpen", { x }) : c.how === "merged" ? t("lMerged", { x, y })
+      : c.how === "outside" ? t("lOutside", { x, y: c.substitute ? " · " + c.substitute : "" }) : t("lAbs", { x, y });
+    if (c.type === "Sub") return c.how === "moved" ? t("lMoved", { x, d: hDay(c.toDate), n: cvSess(c.toSession) })
+      : c.how === "academic" ? t("lAcad", { x, y: c.substitute || t("lAcadDef") }) : cvOpen(c) ? t("lGiveOpen", { x })
+      : c.swap ? t("lSwap", { x, y }) : t("lGiven", { x, y });
+    if (c.type === "Extra") return t("lExtra", { y });
+    return t("lCancel", { x });
+  };
+  const list = C.filter(c => c.session > 0 && c.type !== "Factory").sort((a, b) => a.session - b.session || String(a.teacher).localeCompare(b.teacher));
+  $("cvList").innerHTML = list.length ? list.map(c => `<div class="cvL ${cvOpen(c) ? "gap" : ""}"><span class="s">${cvSess(c.session)} · ${hEsc(hCls(c.cls))}</span><span>${hEsc(line(c))}</span></div>`).join("")
+    : `<div class="muted">${t("cvNone")}</div>`;
+  const covered = C.filter(c => (c.type === "Absent" || c.type === "Sub") && c.session > 0 && !cvOpen(c)).length;
+  const away = [...new Set(C.filter(c => c.type === "Absent").map(c => cvFirst(c.teacher)))];
+  $("cvChips").innerHTML = (gaps ? `<span class="cvC-gap">${t("cvGaps", { n: gaps })}</span>` : "")
+    + (covered ? `<span class="cvC-ok">${t("cvCovered", { n: covered })}</span>` : "")
+    + (away.length ? `<span class="cvC-n">${hEsc(t("cvAbsents", { x: away.join(LANG === "ar" ? "، " : ", ") }))}</span>` : "");
+}
+$("cvPrev").onclick = () => { CV_DAY = cvSchool(cvAdd(CV_DAY, -1), -1); coverLoad(); };
+$("cvNext").onclick = () => { CV_DAY = cvSchool(cvAdd(CV_DAY, 1), 1); coverLoad(); };
+$("cvToday").onclick = () => { CV_DAY = cvSchool(ymd(new Date()), 1); coverLoad(); };
 
 // ---------- meetings (minutes of meeting) ----------
 let MEETS = null;
@@ -774,21 +1032,23 @@ async function refresh() {
   $("appMsg").innerHTML = "";
   $("refresh").disabled = true;
   try {
-    DATA = await fetchData(PW);
-    $("stamp").textContent = t("asOf") + " " + DATA.generated;
-    renderAll();
-  } catch (e) {
-    if (/unauthorized/.test(e.message)) return signOut(t("badPw"));
-    $("appMsg").appendChild(el("div", t("loadErr") + e.message, "msg"));
+    const hadData = !!DATA;
+    DATA = null; HOME = null; MEETS = null;
+    Object.keys(COV).forEach(k => delete COV[k]);
+    if (hadData || needsData(VIEW)) await ensureData();
+    setView(VIEW);
   } finally {
     $("refresh").disabled = false;
   }
 }
 
 function signOut(note) {
+  if (String(PW).indexOf("bt_") === 0) rawPost({ action: "boardLogout", key: PW }).catch(() => {});
   PW = "";
   sessionStorage.removeItem("boardKey");
-  DATA = null;
+  try { localStorage.removeItem("boardTok"); } catch (e) {}
+  DATA = null; HOME = null; MEETS = null;
+  Object.keys(COV).forEach(k => delete COV[k]);
   $("app").hidden = true;
   $("signOut").hidden = true;
   $("gate").hidden = false;
@@ -801,23 +1061,30 @@ function showApp() {
   $("gate").hidden = true;
   $("app").hidden = false;
   $("signOut").hidden = false;
+  drawRange(rangeDates());
+  setView("vHome");
+  if (window.HELP && !document.documentElement.classList.contains("embedded")) HELP.autoTour();
 }
 
+// Signing in checks the password on the server. "Remember me" gets a sign-in that lasts 30 days on this device.
 $("openBtn").onclick = async () => {
   const pw = $("pw").value.trim();
   if (!pw) return;
+  const keep = $("keep").checked;
   $("openBtn").disabled = true;
   try {
-    PW = pw;
-    DATA = await fetchData(pw);
-    sessionStorage.setItem("boardKey", pw);
-    $("stamp").textContent = t("asOf") + " " + DATA.generated;
+    let token = "";
+    try { token = (await rawPost({ action: "boardLogin", password: pw, keep: keep })).token || ""; }
+    catch (e) { if (/unknown action/.test(e.message)) DATA = await fetchData(pw); else throw e; }   // an older server
+    PW = token || pw;
+    if (token) { try { localStorage.setItem("boardTok", token); } catch (e) {} sessionStorage.removeItem("boardKey"); }
+    else sessionStorage.setItem("boardKey", pw);
+    if (DATA) $("stamp").textContent = t("asOf") + " " + DATA.generated;
     showApp();
-    renderAll();
   } catch (e) {
     PW = "";
     $("gMsg").innerHTML = "";
-    $("gMsg").appendChild(el("div", /unauthorized/.test(e.message) ? t("badPw") : t("loadErr") + e.message, "msg"));
+    $("gMsg").appendChild(el("div", /unauthorized/.test(e.message) ? t("badPw") : e.message.indexOf("board password") !== -1 ? e.message : t("loadErr") + e.message, "msg"));
   } finally {
     $("openBtn").disabled = false;
   }
@@ -825,11 +1092,10 @@ $("openBtn").onclick = async () => {
 $("pw").addEventListener("keydown", e => { if (e.key === "Enter") $("openBtn").click(); });
 $("signOut").onclick = () => signOut("");
 $("refresh").onclick = refresh;
-document.querySelectorAll(".tab").forEach(b => b.onclick = () => setView(b.dataset.view));
 
 // ---------- date filter ----------
 // Week: Sunday to Saturday. Term 1: 1 Sep - 31 Jan. Term 2: 1 Feb - 30 Jun (July and August count with term 2).
-let RANGE = localStorage.getItem("boardRange") || "all";
+let RANGE = localStorage.getItem("boardRange2") || "week";   // this week unless the member chose other dates
 let CUSTOM = JSON.parse(localStorage.getItem("boardCustom") || '{"from":"","to":""}');
 const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const showDay = s => { const [y, m, d] = s.split("-"); return d + "/" + m + "/" + y; };
@@ -862,13 +1128,14 @@ function drawRange(r) {
 }
 
 document.querySelectorAll("#range .chip").forEach(b => b.onclick = () => {
-  RANGE = b.dataset.range; localStorage.setItem("boardRange", RANGE);
-  if (DATA) renderAll(); else drawRange(rangeDates());
+  RANGE = b.dataset.range; localStorage.setItem("boardRange2", RANGE);
+  if (DATA) renderAll();
+  else { drawRange(rangeDates()); if (VIEW === "vHome") homeLoad(); if (VIEW === "vMeet") drawMeet(false); }
 });
 ["rFrom", "rTo"].forEach(id => $(id).onchange = () => {
   CUSTOM = { from: $("rFrom").value, to: $("rTo").value };
   localStorage.setItem("boardCustom", JSON.stringify(CUSTOM));
-  if (DATA) renderAll();
+  if (DATA) renderAll(); else { drawRange(rangeDates()); if (VIEW === "vHome") homeLoad(); if (VIEW === "vMeet") drawMeet(false); }
 });
 
 // ---------- rendering ----------
@@ -1252,20 +1519,60 @@ $("printCls").onclick = () => {
   window.print();
 };
 
+// ---------- help: first-time tour and the "?" panel (../help.js) ----------
+if (window.HELP) HELP.init({
+  key: "boardTour", version: 1, lang: LANG, button: "helpBtn",
+  news: [
+    { en: "Cover: who is absent and who covers each class, day by day (view only).", ar: "التغطية: من الغائب ومن يغطي كل حصة، يومًا بيوم (للعرض فقط)." },
+    { en: "Five tabs: Students and Teachers now hold their parts as round buttons.", ar: "خمسة تبويبات: الطلاب والمعلمون يضمّان أجزاءهما في أزرار دائرية." },
+    { en: "Pages open on this week. Choose other dates at the top.", ar: "الصفحات تفتح على هذا الأسبوع، ويمكن اختيار تواريخ أخرى من الأعلى." },
+    { en: "\"Remember me\" keeps you signed in on your own device for 30 days.", ar: "«تذكرني» يبقيك مسجّلًا على جهازك الشخصي لمدة 30 يومًا." }
+  ],
+  steps: [
+    { sel: '.tab[data-group="home"]', title: { en: "Home", ar: "الرئيسية" },
+      body: { en: "Starts with anything waiting for your decision, then the school in 4 numbers, classes, absences and incidents.", ar: "تبدأ بما ينتظر قرارك، ثم المدرسة في 4 مؤشرات، والفصول والغياب والحوادث." } },
+    { sel: "#range", title: { en: "Dates", ar: "التواريخ" },
+      body: { en: "Pages show this week. Choose this month, the term, or your own dates; every page follows.", ar: "الصفحات تعرض هذا الأسبوع. اختر الشهر أو الترم أو تواريخ مخصصة، وكل الصفحات تتبعها." } },
+    { sel: '.tab[data-group="cover"]', title: { en: "Cover", ar: "التغطية" },
+      body: { en: "Who is absent and who covers each class. Use the arrows for other days. View only.", ar: "من الغائب ومن يغطي كل حصة. استخدم الأسهم لباقي الأيام. للعرض فقط." } },
+    { sel: '.tab[data-group="stu"]', title: { en: "Students", ar: "الطلاب" },
+      body: { en: "Overview, classes, absences, incidents, comments and every evaluation, with Excel downloads.", ar: "نظرة عامة والفصول والغياب والحوادث والتعليقات وكل التقييمات، مع تحميل Excel." } },
+    { sel: '.tab[data-group="tch"]', title: { en: "Teachers", ar: "المعلمون" },
+      body: { en: "Evaluations by teacher, and the teacher KPIs. You change a KPI with your own PIN.", ar: "التقييمات لكل معلم ومؤشرات أداء المعلمين. تعديل أي مؤشر يكون برقمك السري." } },
+    { sel: "#helpBtn", title: { en: "Help any time", ar: "المساعدة في أي وقت" },
+      body: { en: "Tap ? for short how-tos and to see this tour again.", ar: "اضغط ؟ لشرح مختصر ولإعادة هذه الجولة." } }
+  ],
+  cards: [
+    { q: { en: "How do I read the Home page?", ar: "كيف أقرأ الصفحة الرئيسية؟" },
+      a: { en: "<ul><li>The dark box sums up the chosen dates in one line.</li><li>Requests waiting for you come next: approve, ask a question or decline.</li><li>Green means good (70% or more), orange needs follow-up (60–69%), red is weak (below 60%).</li></ul>",
+           ar: "<ul><li>المربع الداكن يلخص التواريخ المختارة في سطر واحد.</li><li>بعده الطلبات التي تنتظرك: موافقة أو سؤال أو رفض.</li><li>الأخضر جيد (70% فأكثر)، البرتقالي يحتاج متابعة (60–69%)، الأحمر ضعيف (أقل من 60%).</li></ul>" } },
+    { q: { en: "How do I change a teacher's KPI?", ar: "كيف أعدّل مؤشرًا لمعلم؟" },
+      a: { en: "<ol><li>Teachers → Teacher KPIs, and choose the period.</li><li>Tap the number you want to change.</li><li>Choose your name, type the new number, the reason and your PIN. The first time, you make your PIN there.</li><li>To undo your own mark: tap the same number → Undo this mark.</li></ol>",
+           ar: "<ol><li>المعلمون ← مؤشرات المعلمين، واختر الفترة.</li><li>اضغط على الرقم الذي تريد تعديله.</li><li>اختر اسمك واكتب الرقم الجديد والسبب ورقمك السري. في أول مرة تنشئ رقمك السري هناك.</li><li>لإلغاء درجتك: اضغط على نفس الرقم ← إلغاء هذه الدرجة.</li></ol>" } },
+    { q: { en: "How do I export Excel or print a page per teacher?", ar: "كيف أصدّر Excel أو أطبع صفحة لكل معلم؟" },
+      a: { en: "Teachers → Teacher KPIs → <b>Export Excel</b>, or <b>Print teacher pages</b> in English or Arabic (one A4 page each). For students: Students → Classes → Excel or Print.",
+           ar: "المعلمون ← مؤشرات المعلمين ← <b>تصدير Excel</b> أو <b>طباعة صفحات المعلمين</b> بالعربية أو الإنجليزية (صفحة A4 لكل معلم). للطلاب: الطلاب ← الفصول ← Excel أو طباعة." } },
+    { q: { en: "What does the Cover page show?", ar: "ماذا تعرض صفحة التغطية؟" },
+      a: { en: "Every teacher and every session of one day. <b>Red</b>: no cover yet. <b>Green</b>: covering a class or an extra class. <b>Crossed out</b>: the teacher is away, or the class was given, moved or cancelled. Under it, the day's changes in words. The seniors make the changes; this page only shows them.",
+           ar: "كل المعلمين وكل حصص اليوم. <b>الأحمر</b>: بلا بديل حتى الآن. <b>الأخضر</b>: يغطي حصة أو حصة إضافية. <b>المشطوب</b>: المعلم غائب أو الحصة أُعطيت أو نُقلت أو أُلغيت. وتحتها تغييرات اليوم مكتوبة. رؤساء الأقسام هم من يعدّلون، وهذه الصفحة للعرض فقط." } },
+    { q: { en: "Put the board on my phone's home screen", ar: "إضافة اللوحة للشاشة الرئيسية للهاتف" },
+      a: { en: "<b>iPhone</b>: open the board in Safari → Share → Add to Home Screen.<br><b>Android</b>: open it in Chrome → ⋮ → Add to Home screen.<br>Then sign in with <b>Remember me</b> ticked, so it opens straight away for 30 days.",
+           ar: "<b>آيفون</b>: افتح اللوحة في Safari ← مشاركة ← إضافة إلى الشاشة الرئيسية.<br><b>أندرويد</b>: افتحها في Chrome ← ⋮ ← إضافة إلى الشاشة الرئيسية.<br>ثم سجّل الدخول مع اختيار <b>تذكرني</b> لتفتح مباشرة لمدة 30 يومًا." } },
+    { q: { en: "Signing out and shared computers", ar: "تسجيل الخروج والأجهزة المشتركة" },
+      a: { en: "Tick <b>Remember me</b> only on your own device. On a shared computer leave it unticked, and press Sign out when you finish. When the board password changes, every remembered device is signed out.",
+           ar: "اختر <b>تذكرني</b> على جهازك الشخصي فقط. على جهاز مشترك لا تختره، واضغط تسجيل الخروج عند الانتهاء. عند تغيير كلمة مرور المجلس تُلغى كل الأجهزة المحفوظة." } }
+  ]
+});
+
 // ---------- start ----------
 applyLang();
-(async function start() {
-  const saved = sessionStorage.getItem("boardKey");
+(function start() {
+  let saved = "";
+  try { saved = localStorage.getItem("boardTok") || ""; } catch (e) {}
+  saved = saved || sessionStorage.getItem("boardKey") || "";
   if (!saved) { $("gate").hidden = false; return; }
   PW = saved;
-  try {
-    DATA = await fetchData(saved);
-    $("stamp").textContent = t("asOf") + " " + DATA.generated;
-    showApp();
-    renderAll();
-  } catch (e) {
-    signOut(/unauthorized/.test(e.message) ? t("badPw") : t("loadErr") + e.message);
-  }
+  showApp();          // a wrong or expired sign-in sends the member back to the sign-in box
 })();
 
 // ---------- inside the admin page ----------

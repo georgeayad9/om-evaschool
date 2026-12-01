@@ -638,6 +638,7 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
   <img src="logo.png" alt="EVA Pharma logo" class="logo lgLight" onerror="this.remove()">
   <img src="logo-white.png" alt="EVA Pharma logo" class="logo lgDark" onerror="this.remove()">
   <span class="title">OMHG EVA SCHOOL</span>
+  <button class="theme" id="helpBtn" type="button" aria-label="Help" title="Help">?</button>
   <button class="theme" id="themeBtn" type="button">Dark</button>
 </header>
 <main>
@@ -1023,6 +1024,7 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
 <script src="config.js"></script>
 <script src="visits.js"></script>
 <script src="meetings.js"></script>
+<script src="help.js"></script>
 <script>
 // ===================== SETTINGS =====================
 const CFG = window.FEEDBACK_CONFIG || { url: "", key: "" };
@@ -1612,6 +1614,55 @@ function showGate(note) {
   showIn(gMsg, note || '', false);
 }
 
+
+// ===================== HELP: first-time tour and the "?" panel (help.js) =====================
+// The panel has its own English / عربي switch. Raise "version" when something new is added, so the tour shows again.
+if (window.HELP) HELP.init({
+  key: "teacherTour", version: 1, lang: "en", ownLang: true, button: "helpBtn",
+  news: [
+    { en: "My KPIs (Team hub → My KPIs): your score this period, what's still missing, and how each number is made.", ar: "مؤشراتي (مركز الفريق ← My KPIs): درجتك في الفترة، وما زال ناقصًا، وكيف يُحسب كل رقم." },
+    { en: "Extra activities: send what you did this period from My KPIs; a senior reviews it.", ar: "الأنشطة الإضافية: أرسل ما قمت به في الفترة من My KPIs، ويراجعه رئيس القسم." },
+    { en: "Your timetable now shows moved classes, academic swaps and merged S1 halves.", ar: "جدولك يعرض الآن الحصص المنقولة والتبديل مع المعلمين الأكاديميين ودمج نصفي S1." }
+  ],
+  steps: [
+    { sel: '#nav .tab[data-sec="home"]', title: { en: "Today", ar: "اليوم" },
+      body: { en: "Your classes today, assessments to mark and Team hub news, all in one place.", ar: "حصصك اليوم والتقييمات المطلوب تصحيحها وأخبار مركز الفريق في مكان واحد." } },
+    { sel: '#nav .tab[data-sec="evals"]', title: { en: "Evaluate", ar: "التقييم" },
+      body: { en: "Class: grade each session on the same day. Factory: factory evaluations. Both count in your reporting KPI.", ar: "Class: قيّم كل حصة في نفس اليوم. Factory: تقييمات المصنع. الاثنان يُحسبان في مؤشر التقارير." } },
+    { sel: '#nav .tab[data-sec="time"]', title: { en: "Timetable", ar: "الجدول" },
+      body: { en: "Your week with every change: covers you take, moved classes and swaps. Request a substitution from here.", ar: "أسبوعك بكل تغييراته: الحصص التي تغطيها والمنقولة والتبديلات. ومن هنا تطلب بديلًا." } },
+    { sel: '#nav .tab[data-sec="assess"]', title: { en: "Assessments", ar: "التقييمات الكبيرة" },
+      body: { en: "Mark the assessments you are given, and follow capstone work.", ar: "صحّح التقييمات المطلوبة منك وتابع مشروعات الـ Capstone." } },
+    { sel: '#nav .tab[data-sec="team"]', title: { en: "Team hub and My KPIs", ar: "مركز الفريق ومؤشراتي" },
+      body: { en: "Tasks, updates, meetings, rules and requests. My KPIs shows your score, what's missing, and where to send an extra activity.", ar: "المهام والأخبار والاجتماعات والقواعد والطلبات. وفي My KPIs درجتك وما ينقصك ومكان إرسال نشاط إضافي." } },
+    { sel: "#helpBtn", title: { en: "Help any time", ar: "المساعدة في أي وقت" },
+      body: { en: "Tap ? for short how-tos, in English or Arabic, and to see this tour again.", ar: "اضغط ؟ لشرح مختصر بالعربية أو الإنجليزية ولإعادة هذه الجولة." } }
+  ],
+  cards: [
+    { q: { en: "How do I grade a class?", ar: "كيف أقيّم حصة؟" },
+      a: { en: "<ol><li>Evaluate → Class → Daily grading.</li><li>Choose the class, the date and the session.</li><li>Mark who is present and give each student their grades.</li><li>Save. Grade on the same day; missing sessions show in My KPIs.</li></ol>",
+           ar: "<ol><li>Evaluate ← Class ← Daily grading.</li><li>اختر الفصل والتاريخ والحصة.</li><li>سجّل الحضور وأعطِ كل طالب درجاته.</li><li>احفظ. قيّم في نفس اليوم؛ الحصص الناقصة تظهر في My KPIs.</li></ol>" } },
+    { q: { en: "How do I send a factory evaluation?", ar: "كيف أرسل تقييم المصنع؟" },
+      a: { en: "Evaluate → Factory → New evaluation. Choose the class and date, rate each student, add a comment or an incident if needed, then send. You can see and fix them in My evaluations.",
+           ar: "Evaluate ← Factory ← New evaluation. اختر الفصل والتاريخ وقيّم كل طالب، وأضف تعليقًا أو حادثة عند الحاجة ثم أرسل. تجدها وتعدّلها في My evaluations." } },
+    { q: { en: "Where do I see my KPIs, and what's missing?", ar: "أين أرى مؤشراتي وما ينقصني؟" },
+      a: { en: "Team hub → <b>My KPIs</b>. Choose the period (the 11th to the 10th). You see your total, each KPI, <b>Still missing</b> (grading, factory or tasks not done yet) and <b>How my numbers are made</b>. Finish what's missing before the period ends.",
+           ar: "مركز الفريق ← <b>My KPIs</b>. اختر الفترة (من يوم 11 إلى يوم 10). ترى المجموع وكل مؤشر و<b>Still missing</b> (تقييمات أو مصنع أو مهام لم تكتمل) و<b>How my numbers are made</b>. أكمل الناقص قبل نهاية الفترة." } },
+    { q: { en: "How do I send an extra activity?", ar: "كيف أرسل نشاطًا إضافيًا؟" },
+      a: { en: "Team hub → My KPIs → the extra activity form at the bottom. Write what you did, when, and who it helped, then send. A senior reviews it and gives a mark out of 7. You can cancel it until it's reviewed.",
+           ar: "مركز الفريق ← My KPIs ← نموذج النشاط الإضافي في الأسفل. اكتب ما قمت به ومتى ومن استفاد منه ثم أرسل. يراجعه رئيس القسم ويعطي درجة من 7. يمكنك إلغاؤه قبل المراجعة." } },
+    { q: { en: "I'll be absent. How do I ask for a substitute?", ar: "سأغيب. كيف أطلب بديلًا؟" },
+      a: { en: "Timetable → <b>Request a substitution</b> (for absence, early leave, late arrival or another duty), or tap one class → Request a substitution for this session. George or Ramy choose who covers; you see it in your timetable.",
+           ar: "الجدول ← <b>Request a substitution</b> (للغياب أو الانصراف المبكر أو التأخير أو مهمة أخرى)، أو اضغط على حصة واحدة ← Request a substitution for this session. جورج أو رامي يختاران من يغطي، وتراه في جدولك." } },
+    { q: { en: "Put the site on my phone's home screen", ar: "إضافة الموقع للشاشة الرئيسية للهاتف" },
+      a: { en: "<b>iPhone</b>: open the site in Safari → Share → Add to Home Screen.<br><b>Android</b>: Chrome → ⋮ → Add to Home screen.<br>Keep <b>Keep me signed in</b> ticked on your own phone.",
+           ar: "<b>آيفون</b>: افتح الموقع في Safari ← مشاركة ← إضافة إلى الشاشة الرئيسية.<br><b>أندرويد</b>: Chrome ← ⋮ ← إضافة إلى الشاشة الرئيسية.<br>اترك <b>Keep me signed in</b> مختارًا على هاتفك الشخصي." } },
+    { q: { en: "I forgot my PIN", ar: "نسيت رقمي السري" },
+      a: { en: "Ask George or Ramy for a temporary PIN. When you sign in with it, you make a new 6-digit PIN of your own. Nobody else can see it.",
+           ar: "اطلب من جورج أو رامي رقمًا مؤقتًا. عند الدخول به تنشئ رقمًا سريًا جديدًا من 6 أرقام خاصًا بك، ولا يراه أحد غيرك." } }
+  ]
+});
+
 function showApp() {
   gate.hidden = true;
   app.hidden = false;
@@ -1623,6 +1674,7 @@ function showApp() {
   section = 'home';   // the Today page first
   mode = 'new';
   showSection();
+  if (window.HELP) HELP.autoTour();   // the first time on this device: a short tour (help.js)
 }
 
 async function signIn() {
