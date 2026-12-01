@@ -1192,10 +1192,10 @@ function homeDraw(w, today) {
   const items = [];
   if (day >= 0 && day <= 4) {
     (w.classes || []).filter(x => x.day === day).forEach(x => items.push({ s: x.session, cls: x.cls,
-      note: x.cancelled ? 'Cancelled' + (x.reason ? ' · ' + x.reason : '') : x.factory || x.factoryDay ? 'Factory day' : x.given ? 'Given to ' + String(x.coveredBy).split(' ')[0] + (x.reason ? ' · ' + x.reason.split(':')[0].toLowerCase() : '') : x.absent ? (x.coveredBy ? 'You are absent · ' + x.coveredBy + ' covers' : 'You are absent') : x.subject,
+      note: x.note ? (t => t.charAt(0).toUpperCase() + t.slice(1))(x.note) : x.cancelled ? 'Cancelled' + (x.reason ? ' · ' + x.reason : '') : x.factory || x.factoryDay ? 'Factory day' : x.given ? 'Given to ' + String(x.coveredBy).split(' ')[0] + (x.reason ? ' · ' + x.reason.split(':')[0].toLowerCase() : '') : x.absent ? (x.coveredBy ? 'You are absent · ' + x.coveredBy + ' covers' : 'You are absent') : x.subject,
       tag: x.cancelled ? 'abs' : x.factory || x.factoryDay ? 'fac' : x.given ? 'giv' : x.absent ? 'abs' : '', can: !(x.factory || x.factoryDay || x.absent || x.given || x.cancelled) }));
     (w.subs || []).filter(x => x.day === day).forEach(x => items.push({ s: x.session, cls: x.cls,
-      note: x.type === 'Extra' ? 'Extra class' : 'Cover for ' + String(x.forTeacher).split(' ')[0], tag: 'cov', can: true }));
+      note: x.note ? (t => t.charAt(0).toUpperCase() + t.slice(1))(x.note) : x.type === 'Extra' ? 'Extra class' : 'Cover for ' + String(x.forTeacher).split(' ')[0], tag: 'cov', can: true }));
     (w.visits || []).filter(v => v.day === day).forEach(v => {
       const it = items.find(i => !v.session || i.s === v.session);
       if (it) it.visit = String(v.by).split(' ')[0];
@@ -3508,11 +3508,13 @@ function tRender(w) {
       } else if (!mine && !sub && (w.factoryDays || []).includes(day)) {
         html += '<td class="fac" title="Factory day"><small>factory</small></td>';
       } else if (mine) {
-        const note = mine.given ? 'given to ' + esc(String(mine.coveredBy).split(' ')[0]) + (mine.reason ? ' · ' + esc(mine.reason.split(':')[0].toLowerCase()) : '')
+        const note = mine.note ? esc(mine.note) : mine.given ? 'given to ' + esc(String(mine.coveredBy).split(' ')[0]) + (mine.reason ? ' · ' + esc(mine.reason.split(':')[0].toLowerCase()) : '')
           : mine.absent ? (mine.coveredBy ? 'absent · ' + esc(mine.coveredBy) + ' covers' : 'absent') : esc(mine.subject);
         html += `<td class="k${mine.given ? ' given' : mine.cancelled ? ' cancelled' : mine.absent ? ' abs' : ''}" data-k="${day}|${s}"><b>${mine.cancelled ? '<s>' + esc(mine.cls) + '</s>' : esc(mine.cls)}</b><small>${mine.cancelled ? 'cancelled' + (mine.reason ? ' · ' + esc(mine.reason) : '') : note}</small></td>`;
       } else if (sub) {
-        html += sub.type === 'Extra'
+        html += sub.type === 'Moved'
+          ? `<td class="sub k" data-k="${day}|${s}" title="Your class, moved here"><b>${esc(sub.cls)}</b><small>${esc(sub.note || 'moved here')}</small></td>`
+          : sub.type === 'Extra'
           ? `<td class="sub k" data-k="${day}|${s}" title="Extra class"><b>${esc(sub.cls)}</b><small>extra class</small></td>`
           : `<td class="sub k" data-k="${day}|${s}" title="${sub.type === 'Sub' ? 'You take the class of ' : 'Substitution for '}${esc(sub.forTeacher)}"><b>${esc(sub.cls)}</b><small>for ${esc(sub.forTeacher)}</small></td>`;
       } else html += '<td></td>';
@@ -3558,8 +3560,8 @@ function tAgendaDraw() {
     const mine = w.classes.find(x => x.day === day && x.session === s), sub = w.subs.find(x => x.day === day && x.session === s);
     if (mine && mine.factory) continue;
     let k = '', t = '', n = '';
-    if (mine) { k = mine.given ? 'given' : mine.cancelled ? 'cancelled' : mine.absent ? 'abs' : ''; t = mine.cls; n = mine.cancelled ? 'cancelled' + (mine.reason ? ' · ' + mine.reason : '') : mine.given ? 'given to ' + String(mine.coveredBy).split(' ')[0] : mine.absent ? 'absent' + (mine.coveredBy ? ' · ' + mine.coveredBy + ' covers' : '') : mine.factoryDay ? 'factory · ' + (mine.coveredBy || '') + ' covers' : mine.subject; }
-    else if (sub) { k = 'sub'; t = sub.cls; n = sub.type === 'Extra' ? 'extra class' : 'for ' + sub.forTeacher; }
+    if (mine) { k = mine.given ? 'given' : mine.cancelled ? 'cancelled' : mine.absent ? 'abs' : ''; t = mine.cls; n = mine.note ? mine.note : mine.cancelled ? 'cancelled' + (mine.reason ? ' · ' + mine.reason : '') : mine.given ? 'given to ' + String(mine.coveredBy).split(' ')[0] : mine.absent ? 'absent' + (mine.coveredBy ? ' · ' + mine.coveredBy + ' covers' : '') : mine.factoryDay ? 'factory · ' + (mine.coveredBy || '') + ' covers' : mine.subject; }
+    else if (sub) { k = 'sub'; t = sub.cls; n = sub.note ? sub.note : sub.type === 'Extra' ? 'extra class' : 'for ' + sub.forTeacher; }
     else continue;
     rows.push(`<button type="button" class="agRow ${k}${s === now ? ' isNow' : ''}" data-k="${day}|${s}"><span class="agT"><b>S${s}</b><small>${fmtTime(SESSION_TIMES[s - 1][0])}</small></span><span class="agC"><b>${esc(t)}</b><small>${esc(n || '')}</small></span>${s === now ? '<span class="nowTag" style="position:static">NOW</span>' : ''}</button>`);
   }
@@ -3574,7 +3576,9 @@ function tCellOpen(day, s) {
   const mine = w.classes.find(x => x.day === day && x.session === s), sub = w.subs.find(x => x.day === day && x.session === s);
   if (!mine && !sub) return;
   const date = tAdd(w.weekStart, day), esc = t => String(t || '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
-  const status = mine ? (mine.factory ? 'Factory day' : mine.cancelled ? 'Cancelled' + (mine.reason ? ': ' + mine.reason : '') : mine.given ? 'Given to ' + mine.coveredBy + (mine.reason ? ' (' + mine.reason + ')' : '') + '. You are not marked absent.' : mine.absent ? 'Absent' + (mine.coveredBy ? ' · ' + mine.coveredBy + ' covers' : ' · no cover yet') : 'Your class')
+  const status = mine && mine.note ? (t => t.charAt(0).toUpperCase() + t.slice(1))(mine.note) + (mine.given ? '. You are not marked absent.' : '')
+    : sub && sub.note ? (t => t.charAt(0).toUpperCase() + t.slice(1))(sub.note)
+    : mine ? (mine.factory ? 'Factory day' : mine.cancelled ? 'Cancelled' + (mine.reason ? ': ' + mine.reason : '') : mine.given ? 'Given to ' + mine.coveredBy + (mine.reason ? ' (' + mine.reason + ')' : '') + '. You are not marked absent.' : mine.absent ? 'Absent' + (mine.coveredBy ? ' · ' + mine.coveredBy + ' covers' : ' · no cover yet') : 'Your class')
     : sub.type === 'Extra' ? 'Extra class for you' : 'You cover ' + sub.forTeacher;
   const can = mine && !mine.factory && !mine.absent && !mine.given && !mine.cancelled && date >= tIso(new Date());
   $('tCellBox').innerHTML = `<div class="hint" style="margin:0">${T_DAYS[day]} ${tShort(date)} · session ${s} · ${fmtTime(SESSION_TIMES[s - 1][0])}</div>
@@ -3633,11 +3637,11 @@ function kPolish(table, weekStart) {
 const K_KEY = '<div class="kKey"><span><i style="background:var(--k-cls)"></i>Class</span><span><i style="background:var(--k-blue)"></i>Extra or cover</span><span><i style="background:var(--k-pur)"></i>Given to someone else</span><span><i style="background:var(--k-red)"></i>Absent</span><span><i style="background:var(--k-off)"></i>Cancelled</span><span><i style="background:var(--k-fac)"></i>Factory</span></div>';
 // the number cards: no minus signs, every card in plain words
 function kStats(c) {
-  const add = (c.subs || 0) + (c.extra || 0), over = c.max !== undefined && c.total > c.max;
+  const add = (c.subs || 0) + (c.extra || 0) + (c.merged || 0), over = c.max !== undefined && c.total > c.max;
   return `<div><span>Planned</span><b>${c.planned || 0}</b><small>in the timetable</small></div>` +
     `<div><span>Absent</span><b>${c.absent || 0}</b><small>${c.absent ? 'classes missed' : 'none'}</small></div>` +
     `<div><span>Given to others</span><b>${c.given || 0}</b><small>${c.given ? 'not counted as absent' : 'none'}</small></div>` +
-    `<div><span>Covers and extra</span><b>${add}</b><small>${add ? [c.subs ? c.subs + ' covered' : '', c.extra ? c.extra + ' extra' : ''].filter(Boolean).join(' · ') : 'none'}</small></div>` +
+    `<div><span>Covers and extra</span><b>${add}</b><small>${add ? [c.subs ? c.subs + ' covered' : '', c.merged ? c.merged + ' merged' : '', c.extra ? c.extra + ' extra' : ''].filter(Boolean).join(' · ') : 'none'}</small></div>` +
     `<div class="main"><span>Teaching this week</span><b>${c.total || 0}${c.max !== undefined ? ` <small style="display:inline;font-size:13px">/ ${c.max}</small>` : ''}</b>${c.max ? `<div class="kBar${over ? ' over' : ''}"><i style="width:${Math.min(100, Math.round((c.total || 0) / c.max * 100))}%"></i></div><small>${over ? 'over by ' + (c.total - c.max) : (c.max - (c.total || 0)) + ' left'}</small>` : ''}</div>` +
     `<div><span>Factory days</span><b>${c.factoryDays !== undefined ? c.factoryDays : (c.factory || 0)}</b><small>not counted as classes</small></div>`;
 }
@@ -3647,7 +3651,7 @@ function kFree(o, s) {
   return o.teachers.filter(t => {
     if (P.some(p => p.teacher === t && p.factory) || C.some(c => c.type === 'Factory' && c.teacher === t)) return false;
     const busy = P.some(p => p.teacher === t && p.session === s) && !C.some(c => (c.type === 'Absent' || c.type === 'Sub' || c.type === 'Cancelled' || c.type === 'Deleted') && c.teacher === t && c.session === s);
-    const covering = C.some(c => c.substitute === t && c.session === s);
+    const covering = C.some(c => c.substitute === t && c.session === s) || o.cover.some(c => c.how === 'moved' && c.teacher === t && c.toDate === date && c.toSession === s);
     const absentDay = P.filter(p => p.teacher === t).length && P.filter(p => p.teacher === t).every(p => C.some(c => c.type === 'Absent' && c.teacher === t && c.session === p.session));
     return !busy && !covering && !absentDay;
   });
@@ -3687,7 +3691,9 @@ function teamHTML(o) {
     const mine = dayPlanned.filter(p => p.teacher === t);
     const absent = dayCover.filter(c => c.type === 'Absent' && c.teacher === t);
     const given = dayCover.filter(c => c.type === 'Sub' && c.teacher === t);
-    const covering = dayCover.filter(c => c.substitute === t);
+    const covering = dayCover.filter(c => c.substitute === t && (c.type === 'Extra' || !c.how))
+      .concat(o.cover.filter(c => c.how === 'moved' && c.teacher === t && c.toDate === date).map(c => ({ ...c, session: c.toSession, moved: true })));
+    const both = dayCover.filter(c => c.how === 'merged' && c.substitute === t);
     const name = `<td class="tmN" title="${esc(t)}">${esc(tmFirst(t))}</td>`;
     const rowCls = t === o.me ? ' class="me"' : '';
     if (mine.length || covering.length) anything = true;
@@ -3699,8 +3705,11 @@ function teamHTML(o) {
     for (let s = 1; s <= 8; s++) {
       const p = mine.find(x => x.session === s);
       const c = covering.find(x => x.session === s);
-      if (c) html += `<td class="tmS" title="${c.type === 'Extra' ? 'Extra class' : (c.type === 'Sub' ? 'Takes the class of ' : 'Substitution for ') + esc(c.teacher)}">${esc(c.cls)}</td>`;
-      else if (p && absent.some(a => a.session === s)) html += `<td class="tmA" title="Absent">${esc(p.cls)}</td>`;
+      const ab = absent.find(a => a.session === s), gv = given.find(a => a.session === s);
+      if (c) html += `<td class="tmS" title="${c.moved ? 'Moved here' : c.type === 'Extra' ? 'Extra class' : (c.type === 'Sub' ? 'Takes the class of ' : 'Substitution for ') + esc(c.teacher)}">${esc(c.cls)}</td>`;
+      else if (p && both.some(a => a.session === s)) html += `<td class="tmS" title="Both halves (${esc(both.find(a => a.session === s).teacher)} is absent)">${esc(p.cls)}+</td>`;
+      else if (p && ab) html += `<td class="tmA" title="${ab.how === 'merged' ? 'Absent · ' + esc(ab.substitute) + ' takes both halves' : ab.how === 'outside' ? 'Absent · covered outside the team' + (ab.substitute ? ' (' + esc(ab.substitute) + ')' : '') : 'Absent'}">${esc(p.cls)}</td>`;
+      else if (p && gv && gv.how) html += `<td class="tmG" title="${gv.how === 'moved' ? 'Moved to ' + esc(TM_DAYS[Math.round((new Date(gv.toDate) - new Date(o.weekStart)) / 86400000)] || '') + ' S' + gv.toSession : 'Taken by ' + esc(gv.substitute || 'an academic teacher')}">${esc(p.cls)}</td>`;
       else if (p && given.some(a => a.session === s)) html += `<td class="tmG" title="Given to ${esc(given.find(a => a.session === s).substitute)}">${esc(p.cls)}</td>`;
       else if (p) html += `<td class="tmC">${esc(p.cls)}</td>`;
       else { html += '<td class="tmE"></td>'; free[s - 1]++; }

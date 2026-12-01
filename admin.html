@@ -668,6 +668,10 @@ button.feDot{cursor:pointer}button.feDot:hover{filter:brightness(.96)}
 
 #wkGrid td.offcell{background:#F4F4F2;color:#777}#wkGrid td.offcell.del{background:repeating-linear-gradient(45deg,#fafafa,#fafafa 6px,#f0f0f0 6px,#f0f0f0 12px)}
 #ttPop button.danger{color:#b91c1c}
+.ttPopF{display:flex;flex-direction:column;gap:4px;padding:6px 10px;font-size:13px;font-weight:600}.ttPopF select,.ttPopF input{font:inherit;font-weight:400;min-height:38px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box}
+.ttPopC{display:flex;gap:8px;align-items:center;padding:6px 10px;font-size:13px}.ttPopN{display:block;padding:4px 10px 6px;color:var(--muted);font-size:12px;margin:0}
+#ttPop .btn.small{margin:4px 10px 8px;width:calc(100% - 20px);background:var(--brand,#F7C948);color:#18181B;text-align:center;font-weight:600}.ttPop.wide{width:290px}
+.needRow .needHow{grid-column:2;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.needRow input.outName{grid-column:2;min-height:36px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--card);color:var(--ink)}
 
 .asSeg{display:flex;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:4px}.asSeg button{flex:1;border:0;background:var(--card);color:var(--ink);padding:9px 10px;font-weight:600;cursor:pointer}.asSeg button.on{background:var(--ink);color:var(--card)}
 #prDoc .asPT{margin-bottom:2mm}#prDoc .asPT th{text-align:center}#prDoc .asPT[dir="rtl"] th,#prDoc .asPT[dir="rtl"] td{text-align:right}#prDoc .asPT[dir="rtl"] td:not(:first-child){text-align:center}
@@ -2197,6 +2201,33 @@ const coverAt = (t, date, s) => W.cover.find(c => c.type === 'Absent' && c.teach
 const subAt = (t, date, s) => W.cover.find(c => c.type === 'Sub' && c.teacher === t && c.date === date && c.session === s);
 const offAt = (t, date, s) => W.cover.find(c => (c.type === 'Cancelled' || c.type === 'Deleted') && c.teacher === t && c.date === date && c.session === s);
 const SUB_REASONS = ['Early leave', 'Late arrival', 'Other duty'];
+// How an absence or a given class was handled ("how", see Timetable.gs):
+//   absent: '' a team teacher covers (or nobody) · 'merged' the other half's teacher takes both halves · 'outside' someone outside the team
+//   given:  '' a team teacher takes it · 'moved' to another free session (swap with an academic teacher) · 'academic' an academic teacher takes it
+const teamSub = c => (!c.how || c.how === 'merged') ? c.substitute : '';
+const isOpenCover = c => (c.type === 'Absent' || c.type === 'Sub') && !c.how && !c.substitute;
+const movedInto = (t, date, s) => W.cover.find(c => c.type === 'Sub' && c.how === 'moved' && c.teacher === t && c.toDate === date && c.toSession === s);
+const mergedInto = (t, date, s) => W.cover.find(c => c.type === 'Absent' && c.how === 'merged' && c.substitute === t && c.date === date && c.session === s);
+const dayShort = date => (TT_DAYS[dayIdx(date)] || '').slice(0, 3);
+const firstName = n => String(n || '').split(' ')[0];
+function coverNote(c) {
+  if (c.type === 'Absent') return c.how === 'merged' ? 'merged · ' + firstName(c.substitute) + ' takes both halves'
+    : c.how === 'outside' ? 'outside the team' + (c.substitute ? ' · ' + c.substitute : '')
+    : c.substitute ? 'covered by ' + c.substitute : 'absent · not covered';
+  return c.how === 'moved' ? 'moved to ' + dayShort(c.toDate) + ' S' + c.toSession + (c.substitute ? ' · ' + c.substitute : '')
+    : c.how === 'academic' ? 'taken by ' + (c.substitute || 'academic')
+    : c.substitute ? 'given to ' + firstName(c.substitute) : 'to give · choose who';
+}
+// Is the teacher free in that session (no class of theirs, nothing they cover, not away)? "ignore" = a change being edited
+function freeAt(t, date, s, ignore) {
+  if (absentThatDay(t, date) || atFactory(t, date)) return false;
+  if (W.planned.some(p => p.teacher === t && p.date === date && p.session === s && !p.factory && !coverAt(t, date, s) && !subAt(t, date, s) && !offAt(t, date, s))) return false;
+  if (W.cover.some(c => c !== ignore && c.date === date && c.session === s && ((c.type === 'Extra' && c.substitute === t) || ((c.type === 'Absent' || c.type === 'Sub') && !c.how && c.substitute === t)))) return false;
+  const mv = movedInto(t, date, s);
+  return !mv || mv === ignore;
+}
+// A class of the timetable that has no change yet (can be swapped, moved or given)
+const unchanged = p => !p.factory && !coverAt(p.teacher, p.date, p.session) && !subAt(p.teacher, p.date, p.session) && !offAt(p.teacher, p.date, p.session);
 // a factory day the admin gave this teacher (saved as a "Factory" row; their classes that day are absences to cover)
 const givenFactory = (t, date) => W.cover.some(c => c.type === 'Factory' && c.teacher === t && c.date === date);
 const dayIdx = date => Math.round((new Date(date) - new Date(W.weekStart)) / 86400000);
@@ -2219,7 +2250,7 @@ function factoryDays(t) {
 // Same rules as the server: classes (no field training) − absent + substitutions + extra classes
 function weekCounts() {
   const c = {};
-  const blank = () => ({ planned: 0, absent: 0, given: 0, subs: 0, extra: 0, perDay: {} });
+  const blank = () => ({ planned: 0, absent: 0, given: 0, subs: 0, extra: 0, merged: 0, outside: 0, moved: 0, academic: 0, perDay: {} });
   W.teachers.forEach(t => { c[t] = blank(); });
   const get = t => (c[t] = c[t] || blank());
   const add = (t, date) => { const x = get(t); x.perDay[date] = (x.perDay[date] || 0) + 1; };
@@ -2231,12 +2262,20 @@ function weekCounts() {
     if (r.type === 'Factory' || r.type === 'NoFactory') return;
     if (r.type === 'Extra') { if (r.substitute) { get(r.substitute).extra++; add(r.substitute, r.date); } return; }
     if (r.type === 'Cancelled' || r.type === 'Deleted') { get(r.teacher).off = (get(r.teacher).off || 0) + 1; return; }
-    if (r.type === 'Sub') get(r.teacher).given++; else get(r.teacher).absent++;
+    if (r.type === 'Sub') {
+      if (r.how === 'moved') { get(r.teacher).moved++; if (r.toDate) add(r.teacher, r.toDate); return; }
+      if (r.how === 'academic') { get(r.teacher).academic++; get(r.teacher).off = (get(r.teacher).off || 0) + 1; return; }
+      get(r.teacher).given++;
+    } else {
+      get(r.teacher).absent++;
+      if (r.how === 'merged') { if (r.substitute) get(r.substitute).merged++; return; }   // same hour as their own half
+      if (r.how === 'outside') { get(r.teacher).outside++; return; }
+    }
     if (r.substitute) { get(r.substitute).subs++; add(r.substitute, r.date); }
   });
   Object.keys(c).forEach(t => {
     const x = c[t];
-    x.total = x.planned - x.absent - x.given - (x.off || 0) + x.subs + x.extra;   // the classes the teacher really takes this week
+    x.total = x.planned - x.absent - x.given - (x.off || 0) + x.subs + x.extra + x.merged;   // the classes the teacher really takes this week
     const auto = Math.max(0, 5 - factoryDays(t).length);
     const l = W.limits[t] && W.limits[t].saved ? W.limits[t] : { days: auto, max: auto * W.perDay };
     x.days = l.days;
@@ -2307,10 +2346,14 @@ async function ttOffUndo(p, dn, off) {
   ttMsg(`${p.cls} on ${dn} session ${p.session} is back.`, true);
 }
 function ttPopOpen(cell, p, dn) {
-  const pop = $('ttPop');
+  TT_POP_CELL = cell;
+  const pop = $('ttPop'); pop.classList.remove('wide');
   pop.innerHTML = `<div class="ttPopH">${esc(dn)} ${esc(shortDate(p.date))} · session ${p.session} · ${esc(p.cls)}</div>
     <button type="button" role="menuitem" data-pop="sub">Give to another teacher<small>Substitution · not absent</small></button>
-    <button type="button" role="menuitem" data-pop="absent">Mark absent</button>
+    <button type="button" role="menuitem" data-pop="swap">Swap with a team teacher<small>Both keep their number of classes</small></button>
+    <button type="button" role="menuitem" data-pop="move">Move to another session<small>Swap with an academic teacher · not absent</small></button>
+    <button type="button" role="menuitem" data-pop="acad">Taken by an academic teacher<small>Off by school · not absent</small></button>
+    <button type="button" role="menuitem" data-pop="absent">Mark absent<small>Then choose who covers under Cover</small></button>
     <button type="button" role="menuitem" data-pop="cancelS">Cancel this session<small>Stays crossed out · not counted · PIN</small></button>
     <button type="button" role="menuitem" data-pop="deleteS" class="danger">Delete this session<small>Removed from this week · PIN</small></button>
     <button type="button" role="menuitem" data-pop="x" class="mute">Close</button>`;
@@ -2320,6 +2363,7 @@ function ttPopOpen(cell, p, dn) {
   pop.style.top = (r.bottom + 6 + 260 > window.innerHeight ? Math.max(8, r.top - 260) : r.bottom + 6) + 'px';
   pop.onclick = e => {
     const b = e.target.closest('[data-pop]'); if (!b) return;
+    if (['swap', 'move', 'acad'].includes(b.dataset.pop)) return ttPopForm(b.dataset.pop, p, dn);
     ttPopClose();
     if (b.dataset.pop === 'absent') toggleAbsent(p);
     if (b.dataset.pop === 'cancelS' || b.dataset.pop === 'deleteS') ttOff(p, dn, b.dataset.pop === 'deleteS');
@@ -2332,7 +2376,61 @@ function ttPopOpen(cell, p, dn) {
   setTimeout(() => pop.querySelector('button').focus({ preventScroll: true }), 0);
   TT_POP_Y = window.scrollY;
 }
-document.addEventListener('click', e => { if (!e.target.closest('#ttPop') && !e.target.closest('#wkGrid td')) ttPopClose(); });
+// the second step of the class menu: swap, move or academic
+function ttPopForm(kind, p, dn) {
+  const pop = $('ttPop'); pop.classList.add('wide');
+  const t = p.teacher, head = `<div class="ttPopH">${esc(dn)} ${esc(shortDate(p.date))} · session ${p.session} · ${esc(p.cls)}</div>`;
+  const slot = (date, s) => `${dayShort(date)} ${shortDate(date)} · S${s}`;
+  let body = '';
+  if (kind === 'swap') {
+    const opts = W.planned.filter(q => q.teacher !== t && unchanged(q) && q.date >= W.weekStart && freeAt(t, q.date, q.session) && freeAt(q.teacher, p.date, p.session))
+      .sort((a, b) => a.teacher.localeCompare(b.teacher) || a.date.localeCompare(b.date) || a.session - b.session);
+    body = opts.length ? `<label class="ttPopF">${esc(firstName(t))} takes this class from…<select id="ttpfSel">${opts.map((q, i) => `<option value="${i}">${esc(firstName(q.teacher))} · ${esc(slot(q.date, q.session))} · ${esc(q.cls)}</option>`).join('')}</select></label>
+      <small class="ttPopN">Only classes where both teachers are free at the other's time.</small><button type="button" class="btn small" id="ttpfGo">Swap</button>`
+      : '<p class="ttPopN">No team teacher has a class that fits: nobody is free at the right times.</p>';
+    pop.innerHTML = head + body + '<button type="button" class="mute" id="ttpfX">Back</button>';
+    const go = $('ttpfGo');
+    if (go) go.onclick = () => {
+      const q = opts[Number($('ttpfSel').value)];
+      W.cover.push({ type: 'Sub', teacher: t, date: p.date, session: p.session, cls: p.cls, subject: p.subject, substitute: q.teacher, reason: 'Swap' },
+        { type: 'Sub', teacher: q.teacher, date: q.date, session: q.session, cls: q.cls, subject: q.subject, substitute: t, reason: 'Swap' });
+      markWeekDirty();
+      ttMsg(`Swapped: ${firstName(q.teacher)} takes ${p.cls} (${dn} S${p.session}) and ${firstName(t)} takes ${q.cls} (${slot(q.date, q.session)}). Nobody is marked absent. Save the week to keep it.`, true);
+    };
+  } else if (kind === 'move') {
+    const opts = [];
+    TT_DAYS.forEach((_, d) => { const date = addDays(W.weekStart, d); for (let s = 1; s <= 8; s++) if (!(date === p.date && s === p.session) && freeAt(t, date, s)) opts.push({ date, s }); });
+    body = opts.length ? `<label class="ttPopF">Move to<select id="ttpfSel">${opts.map((o, i) => `<option value="${i}">${esc(slot(o.date, o.s))}</option>`).join('')}</select></label>
+      <label class="ttPopF">Academic teacher (optional)<input id="ttpfName" maxlength="60" placeholder="e.g. أ. منى – English"></label>
+      <small class="ttPopN">Only sessions where ${esc(firstName(t))} is free. Grading goes on the new time.</small><button type="button" class="btn small" id="ttpfGo">Move</button>`
+      : `<p class="ttPopN">${esc(firstName(t))} has no free session this week.</p>`;
+    pop.innerHTML = head + body + '<button type="button" class="mute" id="ttpfX">Back</button>';
+    const go = $('ttpfGo');
+    if (go) go.onclick = () => {
+      const o = opts[Number($('ttpfSel').value)], name = $('ttpfName').value.trim();
+      W.cover.push({ type: 'Sub', how: 'moved', teacher: t, date: p.date, session: p.session, cls: p.cls, subject: p.subject, substitute: name, toDate: o.date, toSession: o.s, reason: 'Swap with academic' });
+      markWeekDirty();
+      ttMsg(`${p.cls} moves from ${dn} S${p.session} to ${slot(o.date, o.s)}. ${firstName(t)} is not marked absent. Save the week to keep it.`, true);
+    };
+  } else {
+    const same = W.planned.filter(q => q.teacher === t && q.cls === p.cls && q !== p && unchanged(q));
+    body = `<label class="ttPopF">Who takes it (optional)<input id="ttpfName" maxlength="60" placeholder="e.g. أ. هاني – Math"></label>
+      <label class="ttPopF">Why (optional)<input id="ttpfWhy" maxlength="100" placeholder="e.g. Academic exams"></label>
+      ${same.length ? `<label class="ttPopC"><input type="checkbox" id="ttpfAll"> Also ${esc(firstName(t))}'s other ${same.length} ${esc(p.cls)} class${same.length > 1 ? 'es' : ''} this week</label>` : ''}
+      <small class="ttPopN">Counted as off by school, never as ${esc(firstName(t))}'s absence.</small><button type="button" class="btn small" id="ttpfGo">Save change</button>`;
+    pop.innerHTML = head + body + '<button type="button" class="mute" id="ttpfX">Back</button>';
+    $('ttpfGo').onclick = () => {
+      const name = $('ttpfName').value.trim(), why = $('ttpfWhy').value.trim(), all = $('ttpfAll') && $('ttpfAll').checked;
+      [p].concat(all ? same : []).forEach(q => W.cover.push({ type: 'Sub', how: 'academic', teacher: t, date: q.date, session: q.session, cls: q.cls, subject: q.subject, substitute: name, reason: why }));
+      markWeekDirty();
+      ttMsg(`${all ? same.length + 1 + ' classes' : p.cls + ' on ' + dn + ' S' + p.session} taken by ${name || 'an academic teacher'}. Save the week to keep it.`, true);
+    };
+  }
+  $('ttpfX').onclick = () => ttPopOpen(TT_POP_CELL, p, dn);
+  setTimeout(() => { const f = pop.querySelector('select,input'); (f || pop.querySelector('button')).focus({ preventScroll: true }); }, 0);
+}
+let TT_POP_CELL = null;
+document.addEventListener('click', e => { if (e.target.isConnected && !e.target.closest('#ttPop') && !e.target.closest('#wkGrid td')) ttPopClose(); });   // (a menu button replaced by the next step is no longer in the page)
 document.addEventListener('keydown', e => { if (e.key === 'Escape') ttPopClose(); });
 let TT_POP_Y = 0;
 window.addEventListener('scroll', () => { if (Math.abs(window.scrollY - TT_POP_Y) > 40) ttPopClose(); }, { passive: true });
@@ -2364,7 +2462,7 @@ document.addEventListener('click', e => {
   }
   if (e.target.id === 'cvFill') {
     let n = 0;
-    W.cover.filter(r => (r.type === 'Absent' || r.type === 'Sub') && !r.substitute).forEach(r => { const x = ttSuggest(r, weekCounts()); if (x) { r.substitute = x; n++; } });
+    W.cover.filter(isOpenCover).forEach(r => { const x = ttSuggest(r, weekCounts()); if (x) { r.substitute = x; n++; } });
     (W.requests || []).filter(q => q.status === 'pending' && q.weekStart === W.weekStart).forEach(q => q.sessions.forEach(ses => {
       const pk = REQ_PICK[q.id] = REQ_PICK[q.id] || {};
       if (!pk[ses]) { const x = ttSuggest({ teacher: q.teacher, date: q.date, session: ses }, weekCounts()); if (x) { pk[ses] = x; n++; } }
@@ -2409,10 +2507,10 @@ function shiftLimit(t, delta) {
 }
 // Classes the teacher covers or extra classes they have that day: they go back to "needs cover" / are removed
 function freeUp(t, date, why) {
-  const busy = W.cover.filter(c => (c.type === 'Absent' || c.type === 'Extra') && c.substitute === t && c.date === date);
+  const busy = W.cover.filter(c => (c.type === 'Absent' || c.type === 'Extra') && (c.type === 'Extra' || !c.how || c.how === 'merged') && c.substitute === t && c.date === date);
   if (busy.length && !window.confirm(`${t} covers or has ${busy.length} extra class(es) that day. ${why} removes them. Continue?`)) return false;
   W.cover = W.cover.filter(c => !(busy.includes(c) && c.type === 'Extra'));
-  busy.filter(c => c.type === 'Absent').forEach(c => { c.substitute = ''; });
+  busy.filter(c => c.type === 'Absent').forEach(c => { c.substitute = ''; if (c.how === 'merged') c.how = ''; });
   return true;
 }
 function myClasses(t, date) { return W.planned.filter(p => p.teacher === t && p.date === date && !p.factory); }
@@ -2551,11 +2649,11 @@ function kPolish(table, weekStart) {
 const K_KEY = '<div class="kKey"><span><i style="background:var(--k-cls)"></i>Class</span><span><i style="background:var(--k-blue)"></i>Extra or cover</span><span><i style="background:var(--k-pur)"></i>Given to someone else</span><span><i style="background:var(--k-red)"></i>Absent</span><span><i style="background:var(--k-off)"></i>Cancelled</span><span><i style="background:var(--k-fac)"></i>Factory</span></div>';
 // the number cards: no minus signs, every card in plain words
 function kStats(c) {
-  const add = (c.subs || 0) + (c.extra || 0), over = c.max !== undefined && c.total > c.max;
+  const add = (c.subs || 0) + (c.extra || 0) + (c.merged || 0), over = c.max !== undefined && c.total > c.max;
   return `<div><span>Planned</span><b>${c.planned || 0}</b><small>in the timetable</small></div>` +
     `<div><span>Absent</span><b>${c.absent || 0}</b><small>${c.absent ? 'classes missed' : 'none'}</small></div>` +
     `<div><span>Given to others</span><b>${c.given || 0}</b><small>${c.given ? 'not counted as absent' : 'none'}</small></div>` +
-    `<div><span>Covers and extra</span><b>${add}</b><small>${add ? [c.subs ? c.subs + ' covered' : '', c.extra ? c.extra + ' extra' : ''].filter(Boolean).join(' · ') : 'none'}</small></div>` +
+    `<div><span>Covers and extra</span><b>${add}</b><small>${add ? [c.subs ? c.subs + ' covered' : '', c.merged ? c.merged + ' merged' : '', c.extra ? c.extra + ' extra' : ''].filter(Boolean).join(' · ') : 'none'}</small></div>` +
     `<div class="main"><span>Teaching this week</span><b>${c.total || 0}${c.max !== undefined ? ` <small style="display:inline;font-size:13px">/ ${c.max}</small>` : ''}</b>${c.max ? `<div class="kBar${over ? ' over' : ''}"><i style="width:${Math.min(100, Math.round((c.total || 0) / c.max * 100))}%"></i></div><small>${over ? 'over by ' + (c.total - c.max) : (c.max - (c.total || 0)) + ' left'}</small>` : ''}</div>` +
     `<div><span>Factory days</span><b>${c.factoryDays !== undefined ? c.factoryDays : (c.factory || 0)}</b><small>not counted as classes</small></div>`;
 }
@@ -2565,7 +2663,7 @@ function kFree(o, s) {
   return o.teachers.filter(t => {
     if (P.some(p => p.teacher === t && p.factory) || C.some(c => c.type === 'Factory' && c.teacher === t)) return false;
     const busy = P.some(p => p.teacher === t && p.session === s) && !C.some(c => (c.type === 'Absent' || c.type === 'Sub' || c.type === 'Cancelled' || c.type === 'Deleted') && c.teacher === t && c.session === s);
-    const covering = C.some(c => c.substitute === t && c.session === s);
+    const covering = C.some(c => c.substitute === t && c.session === s) || o.cover.some(c => c.how === 'moved' && c.teacher === t && c.toDate === date && c.toSession === s);
     const absentDay = P.filter(p => p.teacher === t).length && P.filter(p => p.teacher === t).every(p => C.some(c => c.type === 'Absent' && c.teacher === t && c.session === p.session));
     return !busy && !covering && !absentDay;
   });
@@ -2605,7 +2703,9 @@ function teamHTML(o) {
     const mine = dayPlanned.filter(p => p.teacher === t);
     const absent = dayCover.filter(c => c.type === 'Absent' && c.teacher === t);
     const given = dayCover.filter(c => c.type === 'Sub' && c.teacher === t);
-    const covering = dayCover.filter(c => c.substitute === t);
+    const covering = dayCover.filter(c => c.substitute === t && (c.type === 'Extra' || !c.how))
+      .concat(o.cover.filter(c => c.how === 'moved' && c.teacher === t && c.toDate === date).map(c => ({ ...c, session: c.toSession, moved: true })));
+    const both = dayCover.filter(c => c.how === 'merged' && c.substitute === t);
     const name = `<td class="tmN" title="${esc(t)}">${esc(tmFirst(t))}</td>`;
     const rowCls = t === o.me ? ' class="me"' : '';
     if (mine.length || covering.length) anything = true;
@@ -2617,8 +2717,11 @@ function teamHTML(o) {
     for (let s = 1; s <= 8; s++) {
       const p = mine.find(x => x.session === s);
       const c = covering.find(x => x.session === s);
-      if (c) html += `<td class="tmS" title="${c.type === 'Extra' ? 'Extra class' : (c.type === 'Sub' ? 'Takes the class of ' : 'Substitution for ') + esc(c.teacher)}">${esc(c.cls)}</td>`;
-      else if (p && absent.some(a => a.session === s)) html += `<td class="tmA" title="Absent">${esc(p.cls)}</td>`;
+      const ab = absent.find(a => a.session === s), gv = given.find(a => a.session === s);
+      if (c) html += `<td class="tmS" title="${c.moved ? 'Moved here' : c.type === 'Extra' ? 'Extra class' : (c.type === 'Sub' ? 'Takes the class of ' : 'Substitution for ') + esc(c.teacher)}">${esc(c.cls)}</td>`;
+      else if (p && both.some(a => a.session === s)) html += `<td class="tmS" title="Both halves (${esc(both.find(a => a.session === s).teacher)} is absent)">${esc(p.cls)}+</td>`;
+      else if (p && ab) html += `<td class="tmA" title="${ab.how === 'merged' ? 'Absent · ' + esc(ab.substitute) + ' takes both halves' : ab.how === 'outside' ? 'Absent · covered outside the team' + (ab.substitute ? ' (' + esc(ab.substitute) + ')' : '') : 'Absent'}">${esc(p.cls)}</td>`;
+      else if (p && gv && gv.how) html += `<td class="tmG" title="${gv.how === 'moved' ? 'Moved to ' + esc(TM_DAYS[Math.round((new Date(gv.toDate) - new Date(o.weekStart)) / 86400000)] || '') + ' S' + gv.toSession : 'Taken by ' + esc(gv.substitute || 'an academic teacher')}">${esc(p.cls)}</td>`;
       else if (p && given.some(a => a.session === s)) html += `<td class="tmG" title="Given to ${esc(given.find(a => a.session === s).substitute)} (not absent)">${esc(p.cls)}</td>`;
       else if (p) html += `<td class="tmC">${esc(p.cls)}</td>`;
       else { html += '<td class="tmE"></td>'; free[s - 1]++; }
@@ -2743,7 +2846,8 @@ function renderWeek() {
     for (let s = 1; s <= 8; s++) {
       const td = document.createElement('td');
       const p = mine.find(x => x.session === s);
-      const sub = W.cover.find(c => (c.type === 'Absent' || c.type === 'Sub') && c.substitute === t && c.date === date && c.session === s);
+      const sub = W.cover.find(c => (c.type === 'Absent' || c.type === 'Sub') && !c.how && c.substitute === t && c.date === date && c.session === s);
+      const mv = !p && movedInto(t, date, s);
       const extra = W.cover.find(c => c.type === 'Extra' && c.substitute === t && c.date === date && c.session === s);
       if (p && p.factory) {
         td.className = 'fac';
@@ -2767,11 +2871,12 @@ function renderWeek() {
           td.onclick = () => ttOffUndo(p, dn, off);
         } else if (g) {
           td.className = 'click given';
-          td.innerHTML = `<b>${esc(p.cls)}</b><small>${g.substitute ? 'given to ' + esc(g.substitute.split(' ')[0]) : 'to give · choose who'}${g.reason ? ' · ' + esc(g.reason.split(':')[0].toLowerCase()) : ''}</small>`;
-          td.title = 'Substitution (not absent). Click to undo it';
+          td.innerHTML = `<b>${esc(p.cls)}</b><small>${esc(coverNote(g))}${g.reason && !g.how ? ' · ' + esc(g.reason.split(':')[0].toLowerCase()) : ''}</small>`;
+          td.title = (g.how === 'moved' ? 'Moved (not absent)' : g.how === 'academic' ? 'Taken by an academic teacher (not absent)' : 'Substitution (not absent)') + '. Click to undo it';
           td.onclick = () => {
-            if (!window.confirm(`Undo the substitution of ${p.cls} on ${dn}, session ${s}? The class goes back to ${t}.`)) return;
-            W.cover.splice(W.cover.indexOf(g), 1); markWeekDirty();
+            const pair = g.reason === 'Swap' && W.cover.find(x => x !== g && x.type === 'Sub' && !x.how && x.reason === 'Swap' && x.teacher === g.substitute && x.substitute === t);
+            if (!window.confirm(`Undo the ${g.how === 'moved' ? 'move' : g.how === 'academic' ? 'change' : pair ? 'swap' : 'substitution'} of ${p.cls} on ${dn}, session ${s}? The class goes back to ${t}${pair ? ', and ' + firstName(pair.teacher) + "'s class goes back to them" : ''}.`)) return;
+            W.cover = W.cover.filter(x => x !== g && x !== pair); markWeekDirty();
           };
         } else if (false && menu) {
           td.className = 'click';
@@ -2788,11 +2893,20 @@ function renderWeek() {
           td.appendChild(sel);
           setTimeout(() => sel.focus(), 0);
         } else {
-          td.className = 'click' + (c ? (c.substitute ? ' cov' : ' abs') : '');
-          td.innerHTML = `<b>${esc(p.cls)}</b><small>${c ? (c.substitute ? 'covered by ' + esc(c.substitute) : 'absent') : esc(p.subject)}</small>`;
+          const mg = !c && mergedInto(t, date, s);
+          td.className = 'click' + (c ? (c.substitute || c.how === 'outside' ? ' cov' : ' abs') : mg ? ' cov' : '');
+          td.innerHTML = `<b>${esc(p.cls)}${mg ? ' +' : ''}</b><small>${c ? esc(coverNote(c)) : mg ? 'both halves · ' + esc(firstName(mg.teacher)) + ' absent' : esc(p.subject)}</small>`;
           td.title = c ? 'Click to undo the absence' : 'Click: mark absent, or give this class to another teacher';
           td.onclick = e => { if (c) return toggleAbsent(p); W.adding = null; e.stopPropagation(); ttPopOpen(td, p, dn); };
         }
+      } else if (mv) {
+        td.className = 'subcell click';
+        td.innerHTML = `<b>${esc(mv.cls)}</b><small>moved here from ${esc(dayShort(mv.date))} S${mv.session}</small>`;
+        td.title = 'Click to undo the move';
+        td.onclick = () => {
+          if (!window.confirm(`Undo the move? ${mv.cls} goes back to ${dayShort(mv.date)}, session ${mv.session}.`)) return;
+          W.cover.splice(W.cover.indexOf(mv), 1); markWeekDirty();
+        };
       } else if (sub) {
         td.className = 'subcell';
         td.innerHTML = `<b>${esc(sub.cls)}</b><small>${sub.type === 'Sub' ? 'takes' : 'covers'} ${esc(sub.teacher)}</small>`;
@@ -2843,7 +2957,7 @@ function renderWeek() {
   renderRequests(counts);
   ttTodayLine();
   ttLoadBars(counts);
-  const nOpen = W.cover.filter(r => (r.type === 'Absent' || r.type === 'Sub') && !r.substitute).length + (W.requests || []).filter(q => q.status === 'pending').length;
+  const nOpen = W.cover.filter(isOpenCover).length + (W.requests || []).filter(q => q.status === 'pending').length;
   $('ttCoverN').hidden = !nOpen; $('ttCoverN').textContent = nOpen;
   const lbl = document.querySelector('#tabTT .lbl'); if (lbl) lbl.innerHTML = 'Timetable' + (nOpen ? `<span class="sideBadge">${nOpen}</span>` : '');
 }
@@ -2941,29 +3055,43 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 function freeTeachers(r) {
   return W.teachers.filter(x => x !== r.teacher &&
     !W.planned.some(p => p.teacher === x && p.date === r.date && p.session === r.session) &&
-    !W.cover.some(c => c !== r && c.substitute === x && c.date === r.date && c.session === r.session) &&
+    !W.cover.some(c => c !== r && (c.type === 'Extra' || !c.how) && c.substitute === x && c.date === r.date && c.session === r.session) &&
+    !movedInto(x, r.date, r.session) &&
     !absentThatDay(x, r.date));
 }
 
 function renderNeeds(counts) {
   const box = $('needList');
   box.innerHTML = '';
-  const list = W.cover.filter(r => (r.type === 'Absent' || r.type === 'Sub') && (CV_MODE === 'all' || !r.substitute))
+  const list = W.cover.filter(r => (r.type === 'Absent' || r.type === 'Sub') && (CV_MODE === 'all' || isOpenCover(r)))
     .sort((a, b) => a.date.localeCompare(b.date) || a.session - b.session || a.teacher.localeCompare(b.teacher));
-  const all = W.cover.filter(r => r.type === 'Absent' || r.type === 'Sub'), open = all.filter(r => !r.substitute).length;
+  const all = W.cover.filter(r => r.type === 'Absent' || r.type === 'Sub'), open = all.filter(isOpenCover).length;
   $('needHead').textContent = all.length ? `Absences and substitutions · ${open} of ${all.length} still need someone` : 'Absences and substitutions';
   if (!list.length) { box.innerHTML = `<div class="empty">${all.length ? 'Everything is covered. Choose “Everything” to see and change them.' : 'No absences or substitutions this week.'}</div>`; return; }
   list.forEach(r => {
     const row = document.createElement('div');
-    row.className = 'needRow' + (r.substitute ? ' done' : '');
+    row.className = 'needRow' + (isOpenCover(r) ? '' : ' done');
     const day = TT_DAYS[dayIdx(r.date)] || r.date;
     const label = document.createElement('span');
-    label.innerHTML = `<b>${esc(day.slice(0, 3))} ${esc(shortDate(r.date))} · session ${r.session}</b><small>${r.type === 'Sub' ? '<span class="subTag">Substitution · not absent</span> ' : ''}${esc(r.teacher)}${givenFactory(r.teacher, r.date) ? ' (factory day' + (W.cover.some(c => c.type === 'NoFactory' && c.date === r.date) ? ', instead of ' + W.cover.filter(c => c.type === 'NoFactory' && c.date === r.date).map(c => c.teacher).join(', ') : '') + ')' : ''} · ${esc(r.cls)}${r.subject ? ' · ' + esc(r.subject) : ''}</small>`;
+    label.innerHTML = `<b>${esc(day.slice(0, 3))} ${esc(shortDate(r.date))} · session ${r.session}</b><small>${r.type === 'Sub' ? `<span class="subTag">${r.how === 'moved' ? 'Moved' : r.how === 'academic' ? 'Academic' : r.reason === 'Swap' ? 'Swap' : 'Substitution'} · not absent</span> ` : ''}${esc(r.teacher)}${givenFactory(r.teacher, r.date) ? ' (factory day' + (W.cover.some(c => c.type === 'NoFactory' && c.date === r.date) ? ', instead of ' + W.cover.filter(c => c.type === 'NoFactory' && c.date === r.date).map(c => c.teacher).join(', ') : '') + ')' : ''} · ${esc(r.cls)}${r.subject ? ' · ' + esc(r.subject) : ''}</small>`;
+    if (r.type === 'Sub' && r.how) {
+      // moved or taken by an academic teacher: nothing to choose here; undo it from the week grid or here
+      const info = document.createElement('span');
+      info.className = 'needHow';
+      info.textContent = coverNote(r) + (r.reason && r.how === 'academic' ? ' · ' + r.reason : '');
+      const un = document.createElement('button');
+      un.type = 'button'; un.className = 'btn alt small'; un.textContent = 'Undo';
+      un.onclick = () => { if (!window.confirm(`Undo this change? ${r.cls} on ${day.slice(0, 3)} session ${r.session} goes back to ${r.teacher}.`)) return; W.cover.splice(W.cover.indexOf(r), 1); markWeekDirty(); };
+      info.appendChild(un);
+      row.append(label, info);
+      box.appendChild(row);
+      return;
+    }
     const sel = document.createElement('select');
     sel.setAttribute('aria-label', `Substitute for ${r.teacher}, ${day} session ${r.session}`);
-    sel.add(new Option('No substitute', ''));
+    sel.add(new Option(r.type === 'Absent' ? 'Nobody · not covered' : 'No substitute', ''));
     const free = freeTeachers(r);
-    if (r.substitute && !free.includes(r.substitute)) free.push(r.substitute);
+    if (r.substitute && !r.how && !free.includes(r.substitute)) free.push(r.substitute);
     free.sort((a, b) => (counts[b] ? counts[b].room : 0) - (counts[a] ? counts[a].room : 0) || a.localeCompare(b))
       .forEach(x => {
         const c = counts[x] || { total: 0, max: 0, room: 0, perDay: {} };
@@ -2971,20 +3099,42 @@ function renderNeeds(counts) {
         const that = c.perDay[r.date] || 0;
         sel.add(new Option(`${x} · ${c.total} of ${c.max} · ${full ? 'full' : c.room + ' left'} · ${that} on ${day.slice(0, 3)}`, x));
       });
-    sel.value = r.substitute || '';
+    // an absence can also be merged (the other half of a split class, same time) or covered outside the team
+    const halves = r.type === 'Absent' ? W.planned.filter(q => q.teacher !== r.teacher && q.date === r.date && q.session === r.session && q.cls === r.cls && !q.factory &&
+      !coverAt(q.teacher, q.date, q.session) && !subAt(q.teacher, q.date, q.session) && !offAt(q.teacher, q.date, q.session) && !absentThatDay(q.teacher, q.date)) : [];
+    halves.forEach(q => sel.add(new Option(`Merge · ${q.teacher} takes both halves (teaches the other ${q.cls} half now)`, 'merge|' + q.teacher)));
+    if (r.type === 'Absent') sel.add(new Option('Someone outside the team…', 'outside'));
+    const cur = r.how === 'merged' ? 'merge|' + r.substitute : r.how === 'outside' ? 'outside' : (r.substitute || '');
+    if (r.how === 'merged' && ![...sel.options].some(o => o.value === cur)) sel.add(new Option(`Merge · ${r.substitute} (no longer fits)`, cur));
+    sel.value = cur;
     const warn = document.createElement('span');
     warn.className = 'warnTxt';
     sel.onchange = () => {
       const x = sel.value;
-      if (x && !okToAdd(x, r.date, counts)) { sel.value = r.substitute || ''; return; }
+      if (x === 'outside') { if (r.how !== 'outside') { r.how = 'outside'; r.substitute = ''; } markWeekDirty(); return; }
+      if (x.indexOf('merge|') === 0) { r.how = 'merged'; r.substitute = x.slice(6); markWeekDirty(); return; }
+      if (x && !okToAdd(x, r.date, counts)) { sel.value = cur; return; }
+      r.how = '';
       r.substitute = x;
       markWeekDirty();
     };
+    let outName = null;
+    if (r.how === 'outside') {
+      outName = document.createElement('input');
+      outName.className = 'outName'; outName.maxLength = 60; outName.value = r.substitute || '';
+      outName.placeholder = 'Name (optional), e.g. أ. هاني – Math';
+      outName.setAttribute('aria-label', 'Who covers outside the team');
+      outName.onchange = () => { r.substitute = outName.value.trim(); markWeekDirty(); };
+    }
     if (r.substitute && counts[r.substitute] && counts[r.substitute].room < 0) warn.textContent = `${r.substitute} is over their max of ${counts[r.substitute].max}`;
-    if (!free.length) warn.textContent = 'nobody is free at this time';
+    if (!free.length && !halves.length && !r.how) warn.textContent = r.type === 'Absent' ? 'no team teacher is free · merge or outside the team?' : 'nobody is free at this time';
     const sg = document.createElement('button');
+    sg.hidden = !!r.how;
     sg.type = 'button'; sg.className = 'btn alt small'; sg.textContent = 'Suggest'; sg.dataset.suggest = String(W.cover.indexOf(r));
-    if (r.type === 'Sub') {
+    if (r.type === 'Sub' && r.reason === 'Swap') {
+      sel.options[0].text = 'Choose who takes it';
+      row.append(label, sel, sg, warn);
+    } else if (r.type === 'Sub') {
       sel.options[0].text = 'Choose who takes it';
       const rs = document.createElement('select');
       rs.setAttribute('aria-label', 'Reason');
@@ -2994,14 +3144,14 @@ function renderNeeds(counts) {
       rs.value = base;
       rs.onchange = () => { r.reason = rs.value + (cur.indexOf(':') !== -1 && cur.indexOf(base) === 0 ? cur.slice(cur.indexOf(':')) : ''); markWeekDirty(); };
       row.append(label, sel, sg, rs, warn);
-    } else row.append(label, sel, sg, warn);
+    } else row.append(label, sel, sg, ...(outName ? [outName] : []), warn);
     box.appendChild(row);
   });
 }
 
 function renderSum(counts) {
   const t = $('wkSum');
-  t.innerHTML = '<tr><th>Teacher</th><th>Days</th><th>Max</th><th>Planned</th><th>Absent</th><th>Given</th><th>Covered</th><th>Extra</th><th>Taken</th><th>Left</th></tr>';
+  t.innerHTML = '<tr><th>Teacher</th><th>Days</th><th>Max</th><th>Planned</th><th>Absent</th><th>Given</th><th>Off</th><th>Covered</th><th>Merged</th><th>Extra</th><th>Taken</th><th>Left</th></tr>';
   W.teachers.forEach(name => {
     const c = counts[name];
     const tr = document.createElement('tr');
@@ -3039,7 +3189,9 @@ function renderSum(counts) {
     td(String(c.planned));
     td(c.absent ? '−' + c.absent : '');
     td(c.given ? '−' + c.given : '');
+    td(c.off ? '−' + c.off : '').title = 'Cancelled, or taken by an academic teacher: not the teacher\'s absence';
     td(c.subs ? '+' + c.subs : '');
+    td(c.merged ? '+' + c.merged : '').title = 'Took both halves of a split class (same hour)';
     td(c.extra ? '+' + c.extra : '');
     td(`<b>${c.total}</b>`);
     td(c.room < 0 ? `over by ${-c.room}` : String(c.room)).className = c.room < 0 ? 'warnTxt' : (c.room === 0 ? 'full' : '');
@@ -3049,10 +3201,10 @@ function renderSum(counts) {
 
 $('wkSave').onclick = async () => {
   const abs = W.cover.filter(r => r.type === 'Absent');
-  const open = abs.filter(r => !r.substitute).length;
+  const open = abs.filter(isOpenCover).length;
   const extra = W.cover.filter(r => r.type === 'Extra').length;
   const subs = W.cover.filter(r => r.type === 'Sub');
-  const noSub = subs.filter(r => !r.substitute);
+  const noSub = subs.filter(isOpenCover);
   if (noSub.length) return ttMsg(`Choose who takes ${noSub[0].teacher}'s class on ${shortDate(noSub[0].date)}, session ${noSub[0].session} (under Needs cover), or undo that substitution.`, false);
   if (!window.confirm(`Save the week of ${shortDate(W.weekStart)}?\n\n${abs.length} absent session(s), ${abs.length - open} covered, ${open} without a substitute, ${subs.length} substitution(s), ${extra} extra class(es).`)) return;
   const btn = $('wkSave');
@@ -3062,8 +3214,8 @@ $('wkSave').onclick = async () => {
     const counts = weekCounts();
     await post('ttSaveWeek', {
       weekStart: W.weekStart,
-      cover: W.cover.map(r => ({ type: ['Extra', 'Factory', 'NoFactory', 'Sub'].includes(r.type) ? r.type : 'Absent', teacher: r.teacher, date: r.date,
-        session: r.session, substitute: r.substitute || '', cls: r.cls, reason: r.reason || '' })),
+      cover: W.cover.map(r => ({ type: ['Extra', 'Factory', 'NoFactory', 'Sub', 'Cancelled', 'Deleted'].includes(r.type) ? r.type : 'Absent', teacher: r.teacher, date: r.date,
+        session: r.session, substitute: r.substitute || '', cls: r.cls, reason: r.reason || '', how: r.how || '', toDate: r.toDate || '', toSession: r.toSession || '' })),
       limits: W.teachers.map(t => ({ teacher: t, days: counts[t].days, max: counts[t].max }))
     });
     W.dirty = false;
@@ -5189,9 +5341,11 @@ function ttpTeacherWeek(t) {
     for (let s = 1; s <= 8; s++) {
       const p = W.planned.find(x => x.teacher === t && x.date === date && x.session === s && !x.factory);
       const c = coverAt(t, date, s) || subAt(t, date, s);
-      const sub = W.cover.find(x => (x.type === 'Absent' || x.type === 'Extra' || x.type === 'Sub') && x.substitute === t && x.date === date && x.session === s);
+      const sub = W.cover.find(x => (x.type === 'Absent' || x.type === 'Extra' || x.type === 'Sub') && (x.type === 'Extra' || !x.how) && x.substitute === t && x.date === date && x.session === s);
+      const mv = !p && movedInto(t, date, s), mg = p && mergedInto(t, date, s);
       html += '<td>' + (sub ? `<b>${esc(sub.cls)}</b><br>${sub.type === 'Extra' ? 'extra' : 'covers ' + esc(String(sub.teacher).split(' ')[0])}`
-        : p ? `<b>${esc(p.cls)}</b>${c ? '<br>' + (c.type === 'Sub' ? 'given' : 'absent') + (c.substitute ? ' · ' + esc(String(c.substitute).split(' ')[0]) : '') : ''}` : '') + '</td>';
+        : mv ? `<b>${esc(mv.cls)}</b><br>moved here`
+        : p ? `<b>${esc(p.cls)}</b>${c ? '<br>' + esc(coverNote(c)) : mg ? '<br>both halves' : ''}` : '') + '</td>';
     }
     html += '</tr>';
   });
@@ -5202,7 +5356,7 @@ function ttpCoverList() {
   const fac = W.cover.filter(c => c.type === 'Factory' || c.type === 'NoFactory');
   let html = rows.length ? '<table><thead><tr><th>Day</th><th>Session</th><th>Class</th><th>Teacher</th><th>Covered by</th></tr></thead><tbody>' +
     rows.map(r => `<tr><td>${TT_DAYS[TT_DAYS.findIndex((_, d) => addDays(W.weekStart, d) === r.date)] || ''} ${shortDate(r.date)}</td><td>${r.session}</td><td><b>${esc(r.cls)}</b></td>` +
-      `<td>${r.type === 'Extra' ? 'extra class' : esc(r.teacher) + (r.type === 'Sub' ? ' (' + esc(r.reason || 'substitution') + ', not absent)' : givenFactory(r.teacher, r.date) ? ' (factory day)' : ' (absent)')}</td><td>${r.substitute ? esc(r.substitute) : '<b>needs cover</b>'}</td></tr>`).join('') + '</tbody></table>'
+      `<td>${r.type === 'Extra' ? 'extra class' : esc(r.teacher) + (r.type === 'Sub' ? ' (' + esc(r.reason || 'substitution') + ', not absent)' : givenFactory(r.teacher, r.date) ? ' (factory day)' : ' (absent)')}</td><td>${r.how ? esc(coverNote(r)) : r.substitute ? esc(r.substitute) : '<b>needs cover</b>'}</td></tr>`).join('') + '</tbody></table>'
     : '<p style="font-size:10px">No absences, substitutions or extra classes this week.</p>';
   if (fac.length) html += '<h3>Factory day changes</h3><table><thead><tr><th>Date</th><th>Teacher</th><th>Change</th></tr></thead><tbody>' +
     fac.map(f => `<tr><td>${shortDate(f.date)}</td><td>${esc(f.teacher)}</td><td>${f.type === 'Factory' ? 'Factory day' + (f.cls ? ' · ' + esc(f.cls) : '') : 'No factory (cancelled)'}</td></tr>`).join('') + '</tbody></table>';
