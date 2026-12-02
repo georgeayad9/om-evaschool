@@ -607,6 +607,7 @@ Object.assign(T.en, { tabCover: "Cover", grpStu: "Students", grpTch: "Teachers",
   lOutside: "{x} absent — covered outside the team{y}", lMoved: "{x}'s class moved to {d}, {n}", lAcad: "{x}'s class taken by {y}",
   lAcadDef: "an academic teacher", lSwap: "{x} swapped with {y}", lGiveOpen: "{x}'s class — not given to anyone yet",
   lGiven: "{x}'s class given to {y}", lExtra: "{y} takes an extra class", lCancel: "{x}'s class cancelled", sess: "S{n}",
+  cvFacChip: "At the factory: {x}", lFactory: "{x} at the factory (field training)", cvFacGap: "factory · no cover",
   cvPartTag: "absent {m} of {o}", cvAway: "Away, not counted: {x}", cvAllDay: "All day",
   lAttAll: "{x} absent all day{r}", lAttNone: "{x} absent all day (no classes){r}", lAttPart: "{x} absent from {m} of {o} classes{r}",
   lNotCounted: " · not counted", rsn: { Sick: "sick", Personal: "personal", "Official mission": "official mission", Training: "training",
@@ -623,6 +624,7 @@ Object.assign(T.ar, { tabCover: "التغطية", grpStu: "الطلاب", grpTch
   lOutside: "{x} غائب — التغطية من خارج الفريق{y}", lMoved: "حصة {x} نُقلت إلى {d}، {n}", lAcad: "حصة {x} أخذها {y}",
   lAcadDef: "معلم أكاديمي", lSwap: "{x} بدّل حصته مع {y}", lGiveOpen: "حصة {x} — لم تُسلَّم لأحد بعد",
   lGiven: "حصة {x} أُعطيت إلى {y}", lExtra: "{y} يأخذ حصة إضافية", lCancel: "حصة {x} ملغاة", sess: "ح{n}",
+  cvFacChip: "في المصنع: {x}", lFactory: "{x} في المصنع (تدريب ميداني)", cvFacGap: "مصنع · بلا بديل",
   cvPartTag: "غائب {m} من {o}", cvAway: "غياب لا يُحتسب: {x}", cvAllDay: "اليوم كله",
   lAttAll: "{x} غائب اليوم كله{r}", lAttNone: "{x} غائب اليوم كله (بدون حصص){r}", lAttPart: "{x} غائب عن {m} من {o} حصص{r}",
   lNotCounted: " · لا يُحتسب", rsn: { Sick: "مرض", Personal: "ظرف شخصي", "Official mission": "مأمورية رسمية", Training: "تدريب",
@@ -888,6 +890,8 @@ function coverDraw() {
   $("cvDay").textContent = hDay(d);
   const C = W.cover.filter(c => c.date === d), P = W.planned.filter(p => p.date === d);
   const A = (W.attendance || []).filter(a => a.date === d);          // team attendance: even without classes
+  const F = (W.factory || []).filter(f => f.date === d);             // factory days (timetable or given by the admin)
+  const facOf = x => F.find(f => f.teacher === x);
   const ownN = x => new Set(P.filter(p => p.teacher === x).map(p => p.session)).size;
   const rsn = a => (a.reason ? " · " + ((T[LANG].rsn || {})[a.reason] || a.reason) : "") + (a.sickOk ? " · " + t("sickOk") : "") + (a.excused ? t("lNotCounted") : "");
   const off = (W.daysOff || []).find(x => x.date === d);
@@ -908,6 +912,7 @@ function coverDraw() {
       if (a) return cvOpen(a) ? { k: "gap", c: p.cls, n: t("cvNoCover") }
         : { k: "away", c: p.cls, n: a.how === "merged" ? t("cvMergedTo", { x: cvFirst(a.substitute) }) : a.how === "outside" ? t("cvOutside") : cvTo() + cvFirst(a.substitute) };
       const g = mine("Sub");
+      if (!g && facOf(x) && facOf(x).given) return { k: "gap", c: p.cls, n: t("cvFacGap") };
       if (g) {
         if (cvOpen(g)) return { k: "gap", c: p.cls, n: t("cvToGive") };
         if (covering) return { k: "cov", c: covering.cls, n: note(covering) };
@@ -927,7 +932,7 @@ function coverDraw() {
   let gaps = 0;
   const rows = W.teachers.map(x => {
     const at = A.find(a => a.teacher === x);
-    const tag = C.some(c => c.type === "Factory" && c.teacher === x) ? t("cvFactory")
+    const tag = facOf(x) ? t("cvFactory")
       : at ? (at.excused ? ((T[LANG].rsn || {})[at.reason] || at.reason || t("cvAbsentDay")) : at.status === "partial" ? t("cvPartTag", { m: at.sessions.length, o: ownN(x) }) : t("cvAbsentDay"))
       : C.some(c => c.type === "Absent" && c.teacher === x) ? t("cvAbsentDay") : "";
     return `<tr><td class="nm">${hEsc(hName(x))}${tag ? `<small>${hEsc(tag)}</small>` : ""}</td>${sess.map(n => {
@@ -952,7 +957,8 @@ function coverDraw() {
   // who is absent today first (also teachers with no classes), then each class
   const attLines = A.map(a => { const n = ownN(a.teacher), x = who(a.teacher);
     return `<div class="cvL"><span class="s">${t("cvAllDay")}</span><span>${hEsc(a.status === "partial" ? t("lAttPart", { x, m: a.sessions.length, o: n, r: rsn(a) }) : n ? t("lAttAll", { x, r: rsn(a) }) : t("lAttNone", { x, r: rsn(a) }))}</span></div>`; }).join("");
-  $("cvList").innerHTML = attLines + list.map(c => `<div class="cvL ${cvOpen(c) ? "gap" : ""}"><span class="s">${cvSess(c.session)} · ${hEsc(hCls(c.cls))}</span><span>${hEsc(line(c))}</span></div>`).join("")
+  const facLines = F.map(f => `<div class="cvL"><span class="s">${t("cvAllDay")}</span><span>${hEsc(t("lFactory", { x: who(f.teacher) }))}</span></div>`).join("");
+  $("cvList").innerHTML = facLines + attLines + list.map(c => `<div class="cvL ${cvOpen(c) ? "gap" : ""}"><span class="s">${cvSess(c.session)} · ${hEsc(hCls(c.cls))}</span><span>${hEsc(line(c))}</span></div>`).join("")
     || `<div class="muted">${t("cvNone")}</div>`;
   const covered = C.filter(c => (c.type === "Absent" || c.type === "Sub") && c.session > 0 && !cvOpen(c)).length;
   const away = [...new Set(C.filter(c => c.type === "Absent" && !A.some(a => a.teacher === c.teacher && a.excused)).map(c => c.teacher)
@@ -961,7 +967,8 @@ function coverDraw() {
   $("cvChips").innerHTML = (gaps ? `<span class="cvC-gap">${t("cvGaps", { n: gaps })}</span>` : "")
     + (covered ? `<span class="cvC-ok">${t("cvCovered", { n: covered })}</span>` : "")
     + (away.length ? `<span class="cvC-n">${hEsc(t("cvAbsents", { x: away.join(LANG === "ar" ? "، " : ", ") }))}</span>` : "")
-    + (exc.length ? `<span class="cvC-n">${hEsc(t("cvAway", { x: exc.join(LANG === "ar" ? "، " : ", ") }))}</span>` : "");
+    + (exc.length ? `<span class="cvC-n">${hEsc(t("cvAway", { x: exc.join(LANG === "ar" ? "، " : ", ") }))}</span>` : "")
+    + (F.length ? `<span class="cvC-n">${hEsc(t("cvFacChip", { x: F.map(f => cvFirst(f.teacher)).join(LANG === "ar" ? "، " : ", ") }))}</span>` : "");
 }
 $("cvPrev").onclick = () => { CV_DAY = cvSchool(cvAdd(CV_DAY, -1), -1); coverLoad(); };
 $("cvNext").onclick = () => { CV_DAY = cvSchool(cvAdd(CV_DAY, 1), 1); coverLoad(); };
