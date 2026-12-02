@@ -954,6 +954,17 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
 .attRes{margin-top:14px;padding:10px 12px;border-radius:10px;background:#F4F4F1;font-size:14px;line-height:1.55}[data-theme="dark"] .attRes{background:#1C1C22}
 .attBtns{display:flex;gap:8px;margin-top:14px;justify-content:flex-end}
 @media (max-width:700px){.gdDays{grid-template-columns:1fr}.attWk{font-size:11.5px}.attWk td.n{width:64px}.attChip{padding-right:10px}}
+
+.covT{border-collapse:collapse;min-width:100%;font-size:13.5px}
+.covT th{font-size:12px;color:var(--muted);text-transform:none;letter-spacing:0;white-space:nowrap;padding:6px 8px;text-align:center}
+.covT td{padding:5px 8px;text-align:center;border-top:1px solid var(--line)}
+.covT td.n{text-align:left;font-weight:600;white-space:nowrap}
+.covN{border:1px solid #BBF7D0;background:#DCFCE7;color:#166534;border-radius:8px;min-width:34px;padding:4px 8px;font:inherit;font-weight:600;cursor:pointer}
+.covN.t{background:#166534;color:#fff;border-color:#166534}
+[data-theme="dark"] .covN{background:#14301F;border-color:#166534;color:#86EFAC}
+.covZ{color:var(--muted)}
+.covT td.covSep,.covT th:nth-child(6){border-right:2px solid var(--line)}
+.covT td.n{position:sticky;left:0;background:var(--card)}
 </style>
 </head>
 <body>
@@ -1176,7 +1187,7 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
     <div class="feStats" id="gdStats"></div>
     <section class="card">
       <div class="feT"><h2>Did every class get graded?</h2>
-        <div class="gdKey"><span class="gdC ok">graded</span><span class="gdC late">graded later</span><span class="gdC miss">missing</span><span class="gdC nc">extra, cover or chemistry · not counted</span><span class="gdC wait">not yet, or someone else had it</span></div></div>
+        <div class="gdKey"><span class="gdC ok">graded</span><span class="gdC late">graded later</span><span class="gdC miss">missing</span><span class="gdC nc">cover, swap, extra or chemistry · not counted</span><span class="gdC wait">not yet, or someone else had it</span></div></div>
       <div class="gdDays" id="gdDays"><div class="empty">Loading…</div></div>
     </section>
     <section class="card">
@@ -1546,6 +1557,7 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
         <button type="button" role="tab" data-tt="week">Week</button>
         <button type="button" role="tab" data-tt="cover">Cover <span class="ttBadge" id="ttCoverN" hidden></span></button>
         <button type="button" role="tab" data-tt="team">Team</button>
+        <button type="button" role="tab" data-tt="covers">Covers</button>
         <button type="button" role="tab" data-tt="setup">Setup</button>
       </div>
     </div>
@@ -1622,6 +1634,24 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
     </section>
 
     <!-- SETUP: factory days, upload, saved timetables -->
+    <!-- COVERS: how many sessions each teacher took for teammates, by week or month (Attendance.gs attCoverStats) -->
+    <section data-ttp="covers" hidden>
+      <div class="card">
+        <div class="feT"><h2>Covers for teammates</h2>
+          <div class="feSeg" id="covBy"><button type="button" data-by="week" class="on">By week</button><button type="button" data-by="month">By month</button></div></div>
+        <div class="row" style="align-items:end;gap:10px;flex-wrap:wrap;margin:8px 0">
+          <div><label for="covFrom">From</label><input type="date" id="covFrom"></div>
+          <div><label for="covTo">To</label><input type="date" id="covTo"></div>
+          <div class="feSeg" id="covQuick"><button type="button" data-q="8w">Last 8 weeks</button><button type="button" data-q="term">This term</button><button type="button" data-q="kpi">KPI period</button></div>
+          <button class="btn save" id="covXlsx" type="button" style="margin-left:auto">Export Excel</button>
+        </div>
+        <div id="covMsg"></div>
+        <div class="tw" id="covTable"><div class="empty">Loading…</div></div>
+        <p class="hint" style="margin:10px 0 0">Covered = a teammate's class while they were absent or that they gave away (including merged, when they took both halves). Extra classes and swaps are shown apart. “Covered for them” = sessions others took for this teacher. Tap a number to see the classes.</p>
+      </div>
+      <div class="card" id="covDetail" hidden></div>
+    </section>
+
     <section data-ttp="setup" hidden>
       <div class="card">
         <h2>Days off for the whole team</h2>
@@ -2424,6 +2454,7 @@ function ttTab(t) {
   document.querySelectorAll('#paneTT [data-ttp]').forEach(x => { x.hidden = x.dataset.ttp !== t; });
   document.querySelectorAll('#paneTT [data-tt]').forEach(b => { b.classList.toggle('on', b.dataset.tt === t); b.setAttribute('aria-selected', b.dataset.tt === t); });
   ttPopClose();
+  if (t === 'covers') setTimeout(() => { try { covLoad(); } catch (e) {} }, 0);
 }
 document.querySelectorAll('#paneTT [data-tt]').forEach(b => { b.onclick = () => ttTab(b.dataset.tt); });
 ttTab(TT_TAB);
@@ -2838,6 +2869,71 @@ async function attSaveDlg(D, ovl, dropCovers) {
   }
 }
 
+
+// ===================== COVERS for teammates (Timetable → Covers; server: Attendance.gs attCoverStats) =====================
+const COVS = { by: localStorage.getItem('covBy') || 'week', out: null, seq: 0, pick: null };
+function covQuick(q) {
+  const today = new Date(), iso = isoDay(today);
+  if (q === 'kpi') { const y = today.getFullYear(), m = today.getMonth(), f = today.getDate() >= 11 ? new Date(y, m, 11) : new Date(y, m - 1, 11); return [isoDay(f), iso]; }
+  if (q === 'term') { const f = new Date(today.getMonth() >= 7 ? today.getFullYear() : today.getFullYear() - 1, 8, 1); return [isoDay(f), iso]; }
+  const s = new Date(today); s.setDate(today.getDate() - today.getDay() - 49); return [isoDay(s), iso];
+}
+async function covLoad() {
+  if (typeof ADMIN_KEY === 'undefined' || !ADMIN_KEY) return;
+  if (!$('covFrom').value) { const [f, t] = covQuick('8w'); $('covFrom').value = f; $('covTo').value = t; }
+  document.querySelectorAll('#covBy button').forEach(b => b.classList.toggle('on', b.dataset.by === COVS.by));
+  const seq = ++COVS.seq;
+  $('covMsg').innerHTML = ''; $('covTable').innerHTML = '<div class="empty">Loading…</div>';
+  try {
+    const o = await post('coverStats', { from: $('covFrom').value, to: $('covTo').value, by: COVS.by });
+    if (seq !== COVS.seq) return;
+    COVS.out = o; COVS.pick = null; covDraw();
+  } catch (e) { if (seq === COVS.seq) { $('covTable').innerHTML = ''; $('covMsg').innerHTML = `<div class="msg err">Could not load covers: ${esc(e.message)}</div>`; } }
+}
+const covLabel = k => COVS.out.by === 'month' ? new Date(k + '-15T12:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : 'Wk ' + shortDate(k);
+function covDraw() {
+  const o = COVS.out; if (!o) return;
+  const tot = {};
+  o.teachers.forEach(t => { tot[t] = { covered: 0, merged: 0, extra: 0, swap: 0, wasCovered: 0 }; });
+  o.counts.forEach(c => c.rows.forEach(r => ['covered', 'merged', 'extra', 'swap', 'wasCovered'].forEach(k => { tot[r.teacher][k] += r[k]; })));
+  const sum = r => r.covered + r.merged;
+  const names = [...o.teachers].sort((a, b) => sum(tot[b]) - sum(tot[a]) || a.localeCompare(b));
+  const cell = (t, p, n, k) => n ? `<button type="button" class="covN${k === 'tot' ? ' t' : ''}" data-ct="${esc(t)}" data-cp="${esc(p)}">${n}</button>` : '<span class="covZ">·</span>';
+  let h = `<table class="covT"><thead><tr><th>Teacher</th><th>Covered</th><th>Merged</th><th>Extra</th><th>Swaps</th><th>Covered for them</th>${o.periods.map(p => `<th>${esc(covLabel(p))}</th>`).join('')}</tr></thead><tbody>`;
+  names.forEach(t => {
+    h += `<tr><td class="n">${esc(t)}</td><td>${cell(t, '', sum(tot[t]), 'tot')}</td><td>${tot[t].merged || '·'}</td><td>${tot[t].extra || '·'}</td><td>${tot[t].swap || '·'}</td><td class="covSep">${tot[t].wasCovered || '·'}</td>`
+      + o.periods.map(p => { const r = (o.counts.find(c => c.period === p) || { rows: [] }).rows.find(x => x.teacher === t) || {}; return `<td>${cell(t, p, (r.covered || 0) + (r.merged || 0), 'p')}</td>`; }).join('') + '</tr>';
+  });
+  $('covTable').innerHTML = h + '</tbody></table>';
+  covDetail();
+}
+function covDetail() {
+  const box = $('covDetail'), o = COVS.out, p = COVS.pick;
+  if (!p) { box.hidden = true; return; }
+  const inP = d => !p.period || (o.by === 'month' ? d.slice(0, 7) === p.period : addDays(d, -new Date(d + 'T12:00').getDay()) === p.period);
+  const xs = o.list.filter(x => x.by === p.t && inP(x.date) && (x.kind === 'covered' || x.kind === 'merged'));
+  box.hidden = false;
+  box.innerHTML = `<div class="feT"><h2>${esc(p.t)} · ${p.period ? esc(covLabel(p.period)) : 'all dates'} · ${xs.length} covered</h2><button class="btn alt small" type="button" id="covClose">Close</button></div>`
+    + (xs.length ? xs.map(x => `<div class="gdMissT"><b>${TT_DAYS[new Date(x.date + 'T12:00').getDay()].slice(0, 3)} ${shortDate(x.date)} · ${DB_TIMES[x.session - 1] || 'S' + x.session}</b><span>${esc(x.cls)} for ${esc(x.for)}${x.kind === 'merged' ? ' · both halves' : ''}</span></div>`).join('') : '<div class="empty">None.</div>');
+  $('covClose').onclick = () => { COVS.pick = null; covDetail(); };
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+$('covTable').addEventListener('click', ev => { const b = ev.target.closest('[data-ct]'); if (b) { COVS.pick = { t: b.dataset.ct, period: b.dataset.cp }; covDetail(); } });
+document.querySelectorAll('#covBy button').forEach(b => b.onclick = () => { COVS.by = b.dataset.by; localStorage.setItem('covBy', COVS.by); covLoad(); });
+document.querySelectorAll('#covQuick button').forEach(b => b.onclick = () => { const [f, t] = covQuick(b.dataset.q); $('covFrom').value = f; $('covTo').value = t; covLoad(); });
+['covFrom', 'covTo'].forEach(id => $(id).onchange = covLoad);
+$('covXlsx').onclick = () => {
+  const o = COVS.out; if (!o) return;
+  const rows = [['Teacher'].concat(o.periods.map(covLabel)).concat(['Covered', 'Merged', 'Extra', 'Swaps', 'Covered for them'])];
+  o.teachers.forEach(t => {
+    const per = o.periods.map(p => { const r = (o.counts.find(c => c.period === p) || { rows: [] }).rows.find(x => x.teacher === t) || {}; return (r.covered || 0) + (r.merged || 0); });
+    const tot = k => o.counts.reduce((s, c) => s + ((c.rows.find(x => x.teacher === t) || {})[k] || 0), 0);
+    rows.push([t].concat(per).concat([tot('covered') + tot('merged'), tot('merged'), tot('extra'), tot('swap'), tot('wasCovered')]));
+  });
+  const det = [['Date', 'Session', 'Class', 'Taken by', 'For', 'Kind']].concat(o.list.map(x => [x.date, x.session, x.cls, x.by, x.for, x.kind]));
+  prDownload(xlsxBlob([{ name: 'Covers', bold: [0], rows }, { name: 'Every cover', bold: [0], rows: det }]), `covers-${o.from}-to-${o.to}.xlsx`);
+};
+
 // ===================== CLASS GRADING by day (Evaluations → Class; server: Portfolio.gs pfGradingDays) =====================
 const GD = { range: localStorage.getItem('gdRange') || 'week', out: null, seq: 0 };
 function gdDates() {
@@ -2868,7 +2964,7 @@ async function gdLoad() {
 const gdS = ss => ss.map(n => DB_TIMES[n - 1] || 'S' + n).join(' + ');
 const gdWho = n => /–|-/.test(n) || !/^[A-Za-z]/.test(n) ? String(n).split(/\s+[–-]\s+/)[0] : firstName(n);
 const GD_AWAY = { absent: 'absent', given: 'given', swap: 'swapped', moved: 'moved', academic: 'academic teacher', merged: 'merged', outside: 'covered outside', cancelled: 'cancelled' };
-const GD_WHY = { cover: 'cover', extra: 'extra', chemistry: 'chemistry', other: 'not in timetable' };
+const GD_WHY = { cover: 'cover', swap: 'swap', extra: 'extra', chemistry: 'chemistry', other: 'not in timetable' };
 function gdRender() {
   const o = GD.out; if (!o) return;
   const T = o.totals;
