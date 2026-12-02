@@ -906,6 +906,54 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
 .repCard{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}.repCard h3{margin:0 0 8px;font-size:15px}
 .repRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.repRow:last-child{border-bottom:0}
 .repRow b{text-align:right;font-size:16px}.repRow small{grid-column:1/-1;text-align:right;color:var(--muted);font-size:12px;margin-top:-4px}
+
+/* ===== Dec 2026: class grading by day, team attendance ===== */
+.gdDays{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.gdDay{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
+.gdDay.today{border-color:#E9B949;box-shadow:0 0 0 1px #E9B949 inset}
+.gdDay.later{opacity:.7}
+.gdDH{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}.gdDH b{font-size:16px}.gdDH span{font-size:13px;color:var(--muted)}
+.gdBar{height:7px;border-radius:4px;background:#EDEDEA;overflow:hidden;margin-bottom:8px}[data-theme="dark"] .gdBar{background:#26262D}
+.gdBar i{display:block;height:100%;background:#16A34A}.gdBar i.mid{background:#D97706}.gdBar i.low{background:#DC2626}
+.gdTR{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.gdTR .n{min-width:70px;font-weight:600}
+.gdC{font-size:12.5px;padding:3px 8px;border-radius:7px;white-space:nowrap}
+.gdC.ok{background:#DCFCE7;color:#166534}.gdC.late{background:#FEF3C7;color:#92400E}.gdC.miss{background:#FEE2E2;color:#991B1B;font-weight:600}
+.gdC b{font-weight:700}.gdC.nc{border:1px dashed #A1A1AA;color:var(--muted)}.gdC.wait{background:#F1F1EE;color:#71717A}.gdC.fac{background:#EDE9FE;color:#5B21B6}
+[data-theme="dark"] .gdC.ok{background:#14301F;color:#86EFAC}[data-theme="dark"] .gdC.late{background:#33270F;color:#FCD34D}[data-theme="dark"] .gdC.miss{background:#3B1A1A;color:#FCA5A5}
+[data-theme="dark"] .gdC.wait{background:#26262D;color:#A1A1AA}[data-theme="dark"] .gdC.fac{background:#2A2142;color:#C4B5FD}
+.gdKey{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}.gdKey .gdC{font-size:11.5px}
+.gdMissT{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+.gdMissT:first-child{border-top:0}.gdMissT b{min-width:120px}.gdMissT span{flex:1;color:var(--muted)}
+details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px 0}
+.attTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.attTop h2{margin:0}.attTop .hint{margin:0}
+.attChips{display:flex;flex-wrap:wrap;gap:8px}
+.attChip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:5px 12px 5px 5px;background:var(--card);cursor:pointer;font:inherit;font-size:13.5px;color:var(--ink);text-align:start}
+.attChip i{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:700;background:#DCFCE7;color:#166534;flex:none}
+.attChip small{display:block;font-size:11.5px;color:var(--muted);line-height:1.2}
+.attChip.ab{background:#FEE2E2;border-color:#FCA5A5;color:#991B1B}.attChip.ab i{background:#DC2626;color:#fff}.attChip.ab small{color:#991B1B}
+.attChip.pa{background:#FEF3C7;border-color:#FCD34D;color:#92400E}.attChip.pa i{background:#D97706;color:#fff}.attChip.pa small{color:#92400E}
+.attChip.ex{background:#EEF2FF;border-color:#C7D2FE;color:#3730A3}.attChip.ex i{background:#6366F1;color:#fff}.attChip.ex small{color:#3730A3}
+[data-theme="dark"] .attChip.ab{background:#3B1A1A;border-color:#7F1D1D;color:#FCA5A5}[data-theme="dark"] .attChip.pa{background:#33270F;border-color:#78350F;color:#FCD34D}
+[data-theme="dark"] .attChip.ex{background:#1E1B4B;border-color:#3730A3;color:#C7D2FE}
+.attWk{width:100%;border-collapse:separate;border-spacing:4px;font-size:13px;table-layout:fixed;margin-top:10px}
+.attWk th{font-weight:600;color:var(--muted);font-size:12px;text-transform:none;letter-spacing:0;border:0;padding:2px}
+.attWk td{border:0;padding:0}.attWk td.n{font-weight:600;width:110px}
+.attWk button{width:100%;min-height:34px;border-radius:8px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:12px;cursor:pointer;color:var(--muted)}
+.attWk button.ab{background:#FEE2E2;color:#991B1B;border-color:#FCA5A5}.attWk button.pa{background:#FEF3C7;color:#92400E;border-color:#FCD34D}
+.attWk button.ex{background:#EEF2FF;color:#3730A3;border-color:#C7D2FE}.attWk button.ok{color:#166534}.attWk button.off{opacity:.55;cursor:default}
+.attOvl{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:120;display:flex;align-items:center;justify-content:center;padding:14px}
+.attDlg{background:var(--card);border-radius:16px;padding:20px;width:min(480px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.attDlg h3{margin:0 0 4px;font-size:18px}.attDlg .lab{font-size:13px;color:var(--muted);margin:14px 0 6px}
+.attSeg{display:flex;gap:6px;flex-wrap:wrap}
+.attSeg button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 13px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)}
+.attSeg button.on{background:#18181B;color:#fff;border-color:#18181B}[data-theme="dark"] .attSeg button.on{background:#F7C948;color:#141414;border-color:#F7C948}
+.attSs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+.attSs label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13.5px;cursor:pointer;margin:0}
+.attSs label.on{background:#FEE2E2;border-color:#FCA5A5;color:#991B1B}.attSs input{width:auto;min-height:0}
+.attRes{margin-top:14px;padding:10px 12px;border-radius:10px;background:#F4F4F1;font-size:14px;line-height:1.55}[data-theme="dark"] .attRes{background:#1C1C22}
+.attBtns{display:flex;gap:8px;margin-top:14px;justify-content:flex-end}
+@media (max-width:700px){.gdDays{grid-template-columns:1fr}.attWk{font-size:11.5px}.attWk td.n{width:64px}.attChip{padding-right:10px}}
 </style>
 </head>
 <body>
@@ -1112,27 +1160,32 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
   <!-- ===================== GRADING: every teacher ===================== -->
   <div id="paneGrades" hidden>
     <div id="grStatus"></div>
-    <!-- CLASS DASHBOARD: every class at a glance -->
-    <div class="card">
-      <h2>Class dashboard</h2>
-      <div class="row">
-        <div>
-          <label for="dbFrom">From</label>
-          <input type="date" id="dbFrom">
-        </div>
-        <div>
-          <label for="dbTo">To</label>
-          <input type="date" id="dbTo">
-        </div>
-      </div>
-      <div class="row" id="dbQuick">
-        <div class="auto"><button class="btn alt small" type="button" data-r="week">This week</button></div>
-        <div class="auto"><button class="btn alt small" type="button" data-r="month">This month</button></div>
-        <div class="auto"><button class="btn alt small" type="button" data-r="year">This school year</button></div>
-      </div>
-      <div class="dbCls" id="dbCls"></div>
-      <div id="dbOut"></div>
+    <!-- CLASS GRADING by day (Dec 2026), like Factory evaluations: Portfolio.gs pfGradingDays -->
+    <div class="feHead">
+      <div><h1>Class grading</h1><p class="hint">Which classes were graded, which are missing, and who to remind.</p></div>
+      <div class="feBtns"><button class="btn alt" id="gdMoreBtn" type="button">Year-work lists and every grade</button><button class="btn save" id="gdXlsx" type="button">Export Excel</button></div>
     </div>
+    <div class="feFilters">
+      <div class="feSeg" id="gdRange"><button type="button" data-r="week" class="on">This week</button><button type="button" data-r="month">This month</button><button type="button" data-r="kpi">KPI period</button><button type="button" data-r="custom">Custom</button></div>
+      <span id="gdCustom" hidden><input type="date" id="gdFrom" aria-label="From"> – <input type="date" id="gdTo" aria-label="To"></span>
+      <select id="gdCls" aria-label="Class"><option value="">All classes</option></select>
+      <select id="gdTeacher" aria-label="Teacher"><option value="">All teachers</option></select>
+      <span class="hint" id="gdRangeTxt"></span>
+    </div>
+    <div id="gdMsg"></div>
+    <div class="feStats" id="gdStats"></div>
+    <section class="card">
+      <div class="feT"><h2>Did every class get graded?</h2>
+        <div class="gdKey"><span class="gdC ok">graded</span><span class="gdC late">graded later</span><span class="gdC miss">missing</span><span class="gdC nc">extra, cover or chemistry · not counted</span><span class="gdC wait">not yet, or someone else had it</span></div></div>
+      <div class="gdDays" id="gdDays"><div class="empty">Loading…</div></div>
+    </section>
+    <section class="card">
+      <div class="feT"><h2 id="gdMissH">To follow up</h2><button class="btn alt small" id="gdRemAll" type="button">Remind all</button></div>
+      <div id="gdMiss"></div>
+    </section>
+    <details class="card grMore" id="grMore"><summary>Year-work lists and every grade (Excel, print)</summary>
+    <!-- the old class dashboard is replaced by the days above -->
+    <div class="card" hidden><div class="row"><input type="date" id="dbFrom"><input type="date" id="dbTo"></div><div class="row" id="dbQuick"></div><div class="dbCls" id="dbCls"></div><div id="dbOut"></div></div>
 
     <!-- قوائم أعمال السنة for any teacher and class -->
     <div class="card">
@@ -1182,6 +1235,7 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
       </div>
       <div id="grOut"><div class="empty">Choose a class.</div></div>
     </div>
+    </details>
   </div>
 
   <!-- ===================== EVALUATIONS: the board ===================== -->
@@ -1516,6 +1570,13 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
 
     <!-- COVER: everything that needs a decision -->
     <section data-ttp="cover" hidden>
+      <!-- TEAM ATTENDANCE (Attendance.gs): present / absent all day / absent some classes, even without classes -->
+      <div class="card" id="attCard">
+        <div class="attTop"><h2 id="attHead">Team attendance</h2><span class="hint" id="attCount"></span>
+          <div class="feSeg" style="margin-left:auto" id="attView"><button type="button" data-av="day" class="on">Day</button><button type="button" data-av="week">Week</button></div></div>
+        <div id="attBody"><div class="empty">Loading…</div></div>
+        <p class="hint" style="margin:10px 0 0">Tap a name to mark absent (all day or some classes), or present again. It saves at once. Classes missed go to the day board as "no cover".</p>
+      </div>
       <div class="card" id="dbCard">
         <div class="dbTop"><h2>Day board</h2><button class="btn" id="cvFill" type="button">Fill all with suggestions</button></div>
         <div class="dbDays" id="dbDays"></div>
@@ -2653,6 +2714,235 @@ function renderFactoryList() {
   box.innerHTML = lines.length ? lines.join('') : '<div class="empty">No factory days this week.</div>';
 }
 
+
+// ===================== TEAM ATTENDANCE (Cover → above the day board; server: Attendance.gs) =====================
+// Status of a teacher on a day: a saved row first; otherwise "Absent" rows on the day board (marked there)
+const ATT = { week: '', rows: [], classes: {}, teachers: [], reasons: [], excused: [], view: 'day', busy: false };
+const attSen = () => localStorage.getItem('hubSenior') || (typeof ADMIN_USER !== 'undefined' ? ADMIN_USER : '') || '';
+async function attLoad(force) {
+  if (!W.loaded || ATT.busy || (!force && ATT.week === W.weekStart)) return;
+  ATT.busy = true;
+  try {
+    const o = await post('attWeek', { date: W.weekStart });
+    Object.assign(ATT, { week: o.weekStart, rows: o.rows || [], classes: o.classes || {}, teachers: o.teachers || [], reasons: o.reasons || [], excused: o.excused || [] });
+  } catch (e) { $('attBody').innerHTML = `<div class="msg err">Could not load attendance: ${esc(e.message)}</div>`; ATT.busy = false; return; }
+  ATT.busy = false;
+  attDraw();
+}
+function attState(t, date) {
+  const own = ((ATT.classes[t] || {})[date] || []);
+  const row = ATT.rows.find(r => r.date === date && r.teacher === t);
+  if (row) {
+    const ex = row.sickOk || ATT.excused.includes(row.reason);
+    const missed = row.status === 'absent' ? own.map(c => c.session) : row.sessions;
+    return { k: ex ? 'ex' : row.status === 'absent' ? 'ab' : 'pa', row, own, missed,
+      txt: (row.status === 'absent' ? 'Absent all day' : `Missed ${row.sessions.length} of ${own.length}`) + (row.reason ? ' · ' + row.reason.toLowerCase() : '') + (row.sickOk ? ' (approved)' : '') };
+  }
+  const abs = [...new Set(W.cover.filter(c => c.type === 'Absent' && c.teacher === t && c.date === date).map(c => c.session))];
+  if (abs.length) return { k: abs.length >= own.length ? 'ab' : 'pa', row: null, own, missed: abs, txt: abs.length >= own.length ? 'Absent (day board)' : `Missed ${abs.length} of ${own.length} (day board)` };
+  return { k: '', row: null, own, missed: [], txt: own.length ? own.length + (own.length === 1 ? ' class' : ' classes') : 'no classes' };
+}
+function attDraw() {
+  if (!$('attCard') || !W.loaded) return;
+  if (ATT.week !== W.weekStart) { attLoad(); if (ATT.week !== W.weekStart) return; }
+  const date = addDays(W.weekStart, CVB.day || 0), off = (W.daysOff || []).find(d => d.date === date);
+  const names = ATT.teachers.length ? ATT.teachers : W.teachers;
+  document.querySelectorAll('#attView button').forEach(b => b.classList.toggle('on', b.dataset.av === ATT.view));
+  if (ATT.view === 'week') {
+    $('attHead').textContent = 'Team attendance · week of ' + shortDate(W.weekStart);
+    const days = TT_DAYS.map((dn, i) => addDays(W.weekStart, i)), today = isoDay(new Date());
+    let h = '<table class="attWk"><tr><th></th>' + days.map((d, i) => `<th>${TT_DAYS[i].slice(0, 3)} ${shortDate(d)}</th>`).join('') + '</tr>';
+    names.forEach(t => {
+      h += `<tr><td class="n">${esc(firstName(t))}</td>` + days.map(d => {
+        const o = (W.daysOff || []).find(x => x.date === d);
+        if (o) return '<td><button class="off" disabled>Day off</button></td>';
+        if (d > today) return '<td><button class="off" disabled>—</button></td>';
+        const st = attState(t, d);
+        return `<td><button type="button" class="${st.k || 'ok'}" data-att="${esc(t)}" data-attd="${d}">${st.k === 'ab' ? 'Absent' : st.k === 'pa' ? 'Part' : st.k === 'ex' ? 'Excused' : '✓'}</button></td>`;
+      }).join('') + '</tr>';
+    });
+    $('attBody').innerHTML = h + '</table>';
+    $('attCount').textContent = '';
+    return;
+  }
+  $('attHead').textContent = 'Team attendance · ' + TT_DAYS[CVB.day || 0] + ' ' + shortDate(date);
+  if (off) { $('attBody').innerHTML = `<div class="empty">Day off for the whole team${off.name ? ': ' + esc(off.name) : ''}.</div>`; $('attCount').textContent = ''; return; }
+  let away = 0;
+  $('attBody').innerHTML = '<div class="attChips">' + names.map(t => {
+    const st = attState(t, date); if (st.k === 'ab' || st.k === 'pa') away++;
+    const ini = t.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    return `<button type="button" class="attChip ${st.k}" data-att="${esc(t)}" data-attd="${date}"><i>${esc(ini)}</i><span>${esc(firstName(t))}<small>${esc(st.k ? st.txt : 'Present · ' + st.txt)}</small></span></button>`;
+  }).join('') + '</div>';
+  $('attCount').textContent = `${names.length - away} present · ${away} absent`;
+}
+document.querySelectorAll('#attView button').forEach(b => b.onclick = () => { ATT.view = b.dataset.av; attDraw(); });
+$('attBody').addEventListener('click', ev => { const b = ev.target.closest('[data-att]'); if (b) attOpen(b.dataset.att, b.dataset.attd); });
+
+function attOpen(t, date) {
+  const st = attState(t, date), own = st.own;
+  const D = { t, date, mode: st.k === 'ab' || (st.k === 'ex' && st.row && st.row.status === 'absent') ? 'absent' : st.missed.length ? 'partial' : 'present',
+    ss: new Set(st.missed), reason: st.row ? st.row.reason : '', sickOk: !!(st.row && st.row.sickOk) };
+  if (D.mode === 'present' && !own.length) D.mode = 'absent';
+  const ovl = document.createElement('div'); ovl.className = 'attOvl';
+  const reasons = ATT.reasons.filter(r => !['Early leave', 'Late arrival', 'Other duty'].includes(r) || r === D.reason);
+  const draw = () => {
+    const missed = D.mode === 'absent' ? own.length : D.mode === 'partial' ? D.ss.size : 0;
+    const ex = D.reason && (ATT.excused.includes(D.reason) || (D.reason === 'Sick' && D.sickOk));
+    const part = D.mode === 'absent' || !own.length ? 1 : missed / own.length;
+    const res = D.mode === 'present' ? `Present${own.length ? ' in all ' + own.length + ' classes' : ''}.`
+      : ex ? `Shown on the day board, <b>not counted</b> as an absence (${esc(D.reason === 'Sick' ? 'sick leave approved' : D.reason.toLowerCase())}).`
+      : `Counts as <b>${Math.round((1 - part) * 100)}% present</b> that day${own.length ? ` (${missed} of ${own.length} classes missed)` : ' (no classes, absent all day)'}.`
+        + (missed && own.length ? ` ${missed === 1 ? 'That class goes' : 'Those classes go'} to the day board as “no cover”.` : '');
+    ovl.innerHTML = `<div class="attDlg" role="dialog" aria-modal="true">
+      <h3>${esc(t)}</h3><div class="hint" style="margin:0">${TT_DAYS[(new Date(date + 'T12:00')).getDay()] || ''} ${shortDate(date)} · ${own.length ? own.length + ' classes: ' + own.map(c => esc(c.cls) + ' at ' + (DB_TIMES[c.session - 1] || 'S' + c.session)).join(', ') : 'no classes'}</div>
+      <div class="lab">Attendance</div>
+      <div class="attSeg" data-g="mode"><button type="button" data-v="present" class="${D.mode === 'present' ? 'on' : ''}">Present</button><button type="button" data-v="absent" class="${D.mode === 'absent' ? 'on' : ''}">Absent all day</button>${own.length > 1 ? `<button type="button" data-v="partial" class="${D.mode === 'partial' ? 'on' : ''}">Absent some classes</button>` : ''}</div>
+      ${D.mode === 'partial' ? `<div class="lab">Which classes did ${esc(firstName(t))} miss?</div><div class="attSs">${own.map(c => `<label class="${D.ss.has(c.session) ? 'on' : ''}"><input type="checkbox" data-ss="${c.session}" ${D.ss.has(c.session) ? 'checked' : ''}> <b>${esc(c.cls)}</b>&nbsp;${DB_TIMES[c.session - 1] || ''}</label>`).join('')}</div>` : ''}
+      ${D.mode !== 'present' ? `<div class="lab">Reason</div><div class="attSeg" data-g="reason">${reasons.map(r => `<button type="button" data-v="${esc(r)}" class="${D.reason === r ? 'on' : ''}">${esc(r)}</button>`).join('')}</div>
+        ${D.reason === 'Sick' ? `<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px"><input type="checkbox" id="attSickOk" style="width:auto;min-height:0" ${D.sickOk ? 'checked' : ''}> Sick leave approved (not counted as an absence)</label>` : ''}
+        <div class="hint" style="margin:8px 0 0">Official mission, training and other duty are recorded but not counted. Sick counts until the sick leave is approved.</div>` : ''}
+      <div class="attRes">${res}</div>
+      <div id="attErr"></div>
+      <div class="attBtns"><button type="button" class="btn alt" data-x>Cancel</button><button type="button" class="btn save" data-go>Save</button></div></div>`;
+  };
+  ovl.addEventListener('click', async ev => {
+    if (ev.target === ovl || ev.target.closest('[data-x]')) return ovl.remove();
+    const sb = ev.target.closest('.attSeg button');
+    if (sb) { const g = sb.parentElement.dataset.g; if (g === 'mode') D.mode = sb.dataset.v; else D.reason = D.reason === sb.dataset.v ? '' : sb.dataset.v; if (D.reason !== 'Sick') D.sickOk = false; return draw(); }
+    const cb = ev.target.closest('[data-ss]');
+    if (cb) { const n = Number(cb.dataset.ss); cb.checked ? D.ss.add(n) : D.ss.delete(n); return draw(); }
+    if (ev.target.id === 'attSickOk') { D.sickOk = ev.target.checked; return draw(); }
+    if (ev.target.closest('[data-go]')) attSaveDlg(D, ovl);
+  });
+  draw(); document.body.appendChild(ovl);
+}
+async function attSaveDlg(D, ovl, dropCovers) {
+  const sen = attSen();
+  if (!sen) { $('attErr').innerHTML = '<div class="msg err">First choose who you are (George or Ramy) in Team hub.</div>'; return; }
+  if (W.dirty) { $('attErr').innerHTML = '<div class="msg err">Save or discard the timetable changes first, then mark attendance.</div>'; return; }
+  if (D.mode === 'partial' && !D.ss.size) { $('attErr').innerHTML = '<div class="msg err">Tick the classes missed.</div>'; return; }
+  const go = ovl.querySelector('[data-go]'); go.disabled = true;
+  try {
+    await post('attSave', { date: D.date, teacher: D.t, status: D.mode, sessions: [...D.ss], reason: D.reason, sickOk: D.sickOk, dropCovers: !!dropCovers, senior: sen });
+    ovl.remove();
+    ATT.week = '';                       // reload both: the day board's covers may have changed
+    await loadWeek(W.weekStart);
+  } catch (e) {
+    go.disabled = false;
+    const m = String(e.message);
+    if (m.indexOf('COVERED:') === 0) {
+      if (window.confirm(`${firstName(D.t)} already has covers arranged for: ${m.slice(8)}.\n\nMarking him present there removes those covers. Continue?`)) return attSaveDlg(D, ovl, true);
+      return;
+    }
+    $('attErr').innerHTML = `<div class="msg err">${esc(m)}</div>`;
+  }
+}
+
+// ===================== CLASS GRADING by day (Evaluations → Class; server: Portfolio.gs pfGradingDays) =====================
+const GD = { range: localStorage.getItem('gdRange') || 'week', out: null, seq: 0 };
+function gdDates() {
+  const today = new Date(), iso = isoDay(today);
+  if (GD.range === 'week') { const s = new Date(today); s.setDate(today.getDate() - today.getDay()); return [isoDay(s), addDays(isoDay(s), 4)]; }
+  if (GD.range === 'month') return [isoDay(new Date(today.getFullYear(), today.getMonth(), 1)), iso];
+  if (GD.range === 'kpi') {   // the KPI period: the 11th to the 10th
+    const y = today.getFullYear(), m = today.getMonth(), from = today.getDate() >= 11 ? new Date(y, m, 11) : new Date(y, m - 1, 11);
+    return [isoDay(from), isoDay(new Date(from.getFullYear(), from.getMonth() + 1, 10))];
+  }
+  return [$('gdFrom').value || iso, $('gdTo').value || iso];
+}
+function gdInit() {
+  document.querySelectorAll('#gdRange button').forEach(b => b.classList.toggle('on', b.dataset.r === GD.range));
+  $('gdCustom').hidden = GD.range !== 'custom';
+  gdLoad();
+}
+async function gdLoad() {
+  const [from, to] = gdDates(), seq = ++GD.seq;
+  $('gdRangeTxt').textContent = shortDate(from) + ' – ' + shortDate(to);
+  $('gdMsg').innerHTML = ''; $('gdDays').innerHTML = '<div class="empty">Loading…</div>';
+  try {
+    const out = await post('gradingDays', { from, to, cls: $('gdCls').value, teacher: $('gdTeacher').value });
+    if (seq !== GD.seq) return;
+    GD.out = out; gdRender();
+  } catch (e) { if (seq === GD.seq) { $('gdDays').innerHTML = ''; $('gdMsg').innerHTML = `<div class="msg err">Could not load class grading: ${esc(e.message)}</div>`; } }
+}
+const gdS = ss => ss.map(n => DB_TIMES[n - 1] || 'S' + n).join(' + ');
+const gdWho = n => /–|-/.test(n) || !/^[A-Za-z]/.test(n) ? String(n).split(/\s+[–-]\s+/)[0] : firstName(n);
+const GD_AWAY = { absent: 'absent', given: 'given', swap: 'swapped', moved: 'moved', academic: 'academic teacher', merged: 'merged', outside: 'covered outside', cancelled: 'cancelled' };
+const GD_WHY = { cover: 'cover', extra: 'extra', chemistry: 'chemistry', other: 'not in timetable' };
+function gdRender() {
+  const o = GD.out; if (!o) return;
+  const T = o.totals;
+  // the filters keep their choice
+  const cs = $('gdCls'), ts = $('gdTeacher'), cv = cs.value, tv = ts.value;
+  const codes = [...new Set(o.days.flatMap(d => d.rows.flatMap(r => r.items.map(x => x.code))))].sort();
+  if (cs.options.length <= 1 || !cv) { cs.innerHTML = '<option value="">All classes</option>' + codes.map(c => `<option>${esc(c)}</option>`).join(''); cs.value = cv; }
+  if (ts.options.length <= 1) { ts.innerHTML = '<option value="">All teachers</option>' + o.teachers.map(t => `<option>${esc(t)}</option>`).join(''); ts.value = tv; }
+  const pct = T.toGrade ? Math.round(T.graded / T.toGrade * 100) : null;
+  $('gdStats').innerHTML = `<div class="feStat"><span>Classes to grade</span><b>${T.toGrade}</b><small>own classes, days that are over</small></div>
+    <div class="feStat"><span>Graded</span><b>${T.graded}</b><small>${pct === null ? '—' : pct + '%'}</small></div>
+    <div class="feStat${T.missing ? ' bad' : ''}"><span>Missing</span><b>${T.missing}</b><small>${T.missing ? 'to follow up' : 'none'}</small></div>
+    <div class="feStat"><span>Graded later</span><b>${T.late}</b><small>not on the same day · still counted</small></div>
+    <div class="feStat"><span>Extra, cover, chemistry</span><b>${T.shown}</b><small>graded · not counted</small></div>`;
+  const today = o.today;
+  $('gdDays').innerHTML = o.days.map(d => {
+    const head = `${TT_DAYS[(new Date(d.date + 'T12:00')).getDay()].slice(0, 3)} ${shortDate(d.date)}`;
+    if (d.off) return `<div class="gdDay later"><div class="gdDH"><b>${head}</b><span>Day off · ${esc(d.off)}</span></div></div>`;
+    const items = d.rows.flatMap(r => r.items), due = items.filter(x => x.state !== 'pending'), done = due.filter(x => x.done).length;
+    if (d.date > today) return `<div class="gdDay later"><div class="gdDH"><b>${head}</b><span>${items.length} classes coming</span></div><div class="hint" style="margin:0">Nothing to check yet.</div></div>`;
+    const p = due.length ? done / due.length : 1;
+    const rows = d.rows.map(r => {
+      if (r.factory) return `<div class="gdTR"><span class="n">${esc(firstName(r.teacher))}</span><span class="gdC fac">Factory day · see Factory</span></div>`;
+      const chips = r.items.map(x => {
+        const k = x.state === 'pending' ? 'wait' : !x.done ? 'miss' : x.late ? 'late' : 'ok';
+        const tail = k === 'miss' ? ' · missing' : k === 'late' ? ' · graded ' + shortDate(x.saved) : k === 'wait' ? ' · not yet' : '';
+        return `<span class="gdC ${k}"><b>${esc(x.code)}</b> · ${gdS(x.sessions)}${tail}</span>`;
+      }).concat(r.shown.map(x => `<span class="gdC nc"><b>${esc(x.code)}</b> · ${gdS(x.sessions)} · ${GD_WHY[x.why] || x.why}, graded</span>`))
+        .concat(r.away.map(x => `<span class="gdC wait"><b>${esc(x.cls)}</b> · ${gdS([x.session])} · ${GD_AWAY[x.why] || x.why}${x.by && x.why !== 'moved' && x.why !== 'academic' ? ' → ' + esc(gdWho(x.by)) : ''}</span>`));
+      return `<div class="gdTR"><span class="n">${esc(firstName(r.teacher))}</span>${chips.join('')}</div>`;
+    }).join('');
+    return `<div class="gdDay${d.date === today ? ' today' : ''}"><div class="gdDH"><b>${head}${d.date === today ? ' · today' : ''}</b><span>${due.length ? done + ' of ' + due.length + ' graded' : items.length ? 'graded from 5 pm' : 'no classes'} · ${d.rows.length} teachers</span></div>
+      ${due.length ? `<div class="gdBar"><i class="${p >= .9 ? '' : p >= .6 ? 'mid' : 'low'}" style="width:${Math.round(p * 100)}%"></i></div>` : ''}${rows || '<div class="hint" style="margin:0">No classes.</div>'}</div>`;
+  }).join('') || '<div class="empty">No school days in these dates.</div>';
+  // to follow up: missing, by teacher
+  const by = {};
+  o.missing.forEach(x => { (by[x.teacher] = by[x.teacher] || []).push(x); });
+  const names = Object.keys(by);
+  $('gdMissH').textContent = 'To follow up · ' + (o.missing.length ? o.missing.length + ' missing' : 'nothing missing');
+  $('gdRemAll').hidden = !names.length;
+  $('gdMiss').innerHTML = names.length ? names.map(t => `<div class="gdMissT"><b>${esc(t)}</b><span>${by[t].map(x => `${esc(x.code)} ${TT_DAYS[(new Date(x.date + 'T12:00')).getDay()].slice(0, 3)} ${shortDate(x.date)}`).join(' · ')}</span><button class="btn alt small" type="button" data-gdrem="${esc(t)}">Remind</button></div>`).join('')
+    : '<div class="empty">Every class that is over has its grading.</div>';
+}
+async function gdRemind(t, btn) {
+  const sen = feSenior(); if (!sen) return false;
+  const items = GD.out.missing.filter(x => x.teacher === t).map(x => ({ code: x.code, date: x.date }));
+  if (btn) btn.disabled = true;
+  try { await post('gradingRemind', { teacher: t, items, senior: sen }); if (btn) btn.textContent = 'Reminded ✓'; return true; }
+  catch (e) { if (btn) { btn.disabled = false; } $('gdMsg').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; return false; }
+}
+$('gdMiss').addEventListener('click', ev => { const b = ev.target.closest('[data-gdrem]'); if (b) gdRemind(b.dataset.gdrem, b); });
+$('gdRemAll').onclick = async () => {
+  const names = [...new Set(GD.out.missing.map(x => x.teacher))];
+  if (!names.length || !window.confirm(`Send a reminder to ${names.length} teacher${names.length > 1 ? 's' : ''} in Team hub?`)) return;
+  for (const t of names) { const b = document.querySelector(`[data-gdrem="${CSS.escape(t)}"]`); if (!(await gdRemind(t, b))) break; }
+};
+document.querySelectorAll('#gdRange button').forEach(b => b.onclick = () => {
+  GD.range = b.dataset.r; localStorage.setItem('gdRange', GD.range);
+  if (GD.range === 'custom' && !$('gdFrom').value) { const [f, t] = grRange('month'); $('gdFrom').value = f; $('gdTo').value = t; }
+  gdInit();
+});
+['gdFrom', 'gdTo', 'gdCls', 'gdTeacher'].forEach(id => $(id).onchange = gdLoad);
+$('gdMoreBtn').onclick = () => { $('grMore').open = true; $('grMore').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+$('gdXlsx').onclick = () => {
+  const o = GD.out; if (!o) return;
+  const rows = [['Date', 'Teacher', 'Class', 'Sessions', 'Status']];
+  o.days.forEach(d => d.rows.forEach(r => {
+    r.items.forEach(x => rows.push([d.date, r.teacher, x.code, x.sessions.join(', '), x.state === 'pending' ? 'Not yet' : !x.done ? 'Missing' : x.late ? 'Graded later (' + x.saved + ')' : 'Graded']));
+    r.shown.forEach(x => rows.push([d.date, r.teacher, x.code, x.sessions.join(', '), 'Graded · not counted (' + (GD_WHY[x.why] || x.why) + ')']));
+    r.away.forEach(x => rows.push([d.date, r.teacher, x.cls, String(x.session), 'Not his class that day (' + (GD_AWAY[x.why] || x.why) + ')']));
+  }));
+  prDownload(xlsxBlob([{ name: 'Class grading', bold: [0], rows }]), `class-grading-${o.from}-to-${o.to}.xlsx`);
+};
+
 // ---------- team timetable: everyone's day, view only ----------
 // o = { weekStart, teachers, planned, cover, me, day } → HTML (day buttons + grid). The buttons carry data-tm-day.
 const TM_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu'];
@@ -3083,6 +3373,7 @@ function renderBoard(counts) {
     CVB.day = i >= 0 ? i : Math.max(0, TT_DAYS.findIndex((_, d) => dbGapsOn(addDays(W.weekStart, d))));
   }
   const date = addDays(W.weekStart, CVB.day);
+  try { attDraw(); } catch (e) {}
   $('dbDays').innerHTML = TT_DAYS.map((dn, d) => { const n = dbGapsOn(addDays(W.weekStart, d));
     return `<button type="button" data-dbday="${d}" class="${d === CVB.day ? 'on' : ''}${n ? ' hasGap' : ''}">${dn.slice(0, 3)} <small>${shortDate(addDays(W.weekStart, d))}</small><b>${n ? n + ' gap' + (n > 1 ? 's' : '') : '✓'}</b></button>`; }).join('');
   if (dbPhone()) return dbPhoneList(date, counts);
@@ -3878,7 +4169,7 @@ function grRange(kind) {
 }
 
 function grInit() {
-  dbInit();
+  gdInit();
   ywaFill();
   const groups = gradingGroups();
   const sel = $('grGrp'), prev = sel.value || localStorage.getItem('grGrp') || '';

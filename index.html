@@ -1435,7 +1435,7 @@ async function kmLoad() {
     const st = r.k.stAtt.detail, as = r.k.assess.detail;
     h += '<details class="kmHow"><summary>How my numbers are made</summary><ul>' +
       (st && st.weeks && st.weeks.length ? st.weeks.map(w => `<li>Student attendance, week of ${day(w.week)}: ${w.sessions} sessions · ${w.pct}% present</li>`).join('') : '') +
-      (r.k.tAtt.detail ? `<li>Teacher attendance: ${r.k.tAtt.detail.days} school days · ${r.k.tAtt.detail.absent.length} absent</li>` : '') +
+      (r.k.tAtt.detail ? `<li>Teacher attendance: ${r.k.tAtt.detail.days} school days · ${r.k.tAtt.detail.absentDays !== undefined ? r.k.tAtt.detail.absentDays : r.k.tAtt.detail.absent.length} absent days (a day with some classes missed counts by share; approved sick leave and official duties are not counted)${r.k.tAtt.detail.covers ? ` · you covered ${r.k.tAtt.detail.covers} sessions for colleagues` : ''}</li>` : '') +
       ((r.k.rep.detail || {}).parts || []).map(p => `<li>${{ grading: 'Class grading sent', factory: 'Factory evaluations', tasks: 'Assigned tasks done' }[p.part]}: ${p.done} of ${p.of}</li>`).join('') +
       (as ? `<li>Assessments: ${as.kind === 'assessment' ? esc(as.code) + ' · ' + esc(as.cls) + ' · ' + as.pass + ' of ' + as.of + ' passed on the first attempt' : 'last quiz “' + esc(as.title) + '” · ' + as.pass + ' of ' + as.of + ' got 90% or more'} (${as.pct}%)</li>` : '') + '</ul></details>';
     box.innerHTML = h;
