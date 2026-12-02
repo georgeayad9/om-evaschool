@@ -595,7 +595,7 @@ Object.assign(T.ar, { tabHome: "الرئيسية", hmNums: "المدرسة في 
   sumGood: "سير العمل جيد بشكل عام.", sumWatchF: " فصل {cls} يحتاج متابعة في تقييم المصنع.", sumLate: " {n} من المعلمين متأخرون في مهامهم.", sumInc: " سُجلت {n} حوادث.",
   sumDec1: " يوجد طلب واحد في انتظار قرارك.", sumInc1: " سُجلت حادثة واحدة.", lateN1: "متأخر في مهمة واحدة", sumLate1: " معلم واحد متأخر في مهامه.", decisionsN1: "قرار واحد", daysN1: "يوم واحد", waitN1: "في الانتظار منذ يوم واحد", absN1: "غياب واحد",
   tools: "أدوات ومعدات", materials: "خامات ومستهلكات", maintenance: "صيانة وإصلاح", training: "تدريب", other: "أخرى" });
-Object.assign(T.en, { tabCover: "Cover", grpStu: "Students", grpTch: "Teachers", subTch: "Evaluations by teacher",
+Object.assign(T.en, { tabCover: "Timetable", grpStu: "Students", grpTch: "Teachers", subTch: "Evaluations by teacher",
   keep: "Remember me on this device for 30 days", keepNote: "Only on your own phone or computer. Sign out to forget it.",
   again: "Please sign in again.", cvToday: "Today", cvRO: "View only", cvChanges: "Changes on this day",
   cvKey: "Red: no cover yet · green: covering or an extra class · crossed out: the teacher is away or the class was given, moved or cancelled.",
@@ -612,7 +612,7 @@ Object.assign(T.en, { tabCover: "Cover", grpStu: "Students", grpTch: "Teachers",
   lAttAll: "{x} absent all day{r}", lAttNone: "{x} absent all day (no classes){r}", lAttPart: "{x} absent from {m} of {o} classes{r}",
   lNotCounted: " · not counted", rsn: { Sick: "sick", Personal: "personal", "Official mission": "official mission", Training: "training",
     "Early leave": "early leave", "Late arrival": "late arrival", "Other duty": "other duty", Other: "other" }, sickOk: "sick leave approved" });
-Object.assign(T.ar, { tabCover: "التغطية", grpStu: "الطلاب", grpTch: "المعلمون", subTch: "التقييمات لكل معلم",
+Object.assign(T.ar, { tabCover: "الجدول", grpStu: "الطلاب", grpTch: "المعلمون", subTch: "التقييمات لكل معلم",
   keep: "تذكرني على هذا الجهاز لمدة 30 يومًا", keepNote: "على هاتفك أو جهازك الشخصي فقط. سجّل الخروج لإلغاء ذلك.",
   again: "من فضلك سجّل الدخول مرة أخرى.", cvToday: "اليوم", cvRO: "للعرض فقط", cvChanges: "التغييرات في هذا اليوم",
   cvKey: "الأحمر: حصة بلا بديل حتى الآن · الأخضر: تغطية أو حصة إضافية · المشطوب: المعلم غائب أو الحصة أُعطيت أو نُقلت أو أُلغيت.",
@@ -1549,7 +1549,7 @@ $("printCls").onclick = () => {
 if (window.HELP) HELP.init({
   key: "boardTour", version: 1, lang: LANG, button: "helpBtn",
   news: [
-    { en: "Cover: who is absent and who covers each class, day by day (view only).", ar: "التغطية: من الغائب ومن يغطي كل حصة، يومًا بيوم (للعرض فقط)." },
+    { en: "Timetable: who is absent and who covers each class, day by day (view only).", ar: "الجدول: من الغائب ومن يغطي كل حصة، يومًا بيوم (للعرض فقط)." },
     { en: "Five tabs: Students and Teachers now hold their parts as round buttons.", ar: "خمسة تبويبات: الطلاب والمعلمون يضمّان أجزاءهما في أزرار دائرية." },
     { en: "Pages open on this week. Choose other dates at the top.", ar: "الصفحات تفتح على هذا الأسبوع، ويمكن اختيار تواريخ أخرى من الأعلى." },
     { en: "\"Remember me\" keeps you signed in on your own device for 30 days.", ar: "«تذكرني» يبقيك مسجّلًا على جهازك الشخصي لمدة 30 يومًا." }
@@ -1559,7 +1559,7 @@ if (window.HELP) HELP.init({
       body: { en: "Starts with anything waiting for your decision, then the school in 4 numbers, classes, absences and incidents.", ar: "تبدأ بما ينتظر قرارك، ثم المدرسة في 4 مؤشرات، والفصول والغياب والحوادث." } },
     { sel: "#range", title: { en: "Dates", ar: "التواريخ" },
       body: { en: "Pages show this week. Choose this month, the term, or your own dates; every page follows.", ar: "الصفحات تعرض هذا الأسبوع. اختر الشهر أو الترم أو تواريخ مخصصة، وكل الصفحات تتبعها." } },
-    { sel: '.tab[data-group="cover"]', title: { en: "Cover", ar: "التغطية" },
+    { sel: '.tab[data-group="cover"]', title: { en: "Timetable", ar: "الجدول" },
       body: { en: "Who is absent and who covers each class. Use the arrows for other days. View only.", ar: "من الغائب ومن يغطي كل حصة. استخدم الأسهم لباقي الأيام. للعرض فقط." } },
     { sel: '.tab[data-group="stu"]', title: { en: "Students", ar: "الطلاب" },
       body: { en: "Overview, classes, absences, incidents, comments and every evaluation, with Excel downloads.", ar: "نظرة عامة والفصول والغياب والحوادث والتعليقات وكل التقييمات، مع تحميل Excel." } },
@@ -1578,7 +1578,7 @@ if (window.HELP) HELP.init({
     { q: { en: "How do I export Excel or print a page per teacher?", ar: "كيف أصدّر Excel أو أطبع صفحة لكل معلم؟" },
       a: { en: "Teachers → Teacher KPIs → <b>Export Excel</b>, or <b>Print teacher pages</b> in English or Arabic (one A4 page each). For students: Students → Classes → Excel or Print.",
            ar: "المعلمون ← مؤشرات المعلمين ← <b>تصدير Excel</b> أو <b>طباعة صفحات المعلمين</b> بالعربية أو الإنجليزية (صفحة A4 لكل معلم). للطلاب: الطلاب ← الفصول ← Excel أو طباعة." } },
-    { q: { en: "What does the Cover page show?", ar: "ماذا تعرض صفحة التغطية؟" },
+    { q: { en: "What does the Timetable page show?", ar: "ماذا تعرض صفحة الجدول؟" },
       a: { en: "Every teacher and every session of one day. <b>Red</b>: no cover yet. <b>Green</b>: covering a class or an extra class. <b>Crossed out</b>: the teacher is away, or the class was given, moved or cancelled. Under it, the day's changes in words. The seniors make the changes; this page only shows them.",
            ar: "كل المعلمين وكل حصص اليوم. <b>الأحمر</b>: بلا بديل حتى الآن. <b>الأخضر</b>: يغطي حصة أو حصة إضافية. <b>المشطوب</b>: المعلم غائب أو الحصة أُعطيت أو نُقلت أو أُلغيت. وتحتها تغييرات اليوم مكتوبة. رؤساء الأقسام هم من يعدّلون، وهذه الصفحة للعرض فقط." } },
     { q: { en: "Put the board on my phone's home screen", ar: "إضافة اللوحة للشاشة الرئيسية للهاتف" },
