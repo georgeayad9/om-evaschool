@@ -1,0 +1,707 @@
+// OMHG EVA SCHOOL · Workshop (inventory + stock-takes). Shared by the admin page and the teacher page.
+// Server: apps-script/Workshop.gs. Every change is logged there with the time and who.
+// WS.mount(el, { call(action, data) → Promise, admin, me })
+// Uses the pages' own helpers: prPrint (printing / PDF with the school header and logos), xlsxBlob + prDownload
+// (Excel files), readXlsxFirstSheet (reading an Excel sheet).
+(function () {
+  "use strict";
+  const TX = {
+    en: {
+      ws: "Workshop", items: "Items", takes: "Stock-takes", log: "Change log", shop: "Shopping list", newWs: "New workshop", settings: "Workshop settings",
+      none: "No workshop yet.", noneT: "You are not responsible for a workshop yet. George or Ramy can add you.", addFirst: "Add the first workshop",
+      total: "items", low: "low", maint: "in maintenance", missDam: "missing or damaged", open: "stock-take in progress",
+      search: "Search name, ID or old code…", all: "All", allKinds: "All types", allCats: "All categories", allPlaces: "All places", allStatus: "Any status",
+      group: "Group by", gCat: "Category", gPlace: "Place", gKind: "Type", gNone: "No groups", sort: "Sort", sName: "Name", sId: "ID", sQty: "Quantity", sUpd: "Last change",
+      onlyLow: "Low only", addItem: "+ Item", import: "Import sheet", print: "Print / PDF", excel: "Excel", lang: "عربي",
+      asset: "Asset · device", tool: "Asset · tool", consumable: "Consumable", assetS: "Device", toolS: "Tool", consumableS: "Consumable",
+      ok: "OK", maintenance: "Needs maintenance", missing: "Missing · search", damaged: "Damaged", lowS: "Low",
+      id: "ID", oldCode: "Old code", name: "Item", kind: "Type", category: "Category", unit: "Unit", qty: "Quantity", min: "Minimum", lastBought: "Last bought",
+      place: "Place", status: "Status", damagedQ: "Damaged", notes: "Notes", updated: "Last change", by: "By", noItems: "No items match.",
+      save: "Save", cancel: "Cancel", close: "Close", del: "Remove", edit: "Edit", use: "Used", add: "Bought", history: "History",
+      name_: "Name (English)", nameAr: "Name (Arabic)", letter: "ID letter", resp: "Responsible teachers", archived: "Archived (hidden from teachers)",
+      plan: "Plan a stock-take", title: "Title", reason: "Reason", date: "Date", deadline: "Finish by", committee: "Committee", role: "Role", addPerson: "+ Person",
+      r_start: "Start of semester", r_end: "End of semester", r_handover: "Handover (teacher leaving)", r_other: "Other", r_past: "Past (paper sheet)",
+      progress: "{n} of {t} counted", onlyNot: "Not counted yet", found: "Found", onRecord: "On record", diff: "Difference", closeTake: "Close and apply",
+      checklist: "Blank checklist", report: "Report", reportFull: "Stock-take report", statusOpen: "In progress", statusClosed: "Closed", counted: "counted",
+      file: "Workshop file", labels: "Labels", invList: "Inventory list", shopList: "Shopping list", logList: "Change log",
+      buy: "Buy", buyHint: "like last time", noLow: "Nothing is low.", from: "From", to: "To", action: "Action", detail: "Change", before: "Before", after: "After",
+      sigCommittee: "Stock-take committee", sigCustody: "Person in charge", sigSuper: "Executive supervisor",
+      matching: "Matching", different: "Different", probs: "Damaged / missing", notCounted: "Not counted", yes: "Yes",
+      impTitle: "Import a sheet", impPick: "Choose the Excel sheet (.xlsx) or CSV", impRead: "{n} rows read", impMap: "Columns", impSkip: "— not used —",
+      impPast: "This sheet is a past stock-take: keep it in the history", impCheck: "Check by hand", impAdd: "Add {n} items",
+      impKinds: "Sorted automatically", impDup: "{n} old codes are used for more than one item: each item still gets its own new ID.",
+      confirmClose: "Close this stock-take? The counted numbers and statuses become the items' records ({n} counted).", confirmDel: "Remove {x}?",
+      saved: "Saved.", lowBadge: "Low · buy {n}", qrSoon: "QR", generated: "Printed {d}", page: "Workshop", respBy: "Responsible", summary: "Summary",
+      takesHist: "Stock-take history", recent: "Recent changes", cover: "Inventory file", signDate: "Date", note: "Note", reasonL: "Reason", none2: "—",
+      howMany: "How many?", whatNote: "Note (optional)", needAdmin: "Only George or Ramy can do this.", emptyList: "Nothing yet.",
+      pickItems: "Which items?", pickAll: "The items shown now ({n})", pickTicked: "Ticked items ({n})", printing: "Preparing…"
+    },
+    ar: {
+      ws: "الورشة", items: "الأصناف", takes: "الجرد", log: "سجل التغييرات", shop: "قائمة الشراء", newWs: "ورشة جديدة", settings: "إعدادات الورشة",
+      none: "لا توجد ورشة بعد.", noneT: "لست مسؤولًا عن ورشة بعد. جورج أو رامي يستطيعان إضافتك.", addFirst: "أضف أول ورشة",
+      total: "صنف", low: "ناقص", maint: "يحتاج صيانة", missDam: "مفقود أو تالف", open: "جرد جارٍ",
+      search: "ابحث بالاسم أو الكود…", all: "الكل", allKinds: "كل الأنواع", allCats: "كل الفئات", allPlaces: "كل الأماكن", allStatus: "أي حالة",
+      group: "تجميع حسب", gCat: "الفئة", gPlace: "المكان", gKind: "النوع", gNone: "بدون تجميع", sort: "ترتيب", sName: "الاسم", sId: "الكود", sQty: "الكمية", sUpd: "آخر تغيير",
+      onlyLow: "الناقص فقط", addItem: "+ صنف", import: "استيراد شيت", print: "طباعة / PDF", excel: "إكسل", lang: "English",
+      asset: "دائم · جهاز", tool: "دائم · عدة", consumable: "مستهلك (هالك)", assetS: "جهاز", toolS: "عدة", consumableS: "مستهلك",
+      ok: "سليم", maintenance: "يحتاج صيانة", missing: "مفقود · يُبحث عنه", damaged: "تالف", lowS: "ناقص",
+      id: "الكود", oldCode: "الكود القديم", name: "الصنف", kind: "النوع", category: "الفئة", unit: "الوحدة", qty: "العدد/الكمية", min: "الحد الأدنى", lastBought: "آخر شراء",
+      place: "المكان", status: "الحالة", damagedQ: "هالك", notes: "ملاحظات", updated: "آخر تغيير", by: "بواسطة", noItems: "لا توجد أصناف مطابقة.",
+      save: "حفظ", cancel: "إلغاء", close: "إغلاق", del: "حذف", edit: "تعديل", use: "صُرف", add: "اشتُري", history: "السجل",
+      name_: "الاسم (إنجليزي)", nameAr: "الاسم (عربي)", letter: "حرف الكود", resp: "المسؤولون عن الورشة", archived: "مؤرشفة (مخفية عن المعلمين)",
+      plan: "تخطيط جرد", title: "العنوان", reason: "السبب", date: "التاريخ", deadline: "الانتهاء قبل", committee: "لجنة الجرد", role: "الوظيفة", addPerson: "+ عضو",
+      r_start: "بداية الفصل الدراسي", r_end: "نهاية الفصل الدراسي", r_handover: "تسليم عهدة (معلم مغادر)", r_other: "أخرى", r_past: "سابق (من الورق)",
+      progress: "تم جرد {n} من {t}", onlyNot: "لم يُجرد بعد", found: "الموجود", onRecord: "المسجل", diff: "الفرق", closeTake: "إنهاء واعتماد",
+      checklist: "قائمة جرد فارغة", report: "التقرير", reportFull: "تقرير الجرد", statusOpen: "جارٍ", statusClosed: "منتهٍ", counted: "تم جرده",
+      file: "ملف جرد الورشة", labels: "الملصقات", invList: "قائمة الأصناف", shopList: "قائمة الشراء", logList: "سجل التغييرات",
+      buy: "يُشترى", buyHint: "مثل آخر مرة", noLow: "لا يوجد صنف ناقص.", from: "من", to: "إلى", action: "الإجراء", detail: "التغيير", before: "قبل", after: "بعد",
+      sigCommittee: "توقيع لجنة الجرد", sigCustody: "مسؤول العهدة", sigSuper: "المشرف التنفيذي",
+      matching: "مطابق", different: "عدد مختلف", probs: "هالك / مفقود", notCounted: "لم يُجرد", yes: "نعم",
+      impTitle: "استيراد شيت", impPick: "اختر شيت الإكسل (.xlsx) أو CSV", impRead: "تمت قراءة {n} صف", impMap: "الأعمدة", impSkip: "— غير مستخدم —",
+      impPast: "هذا الشيت جرد سابق: احفظه في السجل", impCheck: "راجع يدويًا", impAdd: "إضافة {n} صنف",
+      impKinds: "تم التصنيف تلقائيًا", impDup: "{n} كود قديم مستخدم لأكثر من صنف: كل صنف يأخذ كودًا جديدًا خاصًا به.",
+      confirmClose: "إنهاء هذا الجرد؟ الأعداد والحالات المسجلة تصبح هي سجلات الأصناف (تم جرد {n}).", confirmDel: "حذف {x}؟",
+      saved: "تم الحفظ.", lowBadge: "ناقص · يُشترى {n}", qrSoon: "QR", generated: "طُبع {d}", page: "الورشة", respBy: "المسؤولون", summary: "ملخص",
+      takesHist: "سجل عمليات الجرد", recent: "آخر التغييرات", cover: "ملف الجرد", signDate: "التاريخ", note: "ملاحظة", reasonL: "السبب", none2: "—",
+      howMany: "كم العدد؟", whatNote: "ملاحظة (اختياري)", needAdmin: "جورج أو رامي فقط.", emptyList: "لا يوجد شيء بعد.",
+      pickItems: "أي أصناف؟", pickAll: "الأصناف المعروضة الآن ({n})", pickTicked: "الأصناف المحددة ({n})", printing: "جارٍ التجهيز…"
+    }
+  };
+  // old code prefixes on the paper sheets → category (English · Arabic)
+  const CATS = { AT: ["Automation", "تحكم آلي"], CT: ["Control", "تحكم"], PW: ["Power", "قوى"], TL: ["Tools & meters", "عدد وأجهزة قياس"],
+    CB: ["Cables & wires", "كابلات وأسلاك"], AC: ["Accessories", "مستلزمات"], EL: ["Electronics", "إلكترونيات"], DV: ["Devices & motors", "أجهزة ومحركات"] };
+  const CAT_AR = {}; Object.keys(CATS).forEach(k => { CAT_AR[CATS[k][0]] = CATS[k][1]; });
+
+  let S = null;              // state
+  const esc = t => String(t === undefined || t === null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const L = (k, v) => { let s = (TX[S.lang] || TX.en)[k] || TX.en[k] || k; Object.keys(v || {}).forEach(x => { s = s.split("{" + x + "}").join(v[x]); }); return s; };
+  const LL = (lang, k, v) => { let s = (TX[lang] || TX.en)[k] || TX.en[k] || k; Object.keys(v || {}).forEach(x => { s = s.split("{" + x + "}").join(v[x]); }); return s; };
+  const catName = (c, lang) => (lang || S.lang) === "ar" ? (CAT_AR[c] || c) : c;
+  const num = v => v === "" || v === null || v === undefined ? "" : v;
+  const today = () => new Date().toLocaleDateString("en-CA");
+  const dmy = s => { const m = /^(\d{4})-(\d{2})-(\d{2})(.*)$/.exec(String(s || "")); return m ? `${+m[3]}/${+m[2]}/${m[1]}${m[4] || ""}` : String(s || ""); };
+  const $ = id => document.getElementById(id);
+  const q = sel => S.el.querySelector(sel);
+  const buyQty = i => i.lastBought ? i.lastBought : Math.max(1, (Number(i.min) || 0) * 2 - (Number(i.qty) || 0));
+
+  // ---------- mount ----------
+  function mount(el, opt) {
+    if (!S || S.el !== el) {
+      S = { el, call: opt.call, admin: !!opt.admin, me: opt.me || "", lang: localStorage.getItem("wsLang") || "en", list: [], cur: "", data: null,
+        view: "items", f: { q: "", kind: "", cat: "", place: "", status: "", group: "category", sort: "id", low: false }, tick: new Set(), take: null, takeF: { place: "", cat: "", not: false, q: "" } };
+      injectCss();
+      el.addEventListener("click", onClick);
+      el.addEventListener("change", onChange);
+      el.addEventListener("input", onInput);
+    } else { S.call = opt.call; S.admin = !!opt.admin; S.me = opt.me || S.me; }
+    loadList();
+  }
+  async function loadList() {
+    S.el.innerHTML = `<div class="wsBox"><div class="wsEmpty">…</div></div>`;
+    try { const o = await S.call("wsList", {}); S.list = o.workshops || []; S.teachers = o.teachers || []; }
+    catch (e) { S.el.innerHTML = `<div class="wsBox"><div class="wsErr">${esc(e.message)}</div></div>`; return; }
+    if (!S.list.some(w => w.id === S.cur)) S.cur = (S.list.find(w => w.id === localStorage.getItem("wsCur")) || S.list[0] || {}).id || "";
+    if (S.cur) await loadWs(); else draw();
+  }
+  async function loadWs() {
+    try { S.data = await S.call("wsGet", { workshop: S.cur }); localStorage.setItem("wsCur", S.cur); S.teachers = S.data.teachers && S.data.teachers.length ? S.data.teachers : S.teachers; }
+    catch (e) { S.data = null; toast(e.message, true); }
+    S.take = S.data ? S.data.takes.find(t => t.status === "open") || null : null;
+    draw();
+  }
+  const W = () => S.data && S.data.workshop;
+  const wsName = (lang) => { const w = W(); if (!w) return ""; return (lang || S.lang) === "ar" ? (w.nameAr || w.name) : w.name; };
+
+  // ---------- drawing ----------
+  function draw() {
+    const ar = S.lang === "ar";
+    if (!S.list.length) {
+      S.el.innerHTML = `<div class="wsBox" dir="${ar ? "rtl" : "ltr"}"><div class="wsTop"><h2>${esc(L("ws"))}</h2><button type="button" class="wsBtn" data-ws="lang">${esc(L("lang"))}</button></div>
+        <div class="wsEmpty">${esc(S.admin ? L("none") : L("noneT"))}</div>${S.admin ? `<button type="button" class="wsBtn p" data-ws="newWs">${esc(L("addFirst"))}</button>` : ""}</div>`;
+      return;
+    }
+    const w = W();
+    const items = S.data ? S.data.items : [];
+    const k = { total: items.length, low: items.filter(i => i.low).length, maint: items.filter(i => i.status === "maintenance").length,
+      prob: items.filter(i => i.status === "missing" || i.status === "damaged").length };
+    S.el.innerHTML = `<div class="wsBox" dir="${ar ? "rtl" : "ltr"}">
+      <div class="wsTop"><h2>${esc(L("ws"))}</h2>
+        <div class="wsChips">${S.list.map(x => `<button type="button" class="wsChip${x.id === S.cur ? " on" : ""}${x.archived ? " arch" : ""}" data-wsgo="${esc(x.id)}">${esc(ar ? x.nameAr || x.name : x.name)}${x.low ? ` <i>${x.low}</i>` : ""}</button>`).join("")}</div>
+        <div class="wsTopR">${S.admin ? `<button type="button" class="wsBtn" data-ws="newWs">+ ${esc(L("newWs"))}</button><button type="button" class="wsBtn" data-ws="settings">${esc(L("settings"))}</button>` : ""}
+          <button type="button" class="wsBtn" data-ws="lang">${esc(L("lang"))}</button></div></div>
+      ${w ? `<div class="wsSub">${esc(L("respBy"))}: ${esc(w.responsible.join(", ") || L("none2"))}</div>
+      <div class="wsKpis"><div><b>${k.total}</b><span>${esc(L("total"))}</span></div><div class="w"><b>${k.low}</b><span>${esc(L("low"))}</span></div>
+        <div class="m"><b>${k.maint}</b><span>${esc(L("maint"))}</span></div><div class="d"><b>${k.prob}</b><span>${esc(L("missDam"))}</span></div>
+        ${S.take ? `<div class="t"><b>${S.take.counted}/${k.total}</b><span>${esc(L("open"))}</span></div>` : ""}</div>
+      <div class="wsTabs">${["items", "takes", "shop", "log"].map(v => `<button type="button" class="${S.view === v ? "on" : ""}" data-wsview="${v}">${esc(L(v))}${v === "takes" && S.take ? " ●" : v === "shop" && k.low ? ` (${k.low})` : ""}</button>`).join("")}</div>
+      <div id="wsView"></div>` : ""}</div>`;
+    if (w) drawView();
+  }
+  function drawView() {
+    const box = q("#wsView"); if (!box) return;
+    if (S.view === "items") box.innerHTML = itemsHtml();
+    else if (S.view === "takes") box.innerHTML = takesHtml();
+    else if (S.view === "shop") box.innerHTML = shopHtml();
+    else { box.innerHTML = logHead(); loadLog(); }
+  }
+
+  // ----- items -----
+  function filtered() {
+    const f = S.f, qq = f.q.trim().toLowerCase();
+    let L2 = S.data.items.filter(i => (!f.kind || i.kind === f.kind) && (!f.cat || i.category === f.cat) && (!f.place || i.place === f.place) &&
+      (!f.status || (f.status === "low" ? i.low : i.status === f.status)) && (!f.low || i.low) &&
+      (!qq || [i.name, i.id, i.oldCode, i.notes, i.place].some(x => String(x || "").toLowerCase().includes(qq))));
+    const by = { id: (a, b) => a.id.localeCompare(b.id), name: (a, b) => a.name.localeCompare(b.name), qty: (a, b) => (Number(a.qty) || 0) - (Number(b.qty) || 0),
+      updated: (a, b) => String(b.updated).localeCompare(String(a.updated)) }[f.sort] || ((a, b) => a.id.localeCompare(b.id));
+    return L2.sort(by);
+  }
+  function groups(list, g) {
+    if (g === "none") return [["", list]];
+    const key = i => g === "category" ? (i.category || "—") : g === "place" ? (i.place || "—") : i.kind;
+    const m = new Map(); list.forEach(i => { const k = key(i); if (!m.has(k)) m.set(k, []); m.get(k).push(i); });
+    return [...m.entries()].sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  }
+  const gTitle = (g, k, lang) => k === "—" ? ((lang || S.lang) === "ar" ? (g === "place" ? "بدون مكان" : "بدون فئة") : (g === "place" ? "No place yet" : "Other")) : g === "kind" ? LL(lang || S.lang, k) : g === "category" ? catName(k, lang) : k;
+  const uniq = k => [...new Set(S.data.items.map(i => i[k]).filter(Boolean))].sort();
+  const statusPill = i => i.low && i.status === "ok" ? `<span class="wsSt low">${esc(L("lowBadge", { n: buyQty(i) }))}</span>` : `<span class="wsSt ${esc(i.status)}">${esc(L(i.status))}</span>${i.low ? ` <span class="wsSt low">${esc(L("lowS"))}</span>` : ""}`;
+  function itemsHtml() {
+    const f = S.f, list = filtered(), opt = (v, l, cur) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(l)}</option>`;
+    const tools = `<div class="wsBar">
+      <input type="search" data-wsf="q" value="${esc(f.q)}" placeholder="${esc(L("search"))}">
+      <select data-wsf="kind">${opt("", L("allKinds"), f.kind)}${["asset", "tool", "consumable"].map(k => opt(k, L(k), f.kind)).join("")}</select>
+      <select data-wsf="cat">${opt("", L("allCats"), f.cat)}${uniq("category").map(c => opt(c, catName(c), f.cat)).join("")}</select>
+      <select data-wsf="place">${opt("", L("allPlaces"), f.place)}${uniq("place").map(c => opt(c, c, f.place)).join("")}</select>
+      <select data-wsf="status">${opt("", L("allStatus"), f.status)}${["ok", "low", "maintenance", "missing", "damaged"].map(k => opt(k, L(k === "low" ? "lowS" : k), f.status)).join("")}</select>
+      <select data-wsf="group" title="${esc(L("group"))}">${[["category", "gCat"], ["place", "gPlace"], ["kind", "gKind"], ["none", "gNone"]].map(([v, l]) => opt(v, L("group") + ": " + L(l), f.group)).join("")}</select>
+      <select data-wsf="sort" title="${esc(L("sort"))}">${[["id", "sId"], ["name", "sName"], ["qty", "sQty"], ["updated", "sUpd"]].map(([v, l]) => opt(v, L("sort") + ": " + L(l), f.sort)).join("")}</select>
+    </div>
+    <div class="wsBar2"><button type="button" class="wsBtn p" data-ws="addItem">${esc(L("addItem"))}</button>
+      ${S.admin ? `<button type="button" class="wsBtn" data-ws="import">${esc(L("import"))}</button>` : ""}
+      <span class="wsGrow"></span>
+      ${menuBtn("print", L("print"), [["pInv", L("invList")], ["pLabels", L("labels")], ["pShop", L("shopList")], ["pFile", L("file")]])}
+      ${menuBtn("xls", L("excel"), [["xInv", L("invList")], ["xShop", L("shopList")], ["xFile", L("file")]])}</div>`;
+    if (!list.length) return tools + `<div class="wsEmpty">${esc(L("noItems"))}</div>`;
+    const allT = list.every(i => S.tick.has(i.id));
+    const rows = groups(list, f.group).map(([g, arr]) => (g ? `<tr class="wsG"><td colspan="8">${esc(gTitle(f.group, g))} <small>${arr.length}</small></td></tr>` : "") +
+      arr.map(i => `<tr data-wsitem="${esc(i.id)}" class="${i.status !== "ok" || i.low ? "flag" : ""}"><td class="ck"><input type="checkbox" data-wstick="${esc(i.id)}" ${S.tick.has(i.id) ? "checked" : ""} aria-label="tick"></td>
+        <td class="mono">${esc(i.id)}${i.oldCode ? `<small>${esc(i.oldCode)}</small>` : ""}</td><td class="nm">${esc(i.name)}${i.notes ? `<small>${esc(i.notes)}</small>` : ""}</td>
+        <td class="opt">${esc(L(i.kind + "S"))}</td><td class="opt">${esc(i.place || "")}</td>
+        <td class="n">${esc(num(i.qty))} <small>${esc(i.unit || "")}</small>${i.kind === "consumable" && i.min !== "" ? `<small>min ${esc(i.min)}</small>` : ""}</td>
+        <td>${statusPill(i)}</td><td class="act">${i.kind === "consumable" ? `<button type="button" class="wsMini" data-wsuse="${esc(i.id)}" title="${esc(L("use"))}">−</button><button type="button" class="wsMini" data-wsbuy="${esc(i.id)}" title="${esc(L("add"))}">+</button>` : ""}</td></tr>`).join("")).join("");
+    return tools + `<div class="wsTw"><table class="wsT wsItemsT"><colgroup><col class="c-ck"><col class="c-id"><col><col class="c-opt"><col class="c-opt"><col class="c-n"><col class="c-st"><col class="c-act"></colgroup><thead><tr><th class="ck"><input type="checkbox" data-wstickall ${allT ? "checked" : ""} aria-label="tick all"></th><th>${esc(L("id"))}</th><th class="nm">${esc(L("name"))}</th>
+      <th class="opt">${esc(L("kind"))}</th><th class="opt">${esc(L("place"))}</th><th class="n">${esc(L("qty"))}</th><th>${esc(L("status"))}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="wsFoot">${list.length} / ${S.data.items.length}${S.tick.size ? ` · ${S.tick.size} ✓` : ""}</div>`;
+  }
+  const menuBtn = (id, label, items) => `<span class="wsMenu"><button type="button" class="wsBtn" data-wsmenu="${id}">${esc(label)} ▾</button><span class="wsMenuL" data-wsml="${id}" hidden>${items.map(([k, l]) => `<button type="button" data-ws="${k}">${esc(l)}</button>`).join("")}</span></span>`;
+
+  // ----- stock-takes -----
+  function takesHtml() {
+    const t = S.take, items = S.data.items, past = S.data.takes.filter(x => x.status === "closed");
+    let h = "";
+    if (t) {
+      const F = S.takeF, counts = t.counts || {}, qq = F.q.trim().toLowerCase();
+      const list = items.filter(i => (!F.place || i.place === F.place) && (!F.cat || i.category === F.cat) && (!F.not || !counts[i.id]) &&
+        (!qq || [i.name, i.id, i.oldCode].some(x => String(x || "").toLowerCase().includes(qq))));
+      const n = Object.keys(counts).length, pct = items.length ? Math.round(n / items.length * 100) : 0;
+      const opt = (v, l, cur) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(l)}</option>`;
+      h += `<div class="wsTake"><div class="wsTakeH"><div><b>${esc(t.title)}</b><small>${esc(L("r_" + t.reason))} · ${esc(dmy(t.date))}${t.deadline ? " → " + esc(dmy(t.deadline)) : ""}</small></div>
+        <div class="wsBar2">${menuBtn("tprint", L("print"), [["pCheck", L("checklist")], ["pTake:" + t.id, L("reportFull")]])}
+        <button type="button" class="wsBtn" data-ws="xTake:${esc(t.id)}">${esc(L("excel"))}</button>
+        ${S.admin ? `<button type="button" class="wsBtn" data-ws="editTake">${esc(L("edit"))}</button><button type="button" class="wsBtn p" data-ws="closeTake">${esc(L("closeTake"))}</button>` : ""}</div></div>
+        <div class="wsProg"><i style="width:${pct}%"></i></div><div class="wsSub">${esc(L("progress", { n, t: items.length }))}</div>
+        <div class="wsBar"><input type="search" data-wstf="q" value="${esc(F.q)}" placeholder="${esc(L("search"))}">
+          <select data-wstf="place">${opt("", L("allPlaces"), F.place)}${uniq("place").map(c => opt(c, c, F.place)).join("")}</select>
+          <select data-wstf="cat">${opt("", L("allCats"), F.cat)}${uniq("category").map(c => opt(c, catName(c), F.cat)).join("")}</select>
+          <label class="wsChk"><input type="checkbox" data-wstf="not" ${F.not ? "checked" : ""}> ${esc(L("onlyNot"))}</label></div>
+        <div class="wsCount">${list.map(i => { const c = counts[i.id]; const d = c && c.found !== "" && i.qty !== "" && Number(c.found) !== Number(i.qty);
+          return `<div class="wsCRow${c ? " done" : ""}${d ? " diff" : ""}" data-wscitem="${esc(i.id)}"><div class="nm"><b>${esc(i.name)}</b><small>${esc(i.id)}${i.oldCode ? " · " + esc(i.oldCode) : ""}${i.place ? " · " + esc(i.place) : ""} · ${esc(L("onRecord"))} ${esc(num(i.qty))} ${esc(i.unit || "")}</small></div>
+            <div class="in"><button type="button" class="wsMini" data-wscsame="${esc(i.id)}" title="= ${esc(num(i.qty))}">✓</button>
+            <input type="number" inputmode="decimal" min="0" step="any" data-wscf="found" value="${c ? esc(c.found) : ""}" placeholder="${esc(L("found"))}">
+            <select data-wscf="status">${["ok", "maintenance", "missing", "damaged"].map(s => opt(s, L(s), c ? c.status : i.status)).join("")}</select>
+            <input type="number" inputmode="decimal" min="0" step="any" data-wscf="damaged" value="${c && c.damaged ? esc(c.damaged) : ""}" placeholder="${esc(L("damagedQ"))}" class="sm">
+            <input type="text" data-wscf="note" value="${c ? esc(c.note) : ""}" placeholder="${esc(L("note"))}" class="nt"></div>
+            ${c ? `<small class="who">${esc(c.by)} · ${esc(c.at)}</small>` : ""}</div>`; }).join("") || `<div class="wsEmpty">${esc(L("noItems"))}</div>`}</div></div>`;
+    } else if (S.admin) h += `<div class="wsBar2"><button type="button" class="wsBtn p" data-ws="planTake">${esc(L("plan"))}</button>${menuBtn("tprint0", L("print"), [["pCheck", L("checklist")]])}</div>`;
+    else h += `<div class="wsBar2">${menuBtn("tprint0", L("print"), [["pCheck", L("checklist")]])}</div>`;
+    h += `<h3 class="wsH3">${esc(L("takesHist"))}</h3>` + (past.length ? `<div class="wsTw"><table class="wsT"><thead><tr><th>${esc(L("date"))}</th><th>${esc(L("title"))}</th><th class="opt">${esc(L("reason"))}</th><th class="n">${esc(L("counted"))}</th><th></th></tr></thead><tbody>` +
+      past.map(x => `<tr><td>${esc(dmy(x.date || x.closed))}</td><td>${esc(x.title)}${x.source ? `<small>${esc(x.source)}</small>` : ""}</td><td class="opt">${esc(L("r_" + x.reason))}</td><td class="n">${x.counted}</td>
+        <td class="act"><button type="button" class="wsBtn sm" data-ws="pTake:${esc(x.id)}">${esc(L("report"))}</button><button type="button" class="wsBtn sm" data-ws="xTake:${esc(x.id)}">${esc(L("excel"))}</button>${S.admin && x.reason === "past" ? `<button type="button" class="wsBtn sm" data-ws="delTake:${esc(x.id)}">${esc(L("del"))}</button>` : ""}</td></tr>`).join("") + `</tbody></table></div>`
+      : `<div class="wsEmpty">${esc(L("emptyList"))}</div>`);
+    return h;
+  }
+
+  // ----- shopping -----
+  function shopHtml() {
+    const low = S.data.items.filter(i => i.low);
+    return `<div class="wsBar2"><span class="wsGrow"></span><button type="button" class="wsBtn" data-ws="pShop">${esc(L("print"))}</button><button type="button" class="wsBtn" data-ws="xShop">${esc(L("excel"))}</button></div>` +
+      (low.length ? `<div class="wsTw"><table class="wsT"><thead><tr><th>${esc(L("id"))}</th><th>${esc(L("name"))}</th><th class="opt">${esc(L("place"))}</th><th class="n">${esc(L("qty"))}</th><th class="n">${esc(L("min"))}</th><th class="n">${esc(L("buy"))}</th></tr></thead><tbody>` +
+        low.map(i => `<tr data-wsitem="${esc(i.id)}"><td class="mono">${esc(i.id)}${i.oldCode ? `<small>${esc(i.oldCode)}</small>` : ""}</td><td>${esc(i.name)}</td><td class="opt">${esc(i.place || "")}</td><td class="n">${esc(num(i.qty))} ${esc(i.unit || "")}</td><td class="n">${esc(i.min)}</td><td class="n"><b>${buyQty(i)}</b>${i.lastBought ? `<small>${esc(L("buyHint"))}</small>` : ""}</td></tr>`).join("") + `</tbody></table></div>`
+        : `<div class="wsEmpty">${esc(L("noLow"))}</div>`);
+  }
+
+  // ----- log -----
+  function logHead() {
+    const F = S.logF || (S.logF = { from: "", to: "", action: "", q: "" });
+    return `<div class="wsBar"><label class="wsLbl">${esc(L("from"))} <input type="date" data-wslf="from" value="${esc(F.from)}"></label><label class="wsLbl">${esc(L("to"))} <input type="date" data-wslf="to" value="${esc(F.to)}"></label>
+      <select data-wslf="action"><option value="">${esc(L("all"))}</option>${["add", "edit", "used", "bought", "added", "delete", "import", "stock-take", "workshop"].map(a => `<option ${a === F.action ? "selected" : ""}>${a}</option>`).join("")}</select>
+      <input type="search" data-wslf="q" value="${esc(F.q)}" placeholder="${esc(L("search"))}"><span class="wsGrow"></span>
+      <button type="button" class="wsBtn" data-ws="pLog">${esc(L("print"))}</button><button type="button" class="wsBtn" data-ws="xLog">${esc(L("excel"))}</button></div><div id="wsLogBox"><div class="wsEmpty">…</div></div>`;
+  }
+  async function loadLog() {
+    const F = S.logF;
+    try { const o = await S.call("wsLog", { workshop: S.cur, from: F.from, to: F.to, limit: 2000 }); S.logAll = o.log; drawLog(); }
+    catch (e) { const b = q("#wsLogBox"); if (b) b.innerHTML = `<div class="wsErr">${esc(e.message)}</div>`; }
+  }
+  const logRows = () => { const F = S.logF, qq = F.q.trim().toLowerCase(); return (S.logAll || []).filter(r => (!F.action || r.action === F.action) && (!qq || [r.item, r.by, r.detail].some(x => String(x || "").toLowerCase().includes(qq)))); };
+  const itemName = id => { const i = S.data.items.find(x => x.id === id); return i ? i.name : ""; };
+  function drawLog() {
+    const b = q("#wsLogBox"); if (!b) return; const R = logRows();
+    b.innerHTML = R.length ? `<div class="wsTw"><table class="wsT"><thead><tr><th>${esc(L("updated"))}</th><th>${esc(L("by"))}</th><th>${esc(L("action"))}</th><th>${esc(L("name"))}</th><th>${esc(L("detail"))}</th></tr></thead><tbody>` +
+      R.slice(0, 600).map(r => `<tr><td class="mono">${esc(dmy(r.at))}</td><td>${esc(r.by)}</td><td>${esc(r.action)}</td><td>${r.item ? `<span class="mono">${esc(r.item)}</span> ${esc(itemName(r.item))}` : ""}</td><td class="wrap">${esc(r.detail)}</td></tr>`).join("") + `</tbody></table></div>`
+      : `<div class="wsEmpty">${esc(L("emptyList"))}</div>`;
+  }
+
+  // ---------- dialogs ----------
+  function dialog(html, wide) {
+    const o = document.createElement("div"); o.className = "wsOvl";
+    o.innerHTML = `<div class="wsDlg${wide ? " wide" : ""}" dir="${S.lang === "ar" ? "rtl" : "ltr"}">${html}</div>`;
+    document.body.appendChild(o);
+    o.addEventListener("click", ev => { if (ev.target === o || ev.target.closest("[data-x]")) o.remove(); });
+    return o;
+  }
+  function itemDialog(it) {
+    const i = it || { kind: "consumable", status: "ok", unit: "عدد" }, opt = (v, l, cur) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(l)}</option>`;
+    const cats = [...new Set(Object.keys(CATS).map(k => CATS[k][0]).concat(S.data.items.map(x => x.category)).filter(Boolean))].sort();
+    const places = uniq("place");
+    const o = dialog(`<h3>${esc(it ? it.name : L("addItem").replace("+ ", ""))}${it ? ` <small class="mono">${esc(it.id)}</small>` : ""}</h3>
+      <div class="wsForm">
+        <label class="span2">${esc(L("name"))}<input data-if="name" value="${esc(i.name || "")}"></label>
+        <label>${esc(L("kind"))}<select data-if="kind">${["asset", "tool", "consumable"].map(k => opt(k, L(k), i.kind)).join("")}</select></label>
+        <label>${esc(L("category"))}<input data-if="category" list="wsCats" value="${esc(i.category || "")}"><datalist id="wsCats">${cats.map(c => `<option value="${esc(c)}">${esc(catName(c))}</option>`).join("")}</datalist></label>
+        <label>${esc(L("oldCode"))}<input data-if="oldCode" value="${esc(i.oldCode || "")}"></label>
+        <label>${esc(L("place"))}<input data-if="place" list="wsPlaces" value="${esc(i.place || "")}"><datalist id="wsPlaces">${places.map(c => `<option value="${esc(c)}">`).join("")}</datalist></label>
+        <label>${esc(L("qty"))}<input data-if="qty" type="number" step="any" min="0" value="${esc(num(i.qty))}"></label>
+        <label>${esc(L("unit"))}<input data-if="unit" list="wsUnits" value="${esc(i.unit || "")}"><datalist id="wsUnits"><option value="عدد"><option value="كيس"><option value="متر"><option value="لفة"><option value="علبة"></datalist></label>
+        <label>${esc(L("min"))}<input data-if="min" type="number" step="any" min="0" value="${esc(num(i.min))}"></label>
+        <label>${esc(L("lastBought"))}<input data-if="lastBought" type="number" step="any" min="0" value="${esc(num(i.lastBought))}"></label>
+        <label>${esc(L("status"))}<select data-if="status">${["ok", "maintenance", "missing", "damaged"].map(k => opt(k, L(k), i.status)).join("")}</select></label>
+        <label>${esc(L("damagedQ"))}<input data-if="damaged" type="number" step="any" min="0" value="${esc(i.damaged || "")}"></label>
+        <label class="span2">${esc(L("notes"))}<textarea data-if="notes" rows="2">${esc(i.notes || "")}</textarea></label>
+      </div>
+      ${it ? `<div class="wsSub">${esc(L("updated"))}: ${esc(dmy(it.updated))} · ${esc(it.by || "")}</div><details class="wsHist" data-wshist="${esc(it.id)}"><summary>${esc(L("history"))}</summary><div class="wsEmpty">…</div></details>` : ""}
+      <div class="wsErrBox"></div>
+      <div class="wsBtns">${it && S.admin ? `<button type="button" class="wsBtn" data-idel>${esc(L("del"))}</button>` : ""}<span class="wsGrow"></span><button type="button" class="wsBtn" data-x>${esc(L("cancel"))}</button><button type="button" class="wsBtn p" data-isave>${esc(L("save"))}</button></div>`, true);
+    const val = k => { const e = o.querySelector(`[data-if="${k}"]`); return e ? e.value : ""; };
+    o.addEventListener("click", async ev => {
+      if (ev.target.closest("[data-isave]")) {
+        const item = { id: it ? it.id : "" }; ["name", "kind", "category", "oldCode", "place", "qty", "unit", "min", "lastBought", "status", "damaged", "notes"].forEach(k => { item[k] = val(k); });
+        try { await S.call("wsItemSave", { workshop: S.cur, item }); o.remove(); toast(L("saved")); await loadWs(); }
+        catch (e) { o.querySelector(".wsErrBox").innerHTML = `<div class="wsErr">${esc(e.message)}</div>`; }
+      }
+      if (ev.target.closest("[data-idel]")) {
+        if (!confirm(L("confirmDel", { x: it.id + " · " + it.name }))) return;
+        try { await S.call("wsItemDelete", { workshop: S.cur, item: it.id }); o.remove(); await loadWs(); } catch (e) { o.querySelector(".wsErrBox").innerHTML = `<div class="wsErr">${esc(e.message)}</div>`; }
+      }
+    });
+    const hist = o.querySelector("[data-wshist]");
+    if (hist) hist.addEventListener("toggle", async () => {
+      if (!hist.open || hist.dataset.done) return; hist.dataset.done = "1";
+      try { const r = await S.call("wsLog", { workshop: S.cur, item: it.id, limit: 200 });
+        hist.querySelector("div").outerHTML = r.log.length ? `<table class="wsT"><tbody>${r.log.map(x => `<tr><td class="mono">${esc(dmy(x.at))}</td><td>${esc(x.by)}</td><td class="wrap">${esc(x.action)} · ${esc(x.detail)}</td></tr>`).join("")}</tbody></table>` : `<div class="wsEmpty">${esc(L("emptyList"))}</div>`; }
+      catch (e) { hist.querySelector("div").textContent = e.message; }
+    });
+  }
+  function useDialog(it, bought) {
+    const o = dialog(`<h3>${esc(it.name)} <small class="mono">${esc(it.id)}</small></h3><p class="wsSub">${esc(L("onRecord"))}: ${esc(num(it.qty))} ${esc(it.unit || "")}</p>
+      <div class="wsForm"><label>${esc(L("howMany"))} (${esc(bought ? L("add") : L("use"))})<input data-uq type="number" min="0" step="any" value="${bought && it.lastBought ? esc(it.lastBought) : "1"}"></label>
+      <label class="span2">${esc(L("whatNote"))}<input data-un></label></div><div class="wsErrBox"></div>
+      <div class="wsBtns"><span class="wsGrow"></span><button type="button" class="wsBtn" data-x>${esc(L("cancel"))}</button><button type="button" class="wsBtn p" data-ugo>${esc(L("save"))}</button></div>`);
+    o.querySelector("[data-uq]").focus();
+    o.addEventListener("click", async ev => {
+      if (!ev.target.closest("[data-ugo]")) return;
+      const n = Number(o.querySelector("[data-uq]").value); if (!n) return;
+      try { await S.call("wsUse", { workshop: S.cur, item: it.id, delta: bought ? n : -n, bought: !!bought, note: o.querySelector("[data-un]").value }); o.remove(); await loadWs(); }
+      catch (e) { o.querySelector(".wsErrBox").innerHTML = `<div class="wsErr">${esc(e.message)}</div>`; }
+    });
+  }
+  function settingsDialog(isNew) {
+    const w = isNew ? { name: "", nameAr: "", letter: "", responsible: [] } : W();
+    const o = dialog(`<h3>${esc(isNew ? L("newWs") : L("settings"))}</h3><div class="wsForm">
+      <label>${esc(L("name_"))}<input data-sf="name" value="${esc(w.name)}" placeholder="Electrical"></label>
+      <label>${esc(L("nameAr"))}<input data-sf="nameAr" dir="rtl" value="${esc(w.nameAr || "")}" placeholder="ورشة الكهرباء"></label>
+      <label>${esc(L("letter"))}<input data-sf="letter" maxlength="1" value="${esc(w.letter || "")}" placeholder="E"></label>
+      <div class="span2"><div class="wsLbl2">${esc(L("resp"))}</div><div class="wsPeople">${(S.teachers || []).map(t => `<label class="wsChk"><input type="checkbox" data-sr="${esc(t)}" ${w.responsible.includes(t) ? "checked" : ""}> ${esc(t)}</label>`).join("")}</div></div>
+      ${isNew ? "" : `<label class="wsChk span2"><input type="checkbox" data-sf="archived" ${w.archived ? "checked" : ""}> ${esc(L("archived"))}</label>`}</div>
+      <div class="wsErrBox"></div><div class="wsBtns"><span class="wsGrow"></span><button type="button" class="wsBtn" data-x>${esc(L("cancel"))}</button><button type="button" class="wsBtn p" data-sgo>${esc(L("save"))}</button></div>`);
+    o.addEventListener("click", async ev => {
+      if (!ev.target.closest("[data-sgo]")) return;
+      const g = k => o.querySelector(`[data-sf="${k}"]`);
+      try {
+        const r = await S.call("wsSave", { id: isNew ? "" : w.id, name: g("name").value, nameAr: g("nameAr").value, letter: g("letter").value,
+          responsible: [...o.querySelectorAll("[data-sr]:checked")].map(x => x.dataset.sr), archived: !isNew && g("archived").checked });
+        o.remove(); S.cur = r.id; await loadList();
+      } catch (e) { o.querySelector(".wsErrBox").innerHTML = `<div class="wsErr">${esc(e.message)}</div>`; }
+    });
+  }
+  function planDialog(edit) {
+    const t = edit ? S.take : { title: "", reason: "end", date: today(), deadline: "", committee: W().responsible.map(n => ({ name: n, role: "" })) };
+    const roles = ["Electrical engineer · مهندس كهرباء", "Mechanical engineer · مهندس ميكانيكا", "Purchasing · مسؤول التوريدات", "Quality · مسؤول الجودة", "Maintenance technician · فني صيانة", "Person in charge · مسؤول العهدة"];
+    const row = p => `<div class="wsCom"><input data-cn value="${esc(p.name)}" placeholder="${esc(L("name"))}" list="wsTeam"><input data-cr value="${esc(p.role)}" placeholder="${esc(L("role"))}" list="wsRoles"><button type="button" class="wsMini" data-crm>×</button></div>`;
+    const o = dialog(`<h3>${esc(edit ? L("edit") : L("plan"))} · ${esc(wsName())}</h3><div class="wsForm">
+      <label class="span2">${esc(L("title"))}<input data-pf="title" value="${esc(t.title)}" placeholder="${esc(LL("ar", "takes") + " " + (W().nameAr || W().name) + " " + today().slice(0, 4))}"></label>
+      <label>${esc(L("reason"))}<select data-pf="reason">${["start", "end", "handover", "other"].map(r => `<option value="${r}" ${r === t.reason ? "selected" : ""}>${esc(L("r_" + r))}</option>`).join("")}</select></label>
+      <label>${esc(L("date"))}<input type="date" data-pf="date" value="${esc(t.date)}"></label>
+      <label>${esc(L("deadline"))}<input type="date" data-pf="deadline" value="${esc(t.deadline || "")}"></label>
+      <div class="span2"><div class="wsLbl2">${esc(L("committee"))}</div><div data-coms>${(t.committee || []).map(row).join("")}</div><button type="button" class="wsBtn sm" data-cadd>${esc(L("addPerson"))}</button></div></div>
+      <datalist id="wsTeam">${(S.teachers || []).map(n => `<option value="${esc(n)}">`).join("")}</datalist><datalist id="wsRoles">${roles.map(r => `<option value="${esc(r)}">`).join("")}</datalist>
+      <div class="wsErrBox"></div><div class="wsBtns"><span class="wsGrow"></span><button type="button" class="wsBtn" data-x>${esc(L("cancel"))}</button><button type="button" class="wsBtn p" data-pgo>${esc(L("save"))}</button></div>`, true);
+    o.addEventListener("click", async ev => {
+      if (ev.target.closest("[data-cadd]")) { o.querySelector("[data-coms]").insertAdjacentHTML("beforeend", row({ name: "", role: "" })); return; }
+      if (ev.target.closest("[data-crm]")) { ev.target.closest(".wsCom").remove(); return; }
+      if (!ev.target.closest("[data-pgo]")) return;
+      const g = k => o.querySelector(`[data-pf="${k}"]`).value;
+      const committee = [...o.querySelectorAll(".wsCom")].map(r => ({ name: r.querySelector("[data-cn]").value.trim(), role: r.querySelector("[data-cr]").value.trim() })).filter(p => p.name);
+      try { await S.call(edit ? "wsTakeEdit" : "wsTakePlan", { workshop: S.cur, take: edit ? S.take.id : "", title: g("title"), reason: g("reason"), date: g("date"), deadline: g("deadline"), committee });
+        o.remove(); S.view = "takes"; await loadWs(); }
+      catch (e) { o.querySelector(".wsErrBox").innerHTML = `<div class="wsErr">${esc(e.message)}</div>`; }
+    });
+  }
+
+  // ---------- import a sheet ----------
+  const HEAD = {
+    oldCode: /^(الكود|كود|code|old code|item code)$/i, name: /^(الصنف|اسم الصنف|البيان|item|name|description)$/i, unit: /^(الوحدة|وحدة|unit)$/i,
+    qty: /^(العدد\/الكمية|العدد|الكمية|quantity|qty|count)$/i, damaged: /^(هالك|التالف|تالف|damaged)$/i, remaining: /^(متبقي|المتبقي|remaining)$/i,
+    kind: /^(النوع|نوع|type|kind)$/i, notes: /^(ملاحظات|ملاحظة|notes|remarks)$/i, place: /^(المكان|الدولاب|مكان|place|location)$/i, min: /^(الحد الأدنى|minimum|min)$/i,
+    category: /^(الفئة|category)$/i
+  };
+  const AR_NUM = { "واحد": 1, "اثنين": 2, "اثنان": 2, "ثلاثة": 3, "ثلاث": 3, "اربعة": 4, "أربعة": 4, "خمسة": 5, "ستة": 6, "سبعة": 7, "ثمانية": 8, "تسعة": 9, "عشرة": 10 };
+  const toNum = v => { if (typeof v === "number") return v; const s = String(v || "").trim(); if (!s) return ""; if (AR_NUM[s] !== undefined) return AR_NUM[s];
+    const t = s.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).match(/\d+(\.\d+)?/); return t ? Number(t[0]) : ""; };
+  function kindOf(type, name) {
+    const t = String(type || "");
+    if (/عد[ةه]/.test(t)) return { kind: "tool", sure: true };
+    if (/جهاز|دائم|asset|device/i.test(t)) return { kind: "asset", sure: true };
+    if (/هالك|مستهلك|consum/i.test(t)) return { kind: "consumable", sure: true };
+    const n = String(name || "");
+    if (/(سلك|كابل|ترمل|ترامل|فيوز|بطاري|حجر|مسمار|صامولة|برشام|شريط|حزام|كلبس|lamp|لمبة|terminal|wire|fuse|tape|screw|ferrule)/i.test(n)) return { kind: "consumable", sure: false };
+    if (/(مفتاح فرنساوي|بنسة|مفك|طقم|شنطة|wrench|plier|screwdriver)/i.test(n)) return { kind: "tool", sure: false };
+    if (/(plc|vfd|hmi|module|motor|موتور|محرك|جهاز|sensor|مستشعر|meter|اوسليسكوب|contactor|breaker)/i.test(n)) return { kind: "asset", sure: false };
+    return { kind: "consumable", sure: false };
+  }
+  const catOf = code => { const p = String(code || "").toUpperCase().slice(0, 2); return CATS[p] ? CATS[p][0] : ""; };
+  function parseSheet(grid) {
+    // the header row: the first row with a name column and a quantity column
+    let hr = -1, map = {};
+    for (let r = 0; r < Math.min(grid.length, 40); r++) {
+      const m = {}; (grid[r] || []).forEach((c, j) => { const s = String(c === undefined ? "" : c).trim(); Object.keys(HEAD).forEach(k => { if (m[k] === undefined && HEAD[k].test(s)) m[k] = j; }); });
+      if (m.name !== undefined && (m.qty !== undefined || m.oldCode !== undefined)) { hr = r; map = m; break; }
+    }
+    if (hr < 0) throw new Error(S.lang === "ar" ? "لم أجد صف العناوين (الصنف، العدد...)." : "Couldn't find the header row (item, quantity…).");
+    // above the header: title, date and committee (paper stock-take sheets)
+    const top = grid.slice(0, hr).map(r => (r || []).map(c => String(c === undefined ? "" : c).trim()));
+    const textTop = top.map(r => r.filter(Boolean).join(" ")).filter(Boolean);
+    const title = (textTop.find(s => /جرد|stock/i.test(s)) || "").slice(0, 100);
+    let date = ""; textTop.some(s => { const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s); if (m) { date = `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`; return true; } return false; });
+    const committee = top.filter(r => /^\d+$/.test(r[0] || "") && r.slice(1).some(Boolean)).map(r => { const s = r.slice(1).filter(Boolean).join(" "); const parts = s.split(/\s{2,}/).map(x => x.trim()).filter(Boolean);
+      return { name: parts[0] || s, role: parts.slice(1).join(" ") }; }).slice(0, 12);
+    const rows = [];
+    for (let r = hr + 1; r < grid.length; r++) {
+      const g = grid[r] || [], get = k => map[k] === undefined ? "" : g[map[k]];
+      const name = String(get("name") || "").replace(/ /g, " ").replace(/\s+/g, " ").trim();
+      if (!name || /توقيع|signature/i.test(name) || /توقيع/.test(String(get("unit") || ""))) { if (/توقيع/.test(name + String(get("unit") || ""))) break; continue; }
+      const k = kindOf(get("kind"), name), q0 = toNum(get("qty")), rem = toNum(get("remaining"));
+      const oldCode = String(get("oldCode") === undefined ? "" : get("oldCode")).trim();
+      rows.push({ name, oldCode, unit: String(get("unit") || "").trim(), qty: rem !== "" ? rem : q0, damaged: toNum(get("damaged")) || 0, kind: k.kind, sure: k.sure,
+        category: String(get("category") || "").trim() || catOf(oldCode) || "", place: String(get("place") || "").trim(), notes: String(get("notes") || "").trim(),
+        min: toNum(get("min")), qtyText: q0 === "" || typeof get("qty") === "number" ? "" : String(get("qty")), status: "ok" });
+    }
+    return { rows, title, date, committee, header: hr };
+  }
+  function importDialog() {
+    const o = dialog(`<h3>${esc(L("impTitle"))} · ${esc(wsName())}</h3><label class="wsFile">${esc(L("impPick"))}<input type="file" accept=".xlsx,.csv" data-ifile></label><div data-iprev></div>`, true);
+    let P = null, file = "";
+    o.addEventListener("change", async ev => {
+      if (ev.target.matches("[data-ifile]")) {
+        const f = ev.target.files[0]; if (!f) return; file = f.name;
+        try {
+          let grid;
+          if (/\.csv$/i.test(f.name)) grid = (await f.text()).split(/\r?\n/).map(l => l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(c => c.replace(/^"|"$/g, "")));
+          else grid = await readXlsxFirstSheet(await f.arrayBuffer());
+          P = parseSheet(grid); drawPrev();
+        } catch (e) { o.querySelector("[data-iprev]").innerHTML = `<div class="wsErr">${esc(e.message)}</div>`; }
+      }
+      if (ev.target.matches("[data-ikind]")) { P.rows[Number(ev.target.dataset.ikind)].kind = ev.target.value; P.rows[Number(ev.target.dataset.ikind)].sure = true; }
+    });
+    function drawPrev() {
+      const R = P.rows, cnt = k => R.filter(r => r.kind === k).length;
+      const dupCodes = Object.entries(R.reduce((m, r) => { if (r.oldCode) m[r.oldCode] = (m[r.oldCode] || 0) + 1; return m; }, {})).filter(([, n]) => n > 1);
+      const check = R.map((r, i) => ({ r, i })).filter(x => !x.r.sure || x.r.qty === "" || x.r.qtyText || !x.r.oldCode);
+      const cats = {}; R.forEach(r => { cats[r.category || "—"] = (cats[r.category || "—"] || 0) + 1; });
+      o.querySelector("[data-iprev]").innerHTML = `<p class="wsSub">${esc(file)} · ${esc(L("impRead", { n: R.length }))}${P.title ? " · " + esc(P.title) : ""}${P.date ? " · " + esc(dmy(P.date)) : ""}</p>
+        <div class="wsKpis"><div><b>${cnt("asset")}</b><span>${esc(L("asset"))}</span></div><div><b>${cnt("tool")}</b><span>${esc(L("tool"))}</span></div><div><b>${cnt("consumable")}</b><span>${esc(L("consumable"))}</span></div><div class="w"><b>${check.length}</b><span>${esc(L("impCheck"))}</span></div></div>
+        <div class="wsSub">${Object.keys(cats).sort().map(c => `${esc(catName(c))} ${cats[c]}`).join(" · ")}</div>
+        ${dupCodes.length ? `<div class="wsNote">${esc(L("impDup", { n: dupCodes.length }))} <small class="mono">${esc(dupCodes.map(d => d[0]).join(", "))}</small></div>` : ""}
+        ${check.length ? `<details open><summary>${esc(L("impCheck"))} (${check.length})</summary><div class="wsTw" style="max-height:240px"><table class="wsT"><tbody>${check.map(({ r, i }) => `<tr><td class="mono">${esc(r.oldCode || "—")}</td><td>${esc(r.name)}</td><td class="n">${esc(r.qtyText || num(r.qty) || "?")}${r.qtyText ? ` → ${esc(num(r.qty))}` : ""}</td>
+          <td><select data-ikind="${i}">${["asset", "tool", "consumable"].map(k => `<option value="${k}" ${k === r.kind ? "selected" : ""}>${esc(L(k))}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table></div></details>` : ""}
+        <label class="wsChk"><input type="checkbox" data-ipast ${P.title || P.committee.length ? "checked" : ""}> ${esc(L("impPast"))}</label>
+        <div class="wsForm" data-ipastf><label>${esc(L("title"))}<input data-ipt value="${esc(P.title)}"></label><label>${esc(L("date"))}<input type="date" data-ipd value="${esc(P.date)}"></label>
+          <div class="span2 wsSub">${esc(L("committee"))}: ${P.committee.map(p => esc(p.name + (p.role ? " · " + p.role : ""))).join(" ، ") || "—"}</div></div>
+        <div class="wsErrBox"></div><div class="wsBtns"><span class="wsGrow"></span><button type="button" class="wsBtn" data-x>${esc(L("cancel"))}</button><button type="button" class="wsBtn p" data-igo>${esc(L("impAdd", { n: R.length }))}</button></div>`;
+    }
+    o.addEventListener("click", async ev => {
+      if (!ev.target.closest("[data-igo]")) return;
+      const b = ev.target.closest("[data-igo]"); b.disabled = true;
+      const past = o.querySelector("[data-ipast]").checked;
+      try {
+        const r = await S.call("wsImport", { workshop: S.cur, file, rows: P.rows.map(x => ({ kind: x.kind, category: x.category, oldCode: x.oldCode, name: x.name, unit: x.unit, qty: x.qty, min: x.min, place: x.place, notes: x.notes, damaged: x.damaged, status: x.status })),
+          take: past ? { title: o.querySelector("[data-ipt]").value || P.title || "Stock-take", date: o.querySelector("[data-ipd]").value || P.date, committee: P.committee } : null });
+        o.remove(); toast(`+${r.added}`); await loadWs();
+      } catch (e) { b.disabled = false; o.querySelector(".wsErrBox").innerHTML = `<div class="wsErr">${esc(e.message)}</div>`; }
+    });
+  }
+
+  // ---------- counting (stock-take) ----------
+  let CT_TIMER = null; const CT_PENDING = new Map();
+  function countChanged(row) {
+    const id = row.dataset.wscitem, g = k => row.querySelector(`[data-wscf="${k}"]`).value;
+    const c = { item: id, found: g("found"), status: g("status"), damaged: g("damaged"), note: g("note") };
+    if (c.found === "" && c.status === "ok" && !c.damaged && !c.note) c.clear = true;
+    CT_PENDING.set(id, c); row.classList.add("saving");
+    clearTimeout(CT_TIMER); CT_TIMER = setTimeout(flushCounts, 700);
+  }
+  async function flushCounts() {
+    if (!CT_PENDING.size || !S.take) return;
+    const counts = [...CT_PENDING.values()]; CT_PENDING.clear();
+    try {
+      const r = await S.call("wsTakeCount", { workshop: S.cur, take: S.take.id, counts });
+      S.take.counts = r.counts; S.take.counted = r.counted;
+      counts.forEach(c => { const row = S.el.querySelector(`[data-wscitem="${CSS.escape(c.item)}"]`); if (row) { row.classList.remove("saving"); row.classList.toggle("done", !!r.counts[c.item]); } });
+      const p = q(".wsProg i"); if (p) p.style.width = Math.round(r.counted / S.data.items.length * 100) + "%";
+      const s = q(".wsTake .wsSub"); if (s) s.textContent = L("progress", { n: r.counted, t: S.data.items.length });
+    } catch (e) { counts.forEach(c => CT_PENDING.set(c.item, c)); toast(e.message, true); }
+  }
+
+  // ---------- events ----------
+  async function onClick(ev) {
+    const t = ev.target;
+    const mb = t.closest("[data-wsmenu]");
+    S.el.querySelectorAll("[data-wsml]").forEach(m => { if (!mb || m.dataset.wsml !== mb.dataset.wsmenu) m.hidden = true; });
+    if (mb) { const m = S.el.querySelector(`[data-wsml="${mb.dataset.wsmenu}"]`); m.hidden = !m.hidden; return; }
+    const go = t.closest("[data-wsgo]"); if (go) { S.cur = go.dataset.wsgo; S.tick.clear(); await loadWs(); return; }
+    const v = t.closest("[data-wsview]"); if (v) { S.view = v.dataset.wsview; draw(); return; }
+    if (t.matches("[data-wstick]")) { t.checked ? S.tick.add(t.dataset.wstick) : S.tick.delete(t.dataset.wstick); const f = q(".wsFoot"); if (f) f.textContent = `${filtered().length} / ${S.data.items.length}${S.tick.size ? ` · ${S.tick.size} ✓` : ""}`; return; }
+    if (t.matches("[data-wstickall]")) { filtered().forEach(i => t.checked ? S.tick.add(i.id) : S.tick.delete(i.id)); drawView(); return; }
+    const u = t.closest("[data-wsuse]"), b = t.closest("[data-wsbuy]");
+    if (u || b) { const it = S.data.items.find(i => i.id === (u || b).dataset[u ? "wsuse" : "wsbuy"]); if (it) useDialog(it, !!b); return; }
+    const same = t.closest("[data-wscsame]");
+    if (same) { const row = same.closest("[data-wscitem]"), it = S.data.items.find(i => i.id === same.dataset.wscsame); row.querySelector('[data-wscf="found"]').value = num(it.qty); countChanged(row); return; }
+    const row = t.closest("tr[data-wsitem]"); if (row && !t.closest("button,input,select,a")) { const it = S.data.items.find(i => i.id === row.dataset.wsitem); if (it) itemDialog(it); return; }
+    const a = t.closest("[data-ws]"); if (!a) return;
+    const k = a.dataset.ws;
+    if (k === "lang") { S.lang = S.lang === "ar" ? "en" : "ar"; localStorage.setItem("wsLang", S.lang); draw(); return; }
+    if (k === "newWs") return settingsDialog(true);
+    if (k === "settings") return settingsDialog(false);
+    if (k === "addItem") return itemDialog(null);
+    if (k === "import") return importDialog();
+    if (k === "planTake") return planDialog(false);
+    if (k === "editTake") return planDialog(true);
+    if (k === "closeTake") {
+      await flushCounts();
+      if (!confirm(L("confirmClose", { n: S.take.counted }))) return;
+      try { const r = await S.call("wsTakeClose", { workshop: S.cur, take: S.take.id }); toast(`${L("saved")} ${r.changed} ✎`); await loadWs(); } catch (e) { toast(e.message, true); }
+      return;
+    }
+    if (k.indexOf("delTake:") === 0) { if (!confirm(L("confirmDel", { x: L("takes") }))) return; try { await S.call("wsTakeDelete", { workshop: S.cur, take: k.slice(8) }); await loadWs(); } catch (e) { toast(e.message, true); } return; }
+    // printing and Excel (in the language chosen on screen)
+    try {
+      if (k === "pInv") return printInv(pickList());
+      if (k === "pLabels") return printLabels(pickList());
+      if (k === "pShop") return printShop();
+      if (k === "pFile") return printFile();
+      if (k === "pCheck") return printTake(S.take, true);
+      if (k.indexOf("pTake:") === 0) return printTake(S.data.takes.find(x => x.id === k.slice(6)), false);
+      if (k === "pLog") return printLog();
+      if (k === "xInv") return xls([sheetInv(pickList())], "inventory");
+      if (k === "xShop") return xls([sheetShop()], "shopping");
+      if (k === "xLog") return xls([sheetLog(logRows())], "log");
+      if (k.indexOf("xTake:") === 0) return xls([sheetTake(S.data.takes.find(x => x.id === k.slice(6)))], "stock-take");
+      if (k === "xFile") { const lg = await S.call("wsLog", { workshop: S.cur, limit: 5000 }); return xls([sheetInv(S.data.items), sheetShop(), sheetTakes()].concat(S.data.takes.filter(x => x.status === "closed").slice(0, 6).map(sheetTake)).concat([sheetLog(lg.log)]), "file"); }
+    } catch (e) { toast(e.message, true); }
+  }
+  function onChange(ev) {
+    const t = ev.target;
+    if (t.dataset.wsf) { S.f[t.dataset.wsf] = t.type === "checkbox" ? t.checked : t.value; drawView(); return; }
+    if (t.dataset.wstf) { S.takeF[t.dataset.wstf] = t.type === "checkbox" ? t.checked : t.value; drawView(); return; }
+    if (t.dataset.wslf) { S.logF[t.dataset.wslf] = t.value; if (t.dataset.wslf === "from" || t.dataset.wslf === "to") loadLog(); else drawLog(); return; }
+    if (t.dataset.wscf) { countChanged(t.closest("[data-wscitem]")); return; }
+  }
+  let IN_T = null;
+  function onInput(ev) {
+    const t = ev.target;
+    if (t.dataset.wsf === "q" || t.dataset.wstf === "q") { clearTimeout(IN_T); IN_T = setTimeout(() => { const pos = t.selectionStart; (t.dataset.wsf ? S.f : S.takeF).q = t.value; drawView();
+      const n = S.el.querySelector(t.dataset.wsf ? '[data-wsf="q"]' : '[data-wstf="q"]'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } }, 250); return; }
+    if (t.dataset.wslf === "q") { S.logF.q = t.value; drawLog(); return; }
+    if (t.dataset.wscf === "found" || t.dataset.wscf === "note" || t.dataset.wscf === "damaged") countChanged(t.closest("[data-wscitem]"));
+  }
+  const pickList = () => { const shown = filtered(); return S.tick.size ? S.data.items.filter(i => S.tick.has(i.id)) : shown; };
+  function toast(msg, bad) {
+    let t = document.getElementById("wsToast"); if (!t) { t = document.createElement("div"); t.id = "wsToast"; document.body.appendChild(t); }
+    t.textContent = msg; t.className = bad ? "bad" : ""; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => { t.hidden = true; }, 3500);
+  }
+
+  // ---------- printing (school header + logos, A4) ----------
+  const P = (lang, html) => `<div dir="${lang === "ar" ? "rtl" : "ltr"}" style="text-align:${lang === "ar" ? "right" : "left"}">${html}</div>`;
+  const wsHeadLine = lang => `${esc(LL(lang, "respBy"))}: ${esc(W().responsible.join(lang === "ar" ? " ، " : ", ") || "—")} · ${esc(LL(lang, "generated", { d: dmy(today()) }))}`;
+  function invTable(list, lang, group) {
+    const g = groups(list, group || "category");
+    return g.map(([k, arr]) => (k ? `<h3>${esc(gTitle(group || "category", k, lang))} (${arr.length})</h3>` : "") + `<table><tr><th>#</th><th>${esc(LL(lang, "id"))}</th><th>${esc(LL(lang, "oldCode"))}</th><th>${esc(LL(lang, "name"))}</th><th>${esc(LL(lang, "kind"))}</th><th>${esc(LL(lang, "unit"))}</th><th>${esc(LL(lang, "qty"))}</th><th>${esc(LL(lang, "damagedQ"))}</th><th>${esc(LL(lang, "place"))}</th><th>${esc(LL(lang, "status"))}</th><th>${esc(LL(lang, "notes"))}</th></tr>` +
+      arr.map((i, n) => `<tr><td>${n + 1}</td><td>${esc(i.id)}</td><td>${esc(i.oldCode)}</td><td>${esc(i.name)}</td><td>${esc(LL(lang, i.kind + "S"))}</td><td>${esc(i.unit)}</td><td>${esc(num(i.qty))}</td><td>${i.damaged || ""}</td><td>${esc(i.place)}</td><td>${esc(LL(lang, i.status))}${i.low ? " · " + esc(LL(lang, "lowS")) : ""}</td><td>${esc(i.notes)}</td></tr>`).join("") + `</table>`).join("");
+  }
+  function printInv(list) {
+    const lang = S.lang;
+    prPrint({ file: `${wsName(lang)} - ${LL(lang, "invList")} - ${today()}`, landscape: true, pages: [{ title: `${wsName(lang)} · ${LL(lang, "invList")}`, sub: wsHeadLine(lang) + ` · ${list.length} ${LL(lang, "total")}`, html: P(lang, invTable(list, lang, S.f.group)) }] });
+  }
+  function printShop() {
+    const lang = S.lang, low = S.data.items.filter(i => i.low);
+    prPrint({ file: `${wsName(lang)} - ${LL(lang, "shopList")} - ${today()}`, pages: [{ title: `${wsName(lang)} · ${LL(lang, "shopList")}`, sub: wsHeadLine(lang),
+      html: P(lang, low.length ? `<table><tr><th>#</th><th>${esc(LL(lang, "id"))}</th><th>${esc(LL(lang, "oldCode"))}</th><th>${esc(LL(lang, "name"))}</th><th>${esc(LL(lang, "unit"))}</th><th>${esc(LL(lang, "qty"))}</th><th>${esc(LL(lang, "min"))}</th><th>${esc(LL(lang, "buy"))}</th></tr>` +
+        low.map((i, n) => `<tr><td>${n + 1}</td><td>${esc(i.id)}</td><td>${esc(i.oldCode)}</td><td>${esc(i.name)}</td><td>${esc(i.unit)}</td><td>${esc(num(i.qty))}</td><td>${esc(i.min)}</td><td><b>${buyQty(i)}</b></td></tr>`).join("") + `</table>` : `<p>${esc(LL(lang, "noLow"))}</p>`) }] });
+  }
+  function sigBlock(lang) {
+    return `<table style="margin-top:10mm"><tr>${["sigCommittee", "sigCustody", "sigSuper"].map(k => `<td style="height:16mm;vertical-align:top;width:33%"><b>${esc(LL(lang, k))}</b></td>`).join("")}</tr></table>`;
+  }
+  function takeSummary(t, lang) {
+    const items = S.data.items, c = t.counts || {};
+    let match = 0, diff = 0, prob = 0;
+    items.forEach(i => { const x = c[i.id]; if (!x) return; if (x.status === "missing" || x.status === "damaged" || Number(x.damaged) > 0) prob++; if (x.found !== "" && i.qty !== "" && t.status === "open" && Number(x.found) !== Number(i.qty)) diff++; else match++; });
+    return `<div class="prKpis"><div><b>${items.length}</b><span>${esc(LL(lang, "total"))}</span></div><div><b>${match}</b><span>${esc(LL(lang, "matching"))}</span></div><div><b>${diff}</b><span>${esc(LL(lang, "different"))}</span></div><div><b>${prob}</b><span>${esc(LL(lang, "probs"))}</span></div></div>`;
+  }
+  function takeHtml(t, lang, blank) {
+    const c = (t && t.counts) || {}, items = S.data.items;
+    const com = t && t.committee && t.committee.length ? `<p><b>${esc(LL(lang, "committee"))}:</b> ${t.committee.map((p, n) => `${n + 1}. ${esc(p.name)}${p.role ? " · " + esc(p.role) : ""}`).join(" &nbsp; ")}</p>` : `<p><b>${esc(LL(lang, "committee"))}:</b> 1. ................ 2. ................ 3. ................</p>`;
+    const body = groups(items, "category").map(([k, arr]) => `<h3>${esc(gTitle("category", k, lang))} (${arr.length})</h3><table><tr><th>✓</th><th>${esc(LL(lang, "id"))}</th><th>${esc(LL(lang, "oldCode"))}</th><th>${esc(LL(lang, "name"))}</th><th>${esc(LL(lang, "unit"))}</th><th>${esc(LL(lang, "place"))}</th><th>${esc(LL(lang, "onRecord"))}</th><th>${esc(LL(lang, "found"))}</th><th>${esc(LL(lang, "damagedQ"))}</th><th>${esc(LL(lang, "status"))}</th><th>${esc(LL(lang, "notes"))}</th></tr>` +
+      arr.map(i => { const x = blank ? null : c[i.id]; const rec = t && t.status === "closed" && t.reason === "past" ? (x ? x.found : i.qty) : i.qty;
+        const d = x && x.found !== "" && rec !== "" && Number(x.found) !== Number(rec);
+        return `<tr><td>${x ? "☑" : "☐"}</td><td>${esc(i.id)}</td><td>${esc(i.oldCode)}</td><td>${esc(i.name)}</td><td>${esc(i.unit)}</td><td>${esc(i.place)}</td><td>${esc(num(rec))}</td><td${d ? ' style="font-weight:700;color:#b91c1c"' : ""}>${x ? esc(num(x.found)) : ""}</td><td>${x && x.damaged ? esc(x.damaged) : ""}</td><td>${x ? esc(LL(lang, x.status)) : ""}</td><td>${x ? esc(x.note) : ""}</td></tr>`; }).join("") + `</table>`).join("");
+    return P(lang, com + (blank ? "" : takeSummary(t, lang)) + body + sigBlock(lang) + `<p style="margin-top:3mm">${esc(LL(lang, "signDate"))}: ....../....../............</p>`);
+  }
+  function printTake(t, blank) {
+    const lang = S.lang, title = blank ? `${LL(lang, "checklist")} · ${wsName(lang)}` : (t ? t.title : LL(lang, "reportFull"));
+    prPrint({ file: `${wsName(lang)} - ${blank ? LL(lang, "checklist") : LL(lang, "reportFull")} - ${t ? t.date || today() : today()}`, landscape: true,
+      pages: [{ title, sub: (t ? `${LL(lang, "r_" + t.reason)} · ${dmy(t.date)} · ` : "") + wsHeadLine(lang), html: takeHtml(blank ? (t || { committee: [] }) : t, lang, blank) }] });
+  }
+  async function printLog() {
+    const lang = S.lang, R = logRows();
+    prPrint({ file: `${wsName(lang)} - ${LL(lang, "logList")} - ${today()}`, landscape: true, pages: [{ title: `${wsName(lang)} · ${LL(lang, "logList")}`, sub: wsHeadLine(lang),
+      html: P(lang, `<table><tr><th>${esc(LL(lang, "updated"))}</th><th>${esc(LL(lang, "by"))}</th><th>${esc(LL(lang, "action"))}</th><th>${esc(LL(lang, "id"))}</th><th>${esc(LL(lang, "name"))}</th><th>${esc(LL(lang, "detail"))}</th></tr>` +
+        R.map(r => `<tr><td>${esc(dmy(r.at))}</td><td>${esc(r.by)}</td><td>${esc(r.action)}</td><td>${esc(r.item)}</td><td>${esc(itemName(r.item))}</td><td>${esc(r.detail)}</td></tr>`).join("") + `</table>`) }] });
+  }
+  function printLabels(list) {
+    const lang = S.lang, per = 24, pages = [];
+    for (let k = 0; k < list.length; k += per) {
+      const chunk = list.slice(k, k + per);
+      pages.push({ title: "", html: `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2.5mm">` + chunk.map(i => `<div style="border:.4mm dashed #999;border-radius:1.5mm;height:31mm;padding:2mm;display:flex;gap:2.5mm;align-items:center;break-inside:avoid">
+        <div style="width:20mm;height:20mm;border:.3mm solid #bbb;flex:none;display:flex;align-items:center;justify-content:center;font-size:8px;color:#999">${esc(LL(lang, "qrSoon"))}</div>
+        <div style="min-width:0" dir="auto"><div style="font:700 15px monospace">${esc(i.id)}</div><div style="font-size:9.5px;line-height:1.25;max-height:24px;overflow:hidden">${esc(i.name)}</div>
+        <div style="font-size:8.5px;color:#444;margin-top:1mm">${esc(wsName(lang))}${i.place ? " · " + esc(i.place) : ""}${i.oldCode ? " · " + esc(i.oldCode) : ""}</div></div></div>`).join("") + `</div>` });
+    }
+    prPrint({ file: `${wsName(lang)} - ${LL(lang, "labels")} - ${today()}`, pages: pages.length ? pages : [{ title: LL(lang, "labels"), html: "" }] });
+  }
+  async function printFile() {
+    const lang = S.lang, w = W(), items = S.data.items, takes = S.data.takes, lg = await S.call("wsLog", { workshop: S.cur, limit: 300 });
+    const last = takes.find(x => x.status === "closed");
+    const kinds = ["asset", "tool", "consumable"].map(k => `<div><b>${items.filter(i => i.kind === k).length}</b><span>${esc(LL(lang, k))}</span></div>`).join("");
+    const pages = [
+      { title: `${LL(lang, "file")} · ${wsName(lang)}`, sub: wsHeadLine(lang), html: P(lang, `<div class="prKpis">${kinds}<div><b>${items.filter(i => i.low).length}</b><span>${esc(LL(lang, "low"))}</span></div></div>
+        <table><tr><th>${esc(LL(lang, "page"))}</th><td>${esc(w.name)} · ${esc(w.nameAr || "")}</td></tr><tr><th>${esc(LL(lang, "respBy"))}</th><td>${esc(w.responsible.join(", "))}</td></tr>
+        <tr><th>${esc(LL(lang, "total"))}</th><td>${items.length}</td></tr><tr><th>${esc(LL(lang, "takes"))}</th><td>${takes.length}${last ? ` · ${esc(LL(lang, "date"))} ${esc(dmy(last.date || last.closed))}` : ""}</td></tr></table>
+        <h3>${esc(LL(lang, "takesHist"))}</h3><table><tr><th>${esc(LL(lang, "date"))}</th><th>${esc(LL(lang, "title"))}</th><th>${esc(LL(lang, "reason"))}</th><th>${esc(LL(lang, "committee"))}</th><th>${esc(LL(lang, "counted"))}</th><th>${esc(LL(lang, "status"))}</th></tr>` +
+        takes.map(x => `<tr><td>${esc(dmy(x.date))}</td><td>${esc(x.title)}</td><td>${esc(LL(lang, "r_" + x.reason))}</td><td>${esc((x.committee || []).map(p => p.name).join("، "))}</td><td>${x.counted}</td><td>${esc(LL(lang, x.status === "open" ? "statusOpen" : "statusClosed"))}</td></tr>`).join("") + `</table>`) },
+      { title: `${wsName(lang)} · ${LL(lang, "invList")}`, sub: wsHeadLine(lang), html: P(lang, invTable(items, lang, "category")) }];
+    if (last) pages.push({ title: `${LL(lang, "reportFull")} · ${last.title}`, sub: `${LL(lang, "r_" + last.reason)} · ${dmy(last.date)}`, html: takeHtml(last, lang, false) });
+    pages.push({ title: `${wsName(lang)} · ${LL(lang, "recent")}`, sub: wsHeadLine(lang), html: P(lang, `<table><tr><th>${esc(LL(lang, "updated"))}</th><th>${esc(LL(lang, "by"))}</th><th>${esc(LL(lang, "action"))}</th><th>${esc(LL(lang, "id"))}</th><th>${esc(LL(lang, "detail"))}</th></tr>` +
+      lg.log.map(r => `<tr><td>${esc(dmy(r.at))}</td><td>${esc(r.by)}</td><td>${esc(r.action)}</td><td>${esc(r.item)}</td><td>${esc(r.detail)}</td></tr>`).join("") + `</table>`) });
+    prPrint({ file: `${LL(lang, "file")} - ${wsName(lang)} - ${today()}`, landscape: true, pages });
+  }
+
+  // ---------- Excel ----------
+  function xls(sheets, what) {
+    prDownload(xlsxBlob(sheets.map(s => ({ name: s.name, bold: [0], rows: s.rows.length > 1 ? s.rows : s.rows.concat([["—"]]) }))), `${wsName()} - ${what} - ${today()}.xlsx`);
+  }
+  function sheetInv(list) {
+    const lang = S.lang;
+    return { name: LL(lang, "invList").slice(0, 30), rows: [[LL(lang, "id"), LL(lang, "oldCode"), LL(lang, "name"), LL(lang, "kind"), LL(lang, "category"), LL(lang, "unit"), LL(lang, "qty"), LL(lang, "min"), LL(lang, "damagedQ"), LL(lang, "place"), LL(lang, "status"), LL(lang, "lastBought"), LL(lang, "notes"), LL(lang, "updated"), LL(lang, "by")]]
+      .concat(list.map(i => [i.id, i.oldCode, i.name, LL(lang, i.kind), catName(i.category, lang), i.unit, num(i.qty), num(i.min), i.damaged || "", i.place, LL(lang, i.status) + (i.low ? " · " + LL(lang, "lowS") : ""), num(i.lastBought), i.notes, i.updated, i.by])) };
+  }
+  function sheetShop() {
+    const lang = S.lang;
+    return { name: LL(lang, "shopList").slice(0, 30), rows: [[LL(lang, "id"), LL(lang, "oldCode"), LL(lang, "name"), LL(lang, "unit"), LL(lang, "qty"), LL(lang, "min"), LL(lang, "buy")]]
+      .concat(S.data.items.filter(i => i.low).map(i => [i.id, i.oldCode, i.name, i.unit, num(i.qty), num(i.min), buyQty(i)])) };
+  }
+  function sheetTakes() {
+    const lang = S.lang;
+    return { name: LL(lang, "takesHist").slice(0, 30), rows: [[LL(lang, "date"), LL(lang, "title"), LL(lang, "reason"), LL(lang, "committee"), LL(lang, "counted"), LL(lang, "status"), LL(lang, "by")]]
+      .concat(S.data.takes.map(x => [x.date, x.title, LL(lang, "r_" + x.reason), (x.committee || []).map(p => p.name + (p.role ? " (" + p.role + ")" : "")).join(", "), x.counted, LL(lang, x.status === "open" ? "statusOpen" : "statusClosed"), x.by])) };
+  }
+  function sheetTake(t) {
+    const lang = S.lang, c = t.counts || {};
+    return { name: (LL(lang, "takes") + " " + (t.date || "")).slice(0, 30), rows: [[LL(lang, "id"), LL(lang, "oldCode"), LL(lang, "name"), LL(lang, "unit"), LL(lang, "place"), LL(lang, "onRecord"), LL(lang, "found"), LL(lang, "damagedQ"), LL(lang, "status"), LL(lang, "notes"), LL(lang, "by"), LL(lang, "updated")]]
+      .concat(S.data.items.map(i => { const x = c[i.id]; return [i.id, i.oldCode, i.name, i.unit, i.place, num(i.qty), x ? num(x.found) : "", x && x.damaged ? x.damaged : "", x ? LL(lang, x.status) : "", x ? x.note : "", x ? x.by : "", x ? x.at : ""]; })) };
+  }
+  function sheetLog(rows) {
+    const lang = S.lang;
+    return { name: LL(lang, "logList").slice(0, 30), rows: [[LL(lang, "updated"), LL(lang, "by"), LL(lang, "action"), LL(lang, "id"), LL(lang, "name"), LL(lang, "detail"), LL(lang, "before"), LL(lang, "after")]]
+      .concat(rows.map(r => [r.at, r.by, r.action, r.item, itemName(r.item), r.detail, r.before, r.after])) };
+  }
+
+  // ---------- styles ----------
+  function injectCss() {
+    if (document.getElementById("wsCss")) return;
+    const s = document.createElement("style"); s.id = "wsCss";
+    s.textContent = `
+.wsBox{display:block}.wsTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.wsTop h2{margin:0;font-size:20px}.wsTopR{display:flex;gap:6px;margin-inline-start:auto;flex-wrap:wrap}
+.wsChips{display:flex;gap:6px;flex-wrap:wrap}.wsChip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13.5px inherit;cursor:pointer}
+.wsChip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}.wsChip i{font-style:normal;background:#F59E0B;color:#fff;border-radius:99px;padding:0 6px;font-size:11px;margin-inline-start:4px}.wsChip.arch{opacity:.55}
+.wsBtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 12px;font:600 13px inherit;cursor:pointer;white-space:nowrap}
+.wsBtn.p{background:var(--ink);color:var(--card);border-color:var(--ink)}.wsBtn.sm{padding:4px 9px;font-size:12px}.wsBtn:disabled{opacity:.5}
+.wsSub{font-size:13px;color:var(--muted);margin:6px 0}.wsEmpty{color:var(--muted);padding:18px 4px;font-size:14px}.wsErr{color:#b91c1c;background:#FEF2F2;border-radius:8px;padding:8px 10px;font-size:13.5px;margin:6px 0}
+.wsKpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}.wsKpis div{background:var(--bg);border-radius:12px;padding:10px 12px}.wsKpis b{display:block;font-size:22px}.wsKpis span{font-size:12.5px;color:var(--muted)}
+.wsKpis .w b{color:#B45309}.wsKpis .m b{color:#1D4ED8}.wsKpis .d b{color:#B91C1C}.wsKpis .t b{color:#15803D}
+.wsTabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:6px 0 10px;overflow-x:auto}.wsTabs button{border:0;background:none;padding:9px 12px;font:600 14px inherit;color:var(--muted);border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.wsTabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.wsBar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;align-items:center}.wsBox .wsBar input[type=search]{flex:1 1 220px;min-width:160px;width:auto}.wsBox .wsBar select,.wsBox .wsBar input{width:auto;max-width:100%;height:auto;margin:0;font-size:13.5px;padding:7px 8px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.wsBox .wsBar select{flex:0 1 auto}
+.wsBar2{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.wsGrow{flex:1}
+.wsMenu{position:relative}.wsMenuL{position:absolute;inset-inline-end:0;top:calc(100% + 4px);z-index:50;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px;min-width:200px;box-shadow:0 10px 28px rgba(0,0,0,.15)}
+.wsMenuL button{display:block;width:100%;text-align:start;border:0;background:none;padding:9px 10px;border-radius:7px;font:500 14px inherit;color:var(--ink);cursor:pointer}.wsMenuL button:hover{background:var(--bg)}
+.wsTw{overflow:auto;border:1px solid var(--line);border-radius:12px}.wsT{width:100%;border-collapse:collapse;font-size:13.5px}.wsT th{position:sticky;top:0;background:var(--bg);font-size:12px;color:var(--muted);text-align:start;padding:8px;font-weight:600;white-space:nowrap}
+.wsT td{padding:8px;border-top:1px solid var(--line);vertical-align:middle}.wsT td small{display:block;color:var(--muted);font-size:11.5px}.wsT tr[data-wsitem]{cursor:pointer}.wsT tr[data-wsitem]:hover td{background:var(--bg)}
+.wsT .n{text-align:center;white-space:nowrap}.wsT .mono,.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;white-space:nowrap}.wsBox .wsT th.ck,.wsBox .wsT td.ck{width:34px;min-width:34px;max-width:34px;padding:8px 6px}.wsBox .wsT{min-width:0}.wsBox .wsItemsT{table-layout:fixed}.wsItemsT col.c-ck{width:38px}.wsItemsT col.c-id{width:104px}.wsItemsT col.c-opt{width:110px}.wsItemsT col.c-n{width:92px}.wsItemsT col.c-st{width:160px}.wsItemsT col.c-act{width:100px}.wsItemsT td{overflow:hidden;text-overflow:ellipsis}.wsItemsT td.act{overflow:visible}.wsT .act{white-space:nowrap;text-align:end}.wsT .wrap{white-space:normal;min-width:220px}
+.wsT tr.wsG td{background:var(--bg);font-weight:700;font-size:12.5px}.wsT tr.wsG small{display:inline;margin-inline-start:6px}
+.wsSt{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}.wsSt.ok{background:#DCFCE7;color:#166534}.wsSt.low{background:#FEF3C7;color:#92400E}
+.wsSt.maintenance{background:#DBEAFE;color:#1E40AF}.wsSt.missing{background:#FEE2E2;color:#991B1B}.wsSt.damaged{background:#E7E5E4;color:#44403C}
+.wsMini{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;min-width:30px;height:30px;font:700 15px inherit;cursor:pointer;margin-inline-start:4px}
+.wsFoot{font-size:12px;color:var(--muted);margin:6px 2px}.wsH3{font-size:15px;margin:18px 0 6px}
+.wsTake{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}.wsTakeH{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:flex-start}.wsTakeH small{display:block;color:var(--muted);font-size:12.5px}
+.wsProg{height:8px;background:var(--bg);border-radius:4px;overflow:hidden;margin-top:8px}.wsProg i{display:block;height:100%;background:#22C55E}
+.wsCount{display:flex;flex-direction:column}.wsCRow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:9px 4px;border-top:1px solid var(--line)}
+.wsCRow .nm{flex:1 1 220px;min-width:0}.wsCRow .nm b{font-size:14px}.wsCRow .nm small{display:block;color:var(--muted);font-size:12px}.wsCRow .in{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.wsBox .wsCRow input,.wsBox .wsCRow select{margin:0;height:auto;font-size:14px;padding:7px 8px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);width:96px}.wsBox .wsCRow input.sm{width:72px}.wsBox .wsCRow input.nt{width:150px}
+.wsCRow.done{background:linear-gradient(90deg,rgba(34,197,94,.08),transparent)}.wsCRow.diff .nm b{color:#B91C1C}.wsCRow.saving{opacity:.7}.wsCRow .who{flex-basis:100%;color:var(--muted);font-size:11px}
+.wsChk{display:inline-flex;gap:6px;align-items:center;font-size:13.5px}.wsLbl{display:inline-flex;gap:4px;align-items:center;font-size:12.5px;color:var(--muted)}
+.wsOvl{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:120;display:flex;align-items:center;justify-content:center;padding:14px}
+.wsDlg{background:var(--card);color:var(--ink);border-radius:16px;width:min(520px,100%);max-height:calc(100vh - 28px);overflow:auto;padding:16px 18px;box-shadow:0 20px 50px rgba(0,0,0,.25)}.wsDlg.wide{width:min(760px,100%)}
+.wsDlg h3{margin:0 0 10px;font-size:17px}.wsDlg h3 small{color:var(--muted);font-weight:500}
+.wsForm{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wsForm label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}.wsForm .span2{grid-column:1/-1}
+.wsForm input,.wsForm select,.wsForm textarea{font:14px inherit;padding:8px 9px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}
+.wsLbl2{font-size:12.5px;color:var(--muted);margin-bottom:4px}.wsPeople{display:flex;flex-wrap:wrap;gap:6px 14px}.wsCom{display:flex;gap:6px;margin-bottom:6px}.wsCom input{flex:1;font:14px inherit;padding:7px 8px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}
+.wsBtns{display:flex;gap:8px;margin-top:14px;align-items:center}.wsHist{margin-top:10px}.wsHist summary{cursor:pointer;font-weight:600;font-size:13.5px}
+.wsFile{display:flex;flex-direction:column;gap:6px;font-size:13.5px;padding:14px;border:1.5px dashed var(--line);border-radius:12px;margin-bottom:10px}
+.wsNote{background:#FEF3C7;color:#78350F;border-radius:9px;padding:8px 10px;font-size:13px;margin:8px 0}
+#wsToast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:130;background:#18181B;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}#wsToast.bad{background:#B91C1C}
+@media (max-width:700px){.wsItemsT col.c-opt{width:0}.wsItemsT col.c-st{width:96px}.wsItemsT col.c-id{width:78px}.wsItemsT col.c-act{width:86px}.wsT .opt{display:none}.wsForm{grid-template-columns:1fr}.wsBox .wsCRow input{width:84px}.wsBox .wsCRow input.nt{width:100%}.wsBox .wsBar select{flex:1 1 45%}}
+.wsT input[type=checkbox],.wsChk input{width:auto;height:auto;margin:0}
+`;
+    document.head.appendChild(s);
+  }
+  window.WS = { mount: mount, reload: () => S && loadList() };
+})();

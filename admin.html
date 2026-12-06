@@ -7,6 +7,7 @@
 <!-- Server address (and test mode, in the test copy) -->
 <script src="config.js"></script>
 <script src="kpi.js"></script>
+<script src="workshop.js"></script>
 <script src="visits.js"></script>
 <script src="meetings.js"></script>
 <!-- Home-screen icon and name for the admin page -->
@@ -1068,6 +1069,7 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
     <button type="button" id="tabEvalAll"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><span class="lbl">Evaluations</span></button>
     <button type="button" id="tabAssess"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="lbl">Assessments</span></button>
     <button type="button" id="tabCap"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M7 10.5V16c0 1.5 2.5 3 5 3s5-1.5 5-3v-5.5"/></svg></span><span class="lbl">Capstone</span></button>
+    <button type="button" id="tabWs"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span><span class="lbl">Workshop</span></button>
     <div class="sideH">Team</div>
     <button type="button" id="tabTeam"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="lbl">Team hub</span></button>
     <button type="button" id="tabKpi"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg></span><span class="lbl">Teacher KPIs</span></button>
@@ -1164,7 +1166,8 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
 
   <div class="card" id="bkCard">
     <h2>Backups</h2>
-    <p class="hint">The server keeps a copy of everything (every tab and setting) every Friday night, and keeps the newest 8. You can also make a copy now, download any copy as Excel, or bring one back. Bringing a copy back first saves today's data as another copy, so it can be undone.</p>
+    <p class="hint">The server keeps a copy of everything (every tab and setting) every Thursday afternoon, and keeps the newest 8. Those copies live on the server, so also <b>download one as Excel every week</b> and keep it on your Mac or Drive: George and Ramy get a reminder on Thursday when nobody has. You can also make a copy now, or bring one back.</p>
+    <div id="bkOff" class="hint"></div>
     <div class="asRowB"><span class="hint" id="bkMsg"></span><button class="btn save" type="button" id="bkNow">Back up now</button></div>
     <div id="bkList"><div class="hint">Open this tab to load the list.</div></div>
   </div>
@@ -1433,6 +1436,7 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
   </div>
 
   <!-- ===================== TEACHER KPIs (kpi.js; the board sees the same page) ===================== -->
+  <div id="paneWs" hidden><section class="card"><div id="wsMount"></div></section></div>
   <div id="paneKpi" hidden>
     <div class="card" id="kpiBox"></div>
   </div>
@@ -2169,7 +2173,7 @@ const PDFJS_BASES = [`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/b
 
 // ---------- page tabs: lists | timetable ----------
 const PANES = { home: ['paneHome', 'tabHome'], lists: ['paneLists', 'tabLists'], tt: ['paneTT', 'tabTT'], grades: ['paneGrades', 'tabGrades'],
-  evals: ['paneEvals', 'tabEvals'], assess: ['paneAssess', 'tabAssess'], cap: ['paneCap', 'tabCap'], team: ['paneTeam', 'tabTeam'], kpi: ['paneKpi', 'tabKpi'],
+  evals: ['paneEvals', 'tabEvals'], assess: ['paneAssess', 'tabAssess'], cap: ['paneCap', 'tabCap'], ws: ['paneWs', 'tabWs'], team: ['paneTeam', 'tabTeam'], kpi: ['paneKpi', 'tabKpi'],
   students: ['paneStudents', 'tabStudents'], teachers: ['paneTeachers', 'tabTeachers'] };
 function showPane(p) {
   if (!PANES[p]) p = 'lists';
@@ -2184,11 +2188,11 @@ function showPane(p) {
   if (isEval) localStorage.setItem('adminEvalKind', p);
   $('loadBtn').hidden = $('saveBtn').hidden = p !== 'lists';
   // the ⋯ More tab shows which of its screens is open
-  const more = { lists: 'Setup', assess: 'Assessments', cap: 'Capstone', team: 'Team hub', kpi: 'Teacher KPIs' }[p];
+  const more = { lists: 'Setup', assess: 'Assessments', cap: 'Capstone', team: 'Team hub', kpi: 'Teacher KPIs', ws: 'Workshop' }[p];
   $('tabMore').classList.toggle('on', !!more);
   $('tabMore').innerHTML = more ? `⋯ More<small>${more}</small>` : '⋯ More';
   $('moreList').hidden = true;
-  $('main').classList.toggle('wide', p === 'evals' || p === 'grades' || p === 'tt' || p === 'kpi' || p === 'assess' || p === 'cap');
+  $('main').classList.toggle('wide', p === 'evals' || p === 'grades' || p === 'tt' || p === 'kpi' || p === 'assess' || p === 'cap' || p === 'ws');
   localStorage.setItem('adminPane', p);
   if (p === 'tt' && !W.loaded) loadWeek();
   if (p === 'grades') grInit();
@@ -2197,6 +2201,7 @@ function showPane(p) {
   if (p === 'teachers') pfInit();
   if (p === 'evals') evInit();
   if (p === 'kpi') kpiInit();
+  if (p === 'ws' && window.WS) WS.mount($('wsMount'), { admin: true, me: localStorage.getItem('hubSenior') || '', call: (a, d) => post(a, { ...(d || {}), senior: localStorage.getItem('hubSenior') || '' }) });
   if (p === 'team' && window.hubInit) window.hubInit();
   if (p === 'home') homeInit();
   if (p === 'assess' && window.asInit) window.asInit();
@@ -6382,6 +6387,7 @@ $('backupBtn').onclick = async () => {
     const d = new Date();
     prDownload(xlsxBlob(sheets), `OMHG EVA SCHOOL backup - ${isoDay(d)} ${String(d.getHours()).padStart(2, '0')}-${String(d.getMinutes()).padStart(2, '0')}.xlsx`);
     b.textContent = `Backup downloaded (${sheets.length} tabs)`;
+    if (window.bkOffMark) window.bkOffMark();
   } catch (e) {
     b.textContent = 'Backup failed: ' + e.message;
   }
@@ -9021,7 +9027,7 @@ window.pinRun = (action, body, what) => new Promise(done => {
   const $ = id => document.getElementById(id);
   // every page: key, label, the old sidebar button it opens
   const PAGES = [
-    { k: 'home', l: 'Home', b: 'tabHome' }, { k: 'tt', l: 'Timetable', b: 'tabTT' }, { k: 'assess', l: 'Assessments', b: 'tabAssess' }, { k: 'cap', l: 'Capstone', b: 'tabCap' },
+    { k: 'home', l: 'Home', b: 'tabHome' }, { k: 'tt', l: 'Timetable', b: 'tabTT' }, { k: 'assess', l: 'Assessments', b: 'tabAssess' }, { k: 'cap', l: 'Capstone', b: 'tabCap' }, { k: 'ws', l: 'Workshop', b: 'tabWs' },
     { k: 'team', l: 'Team hub', b: 'tabTeam' }, { k: 'eval', l: 'Evaluations', b: 'tabEvalAll' }, { k: 'kpi', l: 'Teacher KPIs', b: 'tabKpi' },
     { k: 'students', l: 'Students', b: 'tabStudents' }, { k: 'teachers', l: 'Teachers', b: 'tabTeachers' }, { k: 'lists', l: 'Setup', b: 'tabLists' }];
   PAGES.forEach(p => { const b = $(p.b); p.ic = b ? (b.querySelector('.ic') || { innerHTML: '' }).innerHTML : ''; });
@@ -9134,13 +9140,21 @@ window.pinRun = (action, body, what) => new Promise(done => {
   const when = iso => { const d = new Date(iso); return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); };
   const KIND = { auto: 'Weekly (automatic)', manual: 'Made by hand', 'before restore': 'Before a restore' };
   let LIST = [];
+  // the last Excel copy kept off the server
+  window.bkOffDraw = o => {
+    if (!o || !$('bkOff')) return;
+    $('bkOff').innerHTML = o.last ? `<span style="color:${o.old ? '#b91c1c' : 'inherit'}">Last Excel copy downloaded ${o.days === 0 ? 'today' : o.days === 1 ? 'yesterday' : o.days + ' days ago'}${o.by ? ' by ' + e(o.by) : ''}.${o.old ? ' Download one now.' : ''}</span>`
+      : '<span style="color:#b91c1c">No Excel copy downloaded yet. Download one now (Excel next to the newest copy).</span>';
+  };
+  window.bkOffMark = async () => { try { window.bkOffDraw((await post('backupDownloaded', { senior: localStorage.getItem('hubSenior') || '' })).status); } catch (err) {} };
   window.bkLoad = async () => {
+    post('backupStatus', {}).then(window.bkOffDraw).catch(() => {});
     $('bkList').innerHTML = '<div class="hint">Loading…</div>';
     try { LIST = (await post('__backupList')).backups || []; } catch (err) { $('bkList').innerHTML = `<div class="msg err">${e(err.message === 'unknown action' ? 'Install the latest server files (Mac zip) to use backups.' : err.message)}</div>`; return; }
     $('bkList').innerHTML = LIST.length ? '<div class="tw"><table class="actT"><tr><th>When</th><th>Kind</th><th>Size</th><th></th></tr>' + LIST.map(b =>
       `<tr><td><b>${e(when(b.taken))}</b>${b.by && b.kind !== 'auto' ? `<br><small>by ${e(b.by)}</small>` : ''}</td><td>${e(KIND[b.kind] || b.kind)}</td><td>${b.tabs} tabs · ${b.rows} rows</td>` +
       `<td style="white-space:nowrap"><button class="btn alt sm" type="button" data-bkget="${e(b.label)}">Excel</button> <button class="btn rm sm" type="button" data-bkrestore="${e(b.label)}">Bring back…</button></td></tr>`).join('') + '</table></div>'
-      : '<p class="hint">No copies yet. The first automatic one is made on Friday night, or press Back up now.</p>';
+      : '<p class="hint">No copies yet. The first automatic one is made on Thursday afternoon, or press Back up now.</p>';
   };
   document.addEventListener('click', async ev => {
     const t = ev.target;
@@ -9159,6 +9173,7 @@ window.pinRun = (action, body, what) => new Promise(done => {
         const sheets = b.tabs.map(x => ({ name: String(x.name).replace(/[\\/?*\[\]:]/g, ' ').slice(0, 31), rows: x.rows, bold: [0] }));
         const b0 = LIST.find(x => x.label === g.dataset.bkget);
         prDownload(xlsxBlob(sheets), `OMHG EVA SCHOOL backup - ${b0 ? b0.taken.slice(0, 16).replace('T', ' ').replace(':', '-') : 'copy'}.xlsx`);
+        window.bkOffMark();
       } catch (err) { alert(err.message); }
       g.disabled = false; return;
     }
@@ -9561,5 +9576,21 @@ window.pinRun = (action, body, what) => new Promise(done => {
 })();
 </script>
 
+<script>
+// Fast opening (sw.js keeps the site's files on this device) and a "new version" bar after a publish
+(function () {
+  if (!("serviceWorker" in navigator) || location.protocol !== "https:" && location.hostname !== "localhost") return;
+  var sub = /\/board\//.test(location.pathname);
+  navigator.serviceWorker.register((sub ? "../" : "") + "sw.js", { scope: sub ? "../" : "./" }).catch(function () {});
+  navigator.serviceWorker.addEventListener("message", function (ev) {
+    if (!ev.data || ev.data.type !== "omhg-updated" || document.getElementById("swNew")) return;
+    var ar = document.documentElement.lang === "ar", b = document.createElement("div"); b.id = "swNew";
+    b.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:200;display:flex;gap:10px;align-items:center;background:#18181B;color:#fff;border-radius:14px;padding:9px 12px 9px 14px;font:500 14px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)";
+    b.innerHTML = '<span>' + (ar ? "إصدار جديد جاهز" : "A new version is ready") + '</span><button type="button" style="border:0;border-radius:9px;padding:6px 12px;background:#F7C948;color:#18181B;font:600 13px system-ui,sans-serif;cursor:pointer">' + (ar ? "تحديث" : "Refresh") + '</button>';
+    b.querySelector("button").onclick = function () { location.reload(); };
+    document.body.appendChild(b);
+  });
+})();
+</script>
 </body>
 </html>

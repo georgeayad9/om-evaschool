@@ -315,8 +315,9 @@
   }
   @media (max-width:899px){
     body{padding-bottom:86px}
-    #nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin:0;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(10px + env(safe-area-inset-bottom))}
+    #nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:0;margin:0;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(10px + env(safe-area-inset-bottom))}
     .nav .tab{flex-direction:column;gap:3px;height:auto;padding:6px 0;font-size:11px;background:transparent !important}
+    #nav:has(.tab[data-sec="workshop"]:not([hidden])){grid-template-columns:repeat(6,1fr)}#nav .tab[hidden]{display:none}#nav .tab .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
     .nav .tab .ic{width:44px;height:28px;border-radius:99px;align-items:center;justify-content:center}
     .nav .tab.on .ic{background:var(--brand-tint)}
     .nav .tab .nbadge{position:absolute;margin:-30px 0 0 26px}
@@ -355,6 +356,9 @@
   .hRow .tags{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
   .tag{display:inline-block;font-size:11.5px;font-weight:600;border-radius:99px;padding:3px 9px;white-space:nowrap}
   .tag.vis{background:#EEF4FF;color:#1E40AF}.tag.cov{background:#FEF3C7;color:#92400E}.tag.duty{background:#EDE9FE;color:#5B21B6}
+#obBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:80;max-width:min(560px,94vw);display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#FEF3C7;color:#78350F;border:1px solid #F59E0B;border-radius:14px;padding:8px 12px;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+#obBar[data-ok]{background:#DCFCE7;color:#14532D;border-color:#22C55E}#obBar span{flex:1;min-width:160px}
+#obBar button{border:0;background:rgba(0,0,0,.08);color:inherit;border-radius:9px;padding:6px 10px;font:600 13px inherit;cursor:pointer}
 .wgBox{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.wgBox summary{cursor:pointer;font-weight:600}
 .wgSteps{margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.55}.wgBtns{display:flex;gap:8px;flex-wrap:wrap}
 .wgRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}.dname small.dHalf{display:block;font-size:11px;font-weight:500;color:var(--muted)}.tag.abs{background:#FEE2E2;color:#991B1B}.tag.fac{background:#F4F4F5;color:#52525B}.tag.due{background:#F4F4F5;color:#3F3F46}
@@ -681,6 +685,7 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
       <button class="tab" data-sec="evals" type="button"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><span class="lbl">Evaluate</span></button>
       <button class="tab" data-sec="time" type="button"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></span><span class="lbl">Timetable</span></button>
       <button class="tab" data-sec="assess" type="button"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="lbl">Assessments</span></button>
+      <button class="tab" data-sec="workshop" type="button" hidden><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span><span class="lbl">Workshop</span></button>
       <button class="tab" data-sec="team" type="button"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 4.5"/></svg></span><span class="lbl">Team hub</span></button>
     </div>
 
@@ -1027,6 +1032,7 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
     </div>
 
     <!-- MY ASSESSMENTS (to mark, planned, done) -->
+    <div class="card" id="wsTCard" hidden><div id="wsTMount"></div></div>
     <div class="card" id="asTCard" hidden>
       <div class="hT"><h2>My assessments</h2></div>
       <div class="asTTabs" id="asTTabs"><button type="button" data-ttab="mark" class="on">To mark</button><button type="button" data-ttab="plan">Planned</button><button type="button" data-ttab="done">Done</button></div>
@@ -1042,6 +1048,7 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
 <script src="visits.js"></script>
 <script src="meetings.js"></script>
 <script src="help.js"></script>
+<script src="workshop.js"></script>
 <script src="push.js"></script>
 <script>
 // ===================== SETTINGS =====================
@@ -1134,13 +1141,24 @@ function session() {
 async function post(action, data) {
   if (!SHEET_URL) throw new Error('Sheet link not set. Edit config.js.');
   const t0 = performance.now();
-  const res = await fetch(SHEET_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // avoids a browser preflight request
-    body: JSON.stringify({ action, key: SHEET_KEY, ...data })
-  });
+  // a connection problem (no network, the school Wi-Fi dropping, a server hiccup) is marked "offline",
+  // so a grading can wait on the phone and be sent later (see OUTBOX)
+  const offline = msg => { const e = new Error(msg); e.offline = true; return e; };
+  const ctl = window.AbortController ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), 30000) : 0;
+  let res;
+  try {
+    res = await fetch(SHEET_URL, {
+      method: 'POST', signal: ctl ? ctl.signal : undefined,
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // avoids a browser preflight request
+      body: JSON.stringify({ action, key: SHEET_KEY, ...data })
+    });
+  } catch (e) { throw offline(navigator.onLine === false ? 'no internet connection' : 'the connection failed'); }
+  finally { clearTimeout(timer); }
+  if (res.status >= 500 || res.status === 429) throw offline('the server is busy (HTTP ' + res.status + ')');
   if (!res.ok) throw new Error('HTTP ' + res.status);
-  const out = await res.json();
+  let out;
+  try { out = await res.json(); } catch (e) { throw offline('the answer was cut off'); }
   console.info(`[timing] ${action}: ${Math.round(performance.now() - t0)} ms`);
   if (out.error) throw new Error(out.error);
   return out;
@@ -1779,7 +1797,10 @@ function showApp() {
   fillClassSelect();
   fillMineClasses();
   fillGradeClasses();
-  section = new URLSearchParams(location.search).get('go') === 'time' ? 'time' : 'home';   // the Today page first (the widget opens the Timetable)
+  section = new URLSearchParams(location.search).get('go') === 'time' ? 'time' : 'home';
+  setTimeout(() => { obDraw(); obSend(); }, 2500);          // gradings left waiting on this phone
+  // the Workshop tab: only for teachers responsible for a workshop
+  setTimeout(() => post('wsList', session()).then(o => { const t = document.querySelector('#nav .tab[data-sec="workshop"]'); if (t) t.hidden = !(o.workshops || []).length; }).catch(() => {}), 1500);   // the Today page first (the widget opens the Timetable)
   mode = 'new';
   showSection();
   if (window.HELP) HELP.autoTour();   // the first time on this device: a short tour (help.js)
@@ -1999,7 +2020,10 @@ function showSection() {
   const isAs = section === 'assess';
   $('asTCard').hidden = !isAs;
   if (isAs && window.asTTab) window.asTTab();
-  $('soon').hidden = isEval || isGrade || isTime || isHub || isHome || isAs;
+  const isWs = section === 'workshop';
+  $('wsTCard').hidden = !isWs;
+  if (isWs && window.WS) WS.mount($('wsTMount'), { admin: false, me: me, call: (a, d) => post(a, { ...session(), ...(d || {}) }) });
+  $('soon').hidden = isEval || isGrade || isTime || isHub || isHome || isAs || isWs;
   $('hubCard').hidden = !isHub;
   if (section === 'team') hubLoad();
   $('tCard').hidden = !isTime;
@@ -2927,9 +2951,10 @@ $('dSave').onclick = async () => {
   const btn = $('dSave');
   btn.disabled = true;
   btn.textContent = 'Saving…';
+  let body = null;
   try {
-    await post('dailySave', {
-      ...session(), cls: g.cls, dept: g.dept, date: $('dDate').value, session: D.session,
+    body = {
+      cls: g.cls, dept: g.dept, date: $('dDate').value, session: D.session,
       criteria: { behaviour: !!D.on.behaviour, participation: !!D.on.participation },
       hasAssignment: !!D.on.assignment, assignment: D.on.assignment ? titles.assignment : '',
       hasQuiz: !!D.on.quiz, quiz: D.on.quiz ? titles.quiz : '',
@@ -2938,7 +2963,8 @@ $('dSave').onclick = async () => {
         CRIT.forEach(c => { o[c.k] = (r.att === 'A' || !D.on[c.k]) ? null : r[c.k]; });
         return o;
       })
-    });
+    };
+    await post('dailySave', { ...session(), ...body });
     gDirty = false;
     try { localStorage.removeItem(dDraftKey()); } catch (e) { /* ignore */ }
     D.draftNote = '';
@@ -2948,12 +2974,82 @@ $('dSave').onclick = async () => {
     showIn($('dMsg'), `Saved session ${done} for ${$('dGrp').value}.`, true);
   } catch (err) {
     if (isAuthError(err)) return signOut(err.message);
-    showIn(msgBox, `Not saved (${err.message}). Your marks are kept on this device: press Save again when you are online.`, false);
+    if (err.offline && body) {            // keep it on this phone and send it by itself once the connection is back
+      obAdd({ grp: $('dGrp').value, body: body });
+      gDirty = false;
+      try { localStorage.removeItem(dDraftKey()); } catch (e) { /* ignore */ }
+      D.draftNote = '';
+      showIn(msgBox, `No connection (${err.message}). Session ${D.session} is kept on this phone and will be sent automatically when you're back online. You can carry on.`, true);
+    } else showIn(msgBox, `Not saved (${err.message}). Your marks are kept on this device: press Save again.`, false);
   } finally {
     btn.disabled = false;
     btn.textContent = D.isEdit ? 'Save changes' : 'Save session';
   }
 };
+
+// ===================== OUTBOX: gradings saved without a connection =====================
+// Kept on this phone (per teacher) and sent again when the phone is online, when the page comes back to the
+// front, and every minute. Sending the same session twice is safe: the server replaces that session's marks.
+// If the server refuses one (e.g. a title already used), it stays with the reason, to open or drop.
+const obKey = () => 'outbox:' + String(me || '').toLowerCase();
+const obRead = () => { try { return JSON.parse(localStorage.getItem(obKey()) || '[]') || []; } catch (e) { return []; } };
+const obWrite = L => { try { L.length ? localStorage.setItem(obKey(), JSON.stringify(L)) : localStorage.removeItem(obKey()); } catch (e) { /* ignore */ } obDraw(); };
+function obAdd(item) {
+  const L = obRead().filter(x => !(x.body.cls === item.body.cls && x.body.dept === item.body.dept && x.body.date === item.body.date && x.body.session === item.body.session));
+  L.push(Object.assign({ at: new Date().toISOString(), error: '' }, item));
+  obWrite(L);
+}
+let OB_BUSY = false;
+async function obSend() {
+  if (OB_BUSY || !me) return;
+  let L = obRead(); if (!L.some(x => !x.error)) return;
+  OB_BUSY = true; obDraw(true);
+  let sent = 0;
+  for (const x of L.filter(y => !y.error)) {
+    try { await post('dailySave', { ...session(), ...x.body }); L = obRead().filter(y => y !== x && !(y.at === x.at)); obWrite(L); sent++; D_CACHE.delete(x.grp + '|' + x.body.date); }
+    catch (err) {
+      if (err.offline) break;                                         // still no connection: try later
+      if (isAuthError(err)) { OB_BUSY = false; return; }
+      L = obRead(); const y = L.find(z => z.at === x.at); if (y) y.error = err.message; obWrite(L);
+    }
+  }
+  OB_BUSY = false; obDraw();
+  if (sent) { const b = $('obBar'); if (b) { b.dataset.ok = '1'; b.querySelector('span').textContent = `Sent: ${sent} waiting grading${sent > 1 ? 's' : ''}.`; b.querySelectorAll('button').forEach(x => x.remove()); setTimeout(obDraw, 4000); } }
+}
+function obDraw(sending) {
+  let bar = $('obBar');
+  const L = me ? obRead() : [];
+  if (!L.length) { if (bar) bar.hidden = true; return; }
+  if (!bar) { bar = document.createElement('div'); bar.id = 'obBar'; document.body.appendChild(bar); }
+  bar.hidden = false; delete bar.dataset.ok;
+  const bad = L.filter(x => x.error), wait = L.length - bad.length;
+  bar.innerHTML = `<span>${wait ? `${wait} grading${wait > 1 ? 's' : ''} waiting to send${sending ? '…' : ' (no connection)'}` : ''}${wait && bad.length ? ' · ' : ''}${bad.length ? `${bad.length} not accepted: ${hEsc(bad[0].body.date + ' S' + bad[0].body.session + ' ' + bad[0].grp)} · ${hEsc(bad[0].error)}` : ''}</span>` +
+    (wait ? '<button type="button" data-ob="send">Send now</button>' : '') + (bad.length ? '<button type="button" data-ob="open">Open it</button><button type="button" data-ob="drop">Drop</button>' : '');
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-ob]'); if (!b) return;
+  if (b.dataset.ob === 'send') return obSend();
+  const L = obRead(), x = L.find(y => y.error); if (!x) return;
+  if (b.dataset.ob === 'drop') { if (window.confirm(`Drop the grading of ${x.grp}, ${x.body.date} session ${x.body.session}? Its marks are lost.`)) obWrite(L.filter(y => y !== x)); return; }
+  // open it: the marks go back into the grading screen as a draft, to fix and save by hand
+  try { localStorage.setItem('obOpen', JSON.stringify(x)); } catch (e) { /* ignore */ }
+  obWrite(L.filter(y => y !== x));
+  window.dispatchEvent(new CustomEvent('obopen', { detail: x }));
+});
+window.addEventListener('online', () => setTimeout(obSend, 1500));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') obSend(); });
+setInterval(() => { if (obRead().some(x => !x.error)) obSend(); }, 60000);
+// "Open it": put the refused grading back in the grading screen as unsaved marks
+window.addEventListener('obopen', async ev => {
+  const x = ev.detail, b = x.body;
+  const draft = { at: 'a grading that was not accepted', on: { behaviour: !!(b.criteria || {}).behaviour, participation: !!(b.criteria || {}).participation, assignment: !!b.hasAssignment, quiz: !!b.hasQuiz },
+    title: { assignment: b.assignment || '', quiz: b.quiz || '' },
+    rows: b.rows.map(r => { const o = { name: r.student, att: r.att, note: r.note || '', noteKind: r.noteKind || 'comment' }; CRIT.forEach(c => { o[c.k] = r[c.k] === null || r[c.k] === undefined ? '' : r[c.k]; }); return o; }) };
+  try { localStorage.setItem('dDraft:' + me + '|' + x.grp + '|' + b.date + '|' + b.session, JSON.stringify(draft)); } catch (e) { /* ignore */ }
+  localStorage.setItem('lastGrp', x.grp);
+  gMode = 'daily'; setSection('grade');
+  setTimeout(() => { if (GROUPS[x.grp]) { $('dGrp').value = x.grp; $('dDate').value = b.date; gDirty = false; dLoadDay(Number(b.session)); } }, 600);
+});
 
 // ---------- grading: summary of the teacher's sessions ----------
 // Attendance = average of P 10, L 5, A 0 over all sessions.
@@ -4764,5 +4860,21 @@ loadLists();
 })();
 </script>
 
+<script>
+// Fast opening (sw.js keeps the site's files on this device) and a "new version" bar after a publish
+(function () {
+  if (!("serviceWorker" in navigator) || location.protocol !== "https:" && location.hostname !== "localhost") return;
+  var sub = /\/board\//.test(location.pathname);
+  navigator.serviceWorker.register((sub ? "../" : "") + "sw.js", { scope: sub ? "../" : "./" }).catch(function () {});
+  navigator.serviceWorker.addEventListener("message", function (ev) {
+    if (!ev.data || ev.data.type !== "omhg-updated" || document.getElementById("swNew")) return;
+    var ar = document.documentElement.lang === "ar", b = document.createElement("div"); b.id = "swNew";
+    b.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:200;display:flex;gap:10px;align-items:center;background:#18181B;color:#fff;border-radius:14px;padding:9px 12px 9px 14px;font:500 14px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)";
+    b.innerHTML = '<span>' + (ar ? "إصدار جديد جاهز" : "A new version is ready") + '</span><button type="button" style="border:0;border-radius:9px;padding:6px 12px;background:#F7C948;color:#18181B;font:600 13px system-ui,sans-serif;cursor:pointer">' + (ar ? "تحديث" : "Refresh") + '</button>';
+    b.querySelector("button").onclick = function () { location.reload(); };
+    document.body.appendChild(b);
+  });
+})();
+</script>
 </body>
 </html>

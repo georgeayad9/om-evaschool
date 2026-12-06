@@ -9,6 +9,39 @@ const ICON = new URL((IN_TEST ? "../" : "") + "icons/icon-192.png", self.locatio
 const BOARD_ICON = new URL((IN_TEST ? "../" : "") + "icons/board-icon-192.png", self.location).href;
 
 self.addEventListener("install", () => self.skipWaiting());
+
+// ---------- fast opening: the pages and scripts are kept on the device ----------
+// The page opens at once from the copy on the device, while a fresh copy is fetched in the background.
+// When that fresh copy is different (a new version was published), the open page is told, and shows
+// "A new version is ready · Refresh". The server's data (Convex) is never kept here: only the site's own files.
+const PAGE_CACHE = "omhg-pages-v1";
+const IS_FILE = /\.(html|js|css|png|svg|webmanifest)$/;
+async function tellPages(path) {
+  for (const w of await self.clients.matchAll({ type: "window", includeUncontrolled: true })) w.postMessage({ type: "omhg-updated", path: path });
+}
+self.addEventListener("fetch", e => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin || /\/sw\.js$/.test(url.pathname)) return;
+  if (!(req.mode === "navigate" || IS_FILE.test(url.pathname))) return;
+  const key = url.origin + url.pathname;                   // ?go=time and the like share one copy
+  e.respondWith((async () => {
+    const cache = await caches.open(PAGE_CACHE);
+    const hit = await cache.match(key);
+    const fresh = fetch(req, { cache: "no-cache" }).then(async res => {
+      if (res && res.ok && res.type === "basic") {
+        const before = hit ? (hit.headers.get("etag") || hit.headers.get("last-modified") || "") : "";
+        const now = res.headers.get("etag") || res.headers.get("last-modified") || "";
+        await cache.put(key, res.clone());
+        if (hit && before && now && before !== now) await tellPages(url.pathname);
+      }
+      return res;
+    }).catch(() => null);
+    if (hit) { e.waitUntil(fresh); return hit; }
+    return (await fresh) || new Response("You're offline and this page isn't saved on this device yet.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  })());
+});
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 
 self.addEventListener("push", e => e.waitUntil((async () => {
