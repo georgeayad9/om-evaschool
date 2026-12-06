@@ -7,7 +7,7 @@
   "use strict";
   const TX = {
     en: {
-      ws: "Workshop", items: "Items", takes: "Stock-takes", log: "Change log", shop: "Shopping list", newWs: "New workshop", settings: "Workshop settings",
+      ws: "Workshop", items: "Items", takes: "Stock-takes", log: "Change log", shop: "Purchase requests", newWs: "New workshop", settings: "Workshop settings",
       none: "No workshop yet.", noneT: "You are not responsible for a workshop yet. George or Ramy can add you.", addFirst: "Add the first workshop",
       total: "items", low: "low", maint: "in maintenance", missDam: "missing or damaged", open: "stock-take in progress",
       search: "Search name, ID or old code…", all: "All", allKinds: "All types", allCats: "All categories", allPlaces: "All places", allStatus: "Any status",
@@ -17,7 +17,13 @@
       ok: "OK", maintenance: "Needs maintenance", missing: "Missing · search", damaged: "Damaged", lowS: "Low",
       id: "ID", oldCode: "Old code", name: "Item", kind: "Type", category: "Category", unit: "Unit", qty: "Quantity", min: "Minimum", lastBought: "Last bought",
       place: "Place", status: "Status", damagedQ: "Damaged", notes: "Notes", updated: "Last change", by: "By", noItems: "No items match.",
-      save: "Save", cancel: "Cancel", close: "Close", del: "Remove", edit: "Edit", use: "Used", add: "Bought", history: "History",
+      save: "Save", cancel: "Cancel", close: "Close", del: "Remove", edit: "Edit", use: "Issue", add: "Receive", history: "History",
+      issueH: "Issue (used or given out)", damagedH: "Damaged or lost", receiveH: "Receive (a purchase arrived)", tickHint: "Tick items to print labels or a list for them only, set their minimum, or request a purchase.",
+      ticked: "{n} ticked", clearTick: "Clear", setMin: "Set minimum…", reqBuy: "Request purchase", minHow: "Minimum for the ticked consumables (a request is made when the quantity reaches it)",
+      minPct: "{p}% of the current quantity", minVal: "The same number for all", needed: "Needed", ordered: "Ordered", received: "Received", cancelled: "Cancelled",
+      markOrdered: "Ordered", markReceived: "Received…", cancelReq: "Cancel", asked: "To buy", got: "Received", auto: "automatic", reqClosed: "Closed requests",
+      noReq: "No purchase requests. A request is made by itself when a consumable reaches its minimum.", reqDoc: "Purchase request", sigAsk: "Requested by", sigApprove: "Approved by", sigBuy: "Purchasing",
+      recvHow: "How many arrived?", reqOpen: "open requests", issued: "issued", minDone: "Minimum set for {n} items.", reqDone: "{n} purchase requests added.",
       name_: "Name (English)", nameAr: "Name (Arabic)", letter: "ID letter", resp: "Responsible teachers", archived: "Archived (hidden from teachers)",
       plan: "Plan a stock-take", title: "Title", reason: "Reason", date: "Date", deadline: "Finish by", committee: "Committee", role: "Role", addPerson: "+ Person",
       r_start: "Start of semester", r_end: "End of semester", r_handover: "Handover (teacher leaving)", r_other: "Other", r_past: "Past (paper sheet)",
@@ -37,17 +43,23 @@
       pickItems: "Which items?", pickAll: "The items shown now ({n})", pickTicked: "Ticked items ({n})", printing: "Preparing…"
     },
     ar: {
-      ws: "الورشة", items: "الأصناف", takes: "الجرد", log: "سجل التغييرات", shop: "قائمة الشراء", newWs: "ورشة جديدة", settings: "إعدادات الورشة",
+      ws: "الورشة", items: "الأصناف", takes: "الجرد", log: "سجل التغييرات", shop: "طلبات الشراء", newWs: "ورشة جديدة", settings: "إعدادات الورشة",
       none: "لا توجد ورشة بعد.", noneT: "لست مسؤولًا عن ورشة بعد. جورج أو رامي يستطيعان إضافتك.", addFirst: "أضف أول ورشة",
       total: "صنف", low: "ناقص", maint: "يحتاج صيانة", missDam: "مفقود أو تالف", open: "جرد جارٍ",
       search: "ابحث بالاسم أو الكود…", all: "الكل", allKinds: "كل الأنواع", allCats: "كل الفئات", allPlaces: "كل الأماكن", allStatus: "أي حالة",
       group: "تجميع حسب", gCat: "الفئة", gPlace: "المكان", gKind: "النوع", gNone: "بدون تجميع", sort: "ترتيب", sName: "الاسم", sId: "الكود", sQty: "الكمية", sUpd: "آخر تغيير",
       onlyLow: "الناقص فقط", addItem: "+ صنف", import: "استيراد شيت", print: "طباعة / PDF", excel: "إكسل", lang: "English",
-      asset: "دائم · جهاز", tool: "دائم · عدة", consumable: "مستهلك (هالك)", assetS: "جهاز", toolS: "عدة", consumableS: "مستهلك",
+      asset: "دائم · جهاز", tool: "دائم · عدة", consumable: "مستهلك", assetS: "جهاز", toolS: "عدة", consumableS: "مستهلك",
       ok: "سليم", maintenance: "يحتاج صيانة", missing: "مفقود · يُبحث عنه", damaged: "تالف", lowS: "ناقص",
       id: "الكود", oldCode: "الكود القديم", name: "الصنف", kind: "النوع", category: "الفئة", unit: "الوحدة", qty: "العدد/الكمية", min: "الحد الأدنى", lastBought: "آخر شراء",
-      place: "المكان", status: "الحالة", damagedQ: "هالك", notes: "ملاحظات", updated: "آخر تغيير", by: "بواسطة", noItems: "لا توجد أصناف مطابقة.",
-      save: "حفظ", cancel: "إلغاء", close: "إغلاق", del: "حذف", edit: "تعديل", use: "صُرف", add: "اشتُري", history: "السجل",
+      place: "المكان", status: "الحالة", damagedQ: "تالف", notes: "ملاحظات", updated: "آخر تغيير", by: "بواسطة", noItems: "لا توجد أصناف مطابقة.",
+      save: "حفظ", cancel: "إلغاء", close: "إغلاق", del: "حذف", edit: "تعديل", use: "صرف", add: "استلام", history: "السجل",
+      issueH: "صرف (استُخدم أو سُلّم)", damagedH: "تالف أو مفقود", receiveH: "استلام (وصلت مشتريات)", tickHint: "حدّد أصنافًا لطباعة ملصقاتها أو قائمتها فقط، أو لتحديد الحد الأدنى، أو لطلب شرائها.",
+      ticked: "تم تحديد {n}", clearTick: "إلغاء التحديد", setMin: "الحد الأدنى…", reqBuy: "طلب شراء", minHow: "الحد الأدنى للمستهلكات المحددة (يُنشأ طلب شراء عندما تصل الكمية إليه)",
+      minPct: "{p}% من الكمية الحالية", minVal: "نفس الرقم للكل", needed: "مطلوب", ordered: "تم الطلب", received: "تم الاستلام", cancelled: "ملغي",
+      markOrdered: "تم الطلب", markReceived: "تم الاستلام…", cancelReq: "إلغاء", asked: "المطلوب شراؤه", got: "المستلم", auto: "تلقائي", reqClosed: "طلبات منتهية",
+      noReq: "لا توجد طلبات شراء. يُنشأ الطلب تلقائيًا عندما يصل صنف مستهلك إلى حده الأدنى.", reqDoc: "طلب شراء", sigAsk: "مقدم الطلب", sigApprove: "اعتماد", sigBuy: "مسؤول التوريدات",
+      recvHow: "كم وصل؟", reqOpen: "طلبات مفتوحة", issued: "صُرف", minDone: "تم تحديد الحد الأدنى لـ {n} صنف.", reqDone: "تمت إضافة {n} طلب شراء.",
       name_: "الاسم (إنجليزي)", nameAr: "الاسم (عربي)", letter: "حرف الكود", resp: "المسؤولون عن الورشة", archived: "مؤرشفة (مخفية عن المعلمين)",
       plan: "تخطيط جرد", title: "العنوان", reason: "السبب", date: "التاريخ", deadline: "الانتهاء قبل", committee: "لجنة الجرد", role: "الوظيفة", addPerson: "+ عضو",
       r_start: "بداية الفصل الدراسي", r_end: "نهاية الفصل الدراسي", r_handover: "تسليم عهدة (معلم مغادر)", r_other: "أخرى", r_past: "سابق (من الورق)",
@@ -123,7 +135,8 @@
     const w = W();
     const items = S.data ? S.data.items : [];
     const k = { total: items.length, low: items.filter(i => i.low).length, maint: items.filter(i => i.status === "maintenance").length,
-      prob: items.filter(i => i.status === "missing" || i.status === "damaged").length };
+      prob: items.filter(i => i.status === "missing" || i.status === "damaged").length,
+      req: S.data ? (S.data.requests || []).filter(r => r.status === "needed" || r.status === "ordered").length : 0 };
     S.el.innerHTML = `<div class="wsBox" dir="${ar ? "rtl" : "ltr"}">
       <div class="wsTop"><h2>${esc(L("ws"))}</h2>
         <div class="wsChips">${S.list.map(x => `<button type="button" class="wsChip${x.id === S.cur ? " on" : ""}${x.archived ? " arch" : ""}" data-wsgo="${esc(x.id)}">${esc(ar ? x.nameAr || x.name : x.name)}${x.low ? ` <i>${x.low}</i>` : ""}</button>`).join("")}</div>
@@ -132,8 +145,9 @@
       ${w ? `<div class="wsSub">${esc(L("respBy"))}: ${esc(w.responsible.join(", ") || L("none2"))}</div>
       <div class="wsKpis"><div><b>${k.total}</b><span>${esc(L("total"))}</span></div><div class="w"><b>${k.low}</b><span>${esc(L("low"))}</span></div>
         <div class="m"><b>${k.maint}</b><span>${esc(L("maint"))}</span></div><div class="d"><b>${k.prob}</b><span>${esc(L("missDam"))}</span></div>
+        <div class="w"><b>${k.req}</b><span>${esc(L("reqOpen"))}</span></div>
         ${S.take ? `<div class="t"><b>${S.take.counted}/${k.total}</b><span>${esc(L("open"))}</span></div>` : ""}</div>
-      <div class="wsTabs">${["items", "takes", "shop", "log"].map(v => `<button type="button" class="${S.view === v ? "on" : ""}" data-wsview="${v}">${esc(L(v))}${v === "takes" && S.take ? " ●" : v === "shop" && k.low ? ` (${k.low})` : ""}</button>`).join("")}</div>
+      <div class="wsTabs">${["items", "takes", "shop", "log"].map(v => `<button type="button" class="${S.view === v ? "on" : ""}" data-wsview="${v}">${esc(L(v))}${v === "takes" && S.take ? " ●" : v === "shop" && k.req ? ` (${k.req})` : ""}</button>`).join("")}</div>
       <div id="wsView"></div>` : ""}</div>`;
     if (w) drawView();
   }
@@ -178,8 +192,11 @@
     <div class="wsBar2"><button type="button" class="wsBtn p" data-ws="addItem">${esc(L("addItem"))}</button>
       ${S.admin ? `<button type="button" class="wsBtn" data-ws="import">${esc(L("import"))}</button>` : ""}
       <span class="wsGrow"></span>
-      ${menuBtn("print", L("print"), [["pInv", L("invList")], ["pLabels", L("labels")], ["pShop", L("shopList")], ["pFile", L("file")]])}
-      ${menuBtn("xls", L("excel"), [["xInv", L("invList")], ["xShop", L("shopList")], ["xFile", L("file")]])}</div>`;
+      ${menuBtn("print", L("print"), [["pInv", L("invList")], ["pLabels", L("labels")], ["pShop", L("reqDoc")], ["pFile", L("file")]])}
+      ${menuBtn("xls", L("excel"), [["xInv", L("invList")], ["xShop", L("shop")], ["xFile", L("file")]])}</div>
+    ${S.tick.size ? `<div class="wsTickBar"><b>${esc(L("ticked", { n: S.tick.size }))}</b><button type="button" class="wsBtn sm" data-ws="pLabels">${esc(L("labels"))}</button><button type="button" class="wsBtn sm" data-ws="pInv">${esc(L("invList"))}</button>
+      <button type="button" class="wsBtn sm" data-ws="setMin">${esc(L("setMin"))}</button><button type="button" class="wsBtn sm" data-ws="reqBuy">${esc(L("reqBuy"))}</button><button type="button" class="wsBtn sm" data-ws="clearTick">${esc(L("clearTick"))}</button></div>`
+      : `<div class="wsHint">${esc(L("tickHint"))}</div>`}`;
     if (!list.length) return tools + `<div class="wsEmpty">${esc(L("noItems"))}</div>`;
     const allT = list.every(i => S.tick.has(i.id));
     const rows = groups(list, f.group).map(([g, arr]) => (g ? `<tr class="wsG"><td colspan="8">${esc(gTitle(f.group, g))} <small>${arr.length}</small></td></tr>` : "") +
@@ -230,13 +247,20 @@
     return h;
   }
 
-  // ----- shopping -----
+  // ----- purchase requests (طلبات الشراء) -----
   function shopHtml() {
-    const low = S.data.items.filter(i => i.low);
-    return `<div class="wsBar2"><span class="wsGrow"></span><button type="button" class="wsBtn" data-ws="pShop">${esc(L("print"))}</button><button type="button" class="wsBtn" data-ws="xShop">${esc(L("excel"))}</button></div>` +
-      (low.length ? `<div class="wsTw"><table class="wsT"><thead><tr><th>${esc(L("id"))}</th><th>${esc(L("name"))}</th><th class="opt">${esc(L("place"))}</th><th class="n">${esc(L("qty"))}</th><th class="n">${esc(L("min"))}</th><th class="n">${esc(L("buy"))}</th></tr></thead><tbody>` +
-        low.map(i => `<tr data-wsitem="${esc(i.id)}"><td class="mono">${esc(i.id)}${i.oldCode ? `<small>${esc(i.oldCode)}</small>` : ""}</td><td>${esc(i.name)}</td><td class="opt">${esc(i.place || "")}</td><td class="n">${esc(num(i.qty))} ${esc(i.unit || "")}</td><td class="n">${esc(i.min)}</td><td class="n"><b>${buyQty(i)}</b>${i.lastBought ? `<small>${esc(L("buyHint"))}</small>` : ""}</td></tr>`).join("") + `</tbody></table></div>`
-        : `<div class="wsEmpty">${esc(L("noLow"))}</div>`);
+    const R = S.data.requests || [], open = R.filter(r => r.status === "needed" || r.status === "ordered"), closed = R.filter(r => r.status === "received" || r.status === "cancelled").slice(0, 40);
+    const it = id => S.data.items.find(i => i.id === id) || {};
+    const row = r => { const i = it(r.item); return `<tr><td class="mono">${esc(r.item)}${i.oldCode ? `<small>${esc(i.oldCode)}</small>` : ""}</td><td>${esc(r.name)}<small>${esc(dmy(r.created))} · ${esc(r.by === "automatic" ? L("auto") : r.by)}${r.note ? " · " + esc(r.note) : ""}</small></td>
+      <td class="n">${esc(num(i.qty))} <small>min ${esc(num(i.min))}</small></td>
+      <td class="n"><input type="number" min="0" step="any" class="wsReqQ" data-reqq="${esc(r.id)}" value="${esc(num(r.asked))}"> <small>${esc(r.unit || "")}</small></td>
+      <td><span class="wsSt ${r.status === "needed" ? "low" : "maintenance"}">${esc(L(r.status))}</span>${r.updatedBy && r.updatedBy !== "automatic" && r.status === "ordered" ? `<small>${esc(r.updatedBy)} · ${esc(dmy(r.updated))}</small>` : ""}</td>
+      <td class="act">${r.status === "needed" ? `<button type="button" class="wsBtn sm" data-req="ordered:${esc(r.id)}">${esc(L("markOrdered"))}</button>` : ""}<button type="button" class="wsBtn sm p" data-req="received:${esc(r.id)}">${esc(L("markReceived"))}</button><button type="button" class="wsBtn sm" data-req="cancelled:${esc(r.id)}">${esc(L("cancelReq"))}</button></td></tr>`; };
+    return `<div class="wsBar2"><span class="wsSub" style="margin:0">${open.length ? esc(L("noReq").split(".").slice(1).join(".").trim()) : ""}</span><span class="wsGrow"></span><button type="button" class="wsBtn" data-ws="pShop">${esc(L("print"))}</button><button type="button" class="wsBtn" data-ws="xShop">${esc(L("excel"))}</button></div>` +
+      (open.length ? `<div class="wsTw"><table class="wsT"><thead><tr><th>${esc(L("id"))}</th><th>${esc(L("name"))}</th><th class="n">${esc(L("qty"))}</th><th class="n">${esc(L("asked"))}</th><th>${esc(L("status"))}</th><th></th></tr></thead><tbody>${open.map(row).join("")}</tbody></table></div>`
+        : `<div class="wsEmpty">${esc(L("noReq"))}</div>`) +
+      (closed.length ? `<h3 class="wsH3">${esc(L("reqClosed"))}</h3><div class="wsTw"><table class="wsT"><thead><tr><th>${esc(L("id"))}</th><th>${esc(L("name"))}</th><th class="n">${esc(L("asked"))}</th><th class="n">${esc(L("got"))}</th><th>${esc(L("status"))}</th><th>${esc(L("updated"))}</th></tr></thead><tbody>` +
+        closed.map(r => `<tr><td class="mono">${esc(r.item)}</td><td>${esc(r.name)}${r.note ? `<small>${esc(r.note)}</small>` : ""}</td><td class="n">${esc(num(r.asked))}</td><td class="n">${esc(num(r.received))}</td><td><span class="wsSt ${r.status === "received" ? "ok" : "damaged"}">${esc(L(r.status))}</span></td><td>${esc(dmy(r.updated))} · ${esc(r.updatedBy)}</td></tr>`).join("") + `</tbody></table></div>` : "");
   }
 
   // ----- log -----
@@ -311,16 +335,35 @@
       catch (e) { hist.querySelector("div").textContent = e.message; }
     });
   }
-  function useDialog(it, bought) {
-    const o = dialog(`<h3>${esc(it.name)} <small class="mono">${esc(it.id)}</small></h3><p class="wsSub">${esc(L("onRecord"))}: ${esc(num(it.qty))} ${esc(it.unit || "")}</p>
-      <div class="wsForm"><label>${esc(L("howMany"))} (${esc(bought ? L("add") : L("use"))})<input data-uq type="number" min="0" step="any" value="${bought && it.lastBought ? esc(it.lastBought) : "1"}"></label>
+  function useDialog(it, receive, reqId) {
+    const opts = receive ? [["received", L("receiveH")]] : [["issue", L("issueH")], ["damaged", L("damagedH")]];
+    const o = dialog(`<h3>${esc(it.name)} <small class="mono">${esc(it.id)}</small></h3><p class="wsSub">${esc(L("onRecord"))}: ${esc(num(it.qty))} ${esc(it.unit || "")}${it.min !== "" ? ` · ${esc(L("min"))} ${esc(it.min)}` : ""}</p>
+      <div class="wsHow">${opts.map(([v, l], k) => `<label class="wsChk"><input type="radio" name="wsHow" value="${v}" ${k === 0 ? "checked" : ""}> ${esc(l)}</label>`).join("")}</div>
+      <div class="wsForm"><label>${esc(receive ? L("recvHow") : L("howMany"))}<input data-uq type="number" min="0" step="any" value="${receive ? esc(receive === true ? (it.lastBought || "") : receive) : "1"}"></label>
       <label class="span2">${esc(L("whatNote"))}<input data-un></label></div><div class="wsErrBox"></div>
       <div class="wsBtns"><span class="wsGrow"></span><button type="button" class="wsBtn" data-x>${esc(L("cancel"))}</button><button type="button" class="wsBtn p" data-ugo>${esc(L("save"))}</button></div>`);
     o.querySelector("[data-uq]").focus();
     o.addEventListener("click", async ev => {
       if (!ev.target.closest("[data-ugo]")) return;
       const n = Number(o.querySelector("[data-uq]").value); if (!n) return;
-      try { await S.call("wsUse", { workshop: S.cur, item: it.id, delta: bought ? n : -n, bought: !!bought, note: o.querySelector("[data-un]").value }); o.remove(); await loadWs(); }
+      const how = o.querySelector('input[name="wsHow"]:checked').value, note = o.querySelector("[data-un]").value;
+      try {
+        if (reqId) await S.call("wsReqSet", { workshop: S.cur, id: reqId, status: "received", qty: n, note });
+        else await S.call("wsUse", { workshop: S.cur, item: it.id, qty: n, how, note });
+        o.remove(); await loadWs();
+      } catch (e) { o.querySelector(".wsErrBox").innerHTML = `<div class="wsErr">${esc(e.message)}</div>`; }
+    });
+  }
+  function minDialog(ids) {
+    const o = dialog(`<h3>${esc(L("setMin"))}</h3><p class="wsSub">${esc(L("minHow"))}</p>
+      <div class="wsHow">${[25, 50].map((p, k) => `<label class="wsChk"><input type="radio" name="wsMin" value="${p / 100}" ${k === 0 ? "checked" : ""}> ${esc(L("minPct", { p }))}</label>`).join("")}
+      <label class="wsChk"><input type="radio" name="wsMin" value="v"> ${esc(L("minVal"))} <input data-mv type="number" min="0" step="any" style="width:90px"></label></div>
+      <div class="wsErrBox"></div><div class="wsBtns"><span class="wsGrow"></span><button type="button" class="wsBtn" data-x>${esc(L("cancel"))}</button><button type="button" class="wsBtn p" data-mgo>${esc(L("save"))}</button></div>`);
+    o.addEventListener("click", async ev => {
+      if (!ev.target.closest("[data-mgo]")) return;
+      const v = o.querySelector('input[name="wsMin"]:checked').value;
+      try { const r = await S.call("wsSetMin", { workshop: S.cur, items: ids, share: v === "v" ? 0 : Number(v), value: v === "v" ? o.querySelector("[data-mv]").value : "" });
+        o.remove(); toast(L("minDone", { n: r.changed })); await loadWs(); }
       catch (e) { o.querySelector(".wsErrBox").innerHTML = `<div class="wsErr">${esc(e.message)}</div>`; }
     });
   }
@@ -489,10 +532,19 @@
     if (mb) { const m = S.el.querySelector(`[data-wsml="${mb.dataset.wsmenu}"]`); m.hidden = !m.hidden; return; }
     const go = t.closest("[data-wsgo]"); if (go) { S.cur = go.dataset.wsgo; S.tick.clear(); await loadWs(); return; }
     const v = t.closest("[data-wsview]"); if (v) { S.view = v.dataset.wsview; draw(); return; }
-    if (t.matches("[data-wstick]")) { t.checked ? S.tick.add(t.dataset.wstick) : S.tick.delete(t.dataset.wstick); const f = q(".wsFoot"); if (f) f.textContent = `${filtered().length} / ${S.data.items.length}${S.tick.size ? ` · ${S.tick.size} ✓` : ""}`; return; }
+    if (t.matches("[data-wstick]")) { t.checked ? S.tick.add(t.dataset.wstick) : S.tick.delete(t.dataset.wstick); const y = window.scrollY; drawView(); window.scrollTo(0, y); return; }
     if (t.matches("[data-wstickall]")) { filtered().forEach(i => t.checked ? S.tick.add(i.id) : S.tick.delete(i.id)); drawView(); return; }
     const u = t.closest("[data-wsuse]"), b = t.closest("[data-wsbuy]");
     if (u || b) { const it = S.data.items.find(i => i.id === (u || b).dataset[u ? "wsuse" : "wsbuy"]); if (it) useDialog(it, !!b); return; }
+    const rq = t.closest("[data-req]");
+    if (rq) {
+      const [st, id] = rq.dataset.req.split(":"), r = (S.data.requests || []).find(x => x.id === id); if (!r) return;
+      const qEl = S.el.querySelector(`[data-reqq="${CSS.escape(id)}"]`), asked = qEl ? qEl.value : r.asked;
+      if (st === "received") { const it = S.data.items.find(i => i.id === r.item) || { id: r.item, name: r.name, unit: r.unit, qty: "" }; return useDialog(it, asked || true, id); }
+      if (st === "cancelled" && !confirm(L("confirmDel", { x: L("reqDoc") + " · " + r.name }))) return;
+      try { await S.call("wsReqSet", { workshop: S.cur, id, status: st, asked }); await loadWs(); } catch (e) { toast(e.message, true); }
+      return;
+    }
     const same = t.closest("[data-wscsame]");
     if (same) { const row = same.closest("[data-wscitem]"), it = S.data.items.find(i => i.id === same.dataset.wscsame); row.querySelector('[data-wscf="found"]').value = num(it.qty); countChanged(row); return; }
     const row = t.closest("tr[data-wsitem]"); if (row && !t.closest("button,input,select,a")) { const it = S.data.items.find(i => i.id === row.dataset.wsitem); if (it) itemDialog(it); return; }
@@ -502,6 +554,9 @@
     if (k === "newWs") return settingsDialog(true);
     if (k === "settings") return settingsDialog(false);
     if (k === "addItem") return itemDialog(null);
+    if (k === "clearTick") { S.tick.clear(); drawView(); return; }
+    if (k === "setMin") { const ids = [...S.tick].filter(id => (S.data.items.find(i => i.id === id) || {}).kind === "consumable"); if (ids.length) minDialog(ids); else toast(L("consumable") + " ?", true); return; }
+    if (k === "reqBuy") { try { const r = await S.call("wsReqAdd", { workshop: S.cur, items: [...S.tick] }); toast(L("reqDone", { n: r.made })); S.tick.clear(); S.view = "shop"; await loadWs(); } catch (e) { toast(e.message, true); } return; }
     if (k === "import") return importDialog();
     if (k === "planTake") return planDialog(false);
     if (k === "editTake") return planDialog(true);
@@ -534,6 +589,7 @@
     if (t.dataset.wstf) { S.takeF[t.dataset.wstf] = t.type === "checkbox" ? t.checked : t.value; drawView(); return; }
     if (t.dataset.wslf) { S.logF[t.dataset.wslf] = t.value; if (t.dataset.wslf === "from" || t.dataset.wslf === "to") loadLog(); else drawLog(); return; }
     if (t.dataset.wscf) { countChanged(t.closest("[data-wscitem]")); return; }
+    if (t.dataset.reqq) { const r = (S.data.requests || []).find(x => x.id === t.dataset.reqq); if (r && String(r.asked) !== t.value) S.call("wsReqSet", { workshop: S.cur, id: r.id, status: r.status, asked: t.value }).then(() => { r.asked = t.value; toast(L("saved")); }).catch(e => toast(e.message, true)); return; }
   }
   let IN_T = null;
   function onInput(ev) {
@@ -562,10 +618,11 @@
     prPrint({ file: `${wsName(lang)} - ${LL(lang, "invList")} - ${today()}`, landscape: true, pages: [{ title: `${wsName(lang)} · ${LL(lang, "invList")}`, sub: wsHeadLine(lang) + ` · ${list.length} ${LL(lang, "total")}`, html: P(lang, invTable(list, lang, S.f.group)) }] });
   }
   function printShop() {
-    const lang = S.lang, low = S.data.items.filter(i => i.low);
-    prPrint({ file: `${wsName(lang)} - ${LL(lang, "shopList")} - ${today()}`, pages: [{ title: `${wsName(lang)} · ${LL(lang, "shopList")}`, sub: wsHeadLine(lang),
-      html: P(lang, low.length ? `<table><tr><th>#</th><th>${esc(LL(lang, "id"))}</th><th>${esc(LL(lang, "oldCode"))}</th><th>${esc(LL(lang, "name"))}</th><th>${esc(LL(lang, "unit"))}</th><th>${esc(LL(lang, "qty"))}</th><th>${esc(LL(lang, "min"))}</th><th>${esc(LL(lang, "buy"))}</th></tr>` +
-        low.map((i, n) => `<tr><td>${n + 1}</td><td>${esc(i.id)}</td><td>${esc(i.oldCode)}</td><td>${esc(i.name)}</td><td>${esc(i.unit)}</td><td>${esc(num(i.qty))}</td><td>${esc(i.min)}</td><td><b>${buyQty(i)}</b></td></tr>`).join("") + `</table>` : `<p>${esc(LL(lang, "noLow"))}</p>`) }] });
+    const lang = S.lang, R = (S.data.requests || []).filter(r => r.status === "needed" || r.status === "ordered"), it = id => S.data.items.find(i => i.id === id) || {};
+    prPrint({ file: `${wsName(lang)} - ${LL(lang, "reqDoc")} - ${today()}`, pages: [{ title: `${LL(lang, "reqDoc")} · ${wsName(lang)}`, sub: wsHeadLine(lang),
+      html: P(lang, (R.length ? `<table><tr><th>#</th><th>${esc(LL(lang, "id"))}</th><th>${esc(LL(lang, "oldCode"))}</th><th>${esc(LL(lang, "name"))}</th><th>${esc(LL(lang, "unit"))}</th><th>${esc(LL(lang, "qty"))}</th><th>${esc(LL(lang, "min"))}</th><th>${esc(LL(lang, "asked"))}</th><th>${esc(LL(lang, "status"))}</th><th>${esc(LL(lang, "notes"))}</th></tr>` +
+        R.map((r, n) => { const i = it(r.item); return `<tr><td>${n + 1}</td><td>${esc(r.item)}</td><td>${esc(i.oldCode)}</td><td>${esc(r.name)}</td><td>${esc(r.unit)}</td><td>${esc(num(i.qty))}</td><td>${esc(num(i.min))}</td><td><b>${esc(num(r.asked))}</b></td><td>${esc(LL(lang, r.status))}</td><td></td></tr>`; }).join("") + `</table>` : `<p>${esc(LL(lang, "noReq"))}</p>`) +
+        `<table style="margin-top:10mm"><tr>${["sigAsk", "sigApprove", "sigBuy"].map(k => `<td style="height:16mm;vertical-align:top;width:33%"><b>${esc(LL(lang, k))}</b></td>`).join("")}</tr></table><p style="margin-top:3mm">${esc(LL(lang, "signDate"))}: ....../....../............</p>`) }] });
   }
   function sigBlock(lang) {
     return `<table style="margin-top:10mm"><tr>${["sigCommittee", "sigCustody", "sigSuper"].map(k => `<td style="height:16mm;vertical-align:top;width:33%"><b>${esc(LL(lang, k))}</b></td>`).join("")}</tr></table>`;
@@ -634,9 +691,9 @@
       .concat(list.map(i => [i.id, i.oldCode, i.name, LL(lang, i.kind), catName(i.category, lang), i.unit, num(i.qty), num(i.min), i.damaged || "", i.place, LL(lang, i.status) + (i.low ? " · " + LL(lang, "lowS") : ""), num(i.lastBought), i.notes, i.updated, i.by])) };
   }
   function sheetShop() {
-    const lang = S.lang;
-    return { name: LL(lang, "shopList").slice(0, 30), rows: [[LL(lang, "id"), LL(lang, "oldCode"), LL(lang, "name"), LL(lang, "unit"), LL(lang, "qty"), LL(lang, "min"), LL(lang, "buy")]]
-      .concat(S.data.items.filter(i => i.low).map(i => [i.id, i.oldCode, i.name, i.unit, num(i.qty), num(i.min), buyQty(i)])) };
+    const lang = S.lang, it = id => S.data.items.find(i => i.id === id) || {};
+    return { name: LL(lang, "shop").slice(0, 30), rows: [[LL(lang, "id"), LL(lang, "oldCode"), LL(lang, "name"), LL(lang, "unit"), LL(lang, "qty"), LL(lang, "min"), LL(lang, "asked"), LL(lang, "status"), LL(lang, "got"), LL(lang, "updated"), LL(lang, "by"), LL(lang, "notes")]]
+      .concat((S.data.requests || []).map(r => { const i = it(r.item); return [r.item, i.oldCode || "", r.name, r.unit, num(i.qty), num(i.min), num(r.asked), LL(lang, r.status), num(r.received), r.updated, r.updatedBy, r.note]; })) };
   }
   function sheetTakes() {
     const lang = S.lang;
@@ -696,6 +753,8 @@
 .wsLbl2{font-size:12.5px;color:var(--muted);margin-bottom:4px}.wsPeople{display:flex;flex-wrap:wrap;gap:6px 14px}.wsCom{display:flex;gap:6px;margin-bottom:6px}.wsCom input{flex:1;font:14px inherit;padding:7px 8px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}
 .wsBtns{display:flex;gap:8px;margin-top:14px;align-items:center}.wsHist{margin-top:10px}.wsHist summary{cursor:pointer;font-weight:600;font-size:13.5px}
 .wsFile{display:flex;flex-direction:column;gap:6px;font-size:13.5px;padding:14px;border:1.5px dashed var(--line);border-radius:12px;margin-bottom:10px}
+.wsTickBar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:8px 10px;margin:6px 0}.wsTickBar b{font-size:13.5px;margin-inline-end:4px}
+.wsHint{font-size:12.5px;color:var(--muted);margin:2px 2px 8px}.wsHow{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px}.wsBox .wsReqQ{width:80px;margin:0;height:auto;padding:5px 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 .wsNote{background:#FEF3C7;color:#78350F;border-radius:9px;padding:8px 10px;font-size:13px;margin:8px 0}
 #wsToast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:130;background:#18181B;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}#wsToast.bad{background:#B91C1C}
 @media (max-width:700px){.wsItemsT col.c-opt{width:0}.wsItemsT col.c-st{width:96px}.wsItemsT col.c-id{width:78px}.wsItemsT col.c-act{width:86px}.wsT .opt{display:none}.wsForm{grid-template-columns:1fr}.wsBox .wsCRow input{width:84px}.wsBox .wsCRow input.nt{width:100%}.wsBox .wsBar select{flex:1 1 45%}}
