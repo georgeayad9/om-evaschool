@@ -683,6 +683,8 @@ button.feDot{cursor:pointer}button.feDot:hover{filter:brightness(.96)}
 .dbC{display:block;width:100%;min-height:50px;text-align:left;padding:5px 7px;border-radius:9px;border:1px solid var(--k-cls-b);background:var(--k-cls);color:var(--ink);font:inherit;cursor:pointer;overflow:hidden}
 .dbC b{display:block;font-size:13px}.dbC small{display:block;font-size:11px;line-height:1.25;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dbC i{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--k-grn-i)}
 .dbC.gap{background:var(--k-red);border:2px solid #DC2626}.dbC.gap b,.dbC.gap small{color:var(--k-red-i)}
+.dbC.orph{background:var(--k-red);border:2px dashed #DC2626}.dbC.orph b,.dbC.orph small{color:var(--k-red-i)}
+.lvT{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.lvT td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:middle}.lvT td:last-child{width:46%}.lvT select{width:100%}
 .dbC.cvd,.dbC.cov{background:var(--k-blue);border-color:transparent}.dbC.cvd small,.dbC.cov small{color:var(--k-blue-i)}
 .dbC.mrg{background:var(--k-teal);border-color:transparent}.dbC.mrg small{color:var(--k-teal-i)}.dbC.out{background:var(--k-org);border-color:transparent}.dbC.out small{color:var(--k-org-i)}
 .dbC.giv{background:var(--k-pur);border-color:transparent}.dbC.giv small{color:var(--k-pur-i)}.dbC.off{background:var(--k-off);border-color:transparent;text-decoration:line-through}
@@ -1622,7 +1624,7 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
         <p class="hint" style="margin:10px 0 0">Tap a name to mark absent (all day or some classes), or present again. It saves at once. Classes missed go to the day board as "no cover".</p>
       </div>
       <div class="card" id="dbCard">
-        <div class="dbTop"><h2>Day board</h2><div class="dbTopR"><button class="btn alt" id="dutyBtn" type="button">Assessment duty…</button><button class="btn" id="cvFill" type="button">Fill all with suggestions</button></div></div>
+        <div class="dbTop"><h2>Day board</h2><div class="dbTopR"><button class="btn alt" id="dutyBtn" type="button">Assessment duty…</button><button class="btn alt" id="leaveBtn" type="button">Teacher leaving…</button><button class="btn" id="cvFill" type="button">Fill all with suggestions</button></div></div>
         <div class="dbDays" id="dbDays"></div>
         <div class="dbDesk" id="dbDesk"><div class="dbGridBox" id="dbGridBox"></div><aside class="dbSide" id="dbSide" aria-live="polite"></aside></div>
         <div class="dbPhone" id="dbPhone" hidden></div>
@@ -2340,7 +2342,7 @@ async function loadWeek(date) {
     W.daysOff = out.daysOff || [];
     Object.assign(W, { dayMenu: null, loaded: true, weekStart: out.weekStart, teachers: out.teachers, plannedAll: out.planned,
       cover: out.cover, limits: out.limits || {}, versions: out.versions, dirty: false, adding: null, cellMenu: null, requests: out.requests || [],
-      extraClasses: out.extraClasses || W.extraClasses, perDay: out.perDay || 5, dayWarning: out.dayWarning || 6 });
+      extraClasses: out.extraClasses || W.extraClasses, perDay: out.perDay || 5, dayWarning: out.dayWarning || 6, ended: out.ended || [] });
     applyPlanned();
     W.hist = [ttSnap()];
     ttSaveLabel();
@@ -2377,6 +2379,8 @@ const dutyAt = (t, date, s) => W.cover.find(c => c.type === 'Duty' && c.teacher 
 const movedInto = (t, date, s) => W.cover.find(c => c.type === 'Sub' && c.how === 'moved' && c.teacher === t && c.toDate === date && c.toSession === s);
 const mergedInto = (t, date, s) => W.cover.find(c => (c.type === 'Absent' || c.type === 'Sub' || c.type === 'Extra') && c.how === 'merged' && c.substitute === t && c.date === date && c.session === s);
 // "how" a handed-over class goes back to when its cover or merge is removed: a duty class stays "duty"
+// a teacher after their last working day (Leaving.gs): never free, never a cover
+const goneOn = (t, date) => (W.ended || []).some(e => e.teacher === t && date > e.last);
 const baseHow = r => r.type === 'Sub' && (r.how === 'duty' || r.reason === 'Assessment duty') ? 'duty' : '';
 const dayShort = date => (TT_DAYS[dayIdx(date)] || '').slice(0, 3);
 const firstName = n => String(n || '').split(' ')[0];
@@ -2393,7 +2397,7 @@ function coverNote(c) {
 }
 // Is the teacher free in that session (no class of theirs, nothing they cover, not away)? "ignore" = a change being edited
 function freeAt(t, date, s, ignore) {
-  if (absentThatDay(t, date) || atFactory(t, date) || dutyAt(t, date, s)) return false;
+  if (absentThatDay(t, date) || atFactory(t, date) || dutyAt(t, date, s) || goneOn(t, date)) return false;
   if (W.planned.some(p => p.teacher === t && p.date === date && p.session === s && !p.factory && !coverAt(t, date, s) && !subAt(t, date, s) && !offAt(t, date, s))) return false;
   if (W.cover.some(c => c !== ignore && c.date === date && c.session === s && ((c.type === 'Extra' && c.substitute === t) || ((c.type === 'Absent' || c.type === 'Sub') && (!c.how || c.how === 'duty') && c.substitute === t)))) return false;
   const mv = movedInto(t, date, s);
@@ -3108,6 +3112,80 @@ async function dutyOpen(teacher) {
 $('dutyBtn').onclick = () => dutyOpen(CVB.sel ? CVB.sel.t : '');
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-duty]'); if (b && !b.closest('.attDlg')) { ev.stopPropagation(); dutyOpen(b.dataset.duty); } }, true);
 
+
+// ===================== TEACHER LEAVING (Leaving.gs) =====================
+// The last working day, and who takes each of their classes, open assessments and capstone classes.
+async function leaveOpen(teacher) {
+  if (W.dirty) return ttMsg('Save or undo the timetable changes first.', false);
+  if (!attSen()) return ttMsg('First choose who you are (George or Ramy) in Team hub.', false);
+  const ovl = document.createElement('div'); ovl.className = 'attOvl';
+  ovl.innerHTML = '<div class="attDlg" style="width:min(680px,100%)"><div class="empty">Loading…</div></div>';
+  document.body.appendChild(ovl);
+  const L = { t: teacher || (W.ended && W.ended[0] && W.ended[0].teacher) || W.teachers[0], last: '', g: null, ho: {}, as: {}, cap: {} };
+  const dlg = () => ovl.querySelector('.attDlg');
+  const fetchG = async () => {
+    dlg().innerHTML = '<div class="empty">Loading…</div>';
+    try { L.g = await post('leaveGet', { teacher: L.t, last: L.last }); }
+    catch (e) { dlg().innerHTML = `<div class="msg err">${esc(e.message)}</div><div class="attBtns"><button type="button" class="btn alt" data-x>Close</button></div>`; return; }
+    L.last = L.g.last; L.ho = Object.assign({}, (L.g.saved && L.g.saved.handover) || {}); L.as = {}; L.cap = {};
+    draw();
+  };
+  const when = x => x.sessions.map(q => TT_DAYS[q.day].slice(0, 3) + ' S' + q.session).join(', ');
+  const clash = (t, x) => x.sessions.some(q => (L.g.busy[t] || []).includes(q.day + '|' + q.session));
+  const draw = () => {
+    const G = L.g, T = G.teachers;
+    const classRows = G.slots.filter(x => !x.field), field = G.slots.filter(x => x.field);
+    const open = classRows.filter(x => !L.ho[x.key]).length;
+    dlg().innerHTML = `<h3>Teacher leaving</h3>
+      <div class="hint" style="margin:0">Their history stays. After the last day they aren't offered as a cover, nothing is expected from them, and they can't sign in.</div>
+      <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:6px"><div style="flex:1;min-width:180px"><div class="lab">Teacher</div><select id="lvT">${ttTeachersAll().map(x => `<option ${x === L.t ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
+        <div style="flex:1;min-width:160px"><div class="lab">Last working day</div><input type="date" id="lvD" value="${esc(L.last)}"></div></div>
+      ${G.saved ? `<div class="attRes" style="margin-top:8px">Saved: last day ${esc(shortDate(G.saved.last))}${G.saved.by ? ' · by ' + esc(firstName(G.saved.by)) : ''}</div>` : ''}
+      <div class="lab">Their classes from ${esc(shortDate(addDays(L.last, 1)))}${G.version ? ' (timetable of ' + esc(shortDate(G.version)) + ')' : ''}</div>
+      ${classRows.length ? `<table class="lvT">${classRows.map(x => `<tr><td><b>${esc(x.cls)}</b> ${esc(x.subject || '')}<br><small class="hint" style="margin:0">${esc(when(x))}</small></td><td><select data-lvk="${esc(x.key)}">
+        <option value="">No teacher yet · give week by week</option>${T.map(t => { const c = clash(t, x); return `<option value="${esc(t)}" ${L.ho[x.key] === t ? 'selected' : ''} ${c && L.ho[x.key] !== t ? 'disabled' : ''}>${esc(t)}${c ? ' · busy then' : ''}</option>`; }).join('')}</select></td></tr>`).join('')}</table>`
+        : '<p class="hint">No classes in the timetable after that day.</p>'}
+      ${field.length ? `<div class="hint" style="margin:6px 0 0">${field.length} field-training group${field.length > 1 ? 's' : ''} (factory) end with them unless you choose someone: ${field.map(x => esc(x.cls)).join(', ')}.</div>
+        <table class="lvT">${field.map(x => `<tr><td>${esc(x.cls)} · field training</td><td><select data-lvk="${esc(x.key)}"><option value="">Nobody</option>${T.map(t => `<option value="${esc(t)}" ${L.ho[x.key] === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></td></tr>`).join('')}</table>` : ''}
+      ${G.assessments.length ? `<div class="lab">Open assessments they assess</div><table class="lvT">${G.assessments.map(a => `<tr><td>${esc(a.code)} · ${esc(a.cls)} · ${esc(shortDate(a.date))}</td><td><select data-lva="${esc(a.id)}"><option value="">Keep for now</option>${T.map(t => `<option ${L.as[a.id] === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></td></tr>`).join('')}</table>` : ''}
+      ${G.capstone.length ? `<div class="lab">Capstone classes they facilitate</div><table class="lvT">${G.capstone.map(c => `<tr><td>${esc(c.cls)}${c.with.length ? '<br><small class="hint" style="margin:0">with ' + esc(c.with.map(firstName).join(', ')) + '</small>' : ''}</td><td><select data-lvc="${esc(c.cls)}"><option value="">Keep for now</option><option value="-" ${L.cap[c.cls] === '-' ? 'selected' : ''}>Just remove them</option>${T.map(t => `<option ${L.cap[c.cls] === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></td></tr>`).join('')}</table>` : ''}
+      <div class="attRes">${classRows.length ? (open ? `<b>${open}</b> class${open > 1 ? 'es' : ''} without a teacher: they show as red dashed cells on the Day board, to give week by week.` : 'Every class has a teacher.') : ''} The takers are told in Team hub.</div>
+      <div id="lvErr"></div>
+      <div class="attBtns">${G.saved ? '<button type="button" class="btn alt" data-lvcancel>Cancel the leaving</button>' : ''}<button type="button" class="btn alt" data-x>Close</button><button type="button" class="btn save" data-go>Save</button></div>`;
+  };
+  ovl.addEventListener('change', async ev => {
+    const el = ev.target;
+    if (el.id === 'lvT') { L.t = el.value; L.last = ''; return fetchG(); }
+    if (el.id === 'lvD') { if (el.value) { L.last = el.value; const ho = L.ho; await fetchG(); L.ho = Object.assign(L.ho, ho); draw(); } return; }
+    if (el.dataset.lvk !== undefined) { if (el.value) L.ho[el.dataset.lvk] = el.value; else delete L.ho[el.dataset.lvk]; draw(); }
+    if (el.dataset.lva !== undefined) { if (el.value) L.as[el.dataset.lva] = el.value; else delete L.as[el.dataset.lva]; }
+    if (el.dataset.lvc !== undefined) { if (el.value) L.cap[el.dataset.lvc] = el.value; else delete L.cap[el.dataset.lvc]; }
+  });
+  ovl.addEventListener('click', async ev => {
+    if (ev.target === ovl || ev.target.closest('[data-x]')) return ovl.remove();
+    if (ev.target.closest('[data-lvcancel]')) {
+      if (!window.confirm(`Cancel ${L.t}'s leaving? Their classes go back to them.`)) return;
+      try { await post('leaveCancel', { teacher: L.t, senior: attSen() }); ovl.remove(); await loadWeek(W.weekStart); ttMsg(`${L.t} is on the team again.`, true); }
+      catch (e) { $('lvErr').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+      return;
+    }
+    const go = ev.target.closest('[data-go]'); if (!go) return;
+    if (!L.last) { $('lvErr').innerHTML = '<div class="msg err">Choose the last working day.</div>'; return; }
+    if (!window.confirm(`${L.t}'s last working day: ${shortDate(L.last)}. From the next day they can't sign in. Save?`)) return;
+    go.disabled = true;
+    const cap = {}; Object.keys(L.cap).forEach(c => { cap[c] = L.cap[c] === '-' ? '' : L.cap[c]; });
+    try {
+      const o = await post('leaveSave', { teacher: L.t, last: L.last, handover: L.ho, assessors: L.as, capstone: cap, senior: attSen() });
+      ovl.remove(); await loadWeek(W.weekStart);
+      ttMsg(`Saved: ${L.t}'s last day is ${shortDate(o.last)}. ${o.handedOver} class${o.handedOver === 1 ? '' : 'es'} handed over${o.open ? ', ' + o.open + ' still without a teacher' : ''}.`, true);
+    } catch (e) { go.disabled = false; $('lvErr').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+  });
+  await fetchG();
+}
+// every teacher in Setup (W.teachers drops someone who already left)
+function ttTeachersAll() { const s = new Set(W.teachers); (W.ended || []).forEach(e => s.add(e.teacher)); return [...s]; }
+$('leaveBtn').onclick = () => leaveOpen('');
+
 // ===================== CLASS GRADING by day (Evaluations → Class; server: Portfolio.gs pfGradingDays) =====================
 const GD = { range: localStorage.getItem('gdRange') || 'week', out: null, seq: 0 };
 function gdDates() {
@@ -3646,12 +3724,14 @@ function dbCell(t, date, s) {
       if (g.how) return { k: 'freed', cls: p.cls, note: (g.how === 'moved' ? 'moved' : 'academic') + ' · free', row: g, p };
       return { k: 'giv', cls: p.cls, note: coverNote(g), row: g, p };
     }
-    return { k: 'cls', cls: p.cls + (mg ? ' +' : ''), note: mg ? (mg.type === 'Extra' ? 'both halves · extra' : 'both halves') : p.subject, p, mg };
+    if (p.orphan) return { k: 'orph', cls: p.cls, note: 'no teacher · tap to give', p };      // the teacher left and nobody took this class
+    return { k: 'cls', cls: p.cls + (mg ? ' +' : ''), note: mg ? (mg.type === 'Extra' ? 'both halves · extra' : 'both halves') : p.from ? 'from ' + firstName(p.from) : p.subject, p, mg };
   }
   if (covering) return asCover(covering);
   const mv = movedInto(t, date, s);
   if (mv) return { k: 'cls', cls: mv.cls, note: 'moved here', row: mv };
   if (absentThatDay(t, date)) return { k: 'away', cls: '', note: '' };
+  if (goneOn(t, date)) return { k: 'away', cls: '', note: 'left' };
   return { k: 'none', cls: '', note: 'free' };
 }
 function dbGapsOn(date) { return W.cover.filter(c => c.date === date && isOpenCover(c)).length; }
@@ -3754,7 +3834,7 @@ document.addEventListener('click', async e => {
   const cell = e.target.closest('[data-dbt]');
   if (cell) {
     const t = cell.dataset.dbt, s = Number(cell.dataset.dbs), date = addDays(W.weekStart, CVB.day), c = dbCell(t, date, s);
-    if (c.k === 'cls' && c.p) { CVB.sel = null; ttPopOpen(cell, c.p, TT_DAYS[CVB.day]); return; }   // a normal class: the class menu
+    if ((c.k === 'cls' || c.k === 'orph') && c.p) { CVB.sel = null; ttPopOpen(cell, c.p, TT_DAYS[CVB.day]); return; }   // a normal class: the class menu
     CVB.sel = { t, s, date }; renderBoard(weekCounts()); return;
   }
   const go = e.target.closest('[data-dbgo]');
@@ -3903,7 +3983,7 @@ function freeTeachers(r) {
   return W.teachers.filter(x => x !== r.teacher &&
     !W.planned.some(p => p.teacher === x && p.date === r.date && p.session === r.session && !subAt(x, r.date, r.session)) &&
     !W.cover.some(c => c !== r && (c.type === 'Extra' || !c.how || c.how === 'duty') && c.substitute === x && c.date === r.date && c.session === r.session) &&
-    !movedInto(x, r.date, r.session) && !dutyAt(x, r.date, r.session) &&
+    !movedInto(x, r.date, r.session) && !dutyAt(x, r.date, r.session) && !goneOn(x, r.date) &&
     !absentThatDay(x, r.date));
 }
 
