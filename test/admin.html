@@ -579,8 +579,19 @@ button.feDot{cursor:pointer}button.feDot:hover{filter:brightness(.96)}
 .ttHelp{margin-left:auto}.ttHelp summary{list-style:none;width:30px;height:30px;border-radius:99px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:600;color:var(--ink)}
 .ttHelp summary::-webkit-details-marker{display:none}
 .ttHelp[open]{flex-basis:100%;margin-left:0}.ttHelp[open] summary{margin-left:auto}.ttHelp .hint{margin:8px 0 0}
-.ttPop{position:fixed;z-index:90;width:240px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.16);padding:6px}
-.ttPopH{padding:8px 10px 6px;font-size:12px;color:var(--muted)}
+.ttPop{position:fixed;z-index:90;width:240px;max-height:calc(100vh - 16px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.16);padding:6px}
+.ttPopH{padding:8px 10px 6px;font-size:12px;color:var(--muted)}.ttPopH b{color:var(--ink);font-size:13px}
+.ttG{font-size:11px;color:var(--muted);padding:8px 10px 2px;text-transform:none}
+.ttPop .ttMore{border-top:1px solid var(--line);margin-top:4px}.ttPop .ttMore summary{list-style:none;cursor:pointer;padding:9px 10px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.ttPop .ttMore summary::-webkit-details-marker{display:none}.ttPop .ttMore summary::after{content:"▾"}.ttPop .ttMore[open] summary::after{content:"▴"}
+.ttPop.sheet{left:0!important;right:0;bottom:0;top:auto!important;width:auto;max-height:82vh;border-radius:18px 18px 0 0;padding:6px 10px calc(10px + env(safe-area-inset-bottom));z-index:95;box-shadow:0 -10px 30px rgba(0,0,0,.18)}
+.ttPop.sheet button{padding:13px 10px;font-size:15px}.ttPop.sheet .ttPopH{font-size:13px}
+.ttGrab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 4px}
+.ttTiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 8px}
+.ttPop .ttTile{background:var(--bg);border-radius:12px;padding:12px 10px;min-height:68px;font-size:15px}.ttPop .ttTile b{display:block;font-weight:600}
+.ttPop .ttTile small{display:block;font-size:11.5px;line-height:1.3;color:var(--muted);font-weight:400;margin-top:2px}
+.ttPop .ttTile.red{background:var(--k-red);color:var(--k-red-i)}.ttPop .ttTile.red small{color:var(--k-red-i)}
+#ttPopDim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:94}
 .ttPop button{display:block;width:100%;text-align:left;padding:10px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:500 14px Inter,system-ui,sans-serif;cursor:pointer}
 .ttPop button:hover,.ttPop button:focus-visible{background:var(--bg)}.ttPop button small{display:block;font-size:12px;color:var(--muted);font-weight:400}.ttPop button.mute{color:var(--muted)}
 .ttCoverBar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.ttCoverBar #cvFill{margin-left:auto;min-height:42px}
@@ -2504,7 +2515,16 @@ function ttTab(t) {
 document.querySelectorAll('#paneTT [data-tt]').forEach(b => { b.onclick = () => ttTab(b.dataset.tt); });
 ttTab(TT_TAB);
 // ----- the small menu on a class (substitute / absent) -----
-function ttPopClose() { const p = $('ttPop'); if (p) p.hidden = true; }
+function ttPopClose() { const p = $('ttPop'); if (p) p.hidden = true; const d = $('ttPopDim'); if (d) d.hidden = true; }
+// the laptop popup: next to the cell, always fully on screen (above it when there's no room below)
+function ttPopPlace() {
+  const pop = $('ttPop'), cell = TT_POP_CELL;
+  if (pop.classList.contains('sheet') || !cell || !cell.isConnected) return;
+  const r = cell.getBoundingClientRect(), w = pop.offsetWidth || 240, h = pop.offsetHeight;
+  pop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left)) + 'px';
+  const below = r.bottom + 6, above = r.top - 6 - h;
+  pop.style.top = (below + h <= window.innerHeight - 8 ? below : above >= 8 ? above : Math.max(8, window.innerHeight - h - 8)) + 'px';
+}
 // cancel or delete one session (George's or Ramy's PIN), and bring it back
 async function ttOff(p, dn, del) {
   if (W.dirty) { alert('Save or undo the other changes of this week first.'); return; }
@@ -2528,22 +2548,45 @@ async function ttOffUndo(p, dn, off) {
 function ttPopOpen(cell, p, dn) {
   TT_POP_CELL = cell;
   const pop = $('ttPop'); pop.classList.remove('wide');
-  pop.innerHTML = `<div class="ttPopH">${esc(dn)} ${esc(shortDate(p.date))} · session ${p.session} · ${esc(p.cls)}</div>
-    <button type="button" role="menuitem" data-pop="sub">Give to another teacher<small>Substitution · not absent</small></button>
-    ${mergeHalves({ type: 'Sub', how: '', teacher: p.teacher, date: p.date, session: p.session, cls: p.cls }).map(q => `<button type="button" role="menuitem" data-pop="merge" data-q="${esc(q.teacher)}">Merge with ${esc(firstName(q.teacher))}<small>${esc(firstName(q.teacher))} takes both ${esc(p.cls)} halves · not absent</small></button>`).join('')}
-    ${extraHalf(p) ? `<button type="button" role="menuitem" data-pop="xhalf">Add the other ${esc(p.cls)} half<small>Extra class · ${esc(firstName(p.teacher))} takes both halves</small></button>` : ''}
-    ${(m => m && m.type === 'Extra' ? `<button type="button" role="menuitem" data-pop="xhalfOff">Remove the joined half<small>The extra ${esc(p.cls)} half no longer joins</small></button>` : '')(mergedInto(p.teacher, p.date, p.session))}
-    <button type="button" role="menuitem" data-pop="swap">Swap with a team teacher<small>Both keep their number of classes</small></button>
-    <button type="button" role="menuitem" data-pop="move">Move to another session<small>Swap with an academic teacher · not absent</small></button>
-    <button type="button" role="menuitem" data-pop="acad">Taken by an academic teacher<small>Off by school · not absent</small></button>
-    <button type="button" role="menuitem" data-pop="absent">Mark absent<small>Then choose who covers under Cover</small></button>
-    <button type="button" role="menuitem" data-pop="cancelS">Cancel this session<small>Stays crossed out · not counted · PIN</small></button>
-    <button type="button" role="menuitem" data-pop="deleteS" class="danger">Delete this session<small>Removed from this week · PIN</small></button>
-    <button type="button" role="menuitem" data-pop="x" class="mute">Close</button>`;
+  // the actions, in groups (laptop: a short grouped popup with "More"; phone: a bottom sheet with big tiles)
+  const merges = mergeHalves({ type: 'Sub', how: '', teacher: p.teacher, date: p.date, session: p.session, cls: p.cls });
+  const joined = (m => m && m.type === 'Extra' ? m : null)(mergedInto(p.teacher, p.date, p.session));
+  const A = {
+    absent: { pop: 'absent', label: 'Mark absent', tile: 'Absent', tip: 'Then choose who covers under Cover', red: true },
+    sub: { pop: 'sub', label: 'Give to a teacher', tile: 'Give', tip: 'Substitution · not absent' },
+    swap: { pop: 'swap', label: 'Swap', tile: 'Swap', tip: 'With a team teacher · both keep their number of classes' },
+    move: { pop: 'move', label: 'Move to another session', tip: 'Swap with an academic teacher · not absent' },
+    acad: { pop: 'acad', label: 'Academic teacher takes it', tip: 'Off by school · not absent' },
+    cancelS: { pop: 'cancelS', label: 'Cancel this session', tip: 'Stays crossed out · not counted · PIN' },
+    deleteS: { pop: 'deleteS', label: 'Delete this session', tip: 'Removed from this week · PIN', danger: true }
+  };
+  const mergeA = merges.map(q => ({ pop: 'merge', q: q.teacher, label: 'Merge with ' + firstName(q.teacher), tile: 'Merge · ' + firstName(q.teacher), tip: firstName(q.teacher) + ' takes both ' + p.cls + ' halves · not absent' }));
+  const halfA = [].concat(extraHalf(p) ? [{ pop: 'xhalf', label: 'Add the other ' + p.cls + ' half', tip: 'Extra class · ' + firstName(p.teacher) + ' takes both halves' }] : [],
+    joined ? [{ pop: 'xhalfOff', label: 'Remove the joined half', tip: 'The extra ' + p.cls + ' half no longer joins' }] : []);
+  const btn = (a, cls) => `<button type="button" role="menuitem" data-pop="${a.pop}"${a.q ? ` data-q="${esc(a.q)}"` : ''} class="${cls || ''}${a.danger ? ' danger' : ''}" title="${esc(a.tip || '')}">${esc(a.label)}</button>`;
+  const head = `<div class="ttPopH"><b>${esc(p.cls)} · S${p.session}</b> <span>${esc(dn)} ${esc(shortDate(p.date))} · ${esc(firstName(p.teacher))}</span></div>`;
+  const phone = window.matchMedia('(max-width: 700px)').matches;
+  pop.classList.toggle('sheet', phone);
+  if (phone) {
+    const tiles = [A.absent, A.sub, A.swap].concat(mergeA.slice(0, 1));
+    pop.innerHTML = `<div class="ttGrab"></div>${head}
+      <div class="ttTiles">${tiles.map(a => `<button type="button" role="menuitem" data-pop="${a.pop}"${a.q ? ` data-q="${esc(a.q)}"` : ''} class="ttTile${a.red ? ' red' : ''}"><b>${esc(a.tile)}</b><small>${esc(a.tip)}</small></button>`).join('')}</div>
+      ${mergeA.slice(1).concat(halfA).map(a => btn(a)).join('')}
+      ${btn(A.move)}${btn(A.acad)}${btn(A.cancelS)}${btn(A.deleteS)}
+      <button type="button" role="menuitem" data-pop="x" class="mute">Close</button>`;
+    let dim = $('ttPopDim');
+    if (!dim) { dim = document.createElement('div'); dim.id = 'ttPopDim'; document.body.appendChild(dim); }
+    dim.hidden = false;
+    pop.style.left = ''; pop.style.top = '';
+  } else {
+    pop.innerHTML = `${head}
+      <div class="ttG">Teacher away</div>${btn(A.absent)}
+      <div class="ttG">Hand over the class</div>${btn(A.sub)}${btn(A.swap)}${mergeA.concat(halfA).map(a => btn(a)).join('')}
+      <details class="ttMore"><summary>More · move, cancel…</summary>${btn(A.move)}${btn(A.acad)}${btn(A.cancelS)}${btn(A.deleteS)}</details>`;
+  }
   pop.hidden = false;
-  const r = cell.getBoundingClientRect(), w = 240;
-  pop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left)) + 'px';
-  pop.style.top = (r.bottom + 6 + 260 > window.innerHeight ? Math.max(8, r.top - 260) : r.bottom + 6) + 'px';
+  ttPopPlace();
+  const more = pop.querySelector('.ttMore'); if (more) more.addEventListener('toggle', ttPopPlace);
   pop.onclick = e => {
     const b = e.target.closest('[data-pop]'); if (!b) return;
     if (['swap', 'move', 'acad'].includes(b.dataset.pop)) return ttPopForm(b.dataset.pop, p, dn);
@@ -2624,6 +2667,7 @@ function ttPopForm(kind, p, dn) {
     };
   }
   $('ttpfX').onclick = () => ttPopOpen(TT_POP_CELL, p, dn);
+  ttPopPlace();
   setTimeout(() => { const f = pop.querySelector('select,input'); (f || pop.querySelector('button')).focus({ preventScroll: true }); }, 0);
 }
 let TT_POP_CELL = null;
