@@ -1800,7 +1800,7 @@ function showApp() {
   section = new URLSearchParams(location.search).get('go') === 'time' ? 'time' : 'home';
   setTimeout(() => { obDraw(); obSend(); }, 2500);          // gradings left waiting on this phone
   // the Workshop tab: only for teachers responsible for a workshop
-  setTimeout(() => post('wsList', session()).then(o => { const t = document.querySelector('#nav .tab[data-sec="workshop"]'); if (t) t.hidden = !(o.workshops || []).length; }).catch(() => {}), 1500);   // the Today page first (the widget opens the Timetable)
+  setTimeout(() => post('wsList', session()).then(o => { const t = document.querySelector('#nav .tab[data-sec="workshop"]'); if (t) t.hidden = !(o.workshops || []).length; if (t && !t.hidden && /^#ws=/.test(location.hash)) t.click(); }).catch(() => {}), /^#ws=/.test(location.hash) ? 200 : 1500);   // a label's QR opens the item   // the Today page first (the widget opens the Timetable)
   mode = 'new';
   showSection();
   if (window.HELP) HELP.autoTour();   // the first time on this device: a short tour (help.js)
