@@ -2375,13 +2375,17 @@ const isOpenCover = c => (c.type === 'Absent' || c.type === 'Sub') && (!c.how ||
 // assessment duty (Duty.gs): the teacher is assessing in that session; their class there is handed over (Sub, how "duty")
 const dutyAt = (t, date, s) => W.cover.find(c => c.type === 'Duty' && c.teacher === t && c.date === date && c.session === s);
 const movedInto = (t, date, s) => W.cover.find(c => c.type === 'Sub' && c.how === 'moved' && c.teacher === t && c.toDate === date && c.toSession === s);
-const mergedInto = (t, date, s) => W.cover.find(c => c.type === 'Absent' && c.how === 'merged' && c.substitute === t && c.date === date && c.session === s);
+const mergedInto = (t, date, s) => W.cover.find(c => (c.type === 'Absent' || c.type === 'Sub' || c.type === 'Extra') && c.how === 'merged' && c.substitute === t && c.date === date && c.session === s);
+// "how" a handed-over class goes back to when its cover or merge is removed: a duty class stays "duty"
+const baseHow = r => r.type === 'Sub' && (r.how === 'duty' || r.reason === 'Assessment duty') ? 'duty' : '';
 const dayShort = date => (TT_DAYS[dayIdx(date)] || '').slice(0, 3);
 const firstName = n => String(n || '').split(' ')[0];
 function coverNote(c) {
   if (c.type === 'Absent') return c.how === 'merged' ? 'merged · ' + firstName(c.substitute) + ' takes both halves'
     : c.how === 'outside' ? 'outside the team' + (c.substitute ? ' · ' + c.substitute : '')
     : c.substitute ? 'covered by ' + c.substitute : 'absent · not covered';
+  if (c.type === 'Extra') return c.how === 'merged' ? 'extra · joins ' + firstName(c.substitute) + "'s half" : 'extra class';
+  if (c.how === 'merged') return (c.reason === 'Assessment duty' ? 'assessment duty · ' : c.reason === 'Swap' ? 'swap · ' : 'given · ') + firstName(c.substitute) + ' takes both halves';
   return c.how === 'moved' ? 'moved to ' + dayShort(c.toDate) + ' S' + c.toSession + (c.substitute ? ' · ' + c.substitute : '')
     : c.how === 'academic' ? 'taken by ' + (c.substitute || 'academic')
     : c.how === 'duty' ? (c.substitute ? 'assessment duty · ' + firstName(c.substitute) + ' covers' : 'assessment duty · needs cover')
@@ -2430,12 +2434,13 @@ function weekCounts() {
   W.cover.forEach(r => {
     if (r.type === 'Factory' || r.type === 'NoFactory') return;
     if (r.type === 'Duty') { get(r.teacher).duty = (get(r.teacher).duty || 0) + 1; return; }      // assessment duty sessions
-    if (r.type === 'Extra') { if (r.substitute) { get(r.substitute).extra++; add(r.substitute, r.date); } return; }
+    if (r.type === 'Extra') { if (r.substitute) { if (r.how === 'merged') get(r.substitute).merged++; else { get(r.substitute).extra++; add(r.substitute, r.date); } } return; }
     if (r.type === 'Cancelled' || r.type === 'Deleted') { get(r.teacher).off = (get(r.teacher).off || 0) + 1; return; }
     if (r.type === 'Sub') {
       if (r.how === 'moved') { get(r.teacher).moved++; if (r.toDate) add(r.teacher, r.toDate); return; }
       if (r.how === 'academic') { get(r.teacher).academic++; get(r.teacher).off = (get(r.teacher).off || 0) + 1; return; }
       get(r.teacher).given++;
+      if (r.how === 'merged') { if (r.substitute) get(r.substitute).merged++; return; }   // same hour as their own half
     } else {
       get(r.teacher).absent++;
       if (r.how === 'merged') { if (r.substitute) get(r.substitute).merged++; return; }   // same hour as their own half
@@ -2521,6 +2526,9 @@ function ttPopOpen(cell, p, dn) {
   const pop = $('ttPop'); pop.classList.remove('wide');
   pop.innerHTML = `<div class="ttPopH">${esc(dn)} ${esc(shortDate(p.date))} · session ${p.session} · ${esc(p.cls)}</div>
     <button type="button" role="menuitem" data-pop="sub">Give to another teacher<small>Substitution · not absent</small></button>
+    ${mergeHalves({ type: 'Sub', how: '', teacher: p.teacher, date: p.date, session: p.session, cls: p.cls }).map(q => `<button type="button" role="menuitem" data-pop="merge" data-q="${esc(q.teacher)}">Merge with ${esc(firstName(q.teacher))}<small>${esc(firstName(q.teacher))} takes both ${esc(p.cls)} halves · not absent</small></button>`).join('')}
+    ${extraHalf(p) ? `<button type="button" role="menuitem" data-pop="xhalf">Add the other ${esc(p.cls)} half<small>Extra class · ${esc(firstName(p.teacher))} takes both halves</small></button>` : ''}
+    ${(m => m && m.type === 'Extra' ? `<button type="button" role="menuitem" data-pop="xhalfOff">Remove the joined half<small>The extra ${esc(p.cls)} half no longer joins</small></button>` : '')(mergedInto(p.teacher, p.date, p.session))}
     <button type="button" role="menuitem" data-pop="swap">Swap with a team teacher<small>Both keep their number of classes</small></button>
     <button type="button" role="menuitem" data-pop="move">Move to another session<small>Swap with an academic teacher · not absent</small></button>
     <button type="button" role="menuitem" data-pop="acad">Taken by an academic teacher<small>Off by school · not absent</small></button>
@@ -2537,6 +2545,20 @@ function ttPopOpen(cell, p, dn) {
     if (['swap', 'move', 'acad'].includes(b.dataset.pop)) return ttPopForm(b.dataset.pop, p, dn);
     ttPopClose();
     if (b.dataset.pop === 'absent') toggleAbsent(p);
+    if (b.dataset.pop === 'merge') {
+      W.cover.push({ type: 'Sub', how: 'merged', teacher: p.teacher, date: p.date, session: p.session, cls: p.cls, subject: p.subject, substitute: b.dataset.q, reason: '' });
+      markWeekDirty();
+      ttMsg(`${firstName(b.dataset.q)} takes both ${p.cls} halves on ${dn} session ${p.session}. ${firstName(p.teacher)} is not marked absent. Save the week to keep it.`, true);
+    }
+    if (b.dataset.pop === 'xhalf') {
+      W.cover.push({ type: 'Extra', how: 'merged', teacher: '', substitute: p.teacher, date: p.date, session: p.session, cls: p.cls, subject: 'Extra class' });
+      markWeekDirty();
+      ttMsg(`Extra class: the other ${p.cls} half joins ${firstName(p.teacher)} on ${dn} session ${p.session}. Save the week to keep it.`, true);
+    }
+    if (b.dataset.pop === 'xhalfOff') {
+      const m = mergedInto(p.teacher, p.date, p.session); if (m) W.cover.splice(W.cover.indexOf(m), 1);
+      markWeekDirty(); ttMsg('The joined half is removed. Save the week to keep it.', true);
+    }
     if (b.dataset.pop === 'cancelS' || b.dataset.pop === 'deleteS') ttOff(p, dn, b.dataset.pop === 'deleteS');
     if (b.dataset.pop === 'sub') {
       W.cover.push({ type: 'Sub', teacher: p.teacher, date: p.date, session: p.session, cls: p.cls, subject: p.subject, substitute: ttSuggest({ teacher: p.teacher, date: p.date, session: p.session }, weekCounts()) || '', reason: 'Other duty' });
@@ -3572,10 +3594,21 @@ const CVB = { day: null, week: '', sel: null, sheet: null };
 const DB_TIMES = ['7:30', '8:25', '9:20', '10:45', '11:40', '12:35', '2:00', '2:55'];
 const dbPhone = () => window.matchMedia('(max-width: 700px)').matches;
 // the other half of a split class, taught at the same time by another teacher who is in class then
+// Any time one half is handed over (absent, given, swap, assessment duty), not only for an absence.
 function mergeHalves(r) {
-  if (r.type !== 'Absent') return [];
+  if (!(r.type === 'Absent' || (r.type === 'Sub' && (!r.how || r.how === 'duty' || r.how === 'merged')))) return [];
   return W.planned.filter(q => q.teacher !== r.teacher && q.date === r.date && q.session === r.session && q.cls === r.cls && !q.factory &&
-    !coverAt(q.teacher, q.date, q.session) && !subAt(q.teacher, q.date, q.session) && !offAt(q.teacher, q.date, q.session) && !absentThatDay(q.teacher, q.date));
+    !coverAt(q.teacher, q.date, q.session) && !subAt(q.teacher, q.date, q.session) && !offAt(q.teacher, q.date, q.session) && !absentThatDay(q.teacher, q.date) &&
+    !dutyAt(q.teacher, q.date, q.session));
+}
+// a split class (e.g. S1) where this teacher has one half and the other half has no class then: an extra class can join it
+function extraHalf(p) {
+  if (!W.extraClasses.includes(p.cls)) return false;
+  const halves = W.planned.filter(q => q.cls === p.cls && !q.factory);
+  const split = halves.some(q => halves.some(o => o !== q && o.date === q.date && o.session === q.session && o.teacher !== q.teacher));
+  if (!split) return false;
+  return !W.planned.some(q => q !== p && q.cls === p.cls && q.date === p.date && q.session === p.session && !q.factory) &&
+    !W.cover.some(c => c.type === 'Extra' && c.cls === p.cls && c.date === p.date && c.session === p.session);
 }
 // free teachers for a change, best first: not reaching 6 that day, most room this week, fewest that day
 function dbRanked(r, counts) {
@@ -3597,8 +3630,8 @@ function dbCell(t, date, s) {
   if (du) {          // on assessment duty in this session
     const g = p && subAt(t, date, s);
     const what = String(du.subject || '').split(' · ').pop();
-    if (g && g.how === 'duty') return isOpenCover(g) ? { k: 'gap', cls: 'Assessing', note: p.cls + ' needs cover', row: g, p, duty: du }
-      : { k: 'duty', cls: 'Assessing', note: p.cls + ' → ' + firstName(g.substitute), row: g, p, duty: du };
+    if (g && (g.how === 'duty' || (g.how === 'merged' && g.reason === 'Assessment duty'))) return isOpenCover(g) ? { k: 'gap', cls: 'Assessing', note: p.cls + ' needs cover', row: g, p, duty: du }
+      : { k: 'duty', cls: 'Assessing', note: p.cls + (g.how === 'merged' ? ' merged · ' : ' → ') + firstName(g.substitute), row: g, p, duty: du };
     return { k: 'duty', cls: 'Assessing', note: what || 'assessment', duty: du };
   }
   if (p) {
@@ -3608,11 +3641,12 @@ function dbCell(t, date, s) {
       : { k: c.how === 'merged' ? 'mrg' : c.how === 'outside' ? 'out' : 'cvd', cls: p.cls, note: coverNote(c), row: c, p };
     if (g) {
       if (isOpenCover(g)) return { k: 'gap', cls: p.cls, note: 'to give · choose who', row: g, p };
+      if (g.how === 'merged') return { k: 'mrg', cls: p.cls, note: coverNote(g), row: g, p };
       if (covering) return asCover(covering);
       if (g.how) return { k: 'freed', cls: p.cls, note: (g.how === 'moved' ? 'moved' : 'academic') + ' · free', row: g, p };
       return { k: 'giv', cls: p.cls, note: coverNote(g), row: g, p };
     }
-    return { k: 'cls', cls: p.cls + (mg ? ' +' : ''), note: mg ? 'both halves' : p.subject, p };
+    return { k: 'cls', cls: p.cls + (mg ? ' +' : ''), note: mg ? (mg.type === 'Extra' ? 'both halves · extra' : 'both halves') : p.subject, p, mg };
   }
   if (covering) return asCover(covering);
   const mv = movedInto(t, date, s);
@@ -3664,8 +3698,8 @@ function dbChoices(r, counts) {
   mergeHalves(r).forEach(q => { h += `<button type="button" class="dbPick mrg" data-dbgo="merge|${esc(q.teacher)}"><span><b>Merge · ${esc(q.teacher)}</b><small>teaches the other ${esc(q.cls)} half now · takes both</small></span><em>Assign</em></button>`; });
   if (r.type === 'Absent') h += `<div class="dbRow2"><button type="button" class="btn alt small" data-dbgo="outside">Outside the team…</button>${isOpenCover(r) ? '' : '<button type="button" class="btn alt small" data-dbgo="none">Remove cover</button>'}</div>
     <div class="dbOut" hidden><input id="dbOutName" maxlength="60" placeholder="Name (optional), e.g. أ. هاني – Math" aria-label="Who covers outside the team"><button type="button" class="btn small" data-dbgo="outsideSave">Save</button></div>`;
-  else if (r.how === 'duty') h += `<div class="dbRow2">${r.substitute ? '<button type="button" class="btn alt small" data-dbgo="none">Remove cover</button>' : ''}<button type="button" class="btn alt small" data-duty="${esc(r.teacher)}">Change assessment duty…</button></div>`;
-  else h += '<div class="dbRow2"><button type="button" class="btn alt small" data-dbgo="undo">Undo the substitution</button></div>';
+  else if (baseHow(r) === 'duty') h += `<div class="dbRow2">${r.substitute ? '<button type="button" class="btn alt small" data-dbgo="none">Remove cover</button>' : ''}<button type="button" class="btn alt small" data-duty="${esc(r.teacher)}">Change assessment duty…</button></div>`;
+  else h += `<div class="dbRow2">${r.how === 'merged' ? '<button type="button" class="btn alt small" data-dbgo="none">Unmerge · choose who instead</button>' : ''}<button type="button" class="btn alt small" data-dbgo="undo">Undo the substitution</button></div>`;
   return h;
 }
 function dbSide(date, counts) {
@@ -3706,10 +3740,10 @@ function dbSide(date, counts) {
 // applies a choice from the panel or the sheet to change r (or to the selected free teacher)
 function dbApply(go, r, counts) {
   const [what, arg] = go.split('|');
-  if (what === 'team') { if (!okToAdd(arg, r.date, counts)) return false; r.how = r.how === 'duty' ? 'duty' : ''; r.substitute = arg; return `${arg} covers ${r.cls}`; }
+  if (what === 'team') { if (!okToAdd(arg, r.date, counts)) return false; r.how = baseHow(r); r.substitute = arg; return `${arg} covers ${r.cls}`; }
   if (what === 'merge') { r.how = 'merged'; r.substitute = arg; return `${arg} takes both halves of ${r.cls}`; }
   if (what === 'outsideSave') { r.how = 'outside'; r.substitute = ($('dbOutName') || {}).value ? $('dbOutName').value.trim() : ''; return `${r.cls} covered outside the team`; }
-  if (what === 'none') { r.how = r.how === 'duty' ? 'duty' : ''; r.substitute = ''; return `${r.cls} needs cover again`; }
+  if (what === 'none') { r.how = baseHow(r); r.substitute = ''; return `${r.cls} needs cover again`; }
   if (what === 'undo') { W.cover.splice(W.cover.indexOf(r), 1); return `${r.cls} goes back to ${r.teacher}`; }
   if (what === 'dropExtra') { W.cover.splice(W.cover.indexOf(r), 1); return 'Extra class removed'; }
   return false;
@@ -3733,7 +3767,7 @@ document.addEventListener('click', async e => {
   if (v.indexOf('cover|') === 0 || v.indexOf('extra|') === 0) {
     const t = CVB.sel.t, s = CVB.sel.s;
     if (!okToAdd(t, date, counts)) return;
-    if (v.indexOf('cover|') === 0) { const g = W.cover[Number(v.slice(6))]; g.how = g.how === 'duty' ? 'duty' : ''; g.substitute = t; msg = `${t} covers ${g.cls}`; }
+    if (v.indexOf('cover|') === 0) { const g = W.cover[Number(v.slice(6))]; g.how = baseHow(g); g.substitute = t; msg = `${t} covers ${g.cls}`; }
     else { W.cover.push({ type: 'Extra', teacher: '', substitute: t, date, session: s, cls: v.slice(6), subject: 'Extra class' }); msg = `Extra ${v.slice(6)} class for ${t}`; }
   } else {
     const r = W.cover[Number(box.dataset.row)];
@@ -3913,8 +3947,7 @@ function renderNeeds(counts) {
         sel.add(new Option(`${x} · ${c.total} of ${c.max} · ${full ? 'full' : c.room + ' left'} · ${that} on ${day.slice(0, 3)}`, x));
       });
     // an absence can also be merged (the other half of a split class, same time) or covered outside the team
-    const halves = r.type === 'Absent' ? W.planned.filter(q => q.teacher !== r.teacher && q.date === r.date && q.session === r.session && q.cls === r.cls && !q.factory &&
-      !coverAt(q.teacher, q.date, q.session) && !subAt(q.teacher, q.date, q.session) && !offAt(q.teacher, q.date, q.session) && !absentThatDay(q.teacher, q.date)) : [];
+    const halves = mergeHalves(r);
     halves.forEach(q => sel.add(new Option(`Merge · ${q.teacher} takes both halves (teaches the other ${q.cls} half now)`, 'merge|' + q.teacher)));
     if (r.type === 'Absent') sel.add(new Option('Someone outside the team…', 'outside'));
     const cur = r.how === 'merged' ? 'merge|' + r.substitute : r.how === 'outside' ? 'outside' : (r.substitute || '');
@@ -3927,7 +3960,7 @@ function renderNeeds(counts) {
       if (x === 'outside') { if (r.how !== 'outside') { r.how = 'outside'; r.substitute = ''; } markWeekDirty(); return; }
       if (x.indexOf('merge|') === 0) { r.how = 'merged'; r.substitute = x.slice(6); markWeekDirty(); return; }
       if (x && !okToAdd(x, r.date, counts)) { sel.value = cur; return; }
-      r.how = '';
+      r.how = baseHow(r);
       r.substitute = x;
       markWeekDirty();
     };

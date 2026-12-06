@@ -354,7 +354,7 @@
   .hRow b{font-size:15px}.hRow .n{font-size:13px;color:var(--muted)}
   .hRow .tags{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
   .tag{display:inline-block;font-size:11.5px;font-weight:600;border-radius:99px;padding:3px 9px;white-space:nowrap}
-  .tag.vis{background:#EEF4FF;color:#1E40AF}.tag.cov{background:#FEF3C7;color:#92400E}.tag.duty{background:#EDE9FE;color:#5B21B6}.tag.abs{background:#FEE2E2;color:#991B1B}.tag.fac{background:#F4F4F5;color:#52525B}.tag.due{background:#F4F4F5;color:#3F3F46}
+  .tag.vis{background:#EEF4FF;color:#1E40AF}.tag.cov{background:#FEF3C7;color:#92400E}.tag.duty{background:#EDE9FE;color:#5B21B6}.dname small.dHalf{display:block;font-size:11px;font-weight:500;color:var(--muted)}.tag.abs{background:#FEE2E2;color:#991B1B}.tag.fac{background:#F4F4F5;color:#52525B}.tag.due{background:#F4F4F5;color:#3F3F46}
   .hHubRow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45}
   button.small,.tmDay,.profBtn{border-color:var(--line) !important;border-radius:10px}
   button.small:hover,.tmDay:hover{background:var(--bg)}
@@ -1224,7 +1224,7 @@ function homeDraw(w, today) {
   if (day >= 0 && day <= 4) {
     (w.classes || []).filter(x => x.day === day).forEach(x => items.push({ s: x.session, cls: x.cls,
       note: x.note ? (t => t.charAt(0).toUpperCase() + t.slice(1))(x.note) : x.cancelled ? 'Cancelled' + (x.reason ? ' · ' + x.reason : '') : x.factory || x.factoryDay ? 'Factory day' : x.given ? 'Given to ' + String(x.coveredBy).split(' ')[0] + (x.reason ? ' · ' + x.reason.split(':')[0].toLowerCase() : '') : x.absent ? (x.coveredBy ? 'You are absent · ' + x.coveredBy + ' covers' : 'You are absent') : x.subject,
-      tag: x.cancelled ? 'abs' : x.factory || x.factoryDay ? 'fac' : x.given ? 'giv' : x.absent ? 'abs' : '', can: !(x.factory || x.factoryDay || x.absent || x.given || x.cancelled) }));
+      tag: x.cancelled ? 'abs' : x.factory || x.factoryDay ? 'fac' : x.given ? 'giv' : x.absent ? 'abs' : '', can: !(x.factory || x.factoryDay || x.absent || x.given || x.cancelled), both: !!x.mergedWith }));
     (w.subs || []).filter(x => x.day === day).forEach(x => items.push({ s: x.session, cls: x.cls,
       note: x.note ? (t => t.charAt(0).toUpperCase() + t.slice(1))(x.note) : x.type === 'Extra' ? 'Extra class' : 'Cover for ' + String(x.forTeacher).split(' ')[0], tag: x.type === 'Duty' ? 'duty' : 'cov', can: x.type !== 'Duty' }));
     (w.visits || []).filter(v => v.day === day).forEach(v => {
@@ -1245,7 +1245,7 @@ function homeDraw(w, today) {
     $('hNow').innerHTML = `<div class="k">${cur ? 'Now' : 'Next'} · Session ${pick.s} · ${cur ? 'until ' + fmtTime(t[1]) : fmtTime(t[0])}</div>
       <div class="c">${hEsc(pick.cls)}${pick.note ? ' <span>· ' + hEsc(pick.note) + '</span>' : ''}</div>
       ${pick.visit ? `<div class="v">Class visit · ${hEsc(pick.visit)}</div>` : ''}
-      ${pick.can ? `<button type="button" class="hEval" data-hcls="${hEsc(pick.cls)}">Evaluate this class</button>` : ''}`;
+      ${pick.can ? `<button type="button" class="hEval" data-hcls="${hEsc(pick.cls)}"${pick.both ? ' data-hboth="1"' : ''}>Evaluate this class${pick.both ? ' · both halves' : ''}</button>` : ''}`;
     $('hNow').className = 'hNow';
   } else {
     $('hNow').innerHTML = `<div class="k">${items.length ? 'All done for today' : 'No classes today'}</div>
@@ -1291,7 +1291,7 @@ document.addEventListener('click', e => {
     // timetable codes (J1, W1, S1) or full names (Junior 1)
     const code = n => String(n).split(/\s+/).map(w => /^\d+$/.test(w) ? w : w[0]).join('').toUpperCase();
     const want = String(cls).replace(/\s+/g, '').toUpperCase();
-    const keys = Object.keys(GROUPS || {}).filter(k => { const c = groupParts(k).cls; return c === cls || code(c) === want; });
+    const keys = Object.keys(GROUPS || {}).filter(k => { const c = groupParts(k).cls; return (c === cls || code(c) === want) && !!GROUPS[k].both === !!ev.dataset.hboth; });
     const last = localStorage.getItem('lastGrp');
     const key = keys.includes(last) ? last : keys[0];
     if (key) { localStorage.setItem('lastGrp', key); $('dGrp').value = ''; }
@@ -1766,6 +1766,7 @@ $('signOut').onclick = () => { if (confirmDiscard() && confirmGradeDiscard()) si
 // a class whose students have departments (e.g. Senior 1) becomes one group per department,
 // "Senior 1 · Operation" and "Senior 1 · Utilities"; any other class is one group.
 let GROUPS = {};   // { group key: { cls, dept, students: [names] } }
+const BOTH_LABEL = 'Both halves';      // dept "*" on the server: saved under each student's own department
 function buildLists(list) {
   TEACHERS = list.filter(x => x.Type === 'Teacher').map(x => x.Name);
   CLASSES = {};
@@ -1784,9 +1785,11 @@ function buildLists(list) {
     depts.forEach(d => {
       GROUPS[d ? `${cls} · ${d}` : `${cls} · No department`] = { cls, dept: d, students: CLASSES[cls].filter(n => deptOf[cls + '\n' + n] === d) };
     });
+    // both halves together, for a session where this teacher takes both (merged): class grading only
+    GROUPS[`${cls} · ${BOTH_LABEL}`] = { cls, dept: '*', students: CLASSES[cls].slice(), both: true };
   });
 }
-const groupKey = (cls, dept) => dept ? `${cls} · ${dept}` : (Object.keys(GROUPS).some(k => k.startsWith(cls + ' · ')) ? `${cls} · No department` : cls);
+const groupKey = (cls, dept) => dept === '*' ? `${cls} · ${BOTH_LABEL}` : dept ? `${cls} · ${dept}` : (Object.keys(GROUPS).some(k => k.startsWith(cls + ' · ')) ? `${cls} · No department` : cls);
 const itemKey = i => groupKey(i.cls, i.dept || '');
 const groupStudents = key => (GROUPS[key] && GROUPS[key].students) || [];
 const groupParts = key => GROUPS[key] ? { cls: GROUPS[key].cls, dept: GROUPS[key].dept } : { cls: key, dept: '' };
@@ -1962,8 +1965,9 @@ function fillGradeClasses() {
     const prev = sel.value;
     sel.innerHTML = '';
     sel.add(new Option('-- choose class --', ''));
-    Object.keys(GROUPS).forEach(c => sel.add(new Option(c, c)));
-    sel.value = Object.keys(GROUPS).includes(prev) ? prev : '';
+    const keys = Object.keys(GROUPS).filter(k => sel.id === 'dGrp' || !GROUPS[k].both);   // both halves: class grading only
+    keys.forEach(c => sel.add(new Option(c, c)));
+    sel.value = keys.includes(prev) ? prev : '';
   };
   opts($('upCls'));
   opts($('dGrp'));
@@ -2632,6 +2636,8 @@ function renderDaily() {
     const td = el => { const c = document.createElement('td'); if (el) c.append(el); tr.appendChild(c); return c; };
 
     const nm = td(document.createTextNode(r.name)); nm.className = 'dname';
+    const half = GROUPS[$('dGrp').value] && GROUPS[$('dGrp').value].both && Object.keys(GROUPS).find(k => !GROUPS[k].both && GROUPS[k].dept && GROUPS[k].cls === GROUPS[$('dGrp').value].cls && GROUPS[k].students.includes(r.name));
+    if (half) { const hs = document.createElement('small'); hs.className = 'dHalf'; hs.textContent = GROUPS[half].dept; nm.appendChild(hs); }
     const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'dNoteBtn' + (r.note ? ' has ' + r.noteKind : '');
     nb.textContent = r.note ? (r.noteKind === 'incident' ? '⚠' : '💬') : '💬'; nb.title = r.note ? (r.noteKind === 'incident' ? 'Incident: ' : 'Comment: ') + r.note : 'Add a comment or an incident';
     nb.onclick = () => { r.noteOpen = !r.noteOpen; renderDaily(); };
@@ -2727,16 +2733,16 @@ async function dTodayDraw() {
     if (!D_TODAY || D_TODAY.date !== today) { const w = await post('myTimetable', { ...session(), date: today }); D_TODAY = { date: today, w }; }
   } catch (e) { box.innerHTML = ''; return; }
   const w = D_TODAY.w, day = Math.round((new Date(today) - new Date(w.weekStart)) / 86400000);
-  const list = w.classes.filter(c => c.day === day && !c.factory && !c.absent && !c.given && !c.cancelled).map(c => ({ s: c.session, cls: c.cls }))
+  const list = w.classes.filter(c => c.day === day && !c.factory && !c.absent && !c.given && !c.cancelled).map(c => ({ s: c.session, cls: c.cls, both: !!c.mergedWith }))
     .concat(w.subs.filter(x => x.day === day).map(x => ({ s: x.session, cls: x.cls }))).sort((a, b) => a.s - b.s);
   const now = currentSession();
-  box.innerHTML = list.length ? '<span class="hint" style="margin:0">Today:</span>' + list.map(x => `<button type="button" class="dTodayB${x.s === now ? ' now' : ''}" data-dts="${x.s}" data-dtc="${hEsc(x.cls)}">S${x.s} · ${hEsc(x.cls)}${x.s === now ? ' · now' : ''}</button>`).join('') : '';
+  box.innerHTML = list.length ? '<span class="hint" style="margin:0">Today:</span>' + list.map(x => `<button type="button" class="dTodayB${x.s === now ? ' now' : ''}" data-dts="${x.s}" data-dtc="${hEsc(x.cls)}"${x.both ? ' data-dtb="1"' : ''}>S${x.s} · ${hEsc(x.cls)}${x.both ? ' · both halves' : ''}${x.s === now ? ' · now' : ''}</button>`).join('') : '';
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-dts]'); if (!b) return;
   if (gDirty && !window.confirm('You have unsaved marks. Discard them?')) return;
   const cls = b.dataset.dtc, code = n => String(n).split(/\s+/).map(w => /^\d+$/.test(w) ? w : w[0]).join('').toUpperCase(), want = String(cls).replace(/\s+/g, '').toUpperCase();
-  const keys = Object.keys(GROUPS || {}).filter(k => { const c = groupParts(k).cls; return c === cls || code(c) === want; });
+  const keys = Object.keys(GROUPS || {}).filter(k => { const c = groupParts(k).cls; return (c === cls || code(c) === want) && !!GROUPS[k].both === !!b.dataset.dtb; });
   if (!keys.length) return;
   const last = localStorage.getItem('lastGrp');
   $('dGrp').value = keys.includes(last) ? last : keys[0];

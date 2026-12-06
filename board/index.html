@@ -608,7 +608,7 @@ Object.assign(T.en, { tabCover: "Timetable", grpStu: "Students", grpTch: "Teache
   lAbs: "{x} absent — {y} covers", lAbsOpen: "{x} absent — no cover yet", lMerged: "{x} absent — {y} takes both halves",
   lOutside: "{x} absent — covered outside the team{y}", lMoved: "{x}'s class moved to {d}, {n}", lAcad: "{x}'s class taken by {y}",
   lAcadDef: "an academic teacher", lSwap: "{x} swapped with {y}", lGiveOpen: "{x}'s class — not given to anyone yet",
-  lGiven: "{x}'s class given to {y}", lExtra: "{y} takes an extra class", lCancel: "{x}'s class cancelled", sess: "S{n}",
+  lGiven: "{x}'s class given to {y}", lSubMerged: "{y} takes both halves (with {x}'s half)", lExtraHalf: "Extra: the other half joins {y}", lExtra: "{y} takes an extra class", lCancel: "{x}'s class cancelled", sess: "S{n}",
   cvDuty: "assessing", cvDutyChip: "Assessment duty: {x}", lDuty: "{x} on assessment duty, sessions {n}{w}", cvDutyGap: "assessment duty · no cover",
   cvFacChip: "At the factory: {x}", lFactory: "{x} at the factory (field training)", cvFacGap: "factory · no cover",
   cvPartTag: "absent {m} of {o}", cvAway: "Away, not counted: {x}", cvAllDay: "All day",
@@ -626,7 +626,7 @@ Object.assign(T.ar, { tabCover: "الجدول", grpStu: "الطلاب", grpTch: 
   lAbs: "{x} غائب — {y} يغطي", lAbsOpen: "{x} غائب — لا يوجد بديل حتى الآن", lMerged: "{x} غائب — {y} يأخذ النصفين معًا",
   lOutside: "{x} غائب — التغطية من خارج الفريق{y}", lMoved: "حصة {x} نُقلت إلى {d}، {n}", lAcad: "حصة {x} أخذها {y}",
   lAcadDef: "معلم أكاديمي", lSwap: "{x} بدّل حصته مع {y}", lGiveOpen: "حصة {x} — لم تُسلَّم لأحد بعد",
-  lGiven: "حصة {x} أُعطيت إلى {y}", lExtra: "{y} يأخذ حصة إضافية", lCancel: "حصة {x} ملغاة", sess: "ح{n}",
+  lGiven: "حصة {x} أُعطيت إلى {y}", lSubMerged: "{y} يأخذ النصفين معًا (مع نصف {x})", lExtraHalf: "إضافية: النصف الآخر ينضم إلى {y}", lExtra: "{y} يأخذ حصة إضافية", lCancel: "حصة {x} ملغاة", sess: "ح{n}",
   cvDuty: "تقييم", cvDutyChip: "مهام تقييم: {x}", lDuty: "{x} في مهمة تقييم، الحصص {n}{w}", cvDutyGap: "مهمة تقييم · بلا بديل",
   cvFacChip: "في المصنع: {x}", lFactory: "{x} في المصنع (تدريب ميداني)", cvFacGap: "مصنع · بلا بديل",
   cvPartTag: "غائب {m} من {o}", cvAway: "غياب لا يُحتسب: {x}", cvAllDay: "اليوم كله",
@@ -909,7 +909,7 @@ function coverDraw() {
     const p = P.find(q => q.teacher === x && q.session === n);
     const du = C.find(c => c.type === "Duty" && c.teacher === x && c.session === n);     // assessment duty (working, not absent)
     if (du) {
-      const g = p && C.find(c => c.type === "Sub" && c.how === "duty" && c.teacher === x && c.session === n);
+      const g = p && C.find(c => c.type === "Sub" && (c.how === "duty" || c.how === "merged") && c.teacher === x && c.session === n);
       const what = String(du.what || "").split(" · ").pop();
       if (g && cvOpen(g)) return { k: "gap", c: p.cls, n: t("cvDutyGap") };
       return { k: "duty", c: t("cvDuty") + (what ? " " + what : ""), n: g ? cvTo() + cvFirst(g.substitute) + " · " + p.cls : "" };
@@ -928,9 +928,10 @@ function coverDraw() {
         if (cvOpen(g)) return { k: "gap", c: p.cls, n: t("cvToGive") };
         if (covering) return { k: "cov", c: covering.cls, n: note(covering) };
         return { k: "away", c: p.cls, n: g.how === "moved" ? t("cvMovedTo", { d: cvDayShort(g.toDate), s: cvSess(g.toSession) })
+          : g.how === "merged" ? t("cvMergedTo", { x: cvFirst(g.substitute) })
           : g.how === "academic" ? t("cvAcademic") : (g.swap ? t("cvSwap") + " · " : "") + cvTo() + cvFirst(g.substitute) };
       }
-      if (C.find(c => c.type === "Absent" && c.how === "merged" && c.substitute === x && c.session === n)) return { k: "cov", c: p.cls, n: t("cvBoth") };
+      if (C.find(c => (c.type === "Absent" || c.type === "Sub" || c.type === "Extra") && c.how === "merged" && c.substitute === x && c.session === n)) return { k: "cov", c: p.cls, n: t("cvBoth") };
       return { k: "cls", c: p.cls, n: "" };
     }
     if (covering) return { k: "cov", c: covering.cls, n: note(covering) };
@@ -958,6 +959,8 @@ function coverDraw() {
     const x = who(c.teacher), y = who(c.substitute);
     if (c.type === "Absent") return cvOpen(c) ? t("lAbsOpen", { x }) : c.how === "merged" ? t("lMerged", { x, y })
       : c.how === "outside" ? t("lOutside", { x, y: c.substitute ? " · " + c.substitute : "" }) : t("lAbs", { x, y });
+    if (c.type === "Sub" && c.how === "merged") return t("lSubMerged", { x, y });
+    if (c.type === "Extra" && c.how === "merged") return t("lExtraHalf", { y });
     if (c.type === "Sub") return c.how === "moved" ? t("lMoved", { x, d: hDay(c.toDate), n: cvSess(c.toSession) })
       : c.how === "academic" ? t("lAcad", { x, y: c.substitute || t("lAcadDef") }) : cvOpen(c) ? t("lGiveOpen", { x })
       : c.swap ? t("lSwap", { x, y }) : t("lGiven", { x, y });
