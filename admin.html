@@ -1203,7 +1203,7 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
     <div class="feStats" id="gdStats"></div>
     <section class="card">
       <div class="feT"><h2>Did every class get graded?</h2>
-        <div class="gdKey"><span class="gdC ok">graded</span><span class="gdC late">graded later</span><span class="gdC miss">missing</span><span class="gdC nc">cover, swap, extra or chemistry · not counted</span><span class="gdC wait">not yet, or someone else had it</span></div></div>
+        <div class="gdKey"><span class="gdC ok">graded</span><span class="gdC late">graded later</span><span class="gdC miss">missing</span><span class="gdC nc">cover, swap, extra, chemistry or capstone · not counted</span><span class="gdC wait">not yet, or someone else had it</span></div></div>
       <div class="gdDays" id="gdDays"><div class="empty">Loading…</div></div>
     </section>
     <section class="card">
@@ -3138,7 +3138,7 @@ async function gdLoad() {
 const gdS = ss => ss.map(n => DB_TIMES[n - 1] || 'S' + n).join(' + ');
 const gdWho = n => /–|-/.test(n) || !/^[A-Za-z]/.test(n) ? String(n).split(/\s+[–-]\s+/)[0] : firstName(n);
 const GD_AWAY = { absent: 'absent', given: 'given', swap: 'swapped', moved: 'moved', academic: 'academic teacher', merged: 'merged', outside: 'covered outside', cancelled: 'cancelled', duty: 'assessment duty' };
-const GD_WHY = { cover: 'cover', swap: 'swap', extra: 'extra', chemistry: 'chemistry', other: 'not in timetable' };
+const GD_WHY = { cover: 'cover', swap: 'swap', extra: 'extra', chemistry: 'chemistry', capstone: 'capstone', other: 'not in timetable' };
 function gdRender() {
   const o = GD.out; if (!o) return;
   const T = o.totals;
