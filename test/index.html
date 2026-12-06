@@ -354,7 +354,7 @@
   .hRow b{font-size:15px}.hRow .n{font-size:13px;color:var(--muted)}
   .hRow .tags{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
   .tag{display:inline-block;font-size:11.5px;font-weight:600;border-radius:99px;padding:3px 9px;white-space:nowrap}
-  .tag.vis{background:#EEF4FF;color:#1E40AF}.tag.cov{background:#FEF3C7;color:#92400E}.tag.abs{background:#FEE2E2;color:#991B1B}.tag.fac{background:#F4F4F5;color:#52525B}.tag.due{background:#F4F4F5;color:#3F3F46}
+  .tag.vis{background:#EEF4FF;color:#1E40AF}.tag.cov{background:#FEF3C7;color:#92400E}.tag.duty{background:#EDE9FE;color:#5B21B6}.tag.abs{background:#FEE2E2;color:#991B1B}.tag.fac{background:#F4F4F5;color:#52525B}.tag.due{background:#F4F4F5;color:#3F3F46}
   .hHubRow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45}
   button.small,.tmDay,.profBtn{border-color:var(--line) !important;border-radius:10px}
   button.small:hover,.tmDay:hover{background:var(--bg)}
@@ -495,6 +495,7 @@
 .tGrid td,.ttGrid td{background:var(--k-cls)}
 .tGrid td.sub,.ttGrid td.subcell,.ttGrid td.ext,.ttGrid td.extra{background:var(--k-blue)!important}.tGrid td.sub small,.ttGrid td.subcell small{color:var(--k-blue-i)!important}
 .tGrid td.given,.ttGrid td.given{background:var(--k-pur)!important}.tGrid td.given small,.ttGrid td.given small{color:var(--k-pur-i)!important}
+.tGrid td.sub.duty{background:#EDE9FE!important;outline:1.5px dashed #7C3AED;outline-offset:-3px}.tGrid td.sub.duty b,.tGrid td.sub.duty small{color:#5B21B6!important}
 .tGrid td.abs,.ttGrid td.abs,.ttGrid td.cov{background:var(--k-red)!important}.tGrid td.abs small,.ttGrid td.abs small,.ttGrid td.cov small{color:var(--k-red-i)!important}
 .tGrid td.abs b,.ttGrid td.abs b{text-decoration:line-through;color:var(--k-red-i)}
 .tGrid td.fac,.ttGrid td.fac{background:repeating-linear-gradient(45deg,var(--k-fac),var(--k-fac) 6px,transparent 6px,transparent 12px)!important;color:var(--k-fac-i)}
@@ -1225,7 +1226,7 @@ function homeDraw(w, today) {
       note: x.note ? (t => t.charAt(0).toUpperCase() + t.slice(1))(x.note) : x.cancelled ? 'Cancelled' + (x.reason ? ' · ' + x.reason : '') : x.factory || x.factoryDay ? 'Factory day' : x.given ? 'Given to ' + String(x.coveredBy).split(' ')[0] + (x.reason ? ' · ' + x.reason.split(':')[0].toLowerCase() : '') : x.absent ? (x.coveredBy ? 'You are absent · ' + x.coveredBy + ' covers' : 'You are absent') : x.subject,
       tag: x.cancelled ? 'abs' : x.factory || x.factoryDay ? 'fac' : x.given ? 'giv' : x.absent ? 'abs' : '', can: !(x.factory || x.factoryDay || x.absent || x.given || x.cancelled) }));
     (w.subs || []).filter(x => x.day === day).forEach(x => items.push({ s: x.session, cls: x.cls,
-      note: x.note ? (t => t.charAt(0).toUpperCase() + t.slice(1))(x.note) : x.type === 'Extra' ? 'Extra class' : 'Cover for ' + String(x.forTeacher).split(' ')[0], tag: 'cov', can: true }));
+      note: x.note ? (t => t.charAt(0).toUpperCase() + t.slice(1))(x.note) : x.type === 'Extra' ? 'Extra class' : 'Cover for ' + String(x.forTeacher).split(' ')[0], tag: x.type === 'Duty' ? 'duty' : 'cov', can: x.type !== 'Duty' }));
     (w.visits || []).filter(v => v.day === day).forEach(v => {
       const it = items.find(i => !v.session || i.s === v.session);
       if (it) it.visit = String(v.by).split(' ')[0];
@@ -1256,7 +1257,7 @@ function homeDraw(w, today) {
     const t = T(i.s), past = i.s && nowM >= hMins(t[1]);
     return `<div class="hRow ${i === pick ? 'on' : ''} ${past ? 'past' : ''}"><span class="s">${i.s ? 'S' + i.s : ''}<small>${i.s ? fmtTime(t[0]) : ''}</small></span>
       <b>${hEsc(i.cls)}</b><span class="n">${hEsc(i.note)}</span>
-      <span class="tags">${i.visit ? `<span class="tag vis">Visit · ${hEsc(i.visit)}</span>` : ''}${i.tag === 'cov' ? '<span class="tag cov">Cover</span>' : ''}${i.tag === 'abs' ? '<span class="tag abs">Absent</span>' : ''}${i.tag === 'fac' ? '<span class="tag fac">Factory</span>' : ''}${i.tag === 'giv' ? '<span class="tag vis">Substituted</span>' : ''}</span></div>`;
+      <span class="tags">${i.visit ? `<span class="tag vis">Visit · ${hEsc(i.visit)}</span>` : ''}${i.tag === 'cov' ? '<span class="tag cov">Cover</span>' : ''}${i.tag === 'duty' ? '<span class="tag duty">Assessment duty</span>' : ''}${i.tag === 'abs' ? '<span class="tag abs">Absent</span>' : ''}${i.tag === 'fac' ? '<span class="tag fac">Factory</span>' : ''}${i.tag === 'giv' ? '<span class="tag vis">Substituted</span>' : ''}</span></div>`;
   }).join('') : '<div class="hint" style="margin:4px 0">Nothing on your timetable today.</div>';
 }
 function homeHub() {
@@ -3672,6 +3673,8 @@ function tRender(w) {
           ? `<td class="sub k" data-k="${day}|${s}" title="Your class, moved here"><b>${esc(sub.cls)}</b><small>${esc(sub.note || 'moved here')}</small></td>`
           : sub.type === 'Extra'
           ? `<td class="sub k" data-k="${day}|${s}" title="Extra class"><b>${esc(sub.cls)}</b><small>extra class</small></td>`
+          : sub.type === 'Duty'
+          ? `<td class="sub duty k" data-k="${day}|${s}" title="${esc(sub.note)}"><b>Assessing</b><small>${esc(sub.cls || 'assessment duty')}</small></td>`
           : `<td class="sub k" data-k="${day}|${s}" title="${sub.type === 'Sub' ? 'You take the class of ' : 'Substitution for '}${esc(sub.forTeacher)}"><b>${esc(sub.cls)}</b><small>for ${esc(sub.forTeacher)}</small></td>`;
       } else html += '<td></td>';
     }

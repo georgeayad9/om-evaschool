@@ -963,8 +963,24 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
 .covN.t{background:#166534;color:#fff;border-color:#166534}
 [data-theme="dark"] .covN{background:#14301F;border-color:#166534;color:#86EFAC}
 .covZ{color:var(--muted)}
-.covT td.covSep,.covT th:nth-child(6){border-right:2px solid var(--line)}
+.covT td.covSep,.covT th:nth-child(7){border-right:2px solid var(--line)}
 .covT td.n{position:sticky;left:0;background:var(--card)}
+
+/* ===== assessment duty (Duty.gs) ===== */
+.dbC.duty{background:#EDE9FE;border:1.5px dashed #7C3AED}.dbC.duty b,.dbC.duty small{color:#5B21B6}
+[data-theme="dark"] .dbC.duty{background:#2A2142;border-color:#A78BFA}[data-theme="dark"] .dbC.duty b,[data-theme="dark"] .dbC.duty small{color:#DDD6FE}
+.dbKey i.duty{background:#EDE9FE;border:1.5px dashed #7C3AED}
+.dbTop .dbTopR{display:flex;gap:8px;flex-wrap:wrap}
+.dutyG{width:100%;border-collapse:separate;border-spacing:3px;font-size:12.5px;table-layout:fixed;margin-top:6px}
+.dutyG th{font-size:11.5px;color:var(--muted);font-weight:600;border:0;padding:2px;text-transform:none;letter-spacing:0}
+.dutyG td{border:0;padding:0}.dutyG td.d{font-weight:600;width:74px;font-size:12.5px}
+.dutyG button{width:100%;min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:11.5px;cursor:pointer;color:var(--muted);line-height:1.2;padding:2px}
+.dutyG button.on{background:#EDE9FE;border:1.5px solid #7C3AED;color:#5B21B6;font-weight:600}
+.dutyG button.cls{color:var(--ink)}.dutyG button.cls.on{color:#5B21B6}
+.dutyG button:disabled{opacity:.45;cursor:default}
+[data-theme="dark"] .dutyG button.on{background:#2A2142;color:#DDD6FE;border-color:#A78BFA}
+@media (max-width:700px){.dutyG{font-size:11px}.dutyG td.d{width:50px}}
+.dbName{border:0;background:none;padding:0;font:inherit;font-weight:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -1606,7 +1622,7 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
         <p class="hint" style="margin:10px 0 0">Tap a name to mark absent (all day or some classes), or present again. It saves at once. Classes missed go to the day board as "no cover".</p>
       </div>
       <div class="card" id="dbCard">
-        <div class="dbTop"><h2>Day board</h2><button class="btn" id="cvFill" type="button">Fill all with suggestions</button></div>
+        <div class="dbTop"><h2>Day board</h2><div class="dbTopR"><button class="btn alt" id="dutyBtn" type="button">Assessment duty…</button><button class="btn" id="cvFill" type="button">Fill all with suggestions</button></div></div>
         <div class="dbDays" id="dbDays"></div>
         <div class="dbDesk" id="dbDesk"><div class="dbGridBox" id="dbGridBox"></div><aside class="dbSide" id="dbSide" aria-live="polite"></aside></div>
         <div class="dbPhone" id="dbPhone" hidden></div>
@@ -2354,8 +2370,10 @@ const SUB_REASONS = ['Early leave', 'Late arrival', 'Other duty'];
 // How an absence or a given class was handled ("how", see Timetable.gs):
 //   absent: '' a team teacher covers (or nobody) · 'merged' the other half's teacher takes both halves · 'outside' someone outside the team
 //   given:  '' a team teacher takes it · 'moved' to another free session (swap with an academic teacher) · 'academic' an academic teacher takes it
-const teamSub = c => (!c.how || c.how === 'merged') ? c.substitute : '';
-const isOpenCover = c => (c.type === 'Absent' || c.type === 'Sub') && !c.how && !c.substitute;
+const teamSub = c => (!c.how || c.how === 'merged' || c.how === 'duty') ? c.substitute : '';
+const isOpenCover = c => (c.type === 'Absent' || c.type === 'Sub') && (!c.how || c.how === 'duty') && !c.substitute;
+// assessment duty (Duty.gs): the teacher is assessing in that session; their class there is handed over (Sub, how "duty")
+const dutyAt = (t, date, s) => W.cover.find(c => c.type === 'Duty' && c.teacher === t && c.date === date && c.session === s);
 const movedInto = (t, date, s) => W.cover.find(c => c.type === 'Sub' && c.how === 'moved' && c.teacher === t && c.toDate === date && c.toSession === s);
 const mergedInto = (t, date, s) => W.cover.find(c => c.type === 'Absent' && c.how === 'merged' && c.substitute === t && c.date === date && c.session === s);
 const dayShort = date => (TT_DAYS[dayIdx(date)] || '').slice(0, 3);
@@ -2366,13 +2384,14 @@ function coverNote(c) {
     : c.substitute ? 'covered by ' + c.substitute : 'absent · not covered';
   return c.how === 'moved' ? 'moved to ' + dayShort(c.toDate) + ' S' + c.toSession + (c.substitute ? ' · ' + c.substitute : '')
     : c.how === 'academic' ? 'taken by ' + (c.substitute || 'academic')
+    : c.how === 'duty' ? (c.substitute ? 'assessment duty · ' + firstName(c.substitute) + ' covers' : 'assessment duty · needs cover')
     : c.substitute ? 'given to ' + firstName(c.substitute) : 'to give · choose who';
 }
 // Is the teacher free in that session (no class of theirs, nothing they cover, not away)? "ignore" = a change being edited
 function freeAt(t, date, s, ignore) {
-  if (absentThatDay(t, date) || atFactory(t, date)) return false;
+  if (absentThatDay(t, date) || atFactory(t, date) || dutyAt(t, date, s)) return false;
   if (W.planned.some(p => p.teacher === t && p.date === date && p.session === s && !p.factory && !coverAt(t, date, s) && !subAt(t, date, s) && !offAt(t, date, s))) return false;
-  if (W.cover.some(c => c !== ignore && c.date === date && c.session === s && ((c.type === 'Extra' && c.substitute === t) || ((c.type === 'Absent' || c.type === 'Sub') && !c.how && c.substitute === t)))) return false;
+  if (W.cover.some(c => c !== ignore && c.date === date && c.session === s && ((c.type === 'Extra' && c.substitute === t) || ((c.type === 'Absent' || c.type === 'Sub') && (!c.how || c.how === 'duty') && c.substitute === t)))) return false;
   const mv = movedInto(t, date, s);
   return !mv || mv === ignore;
 }
@@ -2410,6 +2429,7 @@ function weekCounts() {
   });
   W.cover.forEach(r => {
     if (r.type === 'Factory' || r.type === 'NoFactory') return;
+    if (r.type === 'Duty') { get(r.teacher).duty = (get(r.teacher).duty || 0) + 1; return; }      // assessment duty sessions
     if (r.type === 'Extra') { if (r.substitute) { get(r.substitute).extra++; add(r.substitute, r.date); } return; }
     if (r.type === 'Cancelled' || r.type === 'Deleted') { get(r.teacher).off = (get(r.teacher).off || 0) + 1; return; }
     if (r.type === 'Sub') {
@@ -2941,14 +2961,14 @@ const covLabel = k => COVS.out.by === 'month' ? new Date(k + '-15T12:00').toLoca
 function covDraw() {
   const o = COVS.out; if (!o) return;
   const tot = {};
-  o.teachers.forEach(t => { tot[t] = { covered: 0, merged: 0, extra: 0, swap: 0, wasCovered: 0 }; });
-  o.counts.forEach(c => c.rows.forEach(r => ['covered', 'merged', 'extra', 'swap', 'wasCovered'].forEach(k => { tot[r.teacher][k] += r[k]; })));
+  o.teachers.forEach(t => { tot[t] = { covered: 0, merged: 0, extra: 0, swap: 0, wasCovered: 0, duty: 0 }; });
+  o.counts.forEach(c => c.rows.forEach(r => ['covered', 'merged', 'extra', 'swap', 'wasCovered', 'duty'].forEach(k => { tot[r.teacher][k] += r[k] || 0; })));
   const sum = r => r.covered + r.merged;
   const names = [...o.teachers].sort((a, b) => sum(tot[b]) - sum(tot[a]) || a.localeCompare(b));
   const cell = (t, p, n, k) => n ? `<button type="button" class="covN${k === 'tot' ? ' t' : ''}" data-ct="${esc(t)}" data-cp="${esc(p)}">${n}</button>` : '<span class="covZ">·</span>';
-  let h = `<table class="covT"><thead><tr><th>Teacher</th><th>Covered</th><th>Merged</th><th>Extra</th><th>Swaps</th><th>Covered for them</th>${o.periods.map(p => `<th>${esc(covLabel(p))}</th>`).join('')}</tr></thead><tbody>`;
+  let h = `<table class="covT"><thead><tr><th>Teacher</th><th>Covered</th><th>Merged</th><th>Extra</th><th>Swaps</th><th>Assessment duty</th><th>Covered for them</th>${o.periods.map(p => `<th>${esc(covLabel(p))}</th>`).join('')}</tr></thead><tbody>`;
   names.forEach(t => {
-    h += `<tr><td class="n">${esc(t)}</td><td>${cell(t, '', sum(tot[t]), 'tot')}</td><td>${tot[t].merged || '·'}</td><td>${tot[t].extra || '·'}</td><td>${tot[t].swap || '·'}</td><td class="covSep">${tot[t].wasCovered || '·'}</td>`
+    h += `<tr><td class="n">${esc(t)}</td><td>${cell(t, '', sum(tot[t]), 'tot')}</td><td>${tot[t].merged || '·'}</td><td>${tot[t].extra || '·'}</td><td>${tot[t].swap || '·'}</td><td>${tot[t].duty || '·'}</td><td class="covSep">${tot[t].wasCovered || '·'}</td>`
       + o.periods.map(p => { const r = (o.counts.find(c => c.period === p) || { rows: [] }).rows.find(x => x.teacher === t) || {}; return `<td>${cell(t, p, (r.covered || 0) + (r.merged || 0), 'p')}</td>`; }).join('') + '</tr>';
   });
   $('covTable').innerHTML = h + '</tbody></table>';
@@ -2971,15 +2991,100 @@ document.querySelectorAll('#covQuick button').forEach(b => b.onclick = () => { c
 ['covFrom', 'covTo'].forEach(id => $(id).onchange = covLoad);
 $('covXlsx').onclick = () => {
   const o = COVS.out; if (!o) return;
-  const rows = [['Teacher'].concat(o.periods.map(covLabel)).concat(['Covered', 'Merged', 'Extra', 'Swaps', 'Covered for them'])];
+  const rows = [['Teacher'].concat(o.periods.map(covLabel)).concat(['Covered', 'Merged', 'Extra', 'Swaps', 'Assessment duty', 'Covered for them'])];
   o.teachers.forEach(t => {
     const per = o.periods.map(p => { const r = (o.counts.find(c => c.period === p) || { rows: [] }).rows.find(x => x.teacher === t) || {}; return (r.covered || 0) + (r.merged || 0); });
     const tot = k => o.counts.reduce((s, c) => s + ((c.rows.find(x => x.teacher === t) || {})[k] || 0), 0);
-    rows.push([t].concat(per).concat([tot('covered') + tot('merged'), tot('merged'), tot('extra'), tot('swap'), tot('wasCovered')]));
+    rows.push([t].concat(per).concat([tot('covered') + tot('merged'), tot('merged'), tot('extra'), tot('swap'), tot('duty'), tot('wasCovered')]));
   });
   const det = [['Date', 'Session', 'Class', 'Taken by', 'For', 'Kind']].concat(o.list.map(x => [x.date, x.session, x.cls, x.by, x.for, x.kind]));
   prDownload(xlsxBlob([{ name: 'Covers', bold: [0], rows }, { name: 'Every cover', bold: [0], rows: det }]), `covers-${o.from}-to-${o.to}.xlsx`);
 };
+
+
+// ===================== ASSESSMENT DUTY window (Day board; server: Duty.gs) =====================
+// One teacher, the days of the week shown: tick the sessions they assess. Works for today or planning ahead.
+// Their classes in ticked sessions go to the Day board as "needs cover"; it is never an absence.
+const DUTY = { opts: null };
+async function dutyOpen(teacher) {
+  if (W.dirty) return ttMsg('Save or undo the timetable changes first, then set assessment duty.', false);
+  if (!attSen()) return ttMsg('First choose who you are (George or Ramy) in Team hub.', false);
+  const ovl = document.createElement('div'); ovl.className = 'attOvl';
+  ovl.innerHTML = '<div class="attDlg" style="width:min(640px,100%)"><div class="empty">Loading…</div></div>';
+  document.body.appendChild(ovl);
+  try { DUTY.opts = await post('dutyOptions', {}); } catch (e) { ovl.querySelector('.attDlg').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; ovl.onclick = ev => { if (ev.target === ovl) ovl.remove(); }; return; }
+  const days = TT_DAYS.map((_, i) => addDays(W.weekStart, i)), today = isoDay(new Date());
+  const D = { t: teacher || W.teachers[0], on: new Set(), had: new Set(), asId: '', newAs: false, code: '', cls: '' };
+  const load = () => {          // the duty already saved for this teacher this week
+    D.on = new Set(W.cover.filter(c => c.type === 'Duty' && c.teacher === D.t).map(c => c.date + '|' + c.session));
+    const r = W.cover.find(c => c.type === 'Duty' && c.teacher === D.t && c.reason);
+    D.asId = r ? r.reason : ''; D.newAs = false; D.had = new Set(D.on);
+  };
+  load();
+  const ownAt = (date, n) => W.planned.find(p => p.teacher === D.t && p.date === date && p.session === n && !p.factory);
+  const blocked = (date, n) => atFactory(D.t, date) || absentThatDay(D.t, date) || (W.cover.find(c => c.type === 'Absent' && c.teacher === D.t && c.date === date && c.session === n))
+    || (W.daysOff || []).some(o => o.date === date);
+  // a class they take for someone else in that session (cover, merged, extra): it goes back to "needs cover"
+  const coveringAt = (date, n) => W.cover.find(c => c.substitute === D.t && c.date === date && c.session === n && c.type !== 'Duty' && (c.type === 'Extra' || !c.how || c.how === 'duty' || c.how === 'merged'));
+  const draw = () => {
+    const A = DUTY.opts.assessments, cur = A.find(a => a.id === D.asId);
+    const picked = [...D.on].map(k => k.split('|')).map(([d, n]) => ({ d, n: Number(n) }));
+    const toCover = picked.filter(x => { const p = ownAt(x.d, x.n); return p && !coverAt(D.t, x.d, x.n) && !(subAt(D.t, x.d, x.n) && subAt(D.t, x.d, x.n).how !== 'duty') && !offAt(D.t, x.d, x.n); });
+    const reopen = picked.filter(x => !D.had.has(x.d + '|' + x.n) && coveringAt(x.d, x.n));
+    const comps = DUTY.opts.comps, classes = DUTY.opts.classes, cl = classes.find(c => c.name === D.cls);
+    const compsFor = cl ? comps.filter(c => c.grade === cl.grade && (!c.track || !cl.track || c.track === cl.track)) : comps;
+    const dlg = ovl.querySelector('.attDlg');
+    dlg.innerHTML = `<h3>Assessment duty</h3><div class="hint" style="margin:0">Week of ${shortDate(W.weekStart)}. Tick the sessions they assess. To plan another week, open that week first.</div>
+      <div class="lab">Teacher</div><select id="dtT">${W.teachers.map(x => `<option ${x === D.t ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
+      <div class="lab">Sessions</div>
+      <table class="dutyG"><tr><th></th>${DB_TIMES.map((tm, i) => `<th>S${i + 1}<br>${tm}</th>`).join('')}</tr>
+      ${days.map((d, i) => `<tr><td class="d">${TT_DAYS[i].slice(0, 3)} ${shortDate(d)}${d === today ? ' ·' : ''}</td>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => {
+        const p = ownAt(d, n), on = D.on.has(d + '|' + n), bl = !on && blocked(d, n), cv = !D.had.has(d + '|' + n) && coveringAt(d, n);
+        const txt = p ? p.cls : cv ? '↺ ' + (cv.cls || 'cover') : '';
+        return `<td><button type="button" data-dk="${d}|${n}" class="${on ? 'on' : ''}${p || cv ? ' cls' : ''}" ${bl ? 'disabled' : ''} title="${p ? esc(p.cls) : cv ? 'covering ' + esc(cv.cls || '') + ' for ' + esc(firstName(cv.teacher || '')) : 'free'}">${on ? '✓ ' : ''}${esc(txt)}</button></td>`;
+      }).join('')}</tr>`).join('')}</table>
+      <div class="hint" style="margin:4px 0 0">A class name = one of their classes; ticking it sends it to the Day board to cover. ↺ = a class they cover for someone; ticking it reopens that cover. Greyed: away or at the factory.</div>
+      <div class="lab">The assessment they do</div>
+      <select id="dtA"><option value="">Choose…</option>${A.map(a => `<option value="${esc(a.id)}" ${a.id === D.asId && !D.newAs ? 'selected' : ''}>${esc(a.code)} ${esc(a.name)} · ${esc(a.cls)} · ${shortDate(a.date)}${a.assessor ? ' · ' + esc(firstName(a.assessor)) : ''}</option>`).join('')}<option value="__new" ${D.newAs ? 'selected' : ''}>+ New assessment…</option></select>
+      ${D.newAs ? `<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><select id="dtCls" style="flex:1;min-width:140px"><option value="">Class…</option>${classes.map(c => `<option ${c.name === D.cls ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+        <select id="dtComp" style="flex:2;min-width:200px"><option value="">Competency…</option>${compsFor.map(c => `<option value="${esc(c.code)}" ${c.code === D.code ? 'selected' : ''}>${esc(c.code)} ${esc(c.name)}</option>`).join('')}</select></div>
+        <div class="hint" style="margin:4px 0 0">Saved on the Assessments page with ${esc(firstName(D.t))} as assessor, for the students who still need it.</div>` : ''}
+      ${cur && cur.assessor && cur.assessor !== D.t ? `<div class="hint" style="margin:4px 0 0">${esc(firstName(D.t))} becomes its assessor (now ${esc(cur.assessor)}).</div>` : ''}
+      <div class="attRes">${picked.length ? `<b>${picked.length} session${picked.length > 1 ? 's' : ''}</b> of assessment duty · working time, not an absence.<br>${toCover.length ? toCover.length + ' of their classes go to the Day board to cover.' : 'No classes of theirs to cover.'}${reopen.length ? ' ' + reopen.length + ' cover' + (reopen.length > 1 ? 's' : '') + ' they were taking will need someone else.' : ''}` : (W.cover.some(c => c.type === 'Duty' && c.teacher === D.t) ? 'No sessions ticked: saving removes their assessment duty this week.' : 'Tick at least one session.')}</div>
+      <div id="dtErr"></div>
+      <div class="attBtns"><button type="button" class="btn alt" data-x>Cancel</button><button type="button" class="btn save" data-go>Save</button></div>`;
+  };
+  ovl.addEventListener('click', async ev => {
+    if (ev.target === ovl || ev.target.closest('[data-x]')) return ovl.remove();
+    const b = ev.target.closest('[data-dk]');
+    if (b) { D.on.has(b.dataset.dk) ? D.on.delete(b.dataset.dk) : D.on.add(b.dataset.dk); return draw(); }
+    if (!ev.target.closest('[data-go]')) return;
+    const hadAny = W.cover.some(c => c.type === 'Duty' && c.teacher === D.t);
+    if (!D.on.size && !hadAny) { $('dtErr').innerHTML = '<div class="msg err">Tick at least one session.</div>'; return; }
+    if (D.on.size && !D.newAs && !D.asId) { $('dtErr').innerHTML = '<div class="msg err">Choose the assessment, or make a new one.</div>'; return; }
+    if (D.on.size && D.newAs && (!D.cls || !D.code)) { $('dtErr').innerHTML = '<div class="msg err">Choose the class and the competency of the new assessment.</div>'; return; }
+    const body = { teacher: D.t, days: {}, senior: attSen() };
+    days.forEach(d => { body.days[d] = [...D.on].filter(k => k.indexOf(d + '|') === 0).map(k => Number(k.split('|')[1])); });
+    if (D.on.size) { if (D.newAs) body.newAssessment = { code: D.code, cls: D.cls }; else body.assessmentId = D.asId; }
+    const go = ev.target.closest('[data-go]'); go.disabled = true;
+    try {
+      const o = await post('dutySave', body);
+      ovl.remove(); ATT.week = '';
+      await loadWeek(W.weekStart);
+      ttMsg(o.sessions ? `Saved: ${o.sessions} session${o.sessions > 1 ? 's' : ''} of assessment duty for ${D.t}${o.assessment ? ' (' + o.assessment.label + ')' : ''}. ${o.toCover ? o.toCover + ' class' + (o.toCover > 1 ? 'es need' : ' needs') + ' cover: see the red cells.' : ''}${o.released ? ' (' + o.released + ' cover' + (o.released > 1 ? 's' : '') + ' they were taking reopened.)' : ''} ${firstName(D.t)} was told.`
+        : `Assessment duty removed for ${D.t} this week. Their classes are back with them.`, true);
+    } catch (e) { go.disabled = false; $('dtErr').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+  });
+  ovl.addEventListener('change', ev => {
+    if (ev.target.id === 'dtT') { D.t = ev.target.value; load(); draw(); }
+    if (ev.target.id === 'dtA') { D.newAs = ev.target.value === '__new'; D.asId = D.newAs ? '' : ev.target.value; draw(); }
+    if (ev.target.id === 'dtCls') { D.cls = ev.target.value; D.code = ''; draw(); }
+    if (ev.target.id === 'dtComp') { D.code = ev.target.value; }
+  });
+  draw();
+}
+$('dutyBtn').onclick = () => dutyOpen(CVB.sel ? CVB.sel.t : '');
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-duty]'); if (b && !b.closest('.attDlg')) { ev.stopPropagation(); dutyOpen(b.dataset.duty); } }, true);
 
 // ===================== CLASS GRADING by day (Evaluations → Class; server: Portfolio.gs pfGradingDays) =====================
 const GD = { range: localStorage.getItem('gdRange') || 'week', out: null, seq: 0 };
@@ -3010,7 +3115,7 @@ async function gdLoad() {
 }
 const gdS = ss => ss.map(n => DB_TIMES[n - 1] || 'S' + n).join(' + ');
 const gdWho = n => /–|-/.test(n) || !/^[A-Za-z]/.test(n) ? String(n).split(/\s+[–-]\s+/)[0] : firstName(n);
-const GD_AWAY = { absent: 'absent', given: 'given', swap: 'swapped', moved: 'moved', academic: 'academic teacher', merged: 'merged', outside: 'covered outside', cancelled: 'cancelled' };
+const GD_AWAY = { absent: 'absent', given: 'given', swap: 'swapped', moved: 'moved', academic: 'academic teacher', merged: 'merged', outside: 'covered outside', cancelled: 'cancelled', duty: 'assessment duty' };
 const GD_WHY = { cover: 'cover', swap: 'swap', extra: 'extra', chemistry: 'chemistry', other: 'not in timetable' };
 function gdRender() {
   const o = GD.out; if (!o) return;
@@ -3486,8 +3591,16 @@ function dbFreedNote(x, date, s) {
 // what one teacher has in one session of the day
 function dbCell(t, date, s) {
   const p = W.planned.find(x => x.teacher === t && x.date === date && x.session === s && !x.factory);
-  const covering = W.cover.find(c => c.date === date && c.session === s && c.substitute === t && (c.type === 'Extra' || ((c.type === 'Absent' || c.type === 'Sub') && !c.how)));
+  const covering = W.cover.find(c => c.date === date && c.session === s && c.substitute === t && (c.type === 'Extra' || ((c.type === 'Absent' || c.type === 'Sub') && (!c.how || c.how === 'duty'))));
   const asCover = c => ({ k: 'cov', cls: c.cls, note: c.type === 'Extra' ? 'extra class' : 'covers ' + firstName(c.teacher), row: c });
+  const du = dutyAt(t, date, s);
+  if (du) {          // on assessment duty in this session
+    const g = p && subAt(t, date, s);
+    const what = String(du.subject || '').split(' · ').pop();
+    if (g && g.how === 'duty') return isOpenCover(g) ? { k: 'gap', cls: 'Assessing', note: p.cls + ' needs cover', row: g, p, duty: du }
+      : { k: 'duty', cls: 'Assessing', note: p.cls + ' → ' + firstName(g.substitute), row: g, p, duty: du };
+    return { k: 'duty', cls: 'Assessing', note: what || 'assessment', duty: du };
+  }
   if (p) {
     const c = coverAt(t, date, s), g = subAt(t, date, s), off = offAt(t, date, s), mg = mergedInto(t, date, s);
     if (off) return { k: 'off', cls: p.cls, note: off.type === 'Deleted' ? 'removed' : 'cancelled', p };
@@ -3524,7 +3637,7 @@ function renderBoard(counts) {
   const names = W.teachers.filter(t => W.planned.some(p => p.teacher === t) || W.cover.some(c => c.teacher === t || c.substitute === t));
   let h = '<table class="dbGrid"><thead><tr><th></th>' + DB_TIMES.map((tm, i) => `<th>S${i + 1}<small>${tm}</small></th>`).join('') + '</tr></thead><tbody>';
   names.forEach(t => {
-    h += `<tr><th scope="row" title="${esc(t)}">${esc(firstName(t))}</th>`;
+    h += `<tr><th scope="row" title="${esc(t)} · tap for assessment duty"><button type="button" class="dbName" data-duty="${esc(t)}">${esc(firstName(t))}</button></th>`;
     if (atFactory(t, date)) { h += `<td colspan="8"><div class="dbC fac">Factory day${factoryClass(t, date) ? ' · ' + esc(factoryClass(t, date)) : ''}</div></td></tr>`; return; }
     for (let s = 1; s <= 8; s++) {
       const c = dbCell(t, date, s), on = CVB.sel && CVB.sel.t === t && CVB.sel.s === s;
@@ -3536,7 +3649,7 @@ function renderBoard(counts) {
   h += '<tr class="dbFree"><th scope="row">Free</th>' + [1, 2, 3, 4, 5, 6, 7, 8].map(s => {
     const f = freeTeachers({ teacher: '', date, session: s });
     return `<td>${f.length ? f.map(x => esc(firstName(x)) + (dbFreedNote(x, date, s) ? '*' : '')).join(', ') : '—'}</td>`; }).join('') + '</tr></tbody></table>';
-  h += '<div class="dbKey"><span><i class="cls"></i>Class</span><span><i class="gap"></i>Needs cover</span><span><i class="cvd"></i>Covered</span><span><i class="mrg"></i>Merged</span><span><i class="out"></i>Outside team</span><span><i class="giv"></i>Given</span><span><i class="freed"></i>Freed (moved or academic): can take another class</span><span><i class="none"></i>Free</span></div>' +
+  h += '<div class="dbKey"><span><i class="cls"></i>Class</span><span><i class="gap"></i>Needs cover</span><span><i class="cvd"></i>Covered</span><span><i class="mrg"></i>Merged</span><span><i class="out"></i>Outside team</span><span><i class="giv"></i>Given</span><span><i class="freed"></i>Freed (moved or academic): can take another class</span><span><i class="duty"></i>Assessment duty</span><span><i class="none"></i>Free</span></div>' +
     '<p class="hint" style="margin:6px 0 0">* freed: their own class in that session was moved or taken by an academic teacher.</p>';
   $('dbGridBox').innerHTML = h;
   dbSide(date, counts);
@@ -3551,6 +3664,7 @@ function dbChoices(r, counts) {
   mergeHalves(r).forEach(q => { h += `<button type="button" class="dbPick mrg" data-dbgo="merge|${esc(q.teacher)}"><span><b>Merge · ${esc(q.teacher)}</b><small>teaches the other ${esc(q.cls)} half now · takes both</small></span><em>Assign</em></button>`; });
   if (r.type === 'Absent') h += `<div class="dbRow2"><button type="button" class="btn alt small" data-dbgo="outside">Outside the team…</button>${isOpenCover(r) ? '' : '<button type="button" class="btn alt small" data-dbgo="none">Remove cover</button>'}</div>
     <div class="dbOut" hidden><input id="dbOutName" maxlength="60" placeholder="Name (optional), e.g. أ. هاني – Math" aria-label="Who covers outside the team"><button type="button" class="btn small" data-dbgo="outsideSave">Save</button></div>`;
+  else if (r.how === 'duty') h += `<div class="dbRow2">${r.substitute ? '<button type="button" class="btn alt small" data-dbgo="none">Remove cover</button>' : ''}<button type="button" class="btn alt small" data-duty="${esc(r.teacher)}">Change assessment duty…</button></div>`;
   else h += '<div class="dbRow2"><button type="button" class="btn alt small" data-dbgo="undo">Undo the substitution</button></div>';
   return h;
 }
@@ -3564,7 +3678,12 @@ function dbSide(date, counts) {
     return;
   }
   const c = dbCell(sel.t, date, sel.s), when = `${dn.slice(0, 3)} ${shortDate(date)} · S${sel.s} · ${DB_TIMES[sel.s - 1]}`;
-  if (c.row && (c.k === 'gap' || c.k === 'cvd' || c.k === 'mrg' || c.k === 'out' || c.k === 'giv')) {
+  if (c.k === 'duty' && !c.row) {
+    side.innerHTML = `<div class="dbWhen">${esc(when)}</div><h3>${esc(firstName(sel.t))} is on assessment duty</h3><p class="hint">${esc(c.duty.subject || '')}</p>` +
+      `<div class="dbRow2"><button type="button" class="btn alt small" data-duty="${esc(sel.t)}">Change assessment duty…</button></div>`;
+    side.dataset.row = ''; return;
+  }
+  if (c.row && (c.k === 'gap' || c.k === 'cvd' || c.k === 'mrg' || c.k === 'out' || c.k === 'giv' || c.k === 'duty')) {
     const r = c.row;
     side.innerHTML = `<div class="dbWhen">${esc(when)}</div><h3>${esc(firstName(r.teacher))} · ${esc(r.cls)} ${c.k === 'gap' ? 'needs cover' : ''}</h3>` +
       (c.k !== 'gap' ? `<p class="dbNow">${esc(coverNote(r))}</p><div class="dbL">Change to</div>` : '') + dbChoices(r, counts);
@@ -3587,10 +3706,10 @@ function dbSide(date, counts) {
 // applies a choice from the panel or the sheet to change r (or to the selected free teacher)
 function dbApply(go, r, counts) {
   const [what, arg] = go.split('|');
-  if (what === 'team') { if (!okToAdd(arg, r.date, counts)) return false; r.how = ''; r.substitute = arg; return `${arg} covers ${r.cls}`; }
+  if (what === 'team') { if (!okToAdd(arg, r.date, counts)) return false; r.how = r.how === 'duty' ? 'duty' : ''; r.substitute = arg; return `${arg} covers ${r.cls}`; }
   if (what === 'merge') { r.how = 'merged'; r.substitute = arg; return `${arg} takes both halves of ${r.cls}`; }
   if (what === 'outsideSave') { r.how = 'outside'; r.substitute = ($('dbOutName') || {}).value ? $('dbOutName').value.trim() : ''; return `${r.cls} covered outside the team`; }
-  if (what === 'none') { r.how = ''; r.substitute = ''; return `${r.cls} needs cover again`; }
+  if (what === 'none') { r.how = r.how === 'duty' ? 'duty' : ''; r.substitute = ''; return `${r.cls} needs cover again`; }
   if (what === 'undo') { W.cover.splice(W.cover.indexOf(r), 1); return `${r.cls} goes back to ${r.teacher}`; }
   if (what === 'dropExtra') { W.cover.splice(W.cover.indexOf(r), 1); return 'Extra class removed'; }
   return false;
@@ -3614,7 +3733,7 @@ document.addEventListener('click', async e => {
   if (v.indexOf('cover|') === 0 || v.indexOf('extra|') === 0) {
     const t = CVB.sel.t, s = CVB.sel.s;
     if (!okToAdd(t, date, counts)) return;
-    if (v.indexOf('cover|') === 0) { const g = W.cover[Number(v.slice(6))]; g.how = ''; g.substitute = t; msg = `${t} covers ${g.cls}`; }
+    if (v.indexOf('cover|') === 0) { const g = W.cover[Number(v.slice(6))]; g.how = g.how === 'duty' ? 'duty' : ''; g.substitute = t; msg = `${t} covers ${g.cls}`; }
     else { W.cover.push({ type: 'Extra', teacher: '', substitute: t, date, session: s, cls: v.slice(6), subject: 'Extra class' }); msg = `Extra ${v.slice(6)} class for ${t}`; }
   } else {
     const r = W.cover[Number(box.dataset.row)];
@@ -3636,7 +3755,7 @@ function dbPhoneList(date, counts) {
     .sort((a, b) => isOpenCover(b) - isOpenCover(a) || a.session - b.session);
   $('dbPhone').innerHTML = rows.length ? rows.map(r => `<button type="button" class="dbCard${isOpenCover(r) ? ' gap' : ''}" data-dbrow="${W.cover.indexOf(r)}">
       <span class="t"><b>S${r.session}</b><small>${DB_TIMES[r.session - 1]}</small></span>
-      <span class="c"><b>${esc(r.cls)} · ${esc(firstName(r.teacher))} ${r.type === 'Sub' ? '(not absent)' : 'absent'}</b><small>${isOpenCover(r) ? 'Needs cover · tap to choose' : esc(coverNote(r))}</small></span></button>`).join('')
+      <span class="c"><b>${esc(r.cls)} · ${esc(firstName(r.teacher))} ${r.how === 'duty' ? '(assessment duty)' : r.type === 'Sub' ? '(not absent)' : 'absent'}</b><small>${isOpenCover(r) ? 'Needs cover · tap to choose' : esc(coverNote(r))}</small></span></button>`).join('')
     : '<p class="hint">No absences or substitutions this day.</p>';
   if (CVB.sheet !== null && W.cover[CVB.sheet]) dbOpenSheet(CVB.sheet, counts);
 }
@@ -3645,7 +3764,7 @@ function dbOpenSheet(i, counts) {
   const sh = $('dbSheet');
   sh.dataset.row = String(i);
   sh.innerHTML = `<div class="grip"></div><div class="dbWhen">S${r.session} · ${DB_TIMES[r.session - 1]} · ${esc(firstName(r.teacher))}'s ${esc(r.cls)}</div><h3>${isOpenCover(r) ? 'Who takes it?' : esc(coverNote(r))}</h3>` +
-    (r.type === 'Sub' && r.how ? '<p class="hint">Moved or taken by an academic teacher: change it on a laptop.</p>' : dbChoices(r, counts)) +
+    (r.type === 'Sub' && r.how && r.how !== 'duty' ? '<p class="hint">Moved or taken by an academic teacher: change it on a laptop.</p>' : dbChoices(r, counts)) +
     '<button type="button" class="btn alt" data-dbgo="close" style="width:100%;margin-top:8px">Close</button>';
   sh.hidden = false;
 }
@@ -3673,7 +3792,7 @@ function ttLoadBars(counts) {
   $('ttLoad').innerHTML = W.teachers.map(t => {
     const c = counts[t]; if (!c) return '';
     const pct = c.max ? Math.min(100, Math.round(c.total / c.max * 100)) : 0, over = c.room < 0, near = !over && c.max && c.total / c.max >= 0.9;
-    const note = [c.factory ? c.factory + ' factory day' + (c.factory > 1 ? 's' : '') : '', c.absent ? '−' + c.absent + ' absent' : '', c.given ? '−' + c.given + ' substituted' : '', c.subs ? '+' + c.subs + ' covered' : '', c.extra ? '+' + c.extra + ' extra' : ''].filter(Boolean).join(' · ');
+    const note = [c.duty ? c.duty + ' assessment duty' : '', c.factory ? c.factory + ' factory day' + (c.factory > 1 ? 's' : '') : '', c.absent ? '−' + c.absent + ' absent' : '', c.given ? '−' + c.given + ' substituted' : '', c.subs ? '+' + c.subs + ' covered' : '', c.extra ? '+' + c.extra + ' extra' : ''].filter(Boolean).join(' · ');
     return `<button type="button" class="ldRow" data-ld="${esc(t)}"><span class="n"><b>${esc(t)}</b>${note ? `<small>${note}</small>` : ''}</span>
       <span class="b"><span class="tr"><i style="width:${pct}%" class="${over ? 'over' : near ? 'near' : ''}"></i></span>${c.busyDays.length ? `<em>⚠ ${c.busyDays.map(d => c.perDay[d] + ' on ' + TT_DAYS[dayIdx(d)].slice(0, 3)).join(', ')}</em>` : ''}</span>
       <span class="v"><b class="${over ? 'warnTxt' : ''}">${c.total}</b> of ${c.max}<small class="${over ? 'warnTxt' : ''}">${over ? 'over by ' + (-c.room) : c.room + ' left'}</small></span></button>`;
@@ -3749,8 +3868,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 function freeTeachers(r) {
   return W.teachers.filter(x => x !== r.teacher &&
     !W.planned.some(p => p.teacher === x && p.date === r.date && p.session === r.session && !subAt(x, r.date, r.session)) &&
-    !W.cover.some(c => c !== r && (c.type === 'Extra' || !c.how) && c.substitute === x && c.date === r.date && c.session === r.session) &&
-    !movedInto(x, r.date, r.session) &&
+    !W.cover.some(c => c !== r && (c.type === 'Extra' || !c.how || c.how === 'duty') && c.substitute === x && c.date === r.date && c.session === r.session) &&
+    !movedInto(x, r.date, r.session) && !dutyAt(x, r.date, r.session) &&
     !absentThatDay(x, r.date));
 }
 
@@ -3913,8 +4032,9 @@ async function saveWeekNow() {
     const counts = weekCounts();
     await post('ttSaveWeek', {
       weekStart: W.weekStart,
-      cover: W.cover.map(r => ({ type: ['Extra', 'Factory', 'NoFactory', 'Sub', 'Cancelled', 'Deleted'].includes(r.type) ? r.type : 'Absent', teacher: r.teacher, date: r.date,
-        session: r.session, substitute: r.substitute || '', cls: r.cls, reason: r.reason || '', how: r.how || '', toDate: r.toDate || '', toSession: r.toSession || '' })),
+      cover: W.cover.map(r => ({ type: ['Extra', 'Factory', 'NoFactory', 'Sub', 'Cancelled', 'Deleted', 'Duty'].includes(r.type) ? r.type : 'Absent', teacher: r.teacher, date: r.date,
+        session: r.session, substitute: r.substitute || '', cls: r.cls, reason: r.reason || '', how: r.how || '', toDate: r.toDate || '', toSession: r.toSession || '',
+        subject: r.type === 'Duty' ? r.subject || '' : undefined })),
       limits: W.teachers.map(t => ({ teacher: t, days: counts[t].days, max: counts[t].max }))
     });
     W.dirty = false;

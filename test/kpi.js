@@ -34,7 +34,7 @@
       weeks: 'Week of {w}: {s} sessions · {p}% present', avg: 'Average {p}% × 12', noData: 'No class grading yet in his own sessions.',
       days: '{d} school days', absentOn: 'Absent: {list}', noAbsent: 'No absent days',
       attAll: '{d}: absent all day{r}', attPart: '{d}: missed {m} of {o} classes ({p} of a day){r}', attEx: ' · not counted', absDays: 'Absent days counted: {n}',
-      covers: 'Covered {n} sessions for colleagues in this period.', coversHi: 'Covered {n} sessions for colleagues in this period: worth a higher mark when you review.', coverTag: '+{n} covers',
+      dutyL: 'Assessment duty: {n} sessions in this period (working time, not an absence).', dutyTag: '+{n} assessment', covers: 'Covered {n} sessions for colleagues in this period.', coversHi: 'Covered {n} sessions for colleagues in this period: worth a higher mark when you review.', coverTag: '+{n} covers',
       part_grading: 'Class grading sent', part_factory: 'Factory evaluations', part_tasks: 'Assigned tasks done', noParts: 'Nothing was assigned yet this month.',
       asDone: '{code} · {cls} · {date} · assessed by {by}: {n} of {of} passed on the first attempt ({p}%)',
       quizDone: 'No assessment this month · last quiz "{t}" ({cls}, {date}): {n} of {of} got 90% or more ({p}%)', noAssess: 'No assessment and no quiz yet.',
@@ -65,7 +65,7 @@
       weeks: 'أسبوع {w}: {s} حصص · حضور {p}٪', avg: 'المتوسط {p}٪ × ١٢', noData: 'لا يوجد رصد حصص بعد في حصصه.',
       days: '{d} يوم دراسة', absentOn: 'الغياب: {list}', noAbsent: 'لا يوجد غياب',
       attAll: '{d}: غائب اليوم كله{r}', attPart: '{d}: غاب عن {m} من {o} حصص ({p} من اليوم){r}', attEx: ' · لا يُحتسب', absDays: 'أيام الغياب المحتسبة: {n}',
-      covers: 'غطّى {n} حصص لزملائه في هذه الفترة.', coversHi: 'غطّى {n} حصص لزملائه في هذه الفترة: يستحق درجة أعلى عند المراجعة.', coverTag: '+{n} تغطية',
+      dutyL: 'مهام تقييم: {n} حصص في هذه الفترة (وقت عمل وليس غيابًا).', dutyTag: '+{n} تقييم', covers: 'غطّى {n} حصص لزملائه في هذه الفترة.', coversHi: 'غطّى {n} حصص لزملائه في هذه الفترة: يستحق درجة أعلى عند المراجعة.', coverTag: '+{n} تغطية',
       part_grading: 'رصد درجات الحصص', part_factory: 'تقييمات المصنع', part_tasks: 'المهام المنجزة', noParts: 'لا توجد تكليفات بعد هذا الشهر.',
       asDone: '{code} · {cls} · {date} · المقيّم {by}: نجح {n} من {of} من المحاولة الأولى ({p}٪)',
       quizDone: 'لا يوجد تقييم هذا الشهر · آخر اختبار "{t}" ({cls}، {date}): {n} من {of} حصلوا على ٩٠٪ فأكثر ({p}٪)', noAssess: 'لا يوجد تقييم ولا اختبار بعد.',
@@ -113,6 +113,7 @@
 .kpiC:hover{border-color:var(--line,#ddd)}.kpiC.empty{border:1px dashed var(--line,#cfcfcf);color:var(--muted,#6b6b6b);font-size:12px}
 .kpiC.ed{background:#FEF9C3;border-color:#FACC15;font-weight:600}.kpiC.ed small{display:block;font-size:10.5px;font-weight:500;color:#713F12}
 .kpiC small.kpiCov{display:block;font-size:10.5px;font-weight:600;color:#15803D}
+.kpiC small.kpiCov.duty{color:#6D28D9}
 .kpiT .sum{background:rgba(247,201,72,.12);font-weight:700;font-size:15px}.kpiT .sum small{display:block;font-size:11px;font-weight:500}
 .kpiT tr.sel td{background:rgba(247,201,72,.08)}
 .kpiTools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.kpiPrintBox{display:inline-flex;gap:8px;flex-wrap:wrap}
@@ -185,7 +186,8 @@
       const c = r.k[k.id], ed = c.by && (c.role === 'board' || (k.who !== 'auto'));
       const handEd = c.by && (c.role === 'board' && k.who === 'auto');
       if (c.value === null) return `<td><button type="button" class="kpiC empty" data-kc="${esc(r.teacher)}|${k.id}">${t.fill}</button></td>`;
-      const cov = k.id === 'tAtt' && c.detail && c.detail.covers >= 5 ? `<small class="kpiCov">${fill(t.coverTag, { n: c.detail.covers })}</small>` : '';
+      const cov = (k.id === 'tAtt' && c.detail && c.detail.covers >= 5 ? `<small class="kpiCov">${fill(t.coverTag, { n: c.detail.covers })}</small>` : '')
+        + (k.id === 'tAtt' && c.detail && c.detail.duty ? `<small class="kpiCov duty">${fill(t.dutyTag, { n: c.detail.duty })}</small>` : '');
       return `<td><button type="button" class="kpiC${handEd ? ' ed' : ''}" data-kc="${esc(r.teacher)}|${k.id}" title="${esc(c.by ? fill(c.role === 'board' && k.who === 'auto' ? t.changedBy : t.givenBy, { by: c.by, at: c.at }) : '')}">${c.value}${handEd ? `<small>✎ ${esc(nameOf(c.by, lang).split(' ')[0])}</small>` : ''}${cov}</button></td>`;
     };
     let h = `<div class="kpiStatus"><b>${rangeTxt(D, lang)}</b>${D.custom ? ' (' + t.pCustom + ')' : ''} · ${status}</div>
@@ -215,6 +217,7 @@
         if (d.list.length) L.push(fill(t.absDays, { n: d.absentDays }));
       } else L.push(d.absent.length ? fill(t.absentOn, { list: d.absent.map(x => dayTxt(x, lang)).join(', ') }) : t.noAbsent);
       if (d.covers) L.push(fill(d.covers >= 5 ? t.coversHi : t.covers, { n: d.covers }));
+      if (d.duty) L.push(fill(t.dutyL, { n: d.duty }));
     }
     if (k.id === 'rep') { if (d && d.parts.length) d.parts.forEach(p => { L.push(t['part_' + p.part] + ': ' + p.done + ' / ' + p.of);
       if (p.missing && p.missing.length) L.push(fill(t.missingL, { list: p.missing.slice(0, 5).map(x => (x.cls || x.title || '') + ' ' + dayTxt(x.date, lang)).join(', ') + (p.missing.length > 5 ? ' ' + fill(t.more, { n: p.missing.length - 5 }) : '') })); });
