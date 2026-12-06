@@ -16,6 +16,7 @@
 <script src="../kpi.js"></script>
 <script src="../meetings.js"></script>
 <script src="../help.js"></script>
+<script src="../push.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1090,6 +1091,15 @@ function showApp() {
   drawRange(rangeDates());
   setView("vHome");
   if (window.HELP && !document.documentElement.classList.contains("embedded")) HELP.autoTour();
+  // notifications on this device (../push.js, ../sw.js). Opening the board clears the number on the app icon.
+  if (window.PUSH && !document.documentElement.classList.contains("embedded")) {
+    const cfg = window.FEEDBACK_CONFIG || {};
+    PUSH.init({ role: "board", swUrl: "../sw.js", scope: "../", lang: () => LANG, place: () => $("vHome"),
+      call: (action, data) => action === "pushForget" ? rawPost({ action, key: cfg.key, ...(data || {}) })
+        : action === "pushKey" ? rawPost({ action }) : boardPost(action, data || {}) });
+    PUSH.badge(0);
+    PUSH.current().then(sub => { if (sub) boardPost("pushBoardOpened", { endpoint: sub.endpoint }).catch(() => {}); });
+  }
 }
 
 // Signing in checks the password on the server. "Remember me" gets a sign-in that lasts 30 days on this device.

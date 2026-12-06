@@ -1025,6 +1025,7 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
 <script src="visits.js"></script>
 <script src="meetings.js"></script>
 <script src="help.js"></script>
+<script src="push.js"></script>
 <script>
 // ===================== SETTINGS =====================
 const CFG = window.FEEDBACK_CONFIG || { url: "", key: "" };
@@ -1317,6 +1318,7 @@ async function hubLoad() {
   const tab = document.querySelector('#nav .tab[data-sec="team"]');
   const lbl = tab && tab.querySelector('.lbl');
   if (lbl) lbl.innerHTML = 'Team hub' + (HUB_T.enabled && HUB_T.badge ? `<span class="nbadge">${HUB_T.badge}</span>` : '');
+  if (window.PUSH) PUSH.badge(HUB_T.enabled ? HUB_T.badge || 0 : 0);     // the number on the app icon
   if (section === 'home') homeHub();
   if (section === 'team') { $('soon').hidden = HUB_T.enabled; $('hubCard').hidden = !HUB_T.enabled; }
   if (HUB_T.enabled) { hubDraw(); ndLoad(true); }
@@ -1675,6 +1677,9 @@ function showApp() {
   mode = 'new';
   showSection();
   if (window.HELP) HELP.autoTour();   // the first time on this device: a short tour (help.js)
+  // notifications on this device (push.js, sw.js): a small card on Today until they're on
+  if (window.PUSH) PUSH.init({ role: 'teacher', swUrl: 'sw.js', scope: './', lang: () => 'en',
+    call: (action, data) => post(action, { ...session(), ...(data || {}) }), place: () => $('homeCard') });
 }
 
 async function signIn() {

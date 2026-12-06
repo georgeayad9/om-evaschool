@@ -1409,6 +1409,22 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
   </div>
   <!-- ===================== TEAM HUB ===================== -->
   <div id="paneTeam" hidden>
+    <!-- SEND A NOTIFICATION to phones and laptops (Push.gs). Teachers also get it in Team hub. -->
+    <div class="card" id="pnCard">
+      <div class="feT"><h2>Send a notification</h2><button class="btn alt small" type="button" id="pnWho">Who has notifications on?</button></div>
+      <div class="row" style="gap:10px;flex-wrap:wrap;align-items:end">
+        <div style="min-width:180px"><label for="pnTo">To</label><select id="pnTo"><option value="teachers">All teachers</option><option value="board">The board</option><option value="both">Teachers and board</option></select></div>
+        <div style="flex:1;min-width:200px"><label for="pnTitle">Title (optional)</label><input id="pnTitle" maxlength="80" placeholder="Meeting moved"></div>
+      </div>
+      <label for="pnText" style="margin-top:8px">Message</label>
+      <textarea id="pnText" maxlength="400" rows="3" placeholder="Tomorrow's team meeting is at 1:30 in the lab."></textarea>
+      <div class="row" style="justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap">
+        <span class="hint" style="margin:0">Teachers also see it in Team hub, so nobody misses it.</span>
+        <button class="btn save" type="button" id="pnSend">Send</button>
+      </div>
+      <div id="pnMsg"></div>
+      <div id="pnList" hidden></div>
+    </div>
     <div class="card">
       <div class="hubTop">
         <div><h2>Team hub</h2><p class="hint" style="margin:2px 0 0">Tasks and rules for the team.</p></div>
@@ -2869,6 +2885,37 @@ async function attSaveDlg(D, ovl, dropCovers) {
   }
 }
 
+
+// ===================== SEND A NOTIFICATION (Team hub pane; server: Push.gs) =====================
+async function pnWho() {
+  $('pnList').hidden = false; $('pnList').innerHTML = '<div class="empty">Loading…</div>';
+  try {
+    const o = await post('pushStatus', {});
+    const sel = $('pnTo'), v = sel.value;
+    sel.innerHTML = '<option value="teachers">All teachers</option><option value="board">The board</option><option value="both">Teachers and board</option>' +
+      o.teachers.map(t => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join('');
+    sel.value = v;
+    $('pnList').innerHTML = `<div class="hint" style="margin:10px 0 4px">Devices with notifications on (a person can have a phone and a laptop):</div><div class="attChips">` +
+      o.teachers.map(t => `<span class="attChip ${t.devices ? '' : 'pa'}" style="cursor:default"><i>${t.devices}</i><span>${esc(firstName(t.name))}<small>${t.devices ? 'on' : 'not yet'}</small></span></span>`).join('') +
+      `<span class="attChip ${o.board ? '' : 'pa'}" style="cursor:default"><i>${o.board}</i><span>Board<small>${o.board ? 'on' : 'not yet'}</small></span></span></div>` +
+      `<p class="hint" style="margin:8px 0 0">Each person turns them on once from their own page (a card appears on Today, or on the board's Home). On iPhone, the site must be added to the Home Screen first.</p>`;
+  } catch (e) { $('pnList').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+}
+$('pnWho').onclick = pnWho;
+$('pnSend').onclick = async () => {
+  const sen = feSenior(); if (!sen) return;
+  const text = $('pnText').value.trim();
+  if (!text) { $('pnMsg').innerHTML = '<div class="msg err">Write the message.</div>'; return; }
+  const to = $('pnTo').value, label = $('pnTo').selectedOptions[0].textContent;
+  if (!window.confirm(`Send this to ${label}?\n\n${$('pnTitle').value.trim() ? $('pnTitle').value.trim() + ': ' : ''}${text}`)) return;
+  $('pnSend').disabled = true;
+  try {
+    const o = await post('pushSend', { to, title: $('pnTitle').value.trim(), text, senior: sen });
+    $('pnMsg').innerHTML = `<div class="msg ok">Sent to ${esc(label)}: ${o.devices} device${o.devices === 1 ? '' : 's'} notified${o.teachers ? ', and it is in Team hub for ' + o.teachers + ' teacher' + (o.teachers === 1 ? '' : 's') : ''}.</div>`;
+    $('pnText').value = ''; $('pnTitle').value = '';
+  } catch (e) { $('pnMsg').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+  $('pnSend').disabled = false;
+};
 
 // ===================== COVERS for teammates (Timetable → Covers; server: Attendance.gs attCoverStats) =====================
 const COVS = { by: localStorage.getItem('covBy') || 'week', out: null, seq: 0, pick: null };
