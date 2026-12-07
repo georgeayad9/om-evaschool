@@ -198,9 +198,9 @@
     const sub = [i.id, i.oldCode, cons ? (i.min !== "" ? L("min") + " " + i.min : "") : i.place].filter(Boolean).join(" · ");
     const act = cons ? `<button type="button" class="wsMini" data-wsuse="${esc(i.id)}" aria-label="${esc(L("use"))}">−</button><button type="button" class="wsMini" data-wsbuy="${esc(i.id)}" aria-label="${esc(L("add"))}">+</button>`
       : `<button type="button" class="wsMini wr" data-wscond="${esc(i.id)}" aria-label="${esc(L("condBtn"))}">🔧</button>`;
-    return `<div class="wsCard${S.tick.has(i.id) ? " tk" : ""}${i.status !== "ok" || i.low ? " flag" : ""}" data-wsitem="${esc(i.id)}">
+    return `<div class="wsCard${S.tick.has(i.id) ? " tk" : ""}${i.status !== "ok" || i.low ? " wsFlag" : ""}" data-wsitem="${esc(i.id)}">
       ${sel ? `<input type="checkbox" class="wsCk" data-wstick="${esc(i.id)}" ${S.tick.has(i.id) ? "checked" : ""}>` : ""}
-      <div class="wsCB"><div class="wsCT"><b>${esc(i.name)}</b><span class="q">${esc(num(i.qty))}<small>${esc(i.unit || "")}</small></span></div>
+      <div class="wsCB"><div class="wsCT"><b>${esc(i.name)}</b><span class="wsQ">${esc(num(i.qty))}<small>${esc(i.unit || "")}</small></span></div>
       <div class="wsCS mono">${esc(sub)}</div>
       <div class="wsCT"><span>${statusPill(i)}</span>${sel ? "" : `<span class="wsCA">${act}</span>`}</div></div></div>`;
   }
@@ -269,13 +269,13 @@
       const done = arr.filter(i => counts[i.id]).length, isOpen = open.has(k) || searching || by.size === 1;
       return `<div class="wsPlace${done === arr.length ? " done" : ""}"><button type="button" class="wsPlaceH" data-wsplace="${esc(k)}"><span>${isOpen ? "▾" : "▸"} ${esc(gTitle("place", k))}</span><span data-wspc="${esc(k)}">${done === arr.length ? "✓ " : ""}${esc(L("countedOf", { n: done, t: arr.length }))}</span></button>
         ${isOpen ? arr.map(i => { const c = counts[i.id], cons = i.kind === "consumable";
-          return `<div class="wsCRow wsPR${c ? " done" : ""}" data-wscitem="${esc(i.id)}" data-wsplacek="${esc(k)}"><div class="nm"><b>${esc(i.name)}</b></div><div class="top"><small class="rec">${esc(i.id)} · ${esc(L("onRecord"))} <b>${esc(num(i.qty))}</b> ${esc(i.unit || "")}</small>
+          return `<div class="wsCRow wsPR${c ? " done" : ""}" data-wscitem="${esc(i.id)}" data-wsplacek="${esc(k)}"><div class="nm"><b>${esc(i.name)}</b></div><div class="wsTopL"><small class="wsRec">${esc(i.id)} · ${esc(L("onRecord"))} <b>${esc(num(i.qty))}</b> ${esc(i.unit || "")}</small>
             <button type="button" class="wsMini" data-wscsame="${esc(i.id)}" aria-label="= ${esc(num(i.qty))}">✓</button><input type="number" inputmode="decimal" min="0" step="any" data-wscf="found" value="${c ? esc(c.found) : ""}" placeholder="—">
             <button type="button" class="wsMini" data-wsxtra aria-label="${esc(L("moreB"))}">⋯</button></div>
             <div class="wsMiss" data-wsmiss>${diffText(i, c && c.found)}</div>
             <div class="xtra">${cons ? "" : `<label>${esc(L("maintN"))}<input type="number" inputmode="numeric" min="0" step="1" data-wscf="maint" value="${c && c.maint ? esc(c.maint) : ""}"></label>
               <label>${esc(L("brokenN"))}<input type="number" inputmode="numeric" min="0" step="1" data-wscf="damaged" value="${c && c.damaged ? esc(c.damaged) : ""}"></label>`}
-              <label class="nt">${esc(L("note"))}<input type="text" data-wscf="note" value="${c ? esc(c.note) : ""}"></label>${c ? `<small class="who">${esc(c.by)} · ${esc(c.at)}</small>` : ""}</div></div>`; }).join("") : ""}</div>`;
+              <label class="nt">${esc(L("note"))}<input type="text" data-wscf="note" value="${c ? esc(c.note) : ""}"></label>${c ? `<small class="wsWho">${esc(c.by)} · ${esc(c.at)}</small>` : ""}</div></div>`; }).join("") : ""}</div>`;
     }).join("") || `<div class="wsEmpty">${esc(L("noItems"))}</div>`;
   }
   function diffText(i, found) {
@@ -356,7 +356,7 @@
     if (!list.length) return tools + `<div class="wsEmpty">${esc(L("noItems"))}</div>`;
     const allT = list.every(i => S.tick.has(i.id));
     const rows = groups(list, f.group).map(([g, arr]) => (g ? `<tr class="wsG"><td colspan="8">${esc(gTitle(f.group, g))} <small>${arr.length}</small></td></tr>` : "") +
-      arr.map(i => `<tr data-wsitem="${esc(i.id)}" class="${i.status !== "ok" || i.low ? "flag" : ""}"><td class="ck"><input type="checkbox" data-wstick="${esc(i.id)}" ${S.tick.has(i.id) ? "checked" : ""} aria-label="tick"></td>
+      arr.map(i => `<tr data-wsitem="${esc(i.id)}" class="${i.status !== "ok" || i.low ? "wsFlag" : ""}"><td class="ck"><input type="checkbox" data-wstick="${esc(i.id)}" ${S.tick.has(i.id) ? "checked" : ""} aria-label="tick"></td>
         <td class="mono">${esc(i.id)}${i.oldCode ? `<small>${esc(i.oldCode)}</small>` : ""}</td><td class="nm">${esc(i.name)}${i.notes ? `<small>${esc(i.notes)}</small>` : ""}</td>
         <td class="opt">${esc(L(i.kind + "S"))}</td><td class="opt">${esc(i.place || "")}</td>
         <td class="n">${esc(num(i.qty))} <small>${esc(i.unit || "")}</small>${i.kind === "consumable" && i.min !== "" ? `<small>min ${esc(i.min)}</small>` : ""}</td>
@@ -394,7 +394,7 @@
             ${i.kind === "consumable" ? "" : `<input type="number" inputmode="numeric" min="0" step="1" data-wscf="maint" value="${c && c.maint ? esc(c.maint) : ""}" placeholder="${esc(L("maintN"))}" title="${esc(L("maintN"))}" class="sm">
             <input type="number" inputmode="numeric" min="0" step="1" data-wscf="damaged" value="${c && c.damaged ? esc(c.damaged) : ""}" placeholder="${esc(L("brokenN"))}" title="${esc(L("brokenN"))}" class="sm">`}
             <input type="text" data-wscf="note" value="${c ? esc(c.note) : ""}" placeholder="${esc(L("note"))}" class="nt"></div>
-            ${c ? `<small class="who">${esc(c.by)} · ${esc(c.at)}</small>` : ""}</div>`; }).join("") || `<div class="wsEmpty">${esc(L("noItems"))}</div>`}</div></div>`;
+            ${c ? `<small class="wsWho">${esc(c.by)} · ${esc(c.at)}</small>` : ""}</div>`; }).join("") || `<div class="wsEmpty">${esc(L("noItems"))}</div>`}</div></div>`;
     } else if (S.admin) h += `<div class="wsBar2"><button type="button" class="wsBtn p" data-ws="planTake">${esc(L("plan"))}</button>${menuBtn("tprint0", L("print"), [["pCheck", L("checklist")]])}</div>`;
     else h += `<div class="wsBar2">${menuBtn("tprint0", L("print"), [["pCheck", L("checklist")]])}</div>`;
     h += `<h3 class="wsH3">${esc(L("takesHist"))}</h3>` + (past.length ? `<div class="wsTw"><table class="wsT"><thead><tr><th>${esc(L("date"))}</th><th>${esc(L("title"))}</th><th class="opt">${esc(L("reason"))}</th><th class="n">${esc(L("counted"))}</th><th></th></tr></thead><tbody>` +
@@ -945,7 +945,7 @@
 .wsCount{display:flex;flex-direction:column}.wsCRow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:9px 4px;border-top:1px solid var(--line)}
 .wsCRow .nm{flex:1 1 220px;min-width:0}.wsCRow .nm b{font-size:14px}.wsCRow .nm small{display:block;color:var(--muted);font-size:12px}.wsCRow .in{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
 .wsBox .wsCRow input,.wsBox .wsCRow select{margin:0;height:auto;font-size:14px;padding:7px 8px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);width:96px}.wsBox .wsCRow input.sm{width:72px}.wsBox .wsCRow input.nt{width:150px}
-.wsCRow.done{background:linear-gradient(90deg,rgba(34,197,94,.08),transparent)}.wsCRow.diff .nm b{color:#B91C1C}.wsCRow.saving{opacity:.7}.wsCRow .who{flex-basis:100%;color:var(--muted);font-size:11px}
+.wsCRow.done{background:linear-gradient(90deg,rgba(34,197,94,.08),transparent)}.wsCRow.diff .nm b{color:#B91C1C}.wsCRow.saving{opacity:.7}.wsCRow .wsWho{flex-basis:100%;color:var(--muted);font-size:11px}
 .wsChk{display:inline-flex;gap:6px;align-items:center;font-size:13.5px}.wsLbl{display:inline-flex;gap:4px;align-items:center;font-size:12.5px;color:var(--muted)}
 .wsOvl{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:120;display:flex;align-items:center;justify-content:center;padding:14px}
 .wsDlg{background:var(--card);color:var(--ink);border-radius:16px;width:min(520px,100%);max-height:calc(100vh - 28px);overflow:auto;padding:16px 18px;box-shadow:0 20px 50px rgba(0,0,0,.25)}.wsDlg.wide{width:min(760px,100%)}
@@ -968,9 +968,9 @@
 .wsPSearch{display:flex;gap:6px;margin-bottom:6px}.wsBox .wsPSearch input{flex:1;margin:0}.wsPMeta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin:2px 2px 8px}
 .wsLink{font:inherit;font-size:13px;background:none;border:0;color:#2563EB;padding:2px 0}.wsPAll{margin:0 2px 8px}
 .wsCards{display:flex;flex-direction:column;gap:8px}.wsCard{display:flex;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);cursor:pointer}
-.wsCard.flag{border-inline-start:3px solid #F59E0B}.wsCard.tk{background:#EFF6FF;border-color:#BFDBFE}.wsCk{width:20px;height:20px;margin:2px 0 0;flex:none}
+.wsCard.wsFlag{border-inline-start:3px solid #F59E0B}.wsCard.tk{background:#EFF6FF;border-color:#BFDBFE}.wsCk{width:20px;height:20px;margin:2px 0 0;flex:none}
 .wsCB{flex:1;min-width:0}.wsCT{display:flex;justify-content:space-between;align-items:center;gap:8px}.wsCT b{font-weight:600;font-size:14.5px;overflow-wrap:anywhere}
-.wsCT .q{font-weight:700;font-size:17px;white-space:nowrap}.wsCT .q small{font-weight:400;font-size:11px;color:var(--muted);margin-inline-start:3px}
+.wsCT .wsQ{font-weight:700;font-size:17px;white-space:nowrap}.wsCT .wsQ small{font-weight:400;font-size:11px;color:var(--muted);margin-inline-start:3px}
 .wsCS{font-size:11.5px;color:var(--muted);margin:2px 0 6px;overflow-wrap:anywhere}.wsCT small{display:inline;margin-inline-start:6px;color:var(--muted);font-size:11.5px}
 .wsCA{display:flex;gap:6px}.wsCA .wsMini{width:36px;height:32px;font-size:16px}.wsCBtns{justify-content:flex-start;flex-wrap:wrap;margin-top:6px}.wsPAsk{font-size:12.5px;margin-top:4px}.wsPAsk input{width:70px!important;display:inline-block}
 .wsPG{font-size:12.5px;font-weight:600;color:var(--muted);margin:6px 2px 0}.wsPG span{font-weight:400}
@@ -983,9 +983,9 @@
 .wsSRow{display:block;width:100%;text-align:start;font:inherit;font-size:15px;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 2px;color:var(--ink)}.wsSRow.on{font-weight:600}
 .wsPlace{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}.wsPlaceH{display:flex;justify-content:space-between;width:100%;font:inherit;font-size:14px;background:var(--bg);border:0;padding:10px 12px;color:var(--ink)}
 .wsPlace.done .wsPlaceH span:last-child{color:#15803D;font-weight:600}
-.wsBox .wsPR{display:block;padding:8px 10px;border-top:1px solid var(--line);margin:0;border-radius:0}.wsPR .nm b{font-size:14px;font-weight:600;overflow-wrap:anywhere}.wsPR .top{display:flex;align-items:center;gap:6px;margin-top:4px}.wsPR .rec{flex:1;min-width:0;font-size:12px;color:var(--muted)}.wsPR .rec b{color:var(--ink)}
+.wsBox .wsPR{display:block;padding:8px 10px;border-top:1px solid var(--line);margin:0;border-radius:0}.wsPR .nm b{font-size:14px;font-weight:600;overflow-wrap:anywhere}.wsPR .wsTopL{display:flex;align-items:center;gap:6px;margin-top:4px}.wsPR .wsRec{flex:1;min-width:0;font-size:12px;color:var(--muted)}.wsPR .wsRec b{color:var(--ink)}
 .wsPh .wsTake{padding:0;border:0;background:none}
-.wsBox .wsPR .top input{width:58px;margin:0;text-align:center;padding:6px 4px}.wsPR .wsMini{width:34px;height:32px}.wsPR .xtra{display:none;gap:8px;flex-wrap:wrap;margin-top:6px}.wsPR.open .xtra{display:flex}
+.wsBox .wsPR .wsTopL input{width:58px;margin:0;text-align:center;padding:6px 4px}.wsPR .wsMini{width:34px;height:32px}.wsPR .xtra{display:none;gap:8px;flex-wrap:wrap;margin-top:6px}.wsPR.open .xtra{display:flex}
 .wsPR .xtra label{font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px}.wsBox .wsPR .xtra input{width:90px;margin:0}.wsPR .xtra .nt{flex:1 1 100%}.wsBox .wsPR .xtra .nt input{width:100%}
 .wsMiss{font-size:12px;color:#B91C1C;margin-top:3px}.wsMiss:empty{display:none}.wsPR.done{background:#F0FDF4}
 .wsNote{background:#FEF3C7;color:#78350F;border-radius:9px;padding:8px 10px;font-size:13px;margin:8px 0}

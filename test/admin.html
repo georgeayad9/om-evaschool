@@ -2251,11 +2251,11 @@ async function homeInit() {
     Q.filter(q => q.status === 'pending').reverse().forEach(q => items.unshift({ lvl: 'amb', tag: q.typeName.toUpperCase(), text: `<b>${aEsc(q.teacher)}</b> asks for a substitution · ${aDay(q.date)} · session${q.sessions.length > 1 ? 's' : ''} ${q.sessions.join(', ')}${q.note ? ' · “' + aEsc(q.note) + '”' : ''}`, act: 'req:' + q.date, btn: 'Choose' }));
   } catch (e) { /* no timetable yet */ }
   try {
-    const O = await post('asOverview');
-    const late = O.assessments.filter(a => a.status === 'Open' && a.date < O.today);
+    const O = await post('asAttention');            // only what needs attention (the full overview is loaded in Assessments)
+    const late = O.late || [];
     late.slice(0, 4).forEach(a => items.push({ lvl: 'amb', tag: 'NOT MARKED', text: `<b>Assessment not marked</b> · ${aEsc(a.code)} · ${aEsc(a.cls)} · ${aEsc(a.assessor)}, ${aDay(a.date)}`, act: 'assess', btn: 'Open' }));
     if (late.length > 4) items.push({ lvl: 'amb', tag: 'NOT MARKED', text: `and ${late.length - 4} more assessments not marked`, act: 'assess', btn: 'Open' });
-    const ap = O.assessments.filter(a => a.status === 'Marked' && !a.approved && a.source !== 'import').length;
+    const ap = O.toApprove || 0;
     if (ap) items.push({ lvl: 'blue', tag: 'TO APPROVE', text: `<b>${ap} marked result(s)</b> waiting for your اعتماد`, act: 'assess', btn: 'Open' });
   } catch (e) { /* assessments not installed yet */ }
   try {
@@ -2264,8 +2264,7 @@ async function homeInit() {
       text: `<b>${aEsc(r.item)}${Number(r.qty) > 1 ? ' × ' + aEsc(r.qty) : ''}</b> · ${aEsc(r.teacher)}${r.waiting ? ' · waiting ' + r.waiting + ' day' + (r.waiting > 1 ? 's' : '') : ''}`, act: 'req', btn: 'Open' }));
   } catch (e) { /* requests not installed yet */ }
   try {
-    const K = await post('capAdmin');
-    let w = 0; (K.teams || []).forEach(t => Object.keys(t.items).forEach(k => { if (t.items[k].status === 'w') w++; }));
+    const w = (await post('capAttention')).waiting || 0;
     if (w) items.push({ lvl: 'blue', tag: 'CAPSTONE', text: `<b>${w} capstone update${w > 1 ? 's' : ''}</b> waiting for your approval`, act: 'cap', btn: 'Open' });
   } catch (e) { /* capstone not installed yet */ }
   $('aAttn').innerHTML = items.length ? items.map(i => `<div class="aRow"><span class="aTag ${i.lvl}">${i.tag}</span><div class="t">${i.text}</div><button type="button" class="btn alt small" data-act="${aEsc(i.act)}">${i.btn}</button></div>`).join('')

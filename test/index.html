@@ -359,9 +359,7 @@
 #obBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:80;max-width:min(560px,94vw);display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#FEF3C7;color:#78350F;border:1px solid #F59E0B;border-radius:14px;padding:8px 12px;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.15)}
 #obBar[data-ok]{background:#DCFCE7;color:#14532D;border-color:#22C55E}#obBar span{flex:1;min-width:160px}
 #obBar button{border:0;background:rgba(0,0,0,.08);color:inherit;border-radius:9px;padding:6px 10px;font:600 13px inherit;cursor:pointer}
-.wgBox{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.wgBox summary{cursor:pointer;font-weight:600}
-.wgSteps{margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.55}.wgBtns{display:flex;gap:8px;flex-wrap:wrap}
-.wgRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}.dname small.dHalf{display:block;font-size:11px;font-weight:500;color:var(--muted)}.tag.abs{background:#FEE2E2;color:#991B1B}.tag.fac{background:#F4F4F5;color:#52525B}.tag.due{background:#F4F4F5;color:#3F3F46}
+.dname small.dHalf{display:block;font-size:11px;font-weight:500;color:var(--muted)}.tag.abs{background:#FEE2E2;color:#991B1B}.tag.fac{background:#F4F4F5;color:#52525B}.tag.due{background:#F4F4F5;color:#3F3F46}
   .hHubRow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45}
   button.small,.tmDay,.profBtn{border-color:var(--line) !important;border-radius:10px}
   button.small:hover,.tmDay:hover{background:var(--bg)}
@@ -940,19 +938,6 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
         <div id="rqMsg"></div>
       </div>
       <div id="rqMine"></div>
-      <details class="wgBox" id="wgBox">
-        <summary>Home-screen widget (iPhone)</summary>
-        <p class="hint" style="margin:6px 0 8px">Your next class, today's changes, gradings still missing, your next meeting and the class visits you have to do, on your home screen. It uses its own code, never your PIN.</p>
-        <ol class="wgSteps">
-          <li>Install <b>Scriptable</b> from the App Store (free).</li>
-          <li>Tap <b>Make widget code</b>, then <b>Copy script</b>.</li>
-          <li>In Scriptable, tap <b>+</b>, paste, and name it <b>EVA School</b>. Tap ▶ once to see it.</li>
-          <li>On the home screen: hold an empty spot → <b>Edit</b> → <b>Add widget</b> → Scriptable → choose a size. Then hold the widget → <b>Edit widget</b> → Script: <b>EVA School</b>.</li>
-        </ol>
-        <div class="wgBtns"><button class="primary" type="button" id="wgMake">Make widget code</button><button class="secondary" type="button" id="wgCopy" hidden>Copy script</button></div>
-        <div id="wgMsg"></div>
-        <div id="wgList"></div>
-      </details>
     </div>
 
     <!-- TIMETABLE: the whole team's day, view only -->
@@ -1518,85 +1503,6 @@ document.addEventListener('click', async e => {
   try { await post('kpiActCancel', { ...session(), id: c.dataset.kacancel }); kaLoad(); } catch (err) { showIn($('kaMsg'), err.message, false); }
 });
 document.addEventListener('click', e => { const b = e.target.closest('#hbTabs [data-hb]'); if (b) hbShow(b.dataset.hb); });
-
-// ===================== HOME-SCREEN WIDGET (Widget.gs) =====================
-// Makes a widget code and a ready Scriptable script with it. The code only reads the widget's summary.
-const WG = { script: '' };
-function wgScript(code) {
-  const open = location.href.split(/[?#]/)[0].replace(/index\.html$/, '') + '?go=time';
-  const L = [
-    '// OMHG EVA SCHOOL home-screen widget · ' + me,
-    '// Made on the Timetable tab. Remove it there to stop this code working.',
-    'const API = ' + JSON.stringify(SHEET_URL) + ', KEY = ' + JSON.stringify(SHEET_KEY) + ', WT = ' + JSON.stringify(code) + ';',
-    'const OPEN = ' + JSON.stringify(open) + ';',
-    'const ink = Color.dynamic(new Color("#1C1917"), Color.white()), soft = Color.dynamic(new Color("#57534E"), new Color("#FFFFFF", 0.72));',
-    'const warm = new Color("#F59E0B"), bg = Color.dynamic(new Color("#FAFAF9"), new Color("#1C1C1E"));',
-    'async function load() {',
-    '  const r = new Request(API); r.method = "POST"; r.headers = { "Content-Type": "text/plain;charset=utf-8" };',
-    '  r.body = JSON.stringify({ action: "widget", key: KEY, wt: WT }); r.timeoutInterval = 20;',
-    '  try { const d = await r.loadJSON(); if (!d.error) Keychain.set("evaWidget", JSON.stringify(d)); return d; }',
-    '  catch (e) { return Keychain.contains("evaWidget") ? Object.assign(JSON.parse(Keychain.get("evaWidget")), { offline: true }) : { error: "No connection" }; }',
-    '}',
-    'function t(st, s, size, color, bold) { const x = st.addText(String(s)); x.font = bold ? Font.semiboldSystemFont(size) : Font.systemFont(size); x.textColor = color || ink; x.lineLimit = 1; x.minimumScaleFactor = 0.8; return x; }',
-    'function row(w, icon, text, color) { const r = w.addStack(); r.centerAlignContent(); const i = r.addImage(SFSymbol.named(icon).image); i.imageSize = new Size(13, 13); i.tintColor = color || soft; r.addSpacer(6); t(r, text, 12.5, color || ink); return r; }',
-    'const d = await load(), w = new ListWidget(), fam = config.widgetFamily || "large";',
-    'w.backgroundColor = bg; w.url = OPEN; w.setPadding(14, 15, 12, 15); w.refreshAfterDate = new Date(Date.now() + 15 * 60000);',
-    'if (d.error) { t(w, "EVA School", 13, soft); w.addSpacer(4); const e = w.addText(d.error); e.font = Font.systemFont(12); e.textColor = ink; }',
-    'else {',
-    '  const n = d.next, when = n ? (n.tomorrow ? n.day + (n.time ? " · " + n.time : "") : (n.session ? "Session " + n.session + " · " + n.time : "Today")) : "";',
-    '  const g = d.grading || { count: 0, list: [] };',
-    '  if (fam !== "small") { const h = w.addStack(); t(h, "OMHG EVA SCHOOL", 11, soft); h.addSpacer(); t(h, (d.offline ? "offline · " : "") + d.updated, 11, soft); w.addSpacer(6); }',
-    '  t(w, "Next · " + when, 11.5, soft);',
-    '  t(w, n ? n.cls : "No classes", fam === "small" ? 26 : 22, ink, true);',
-    '  if (n && n.note) { const x = t(w, n.note, 12, soft); x.lineLimit = fam === "large" ? 2 : 1; }',
-    '  if (fam === "small") { w.addSpacer(); if (g.count) t(w, g.count + " to grade", 12, warm, true); }',
-    '  else {',
-    '    w.addSpacer(fam === "large" ? 10 : 6);',
-    '    const ch = (d.changes || []).slice(0, fam === "large" ? 3 : 1);',
-    '    if (fam === "large" && ch.length) t(w, "Today\'s changes", 11, soft);',
-    '    ch.forEach(c => { row(w, "arrow.left.arrow.right", c); w.addSpacer(3); });',
-    '    if (g.count) { row(w, "checklist", "Grading missing " + g.count + (g.list.length ? ": " + g.list.slice(0, fam === "large" ? 3 : 2).join(", ") : ""), warm); w.addSpacer(3); }',
-    '    if (fam === "large") {',
-    '      if (d.meeting) { w.addSpacer(4); row(w, "person.3", d.meeting.title); t(w, "      " + d.meeting.day + (d.meeting.time ? " · " + d.meeting.time : "") + (d.meeting.place ? " · " + d.meeting.place : ""), 11.5, soft); w.addSpacer(3); }',
-    '      if (d.visit) { w.addSpacer(4); row(w, "eye", "Class visit · " + d.visit.teacher.split(" ")[0]); t(w, "      " + d.visit.day + (d.visit.session ? " · S" + d.visit.session : "") + " · " + d.visit.cls, 11.5, soft); }',
-    '    }',
-    '    w.addSpacer();',
-    '  }',
-    '}',
-    'if (config.runsInWidget) Script.setWidget(w); else await w.presentLarge();',
-    'Script.complete();'
-  ];
-  return L.join('\n');
-}
-async function wgLoad(listOnly) {
-  try { wgDraw(await post('widgetList', session())); } catch (e) { if (!listOnly) showIn($('wgMsg'), e.message, false); }
-}
-function wgDraw(o) {
-  const L = (o && o.widgets) || [];
-  $('wgList').innerHTML = L.length ? '<div class="hint" style="margin:10px 0 2px">Your widget codes</div>' + L.map(x => `<div class="wgRow"><span><b>${hEsc(x.device)}</b> · made ${hEsc(x.made)}${x.ended ? ' · <i>ended (new PIN)</i>' : x.seen ? ' · last used ' + hEsc(x.seen) : ' · not used yet'}</span><button class="ghost small" type="button" data-wgoff="${hEsc(x.id)}">Remove</button></div>`).join('') : '';
-}
-$('wgBox').addEventListener('toggle', () => { if ($('wgBox').open) wgLoad(true); });
-$('wgMake').onclick = async () => {
-  $('wgMake').disabled = true;
-  try {
-    const o = await post('widgetMake', { ...session(), device: /iPad/.test(navigator.userAgent) ? 'iPad' : 'iPhone' });
-    WG.script = wgScript(o.code); wgDraw(o);
-    $('wgCopy').hidden = false;
-    showIn($('wgMsg'), 'Widget code made. Tap Copy script and paste it into Scriptable.', true);
-  } catch (e) { showIn($('wgMsg'), e.message, false); }
-  $('wgMake').disabled = false;
-};
-$('wgCopy').onclick = async () => {
-  try { await navigator.clipboard.writeText(WG.script); showIn($('wgMsg'), 'Copied. Open Scriptable, tap +, paste.', true); }
-  catch (e) {          // no clipboard access: show it to copy by hand
-    $('wgMsg').innerHTML = '<textarea readonly style="width:100%;height:160px;font:12px monospace">' + hEsc(WG.script) + '</textarea>';
-  }
-};
-document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-wgoff]'); if (!b) return;
-  if (!window.confirm('Remove this widget code? That widget will stop showing your timetable.')) return;
-  try { wgDraw(await post('widgetForget', { ...session(), id: b.dataset.wgoff })); showIn($('wgMsg'), 'Removed.', true); } catch (err) { showIn($('wgMsg'), err.message, false); }
-});
 
 // a capstone session: open the Capstone page on that class
 document.addEventListener('click', e => {
