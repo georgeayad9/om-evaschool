@@ -18,6 +18,9 @@
       id: "ID", oldCode: "Old code", name: "Item", kind: "Type", category: "Category", unit: "Unit", qty: "Quantity", min: "Minimum", lastBought: "Last bought",
       place: "Place", status: "Status", damagedQ: "Damaged", notes: "Notes", updated: "Last change", by: "By", noItems: "No items match.",
       save: "Save", cancel: "Cancel", close: "Close", del: "Remove", edit: "Edit", use: "Issue", add: "Receive", history: "History",
+      filters: "Filters", showN: "Show {n} items", clearAll: "Clear all", selectM: "Select", doneB: "Done", moreB: "More", sortB: "Sort", groupB: "Group",
+      itemsN: "{n} items", missWill: "{n} will be marked missing", newQty: "New quantity: {n}", lowN: "{n} low", maintU: "{n} maintenance", probU: "{n} broken or missing", reqN: "Requests: {n}",
+      takeOpen: "Stock-take open", countedOf: "{n} / {t}",
       condBtn: "Condition (maintenance, broken, missing)", maintN: "Needs maintenance", brokenN: "Broken", missingN: "Missing", workingN: "working", allOk: "All OK",
       condOf: "of {n} on record", condWhat: "What happened? (e.g. CPU fan, screen cracked)", unitsMaint: "units need maintenance", unitsProb: "units broken or missing",
       minPctL: "Minimum for consumables (%)", minPctHint: "A purchase request is made by itself when a consumable falls to this share of its quantity.", applyAll: "Apply this percentage to all consumables now",
@@ -58,6 +61,9 @@
       id: "الكود", oldCode: "الكود القديم", name: "الصنف", kind: "النوع", category: "الفئة", unit: "الوحدة", qty: "العدد/الكمية", min: "الحد الأدنى", lastBought: "آخر شراء",
       place: "المكان", status: "الحالة", damagedQ: "تالف", notes: "ملاحظات", updated: "آخر تغيير", by: "بواسطة", noItems: "لا توجد أصناف مطابقة.",
       save: "حفظ", cancel: "إلغاء", close: "إغلاق", del: "حذف", edit: "تعديل", use: "صرف", add: "استلام", history: "السجل",
+      filters: "تصفية", showN: "عرض {n} صنف", clearAll: "مسح الكل", selectM: "تحديد", doneB: "تم", moreB: "المزيد", sortB: "ترتيب", groupB: "تجميع",
+      itemsN: "{n} صنف", missWill: "{n} سيُسجل مفقود", newQty: "الكمية الجديدة: {n}", lowN: "{n} ناقص", maintU: "{n} صيانة", probU: "{n} تالف أو مفقود", reqN: "طلبات الشراء: {n}",
+      takeOpen: "جرد مفتوح", countedOf: "{n} / {t}",
       condBtn: "الحالة (صيانة، تالف، مفقود)", maintN: "يحتاج صيانة", brokenN: "تالف", missingN: "مفقود", workingN: "يعمل", allOk: "الكل سليم",
       condOf: "من {n} مسجل", condWhat: "ماذا حدث؟ (مثال: مروحة المعالج، شاشة مكسورة)", unitsMaint: "وحدات تحتاج صيانة", unitsProb: "وحدات تالفة أو مفقودة",
       minPctL: "الحد الأدنى للمستهلكات (%)", minPctHint: "يُنشأ طلب شراء تلقائيًا عندما تنزل كمية صنف مستهلك إلى هذه النسبة.", applyAll: "طبّق هذه النسبة على كل المستهلكات الآن",
@@ -107,6 +113,7 @@
   const dmy = s => { const m = /^(\d{4})-(\d{2})-(\d{2})(.*)$/.exec(String(s || "")); return m ? `${+m[3]}/${+m[2]}/${m[1]}${m[4] || ""}` : String(s || ""); };
   const $ = id => document.getElementById(id);
   const q = sel => S.el.querySelector(sel);
+  const PHONE = () => window.matchMedia("(max-width: 700px)").matches;     // phones get cards, sheets and places-as-folders
   const buyQty = i => i.lastBought ? i.lastBought : Math.max(1, (Number(i.min) || 0) * 2 - (Number(i.qty) || 0));
 
   // ---------- mount ----------
@@ -118,6 +125,8 @@
       el.addEventListener("click", onClick);
       el.addEventListener("change", onChange);
       el.addEventListener("input", onInput);
+      S.phone = PHONE();
+      window.addEventListener("resize", () => { const p = PHONE(); if (p !== S.phone && S.data) { S.phone = p; draw(); } });
     } else { S.call = opt.call; S.admin = !!opt.admin; S.me = opt.me || S.me; }
     const m = /^#ws=([^:]+):(.+)$/.exec(decodeURIComponent(location.hash || ""));        // opened from a label's QR code
     if (m) { localStorage.setItem("wsCur", m[1]); S.cur = m[1]; S.view = "items"; S.f = Object.assign(S.f, { q: m[2], kind: "", cat: "", place: "", status: "" });
@@ -149,6 +158,8 @@
       return;
     }
     const w = W();
+    S.phone = PHONE();
+    if (S.phone && w && S.data) return drawPhone(w);
     const items = S.data ? S.data.items : [];
     const sum = f => items.filter(i => i.kind !== "consumable").reduce((a, i) => a + f(i), 0);
     const k = { total: items.length, low: items.filter(i => i.low).length, maint: sum(i => Number(i.maint) || 0),
@@ -168,11 +179,130 @@
       <div id="wsView"></div>` : ""}</div>`;
     if (w) drawView();
   }
+  // ---------- phone ----------
+  function drawPhone(w) {
+    const ar = S.lang === "ar", items = S.data.items, sum = f => items.filter(i => i.kind !== "consumable").reduce((a, i) => a + f(i), 0);
+    const low = items.filter(i => i.low).length, maint = sum(i => Number(i.maint) || 0), prob = sum(i => (Number(i.damaged) || 0) + (Number(i.missing) || 0)),
+      req = (S.data.requests || []).filter(r => r.status === "needed" || r.status === "ordered").length;
+    const chip = (n, cls, kpi, label) => n ? `<button type="button" class="wsPChip ${cls}${S.f.status === kpi && S.view === "items" ? " on" : ""}" data-wskpi="${kpi}">${esc(L(label, { n }))}</button>` : "";
+    S.el.innerHTML = `<div class="wsBox wsPh" dir="${ar ? "rtl" : "ltr"}">
+      <div class="wsPTop"><button type="button" class="wsPName" ${S.list.length > 1 ? "data-wspick" : ""}>${esc(ar ? w.nameAr || w.name : w.name)}${S.list.length > 1 ? " ▾" : ""}</button><span class="wsGrow"></span>
+        <button type="button" class="wsBtn sm" data-ws="lang">${esc(L("lang"))}</button><button type="button" class="wsBtn sm" data-wsmore aria-label="${esc(L("moreB"))}">⋯</button></div>
+      <div class="wsPTabs">${["items", "takes", "shop", "log"].map(v => `<button type="button" class="${S.view === v ? "on" : ""}" data-wsview="${v}">${esc(L(v))}${v === "takes" && S.take ? " ●" : v === "shop" && req ? ` ${req}` : ""}</button>`).join("")}</div>
+      ${S.view === "items" ? `<div class="wsPChips">${chip(low, "w", "low", "lowN")}${chip(maint, "m", "maintenance", "maintU")}${chip(prob, "d", "problem", "probU")}${chip(req, "w", "shop", "reqN")}</div>` : ""}
+      <div id="wsView"></div></div>`;
+    drawView();
+  }
+  function phoneCard(i) {
+    const cons = i.kind === "consumable", sel = S.sel;
+    const sub = [i.id, i.oldCode, cons ? (i.min !== "" ? L("min") + " " + i.min : "") : i.place].filter(Boolean).join(" · ");
+    const act = cons ? `<button type="button" class="wsMini" data-wsuse="${esc(i.id)}" aria-label="${esc(L("use"))}">−</button><button type="button" class="wsMini" data-wsbuy="${esc(i.id)}" aria-label="${esc(L("add"))}">+</button>`
+      : `<button type="button" class="wsMini wr" data-wscond="${esc(i.id)}" aria-label="${esc(L("condBtn"))}">🔧</button>`;
+    return `<div class="wsCard${S.tick.has(i.id) ? " tk" : ""}${i.status !== "ok" || i.low ? " flag" : ""}" data-wsitem="${esc(i.id)}">
+      ${sel ? `<input type="checkbox" class="wsCk" data-wstick="${esc(i.id)}" ${S.tick.has(i.id) ? "checked" : ""}>` : ""}
+      <div class="wsCB"><div class="wsCT"><b>${esc(i.name)}</b><span class="q">${esc(num(i.qty))}<small>${esc(i.unit || "")}</small></span></div>
+      <div class="wsCS mono">${esc(sub)}</div>
+      <div class="wsCT"><span>${statusPill(i)}</span>${sel ? "" : `<span class="wsCA">${act}</span>`}</div></div></div>`;
+  }
+  function itemsPhone() {
+    const list = filtered(), f = S.f, active = ["kind", "cat", "place", "status"].filter(k => f[k]).length + (f.group !== "none" ? 1 : 0);
+    const sortL = { id: L("id"), name: L("name"), qty: L("qty"), kind: L("kind"), place: L("place"), status: L("status"), updated: L("sUpd") }[f.sort] || L("id");
+    let body = groups(list, f.group).map(([k, arr]) => (k ? `<div class="wsPG">${esc(gTitle(f.group, k))} <span>${arr.length}</span></div>` : "") + arr.map(phoneCard).join("")).join("");
+    if (!list.length) body = `<div class="wsEmpty">${esc(L("noItems"))}</div>`;
+    return `<div class="wsPSearch"><input type="search" data-wsf="q" value="${esc(f.q)}" placeholder="${esc(L("search"))}">
+        <button type="button" class="wsBtn${active ? " p" : ""}" data-wsfilters>${esc(L("filters"))}${active ? " " + active : ""}</button></div>
+      <div class="wsPMeta"><span>${esc(L("itemsN", { n: list.length }))} · ${esc(L("sortB"))}: ${esc(sortL)} ${f.dir > 0 ? "▲" : "▼"}</span>
+        <button type="button" class="wsLink" data-wssel>${esc(S.sel ? L("doneB") : L("selectM"))}</button></div>
+      ${S.sel ? `<label class="wsChk wsPAll"><input type="checkbox" data-wstickall ${list.length && list.every(i => S.tick.has(i.id)) ? "checked" : ""}> ${esc(L("all"))} (${list.length})</label>` : ""}
+      <div class="wsCards">${body}</div>
+      ${S.sel && S.tick.size ? `<div class="wsPBar"><b>${esc(L("ticked", { n: S.tick.size }))}</b><button type="button" class="wsBtn sm" data-ws="pLabels">${esc(L("labels"))}</button><button type="button" class="wsBtn sm" data-ws="setMin">${esc(L("setMin"))}</button>
+        <button type="button" class="wsBtn sm" data-ws="reqBuy">${esc(L("reqBuy"))}</button><button type="button" class="wsBtn sm" data-ws="pInv">${esc(L("invList"))}</button><button type="button" class="wsBtn sm" data-ws="clearTick">${esc(L("clearTick"))}</button></div>` : ""}`;
+  }
+  // a bottom sheet whose buttons run the same actions as the page
+  function sheet(html) {
+    const o = dialog(`<div class="wsGrab"></div>` + html); o.classList.add("sh");
+    o.addEventListener("click", ev => { const b = ev.target.closest("[data-ws],[data-wsgo]"); if (b) { o.remove(); onClick({ target: b }); } });
+    return o;
+  }
+  function moreSheet() {
+    const b = (k, l) => `<button type="button" class="wsSRow" data-ws="${k}">${esc(l)}</button>`;
+    sheet(`<h3>${esc(L("moreB"))}</h3>
+      <div class="wsSH">${esc(L("print"))}</div>${b("pInv", L("invList"))}${b("pLabels", L("labels"))}${b("pShop", L("reqDoc"))}${b("pFile", L("file"))}
+      <div class="wsSH">${esc(L("excel"))}</div>${b("xInv", L("invList"))}${b("xShop", L("shop"))}${b("xFile", L("file"))}
+      <div class="wsSH">${esc(L("items"))}</div>${b("addItem", L("addItem"))}${S.admin ? b("import", L("import")) : ""}
+      ${S.admin ? `<div class="wsSH">${esc(L("ws"))}</div>${b("settings", L("settings"))}${b("newWs", "+ " + L("newWs"))}` : ""}`);
+  }
+  function pickSheet() {
+    const ar = S.lang === "ar";
+    sheet(`<h3>${esc(L("ws"))}</h3>` + S.list.map(x => `<button type="button" class="wsSRow${x.id === S.cur ? " on" : ""}" data-wsgo="${esc(x.id)}">${esc(ar ? x.nameAr || x.name : x.name)}${x.low ? ` · ${esc(L("lowN", { n: x.low }))}` : ""}</button>`).join(""));
+  }
+  function filterSheet() {
+    const F = Object.assign({}, S.f), o = dialog(""); o.classList.add("sh");
+    const chips = (k, opts) => `<div class="wsSChips">${opts.map(([v, l]) => `<button type="button" class="wsFC${String(F[k]) === String(v) ? " on" : ""}" data-fk="${k}" data-fv="${esc(v)}">${esc(l)}</button>`).join("")}</div>`;
+    const render = () => {
+      const keep = S.f; S.f = F; const n = filtered().length; S.f = keep;
+      o.querySelector(".wsDlg").innerHTML = `<div class="wsGrab"></div><div class="fx"><h3>${esc(L("filters"))}</h3><button type="button" class="wsLink" data-fclear>${esc(L("clearAll"))}</button></div>
+        <div class="wsSH">${esc(L("kind"))}</div>${chips("kind", [["", L("all")], ["asset", L("assetS")], ["tool", L("toolS")], ["consumable", L("consumableS")]])}
+        <div class="wsSH">${esc(L("status"))}</div>${chips("status", [["", L("all")], ["ok", L("ok")], ["low", L("lowS")], ["maintenance", L("maintN")], ["damaged", L("brokenN")], ["missing", L("missingN")]])}
+        <div class="wsSH">${esc(L("place"))}</div>${chips("place", [["", L("all")]].concat(uniq("place").map(x => [x, x])))}
+        <div class="wsSH">${esc(L("sortB"))}</div><div class="wsSChips">${[["id", L("id")], ["name", L("name")], ["qty", L("qty")], ["status", L("status")], ["place", L("place")], ["updated", L("sUpd")]]
+          .map(([v, l]) => `<button type="button" class="wsFC${F.sort === v ? " on" : ""}" data-fsort="${v}">${esc(l)}${F.sort === v ? (F.dir > 0 ? " ▲" : " ▼") : ""}</button>`).join("")}</div>
+        <div class="wsSH">${esc(L("category"))}</div>${chips("cat", [["", L("all")]].concat(uniq("category").map(x => [x, catName(x)])))}
+        <div class="wsSH">${esc(L("groupB"))}</div>${chips("group", [["none", "—"], ["category", L("category")], ["place", L("place")], ["kind", L("kind")]])}
+        <button type="button" class="wsBtn p wsSGo" data-fgo>${esc(L("showN", { n }))}</button>`;
+    };
+    render();
+    o.addEventListener("click", ev => {
+      const c = ev.target.closest("[data-fk]"), so = ev.target.closest("[data-fsort]");
+      if (c) { F[c.dataset.fk] = c.dataset.fv; render(); return; }
+      if (so) { F.dir = F.sort === so.dataset.fsort ? -F.dir : 1; F.sort = so.dataset.fsort; render(); return; }
+      if (ev.target.closest("[data-fclear]")) { Object.assign(F, { kind: "", cat: "", place: "", status: "", group: "none", sort: "id", dir: 1 }); render(); return; }
+      if (ev.target.closest("[data-fgo]")) { S.f = F; o.remove(); draw(); }
+    });
+  }
+  // stock-take on a phone: places as folders
+  function takePhoneRows(list, counts) {
+    const by = new Map(); list.forEach(i => { const k = i.place || "—"; if (!by.has(k)) by.set(k, []); by.get(k).push(i); });
+    const open = S.openPlace || (S.openPlace = new Set());
+    const searching = S.takeF.q.trim() || S.takeF.not;
+    return [...by.entries()].sort((a, b) => a[0] === "—" ? 1 : b[0] === "—" ? -1 : a[0].localeCompare(b[0], "ar")).map(([k, arr]) => {
+      const done = arr.filter(i => counts[i.id]).length, isOpen = open.has(k) || searching || by.size === 1;
+      return `<div class="wsPlace${done === arr.length ? " done" : ""}"><button type="button" class="wsPlaceH" data-wsplace="${esc(k)}"><span>${isOpen ? "▾" : "▸"} ${esc(gTitle("place", k))}</span><span data-wspc="${esc(k)}">${done === arr.length ? "✓ " : ""}${esc(L("countedOf", { n: done, t: arr.length }))}</span></button>
+        ${isOpen ? arr.map(i => { const c = counts[i.id], cons = i.kind === "consumable";
+          return `<div class="wsCRow wsPR${c ? " done" : ""}" data-wscitem="${esc(i.id)}" data-wsplacek="${esc(k)}"><div class="nm"><b>${esc(i.name)}</b></div><div class="top"><small class="rec">${esc(i.id)} · ${esc(L("onRecord"))} <b>${esc(num(i.qty))}</b> ${esc(i.unit || "")}</small>
+            <button type="button" class="wsMini" data-wscsame="${esc(i.id)}" aria-label="= ${esc(num(i.qty))}">✓</button><input type="number" inputmode="decimal" min="0" step="any" data-wscf="found" value="${c ? esc(c.found) : ""}" placeholder="—">
+            <button type="button" class="wsMini" data-wsxtra aria-label="${esc(L("moreB"))}">⋯</button></div>
+            <div class="wsMiss" data-wsmiss>${diffText(i, c && c.found)}</div>
+            <div class="xtra">${cons ? "" : `<label>${esc(L("maintN"))}<input type="number" inputmode="numeric" min="0" step="1" data-wscf="maint" value="${c && c.maint ? esc(c.maint) : ""}"></label>
+              <label>${esc(L("brokenN"))}<input type="number" inputmode="numeric" min="0" step="1" data-wscf="damaged" value="${c && c.damaged ? esc(c.damaged) : ""}"></label>`}
+              <label class="nt">${esc(L("note"))}<input type="text" data-wscf="note" value="${c ? esc(c.note) : ""}"></label>${c ? `<small class="who">${esc(c.by)} · ${esc(c.at)}</small>` : ""}</div></div>`; }).join("") : ""}</div>`;
+    }).join("") || `<div class="wsEmpty">${esc(L("noItems"))}</div>`;
+  }
+  function diffText(i, found) {
+    if (found === undefined || found === "" || i.qty === "") return "";
+    const f = Number(found), q = Number(i.qty);
+    if (f === q) return "";
+    return i.kind !== "consumable" && f < q ? esc(L("missWill", { n: q - f })) : esc(L("newQty", { n: f }));
+  }
+  function placeCounts() {
+    if (!S.take) return; const counts = S.take.counts || {}, by = {};
+    S.data.items.forEach(i => { const k = i.place || "—"; by[k] = by[k] || [0, 0]; by[k][1]++; if (counts[i.id]) by[k][0]++; });
+    S.el.querySelectorAll("[data-wspc]").forEach(e => { const v = by[e.dataset.wspc]; if (!v) return; e.textContent = (v[0] === v[1] ? "✓ " : "") + L("countedOf", { n: v[0], t: v[1] }); e.closest(".wsPlace").classList.toggle("done", v[0] === v[1]); });
+  }
+  function shopPhone() {
+    const R = S.data.requests || [], open = R.filter(r => r.status === "needed" || r.status === "ordered"), it = id => S.data.items.find(i => i.id === id) || {};
+    return (open.length ? `<div class="wsCards">` + open.map(r => { const i = it(r.item); return `<div class="wsCard"><div class="wsCB">
+        <div class="wsCT"><b>${esc(r.name)}</b><span class="wsSt ${r.status === "needed" ? "low" : "maintenance"}">${esc(L(r.status))}</span></div>
+        <div class="wsCS mono">${esc(r.item)} · ${esc(L("qty"))} ${esc(num(i.qty))} · ${esc(L("min"))} ${esc(num(i.min))} · ${esc(r.by === "automatic" ? L("auto") : r.by)}</div>
+        <div class="wsCT"><label class="wsPAsk">${esc(L("asked"))} <input type="number" min="0" step="any" class="wsReqQ" data-reqq="${esc(r.id)}" value="${esc(num(r.asked))}"> ${esc(r.unit || "")}</label></div>
+        <div class="wsCT wsCBtns">${r.status === "needed" ? `<button type="button" class="wsBtn sm" data-req="ordered:${esc(r.id)}">${esc(L("markOrdered"))}</button>` : ""}<button type="button" class="wsBtn sm p" data-req="received:${esc(r.id)}">${esc(L("markReceived"))}</button><button type="button" class="wsBtn sm" data-req="cancelled:${esc(r.id)}">${esc(L("cancelReq"))}</button></div></div></div>`; }).join("") + `</div>`
+      : `<div class="wsEmpty">${esc(L("noReq"))}</div>`) + `<div class="wsBar2"><button type="button" class="wsBtn" data-ws="pShop">${esc(L("print"))}</button><button type="button" class="wsBtn" data-ws="xShop">${esc(L("excel"))}</button></div>`;
+  }
   function drawView() {
     const box = q("#wsView"); if (!box) return;
-    if (S.view === "items") box.innerHTML = itemsHtml();
+    if (S.view === "items") box.innerHTML = S.phone ? itemsPhone() : itemsHtml();
     else if (S.view === "takes") box.innerHTML = takesHtml();
-    else if (S.view === "shop") box.innerHTML = shopHtml();
+    else if (S.view === "shop") box.innerHTML = S.phone ? shopPhone() : shopHtml();
     else { box.innerHTML = logHead(); loadLog(); }
   }
 
@@ -254,10 +384,10 @@
         ${S.admin ? `<button type="button" class="wsBtn" data-ws="editTake">${esc(L("edit"))}</button><button type="button" class="wsBtn p" data-ws="closeTake">${esc(L("closeTake"))}</button>` : ""}</div></div>
         <div class="wsProg"><i style="width:${pct}%"></i></div><div class="wsSub">${esc(L("progress", { n, t: items.length }))}</div>
         <div class="wsBar"><input type="search" data-wstf="q" value="${esc(F.q)}" placeholder="${esc(L("search"))}">
-          <select data-wstf="place">${opt("", L("allPlaces"), F.place)}${uniq("place").map(c => opt(c, c, F.place)).join("")}</select>
-          <select data-wstf="cat">${opt("", L("allCats"), F.cat)}${uniq("category").map(c => opt(c, catName(c), F.cat)).join("")}</select>
+          ${S.phone ? "" : `<select data-wstf="place">${opt("", L("allPlaces"), F.place)}${uniq("place").map(c => opt(c, c, F.place)).join("")}</select>
+          <select data-wstf="cat">${opt("", L("allCats"), F.cat)}${uniq("category").map(c => opt(c, catName(c), F.cat)).join("")}</select>`}
           <label class="wsChk"><input type="checkbox" data-wstf="not" ${F.not ? "checked" : ""}> ${esc(L("onlyNot"))}</label></div>
-        <div class="wsCount">${list.map(i => { const c = counts[i.id]; const d = c && c.found !== "" && i.qty !== "" && Number(c.found) !== Number(i.qty);
+        <div class="wsCount">${S.phone ? takePhoneRows(list, counts) : list.map(i => { const c = counts[i.id]; const d = c && c.found !== "" && i.qty !== "" && Number(c.found) !== Number(i.qty);
           return `<div class="wsCRow${c ? " done" : ""}${d ? " diff" : ""}" data-wscitem="${esc(i.id)}"><div class="nm"><b>${esc(i.name)}</b><small>${esc(i.id)}${i.oldCode ? " · " + esc(i.oldCode) : ""}${i.place ? " · " + esc(i.place) : ""} · ${esc(L("onRecord"))} ${esc(num(i.qty))} ${esc(i.unit || "")}</small></div>
             <div class="in"><button type="button" class="wsMini" data-wscsame="${esc(i.id)}" title="= ${esc(num(i.qty))}">✓</button>
             <input type="number" inputmode="decimal" min="0" step="any" data-wscf="found" value="${c ? esc(c.found) : ""}" placeholder="${esc(L("found"))}">
@@ -563,6 +693,7 @@
     c.status = Number(c.damaged) > 0 ? "damaged" : Number(c.maint) > 0 ? "maintenance" : "ok";
     if (c.found === "" && !Number(c.maint) && !Number(c.damaged) && !c.note) c.clear = true;
     CT_PENDING.set(id, c); row.classList.add("saving");
+    const ms = row.querySelector("[data-wsmiss]"), it = S.data.items.find(i => i.id === id); if (ms && it) ms.innerHTML = diffText(it, c.found);
     clearTimeout(CT_TIMER); CT_TIMER = setTimeout(flushCounts, 700);
   }
   async function flushCounts() {
@@ -572,6 +703,7 @@
       const r = await S.call("wsTakeCount", { workshop: S.cur, take: S.take.id, counts });
       S.take.counts = r.counts; S.take.counted = r.counted;
       counts.forEach(c => { const row = S.el.querySelector(`[data-wscitem="${CSS.escape(c.item)}"]`); if (row) { row.classList.remove("saving"); row.classList.toggle("done", !!r.counts[c.item]); } });
+      placeCounts();
       const p = q(".wsProg i"); if (p) p.style.width = Math.round(r.counted / S.data.items.length * 100) + "%";
       const s = q(".wsTake .wsSub"); if (s) s.textContent = L("progress", { n: r.counted, t: S.data.items.length });
     } catch (e) { counts.forEach(c => CT_PENDING.set(c.item, c)); toast(e.message, true); }
@@ -585,12 +717,19 @@
     if (mb) { const m = S.el.querySelector(`[data-wsml="${mb.dataset.wsmenu}"]`); m.hidden = !m.hidden; return; }
     const go = t.closest("[data-wsgo]"); if (go) { S.cur = go.dataset.wsgo; S.tick.clear(); await loadWs(); return; }
     const v = t.closest("[data-wsview]"); if (v) { S.view = v.dataset.wsview; draw(); return; }
+    if (t.closest("[data-wsmore]")) { moreSheet(); return; }
+    if (t.closest("[data-wspick]")) { pickSheet(); return; }
+    if (t.closest("[data-wsfilters]")) { filterSheet(); return; }
+    if (t.closest("[data-wssel]")) { S.sel = !S.sel; if (!S.sel) S.tick.clear(); drawView(); return; }
+    const pl = t.closest("[data-wsplace]");
+    if (pl) { const k = pl.dataset.wsplace, o = S.openPlace || (S.openPlace = new Set()); o.has(k) ? o.delete(k) : o.add(k); const y = window.scrollY; drawView(); window.scrollTo(0, y); return; }
+    if (t.closest("[data-wsxtra]")) { t.closest("[data-wscitem]").classList.toggle("open"); return; }
     if (t.matches("[data-wstick]")) { t.checked ? S.tick.add(t.dataset.wstick) : S.tick.delete(t.dataset.wstick); const y = window.scrollY; drawView(); window.scrollTo(0, y); return; }
     const so = t.closest("[data-wssort]");
     if (so) { const k = so.dataset.wssort; S.f.dir = S.f.sort === k ? -S.f.dir : 1; S.f.sort = k; drawView(); return; }
     const kp = t.closest("[data-wskpi]");
     if (kp) { const k = kp.dataset.wskpi; if (k === "shop") { S.view = "shop"; draw(); return; }
-      S.view = "items"; S.f.status = k; S.f.kind = ""; draw(); return; }
+      S.view = "items"; S.f.status = S.phone && S.f.status === k ? "" : k; S.f.kind = ""; draw(); return; }
     const cd = t.closest("[data-wscond]"); if (cd) { const it = S.data.items.find(i => i.id === cd.dataset.wscond); if (it) condDialog(it); return; }
     if (t.matches("[data-wstickall]")) { filtered().forEach(i => t.checked ? S.tick.add(i.id) : S.tick.delete(i.id)); drawView(); return; }
     const u = t.closest("[data-wsuse]"), b = t.closest("[data-wsbuy]");
@@ -606,7 +745,8 @@
     }
     const same = t.closest("[data-wscsame]");
     if (same) { const row = same.closest("[data-wscitem]"), it = S.data.items.find(i => i.id === same.dataset.wscsame); row.querySelector('[data-wscf="found"]').value = num(it.qty); countChanged(row); return; }
-    const row = t.closest("tr[data-wsitem]"); if (row && !t.closest("button,input,select,a")) { const it = S.data.items.find(i => i.id === row.dataset.wsitem); if (it) itemDialog(it); return; }
+    const row = t.closest("[data-wsitem]"); if (row && S.sel && S.phone && !t.closest("button,input,select,a")) { const id = row.dataset.wsitem; S.tick.has(id) ? S.tick.delete(id) : S.tick.add(id); const y = window.scrollY; drawView(); window.scrollTo(0, y); return; }
+    if (row && !t.closest("button,input,select,a")) { const it = S.data.items.find(i => i.id === row.dataset.wsitem); if (it) itemDialog(it); return; }
     const a = t.closest("[data-ws]"); if (!a) return;
     const k = a.dataset.ws;
     if (k === "lang") { S.lang = S.lang === "ar" ? "en" : "ar"; localStorage.setItem("wsLang", S.lang); draw(); return; }
@@ -820,6 +960,34 @@
 .wsBox .wsFreeze{max-height:calc(100vh - 150px);overflow:auto}.wsBox .wsFreeze thead th{position:sticky;top:0;z-index:2;background:var(--bg);box-shadow:0 1px 0 var(--line)}
 .wsT th.srt{cursor:pointer;user-select:none}.wsT th.srt i{font-style:normal;margin-inline-start:4px;opacity:.35;font-size:10px}.wsT th.srt.on{color:var(--ink)}.wsT th.srt.on i{opacity:1}.wsT th.srt:hover{color:var(--ink)}
 .wsKpis>button{font:inherit;color:inherit;text-align:start;cursor:pointer}.wsMini.wr{font-size:13px}.wsWork{align-self:end;padding:8px 2px;font-size:14px}.wsWork b{font-size:18px}.wsItemsT td .wsSt{margin:1px 0}
+.wsPh{padding:12px!important}.wsPTop{display:flex;align-items:center;gap:6px;margin-bottom:6px}.wsPName{font:inherit;font-size:19px;font-weight:700;background:none;border:0;padding:0;color:var(--ink)}
+.wsPTabs{display:flex;gap:16px;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 -2px 8px;scrollbar-width:none}.wsPTabs::-webkit-scrollbar{display:none}
+.wsPTabs button{font:inherit;font-size:14px;background:none;border:0;padding:6px 2px 8px;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent}.wsPTabs button.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+.wsPChips{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;scrollbar-width:none}.wsPChip{font:inherit;font-size:12.5px;white-space:nowrap;border:1px solid transparent;border-radius:999px;padding:4px 10px;background:var(--bg);color:var(--ink)}
+.wsPChip.w{background:#FEF3C7;color:#78350F}.wsPChip.m{background:#DBEAFE;color:#1E3A8A}.wsPChip.d{background:#FEE2E2;color:#7F1D1D}.wsPChip.on{border-color:currentColor}
+.wsPSearch{display:flex;gap:6px;margin-bottom:6px}.wsBox .wsPSearch input{flex:1;margin:0}.wsPMeta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin:2px 2px 8px}
+.wsLink{font:inherit;font-size:13px;background:none;border:0;color:#2563EB;padding:2px 0}.wsPAll{margin:0 2px 8px}
+.wsCards{display:flex;flex-direction:column;gap:8px}.wsCard{display:flex;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);cursor:pointer}
+.wsCard.flag{border-inline-start:3px solid #F59E0B}.wsCard.tk{background:#EFF6FF;border-color:#BFDBFE}.wsCk{width:20px;height:20px;margin:2px 0 0;flex:none}
+.wsCB{flex:1;min-width:0}.wsCT{display:flex;justify-content:space-between;align-items:center;gap:8px}.wsCT b{font-weight:600;font-size:14.5px;overflow-wrap:anywhere}
+.wsCT .q{font-weight:700;font-size:17px;white-space:nowrap}.wsCT .q small{font-weight:400;font-size:11px;color:var(--muted);margin-inline-start:3px}
+.wsCS{font-size:11.5px;color:var(--muted);margin:2px 0 6px;overflow-wrap:anywhere}.wsCT small{display:inline;margin-inline-start:6px;color:var(--muted);font-size:11.5px}
+.wsCA{display:flex;gap:6px}.wsCA .wsMini{width:36px;height:32px;font-size:16px}.wsCBtns{justify-content:flex-start;flex-wrap:wrap;margin-top:6px}.wsPAsk{font-size:12.5px;margin-top:4px}.wsPAsk input{width:70px!important;display:inline-block}
+.wsPG{font-size:12.5px;font-weight:600;color:var(--muted);margin:6px 2px 0}.wsPG span{font-weight:400}
+.wsPBar{position:sticky;bottom:86px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:14px;padding:8px;margin-top:10px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.wsPBar b{width:100%;font-size:13px}
+.wsOvl.sh{align-items:flex-end!important;padding:0!important}.wsOvl.sh .wsDlg{width:100%!important;max-width:none!important;border-radius:18px 18px 0 0!important;max-height:86vh;overflow:auto;margin:0!important;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.wsGrab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:-4px auto 10px}.wsDlg .fx{display:flex;justify-content:space-between;align-items:center}
+.wsSH{font-size:12px;color:var(--muted);margin:10px 0 5px}.wsSChips{display:flex;flex-wrap:wrap;gap:6px}.wsFC{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 11px;background:var(--card);color:var(--ink)}
+.wsFC.on{background:var(--ink);color:var(--card);border-color:var(--ink)}.wsSGo{width:100%;margin-top:14px;padding:11px!important}
+.wsSRow{display:block;width:100%;text-align:start;font:inherit;font-size:15px;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 2px;color:var(--ink)}.wsSRow.on{font-weight:600}
+.wsPlace{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}.wsPlaceH{display:flex;justify-content:space-between;width:100%;font:inherit;font-size:14px;background:var(--bg);border:0;padding:10px 12px;color:var(--ink)}
+.wsPlace.done .wsPlaceH span:last-child{color:#15803D;font-weight:600}
+.wsBox .wsPR{display:block;padding:8px 10px;border-top:1px solid var(--line);margin:0;border-radius:0}.wsPR .nm b{font-size:14px;font-weight:600;overflow-wrap:anywhere}.wsPR .top{display:flex;align-items:center;gap:6px;margin-top:4px}.wsPR .rec{flex:1;min-width:0;font-size:12px;color:var(--muted)}.wsPR .rec b{color:var(--ink)}
+.wsPh .wsTake{padding:0;border:0;background:none}
+.wsBox .wsPR .top input{width:58px;margin:0;text-align:center;padding:6px 4px}.wsPR .wsMini{width:34px;height:32px}.wsPR .xtra{display:none;gap:8px;flex-wrap:wrap;margin-top:6px}.wsPR.open .xtra{display:flex}
+.wsPR .xtra label{font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px}.wsBox .wsPR .xtra input{width:90px;margin:0}.wsPR .xtra .nt{flex:1 1 100%}.wsBox .wsPR .xtra .nt input{width:100%}
+.wsMiss{font-size:12px;color:#B91C1C;margin-top:3px}.wsMiss:empty{display:none}.wsPR.done{background:#F0FDF4}
 .wsNote{background:#FEF3C7;color:#78350F;border-radius:9px;padding:8px 10px;font-size:13px;margin:8px 0}
 #wsToast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:130;background:#18181B;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}#wsToast.bad{background:#B91C1C}
 @media (max-width:700px){.wsItemsT col.c-opt{width:0}.wsItemsT col.c-st{width:96px}.wsItemsT col.c-id{width:78px}.wsItemsT col.c-act{width:86px}.wsT .opt{display:none}.wsForm{grid-template-columns:1fr}.wsBox .wsCRow input{width:84px}.wsBox .wsCRow input.nt{width:100%}.wsBox .wsBar select{flex:1 1 45%}}
