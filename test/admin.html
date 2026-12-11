@@ -647,7 +647,7 @@ button.feDot{cursor:pointer}button.feDot:hover{filter:brightness(.96)}
 .asMvList{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 12px;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}
 .asRowB{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:8px 0}.asRowB .hint{margin:0}
 .asH3{font-size:15px;margin:16px 0 6px}.asAr{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
-.asCompT td{vertical-align:top}.asCompT .asOuts td{background:var(--bg)}.asOP{display:flex;flex-direction:column;gap:6px;margin:0 0 8px}.asOPH,.asOPR{display:grid;grid-template-columns:24px 1fr 1fr 40px;gap:8px;align-items:center}.asOPH{font-size:12px;color:var(--muted);font-weight:600}.asOPR input{width:100%;min-width:0}.asOPR span{color:var(--muted);font-weight:700}
+.asCompT td{vertical-align:top}.asBC{margin-top:4px;font-size:12px}.asBC summary{cursor:pointer;color:var(--muted)}.asBCR{display:grid;grid-template-columns:72px 1fr;gap:4px;align-items:center;margin-top:3px}.asBCR select{min-width:0!important}.asTB{min-width:120px}.asTB.hand{border-color:#D4A017;background:rgba(212,160,23,.12)}.asCompT .asOuts td{background:var(--bg)}.asOP{display:flex;flex-direction:column;gap:6px;margin:0 0 8px}.asOPH,.asOPR{display:grid;grid-template-columns:24px 1fr 1fr 40px;gap:8px;align-items:center}.asOPH{font-size:12px;color:var(--muted);font-weight:600}.asOPR input{width:100%;min-width:0}.asOPR span{color:var(--muted);font-weight:700}
 .asCompT input[data-f="name"],.asCompT input[data-f="nameAr"]{min-width:200px}.asCompT input[data-f="short"]{min-width:110px}.asCompT input,.asCompT select{width:100%;min-width:70px}.asCompT textarea{width:100%;min-width:220px;font:inherit;font-size:13px}
 
 .asLvl{display:flex;gap:6px;margin:0 0 10px}.asLvl button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 18px;font-weight:600;cursor:pointer}.asLvl button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
@@ -1188,7 +1188,7 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
   </div>
   <div class="card" id="asSetComp">
     <h2>Competencies</h2>
-    <p class="hint">The list every assessment is planned from. "Taught by" and the learning outcomes are filled in for each new assessment, and can be changed there for one class.</p>
+    <p class="hint">The list every assessment is planned from. "Taught by" and the learning outcomes are filled in for each new assessment. "Taught by" decides whose KPI the first-attempt results count for: open <b>Per class</b> when another teacher taught this competency to a class (e.g. Wheeler 1 → Maria). One assessment can still be changed in Assessments → List.</p>
     <div id="asCompBox"><div class="hint">Loading…</div></div>
     <div class="asRowB"><button class="btn alt" type="button" id="asCompAdd">+ Add competency</button><span class="hint" id="asCompMsg"></span><button class="btn save" type="button" id="asCompSave">Save competencies</button></div>
   </div>
@@ -7879,15 +7879,28 @@ else adminGateShow(gateNote);
     const today = AS.today;
     const toAppr = F.filter(a => a.status === 'Marked' && !a.approved && a.source !== 'import');
     const bar = toAppr.length ? `<div class="asRowB" style="justify-content:flex-end"><span class="hint">${toAppr.length} marked result(s) in this list are not approved yet.</span><button class="btn save" type="button" id="asApprAll" data-ids="${e(toAppr.map(a => a.id).join(','))}">Approve all ${toAppr.length} (اعتماد)</button></div>` : '';
-    $('asList').innerHTML = bar + '<div class="card"><div class="tw"><table class="actT asListT"><tr><th>Date</th><th>Competency</th><th>Class</th><th>Attempt</th><th>Assessed by</th><th>Taught by</th><th>Result</th><th></th></tr>' +
+    const bulk = `<div class="asRowB" style="justify-content:flex-end;flex-wrap:wrap"><span class="hint">Taught by decides whose KPI the first-attempt result counts for. Change it for all ${F.length} in this list:</span><select id="asTBBulk"><option value="">Choose…</option>${AS.teachers.map(t => `<option>${e(t)}</option>`).join('')}<option value="__reset">↺ Back to the competency's teacher</option></select><button class="btn alt" type="button" id="asTBGo" data-ids="${e(F.map(a => a.id).join(','))}">Apply</button></div>`;
+    if (!$('asList').dataset.tb) { $('asList').dataset.tb = '1'; $('asList').addEventListener('change', taughtChange); $('asList').addEventListener('click', ev => { if (ev.target.closest('#asTBGo')) taughtBulk(ev.target.closest('#asTBGo')); }); }
+    $('asList').innerHTML = bar + bulk + '<div class="card"><div class="tw"><table class="actT asListT"><tr><th>Date</th><th>Competency</th><th>Class</th><th>Attempt</th><th>Assessed by</th><th>Taught by</th><th>Result</th><th></th></tr>' +
       F.map(a => {
         const k = comp(a.code);
         const res = a.status === 'Open' ? `<span class="pill q">${a.date < today ? 'not marked yet' : 'planned'}</span> <small>${a.students.length} students</small>`
           : `<span class="pill ok">${a.passed || 0} passed</span> <small>of ${a.marked || 0}${a.absent ? ' · ' + a.absent + ' absent' : ''}</small>${a.source === 'import' ? '' : a.approved ? ' <span class="pill ok">approved ✓</span>' : ' <span class="pill q">not approved</span>'}`;
         return `<tr><td>${day(a.date)}</td><td><b>${e(a.code)}</b> ${e(k.short || k.name)}${a.source === 'import' ? ' <small>imported</small>' : ''}</td><td>${e(a.cls)}${a.track ? ' <small>' + e(a.track) + '</small>' : ''}</td>` +
-          `<td>${a.attempt > 1 ? 'Retake ' + a.attempt : '1st'}</td><td>${e(a.assessor)}</td><td>${e(a.taughtBy)}</td><td>${res}</td>` +
+          `<td>${a.attempt > 1 ? 'Retake ' + a.attempt : '1st'}</td><td>${e(a.assessor)}</td><td><select class="asTB${a.taughtSet ? ' hand' : ''}" data-astaught="${e(a.id)}" title="${a.taughtSet ? 'Changed by hand: ' + e(a.taughtSet) + ' · default ' + e(a.taughtDefault || '') : 'From Setup → Competencies'}">${AS.teachers.concat(AS.teachers.includes(a.taughtBy) || !a.taughtBy ? [] : [a.taughtBy]).map(t => `<option${t === a.taughtBy ? ' selected' : ''}>${e(t)}</option>`).join('')}${a.taughtSet ? `<option value="__reset">↺ Back to ${e(a.taughtDefault || 'default')}</option>` : ''}</select></td><td>${res}</td>` +
           `<td><button class="btn alt sm" type="button" data-asopen="${e(a.id)}">${a.status === 'Open' ? 'Mark' : 'View'}</button></td></tr>`;
       }).join('') + '</table></div></div>';
+  }
+  async function taughtSend(ids, v) {
+    const sen = senior(); if (!sen) { draw(); return; }
+    try { const r = await post('asTaughtSave', Object.assign({ ids, senior: sen }, v === '__reset' ? { reset: true } : { taughtBy: v })); await load(); draw(); msg('asMsg', `Taught by changed for ${r.changed} assessment(s).`, true); }
+    catch (err) { msg('asMsg', err.message); draw(); }
+  }
+  function taughtChange(ev) { const s = ev.target.closest('[data-astaught]'); if (s) taughtSend([s.dataset.astaught], s.value); }
+  function taughtBulk(b) {
+    const v = $('asTBBulk').value, ids = b.dataset.ids.split(',').filter(Boolean); if (!v || !ids.length) return;
+    if (!confirm(v === '__reset' ? `Put Taught by back to the competency's teacher for ${ids.length} assessment(s)?` : `Set Taught by to ${v} for ${ids.length} assessment(s)?`)) return;
+    taughtSend(ids, v);
   }
   // ---------- data check: things to fix before the results can be trusted ----------
   function checks() {
@@ -7976,7 +7989,8 @@ else adminGateShow(gateNote);
   function nComp() {
     const cls = $('asNCls').value, k = AS.comps.find(x => x.code === $('asNComp').value);
     if (!k) { $('asNInfo').textContent = ''; $('asNOut').innerHTML = ''; return; }
-    $('asNTaught').value = AS.teachers.includes(k.taughtBy) ? k.taughtBy : '';
+    const kt = (k.byClass || {})[cls] || k.taughtBy;
+    $('asNTaught').value = AS.teachers.includes(kt) ? kt : '';
     const left = eligible(cls, k).filter(s => { const v = st(s.name, k.code); return !v || (!v.letter && !v.open); });
     const re = left.filter(s => (st(s.name, k.code) || {}).tries);
     const prev = AS.assessments.filter(a => a.code === k.code && key(a.cls) === key(cls) && a.status !== 'Cancelled').sort((a, b) => a.date < b.date ? 1 : -1)[0];
@@ -8236,7 +8250,9 @@ else adminGateShow(gateNote);
     $('asCompBox').innerHTML = GR.map(g => `<h3 class="asH3">${GRP[g]} · ${COMPS.filter(c => c.grade === g).reduce((n, c) => n + (Number(c.hours) || 0), 0)} hours</h3><div class="tw"><table class="actT asCompT"><tr><th>Code</th><th>Short <small>(schedule)</small></th><th>English name</th><th>الاسم بالعربي</th>${g === 'Senior' ? '<th>Track</th>' : ''}<th>Taught by</th><th>Term</th><th>Hours</th><th>Outcomes</th><th>In use</th><th></th></tr>` +
       COMPS.map((c, i) => c.grade !== g ? '' : `<tr data-ci="${i}"><td><input data-f="code" value="${e(c.code)}" size="4"></td><td><input data-f="short" value="${e(c.short || '')}" size="10"></td><td><input data-f="name" value="${e(c.name)}"></td><td><input data-f="nameAr" dir="rtl" value="${e(c.nameAr || '')}"></td>` +
         (g === 'Senior' ? `<td><select data-f="track"><option value="">Both</option><option${c.track === 'Operation' ? ' selected' : ''}>Operation</option><option${c.track === 'Utilities' ? ' selected' : ''}>Utilities</option></select></td>` : '') +
-        `<td><select data-f="taughtBy"><option value="">—</option>${AS.teachers.map(t => `<option${t === c.taughtBy ? ' selected' : ''}>${e(t)}</option>`).join('')}</select></td>` +
+        `<td><select data-f="taughtBy"><option value="">—</option>${AS.teachers.map(t => `<option${t === c.taughtBy ? ' selected' : ''}>${e(t)}</option>`).join('')}</select>` +
+        `<details class="asBC"${Object.keys(c.byClass || {}).length ? ' open' : ''}><summary>Per class${Object.keys(c.byClass || {}).length ? ' · ' + Object.keys(c.byClass).length + ' set' : ''}</summary>` +
+        AS.classes.map(cl => { const v = (c.byClass || {})[cl.name] || ''; return `<label class="asBCR"><span>${e(cl.name)}</span><select data-bc="${e(cl.name)}"><option value="">same as above</option>${AS.teachers.map(t => `<option${t === v ? ' selected' : ''}>${e(t)}</option>`).join('')}</select></label>`; }).join('') + `</details></td>` +
         `<td><select data-f="term"><option value="">—</option><option${String(c.term) === '1' ? ' selected' : ''}>1</option><option${String(c.term) === '2' ? ' selected' : ''}>2</option></select></td><td><input data-f="hours" value="${e(c.hours || '')}" size="3"></td>` +
         `<td><button class="btn alt sm" type="button" data-couts="${i}">${c.outcomes.length} ▾</button></td>` +
         `<td><input type="checkbox" data-f="active"${c.active ? ' checked' : ''}></td><td><button class="btn alt sm" type="button" data-cdel="${i}">✕</button></td></tr>` +
@@ -8248,6 +8264,7 @@ else adminGateShow(gateNote);
     $('asCompBox').querySelectorAll('tr[data-ci]').forEach(tr => {
       const c = COMPS[tr.dataset.ci];
       tr.querySelectorAll('[data-f]').forEach(x => { const f = x.dataset.f; c[f] = f === 'active' ? x.checked : x.value.trim(); });
+      c.byClass = {}; tr.querySelectorAll('[data-bc]').forEach(x => { if (x.value) c.byClass[x.dataset.bc] = x.value; });
     });
     $('asCompBox').querySelectorAll('.asOP[data-ci2]').forEach(box => {
       const rows = [...box.querySelectorAll('.asOPR')].map(r => [r.querySelector('[data-oen]').value.trim(), r.querySelector('[data-oar]').value.trim()]).filter(r => r[0] || r[1]);
