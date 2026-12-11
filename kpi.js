@@ -20,8 +20,8 @@
     { id: 'comp', pts: 20, who: 'board', en: 'EVA competencies & values', ar: 'جدارات وقيم إيفا',
       ruleEn: 'The board types the number (signed with the member\'s PIN).', ruleAr: 'يكتب مجلس الإدارة الدرجة (بتوقيع العضو برقمه السري).' },
     { id: 'assess', pts: 40, who: 'auto', en: 'Assessments', ar: 'التقييمات',
-      ruleEn: "For each class of the teacher's timetable in the period (capstone and field-training sessions don't count): the higher first-attempt pass rate of the competency assessments he taught for that class; with no assessment, that class's most recent quiz of the period (share of students with 70% or more); with neither, 0% (shown in red so a senior can remind him). Average of the classes × 40.",
-      ruleAr: 'لكل فصل في جدول المعلم خلال الفترة (حصص الكابستون والتدريب الميدانى لا تُحسب): أعلى نسبة نجاح من المحاولة الأولى في تقييمات الجدارات التي درّسها لهذا الفصل؛ وإن لم يوجد تقييم: آخر اختبار قصير لهذا الفصل في الفترة (نسبة الطلاب الحاصلين على ٧٠٪ فأكثر)؛ وإن لم يوجد أيهما: صفر٪ (يظهر بالأحمر ليذكّره السينيور). متوسط الفصول × ٤٠.' },
+      ruleEn: "For each class of the teacher's timetable in the period (capstone, field training, chemistry, extra classes and merged sessions don't count; a senior can edit the classes): the higher first-attempt pass rate of the competency assessments he taught for that class; with no assessment, that class's most recent quiz of the period (share of students with 70% or more); with neither, 0% (shown in red so a senior can remind him). Average of the classes × 40.",
+      ruleAr: 'لكل فصل في جدول المعلم خلال الفترة (الكابستون والتدريب الميدانى والكيمياء والحصص الإضافية والمدمجة لا تُحسب؛ ويمكن للسينيور تعديل الفصول): أعلى نسبة نجاح من المحاولة الأولى في تقييمات الجدارات التي درّسها لهذا الفصل؛ وإن لم يوجد تقييم: آخر اختبار قصير لهذا الفصل في الفترة (نسبة الطلاب الحاصلين على ٧٠٪ فأكثر)؛ وإن لم يوجد أيهما: صفر٪ (يظهر بالأحمر ليذكّره السينيور). متوسط الفصول × ٤٠.' },
   ];
   const TEACHER_AR = { 'george ayad': 'جورج عياد', 'ramy nabih': 'رامي نبيه', 'maria morcos': 'ماريا مرقس', 'dalia mahmoud': 'داليا محمود', 'sufian abdalla': 'سفيان عبدالله', 'jan ossama': 'جان اسامة', 'mohamed sherief': 'محمد شريف' };
   const BOARD_AR = { 'mariam fayez': 'مريم فايز', 'mohamed mahdy': 'محمد مهدي', 'robert raouf': 'روبرت رؤوف' };
@@ -42,6 +42,7 @@
       clsAs: '{cls}: assessment {code} ({date}) · {n} of {of} passed on the first attempt = {p}%', clsQz: '{cls}: no assessment · last quiz "{t}" ({date}) · {n} of {of} got 70% or more = {p}%',
       clsNone: '{cls}: no assessment and no quiz this period = 0% · remind the teacher', asSum: '({list}) ÷ {n} = {avg}% × 40 = {v}',
       wkCls: 'week of {w}: {list} · average {p}%', stSum: 'Period average {p}% × 12 = {v}', taSum: '({d} − {a}) ÷ {d} × 7 = {v}', repSum: 'Average {p}% × 7 = {v}', clsMiss: '{list}: nothing',
+      edBtn: 'Edit classes', edT: 'Classes that count · {n}', edNote: 'Tick the classes this teacher taught in this period. Capstone, field training, chemistry, extra classes and merged sessions are already left out automatically.', edAuto: 'Back to automatic', edAutoWas: 'Automatic: {list}', edBy: 'Classes set by hand by {by} · {at} (automatic: {list})', edByT: 'Classes set by hand by a senior', edNone: 'No classes counted.', edPick: 'Tick at least one class, or use Back to automatic.',
       givenBy: 'Given by {by} · {at}', changedBy: 'Changed by {by} · {at}', why: 'Why: {r}', autoWas: 'Automatic number: {v}',
       historyT: 'Changes', backAuto: 'back to automatic',
       signT: 'Change a number · signed', newVal: 'New number (0–{max})', signedBy: 'Signed by', yourPin: 'Your own PIN (6 digits)',
@@ -76,6 +77,7 @@
       clsAs: '{cls}: تقييم {code} ({date}) · نجح {n} من {of} من المحاولة الأولى = {p}٪', clsQz: '{cls}: لا يوجد تقييم · آخر اختبار "{t}" ({date}) · {n} من {of} حصلوا على ٧٠٪ فأكثر = {p}٪',
       clsNone: '{cls}: لا يوجد تقييم ولا اختبار في هذه الفترة = صفر٪ · ذكّر المعلم', asSum: '({list}) ÷ {n} = {avg}٪ × ٤٠ = {v}',
       wkCls: 'أسبوع {w}: {list} · المتوسط {p}٪', stSum: 'متوسط الفترة {p}٪ × ١٢ = {v}', taSum: '({d} − {a}) ÷ {d} × ٧ = {v}', repSum: 'المتوسط {p}٪ × ٧ = {v}', clsMiss: '{list}: لا شيء',
+      edBtn: 'تعديل الفصول', edT: 'الفصول المحسوبة · {n}', edNote: 'اختر الفصول التي درّسها هذا المعلم في هذه الفترة. الكابستون والتدريب الميدانى والكيمياء والحصص الإضافية والحصص المدمجة مستبعدة تلقائيًا.', edAuto: 'رجوع للتلقائي', edAutoWas: 'التلقائي: {list}', edBy: 'الفصول حددها يدويًا {by} · {at} (التلقائي: {list})', edByT: 'الفصول حددها أحد السينيور يدويًا', edNone: 'لا توجد فصول محسوبة.', edPick: 'اختر فصلًا واحدًا على الأقل، أو استخدم رجوع للتلقائي.',
       quizDone: 'لا يوجد تقييم هذا الشهر · آخر اختبار "{t}" ({cls}، {date}): {n} من {of} حصلوا على ٩٠٪ فأكثر ({p}٪)', noAssess: 'لا يوجد تقييم ولا اختبار بعد.',
       givenBy: 'أعطاها {by} · {at}', changedBy: 'عدّلها {by} · {at}', why: 'السبب: {r}', autoWas: 'الدرجة التلقائية: {v}',
       historyT: 'التعديلات', backAuto: 'رجوع للتلقائي',
@@ -238,7 +240,9 @@
       if (p.missing && p.missing.length) L.push(fill(t.missingL, { list: p.missing.slice(0, 5).map(x => (x.cls || x.title || '') + ' ' + dayTxt(x.date, lang)).join(', ') + (p.missing.length > 5 ? ' ' + fill(t.more, { n: p.missing.length - 5 }) : '') })); });
       else L.push(t.noParts);
       if (d && d.parts.length && c.auto !== null) L.push('=' + fill(t.repSum, { p: Math.round(d.parts.reduce((s, p) => s + p.done / p.of, 0) / d.parts.length * 1000) / 10, v: c.auto })); }
-    if (k.id === 'assess' && d && d.classes) {        // Jan 2027: per class
+    if (k.id === 'assess' && d && d.edit) L.push(d.edit.by ? fill(t.edBy, { by: nameOf(d.edit.by, lang), at: d.edit.at, list: (d.autoClasses || []).join(', ') || '—' }) : t.edByT);
+    if (k.id === 'assess' && d && d.classes && !d.classes.length) L.push(t.edNone);
+    else if (k.id === 'assess' && d && d.classes) {        // Jan 2027: per class
       d.classes.forEach(x => L.push(x.kind === 'assessment' ? fill(t.clsAs, { cls: x.cls, code: x.code, date: dayTxt(x.date, lang), n: x.pass, of: x.of, p: x.pct })
         : x.kind === 'quiz' ? fill(t.clsQz, { cls: x.cls, t: x.title, date: dayTxt(x.date, lang), n: x.pass, of: x.of, p: x.pct }) : '!' + fill(t.clsNone, { cls: x.cls })));
       L.push('=' + fill(t.asSum, { list: d.classes.map(x => x.pct + '%').join(' + '), n: d.classes.length, avg: d.pct, v: c.auto === null ? '—' : c.auto }));
@@ -252,7 +256,7 @@
     if (!r) return '';
     const t = T[lang];
     return `<div class="kpiDet"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>${esc(nameOf(r.teacher, lang))} · ${r.total} / 100</h3><span style="display:flex;gap:6px;flex-wrap:wrap">${S.opts.role !== 'board' && !S.data.locked ? `${hasMissing(r) ? `<button type="button" class="kpiBtn alt" data-krem="grades|${esc(r.teacher)}">${t.remindGrades}</button>` : ''}<button type="button" class="kpiBtn alt" data-krem="acts|${esc(r.teacher)}">${t.remindActs}</button>` : ''}<button type="button" class="kpiBtn alt" data-kprint="${lang}|${esc(r.teacher)}">${t.printOne}</button><button type="button" class="kpiBtn alt" data-kclose="1">${t.close}</button></span></div>
-      <div class="kpiDetG">${KPIS.slice().sort((a, b) => (b.id === 'assess') - (a.id === 'assess')).map(k => `<div class="kpiBox${k.id === 'assess' ? ' as' : ''}"><b class="v">${r.k[k.id].value === null ? '—' : r.k[k.id].value}<small style="font-size:12px;font-weight:500"> / ${k.pts}</small></b><div class="h">${esc(k[lang])}</div>${lines(r, k, lang).map(x => x[0] === '!' ? `<div class="m bad">${esc(x.slice(1))}</div>` : x[0] === '=' ? `<div class="m calc">${esc(x.slice(1))}</div>` : `<div class="m">${esc(x)}</div>`).join('')}</div>`).join('')}</div></div>`;
+      <div class="kpiDetG">${KPIS.slice().sort((a, b) => (b.id === 'assess') - (a.id === 'assess')).map(k => `<div class="kpiBox${k.id === 'assess' ? ' as' : ''}"><b class="v">${r.k[k.id].value === null ? '—' : r.k[k.id].value}<small style="font-size:12px;font-weight:500"> / ${k.pts}</small></b><div class="h">${esc(k[lang])}</div>${lines(r, k, lang).map(x => x[0] === '!' ? `<div class="m bad">${esc(x.slice(1))}</div>` : x[0] === '=' ? `<div class="m calc">${esc(x.slice(1))}</div>` : `<div class="m">${esc(x)}</div>`).join('')}${k.id === 'assess' && !S.data.locked ? `<button type="button" class="kpiBtn alt" style="margin-top:6px" data-kcls="${esc(r.teacher)}">${t.edBtn}</button>` : ''}</div>`).join('')}</div></div>`;
   }
   function hasMissing(r) { return ((r.k.rep.detail || {}).parts || []).some(p => p.missing && p.missing.length); }
   function actsHTML(lang) {
@@ -270,6 +274,7 @@
     const tn = e.target.closest('[data-kt]'); if (tn) { S.sel = S.sel === tn.dataset.kt ? null : tn.dataset.kt; draw(); return; }
     if (e.target.closest('[data-kclose]')) { S.sel = null; draw(); return; }
     if (e.target.closest('[data-kper]')) return periodDialog();
+    const kc = e.target.closest('[data-kcls]'); if (kc) return classesDialog(S.data.rows.find(r => r.teacher === kc.dataset.kcls));
     if (e.target.closest('[data-kxls]')) return exportXlsx();
     const kp = e.target.closest('[data-kprint]');
     if (kp) { const [lg, who] = kp.dataset.kprint.split('|'); return printPages(lg, who ? S.data.rows.filter(r => r.teacher === who) : S.data.rows); }
@@ -362,6 +367,23 @@
     const au = o.querySelector('[data-auto]'); if (au) au.onclick = ev => { ev.preventDefault(); if (c.by && km.value !== c.by) { km.value = c.by; pinUi(); } if (!(o.querySelector('.kp') || {}).value) { msg.textContent = T[lang].yourPin; o.querySelector('.kp') && o.querySelector('.kp').focus(); return; } go(k.who === 'auto' ? { toAuto: true } : { clear: true }); };
   }
 
+  // ----- which classes count for a teacher's Assessments (seniors and the board) -----
+  function classesDialog(r) {
+    if (!r) return;
+    const lang = S.opts.lang === 'ar' ? 'ar' : 'en', t = T[lang], D = S.data, d = r.k.assess.detail || {};
+    const auto = d.autoClasses || (d.classes || []).map(x => x.cls), now = d.edit ? d.edit.classes : auto;
+    const all = new Set(auto.concat(now));
+    D.rows.forEach(x => { const dd = x.k.assess.detail || {}; (dd.autoClasses || (dd.classes || []).map(c => c.cls)).forEach(c => all.add(c)); });
+    const list = [...all].sort();
+    const o = dialog(`<h3>${fill(t.edT, { n: esc(nameOf(r.teacher, lang)) })}</h3><div class="sub">${t.edNote}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0">${list.map(c => `<label style="display:flex;align-items:center;gap:6px;font-weight:600"><input type="checkbox" class="kcb" value="${esc(c)}"${now.includes(c) ? ' checked' : ''}> ${esc(c)}</label>`).join('')}</div>
+      <div class="sub">${fill(t.edAutoWas, { list: auto.join(', ') || '—' })}</div><div class="msg"></div>
+      <div class="btns"><button type="button" class="kpiBtn y" data-go="1">${t.save}</button>${d.edit ? `<button type="button" class="kpiBtn alt" data-rs="1">${t.edAuto}</button>` : ''}<button type="button" class="kpiBtn alt" data-kx="1">${t.cancel}</button></div>`);
+    const act = S.opts.role === 'board' ? 'kpiBoardClassesSave' : 'kpiClassesSave', msg = o.querySelector('.msg');
+    const send = async extra => { msg.textContent = ''; try { await S.opts.call(act, Object.assign({ month: D.month, teacher: r.teacher }, extra)); o.remove(); render(S.box, S.opts); } catch (err) { msg.textContent = err.message; } };
+    o.querySelector('[data-go]').onclick = () => { const cl = [...o.querySelectorAll('.kcb:checked')].map(x => x.value); if (!cl.length) { msg.textContent = t.edPick; return; } send({ classes: cl }); };
+    const rs = o.querySelector('[data-rs]'); if (rs) rs.onclick = () => send({ reset: true });
+  }
   // ----- the period's dates (seniors and the board) -----
   function periodDialog() {
     const lang = S.opts.lang === 'ar' ? 'ar' : 'en', t = T[lang], D = S.data;
