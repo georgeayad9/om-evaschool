@@ -2399,12 +2399,17 @@ const goneOn = (t, date) => (W.ended || []).some(e => e.teacher === t && date > 
 const baseHow = r => r.type === 'Sub' && (r.how === 'duty' || r.reason === 'Assessment duty') ? 'duty' : '';
 const dayShort = date => (TT_DAYS[dayIdx(date)] || '').slice(0, 3);
 const firstName = n => String(n || '').split(' ')[0];
+// merges (Jan 2027): the other half of the same class (both halves), or any class the admin merges into another teacher's class
+const clsAtTT = (t, date, s) => (W.planned.find(q => q.teacher === t && q.date === date && q.session === s && !q.factory) || {}).cls || '';
+const sameCls = (a, b) => String(a || '').replace(/\s+/g, '').toUpperCase() === String(b || '').replace(/\s+/g, '').toUpperCase();
+const mergeSays = c => { const o = clsAtTT(c.substitute, c.date, c.session); return !o || sameCls(o, c.cls) ? firstName(c.substitute) + ' takes both halves' : firstName(c.substitute) + ' takes ' + c.cls + ' with ' + o; };
+const mergeLabel = (q, cls) => sameCls(q.cls, cls) ? { b: 'Merge · ' + q.teacher, s: 'teaches the other ' + q.cls + ' half now · takes both' } : { b: 'Merge into ' + q.cls + ' · ' + q.teacher, s: firstName(q.teacher) + ' teaches ' + q.cls + ' now · takes ' + cls + ' too' };
 function coverNote(c) {
-  if (c.type === 'Absent') return c.how === 'merged' ? 'merged · ' + firstName(c.substitute) + ' takes both halves'
+  if (c.type === 'Absent') return c.how === 'merged' ? 'merged · ' + mergeSays(c)
     : c.how === 'outside' ? 'outside the team' + (c.substitute ? ' · ' + c.substitute : '')
     : c.substitute ? 'covered by ' + c.substitute : 'absent · not covered';
   if (c.type === 'Extra') return c.how === 'merged' ? 'extra · joins ' + firstName(c.substitute) + "'s half" : 'extra class';
-  if (c.how === 'merged') return (c.reason === 'Assessment duty' ? 'assessment duty · ' : c.reason === 'Swap' ? 'swap · ' : 'given · ') + firstName(c.substitute) + ' takes both halves';
+  if (c.how === 'merged') return (c.reason === 'Assessment duty' ? 'assessment duty · ' : c.reason === 'Swap' ? 'swap · ' : 'merged · ') + mergeSays(c);
   return c.how === 'moved' ? 'moved to ' + dayShort(c.toDate) + ' S' + c.toSession + (c.substitute ? ' · ' + c.substitute : '')
     : c.how === 'academic' ? 'taken by ' + (c.substitute || 'academic')
     : c.how === 'duty' ? (c.substitute ? 'assessment duty · ' + firstName(c.substitute) + ' covers' : 'assessment duty · needs cover')
@@ -2564,7 +2569,8 @@ function ttPopOpen(cell, p, dn) {
     cancelS: { pop: 'cancelS', label: 'Cancel this session', tip: 'Stays crossed out · not counted · PIN' },
     deleteS: { pop: 'deleteS', label: 'Delete this session', tip: 'Removed from this week · PIN', danger: true }
   };
-  const mergeA = merges.map(q => ({ pop: 'merge', q: q.teacher, label: 'Merge with ' + firstName(q.teacher), tile: 'Merge · ' + firstName(q.teacher), tip: firstName(q.teacher) + ' takes both ' + p.cls + ' halves · not absent' }));
+  const mergeA = merges.map(q => sameCls(q.cls, p.cls) ? { pop: 'merge', q: q.teacher, label: 'Merge with ' + firstName(q.teacher), tile: 'Merge · ' + firstName(q.teacher), tip: firstName(q.teacher) + ' takes both ' + p.cls + ' halves · not absent' }
+    : { pop: 'merge', q: q.teacher, label: 'Merge into ' + q.cls + ' (' + firstName(q.teacher) + ')', tile: 'Merge · ' + q.cls, tip: firstName(q.teacher) + ' takes ' + p.cls + ' with ' + q.cls + ' · ' + firstName(p.teacher) + ' is free · not absent' });
   const halfA = [].concat(extraHalf(p) ? [{ pop: 'xhalf', label: 'Add the other ' + p.cls + ' half', tip: 'Extra class · ' + firstName(p.teacher) + ' takes both halves' }] : [],
     joined ? [{ pop: 'xhalfOff', label: 'Remove the joined half', tip: 'The extra ' + p.cls + ' half no longer joins' }] : []);
   const btn = (a, cls) => `<button type="button" role="menuitem" data-pop="${a.pop}"${a.q ? ` data-q="${esc(a.q)}"` : ''} class="${cls || ''}${a.danger ? ' danger' : ''}" title="${esc(a.tip || '')}">${esc(a.label)}</button>`;
@@ -2599,7 +2605,8 @@ function ttPopOpen(cell, p, dn) {
     if (b.dataset.pop === 'merge') {
       W.cover.push({ type: 'Sub', how: 'merged', teacher: p.teacher, date: p.date, session: p.session, cls: p.cls, subject: p.subject, substitute: b.dataset.q, reason: '' });
       markWeekDirty();
-      ttMsg(`${firstName(b.dataset.q)} takes both ${p.cls} halves on ${dn} session ${p.session}. ${firstName(p.teacher)} is not marked absent. Save the week to keep it.`, true);
+      const oc = clsAtTT(b.dataset.q, p.date, p.session);
+      ttMsg(`${firstName(b.dataset.q)} takes ${sameCls(oc, p.cls) ? 'both ' + p.cls + ' halves' : p.cls + ' together with ' + oc} on ${dn} session ${p.session}. ${firstName(p.teacher)} is free then and not marked absent. Save the week to keep it.`, true);
     }
     if (b.dataset.pop === 'xhalf') {
       W.cover.push({ type: 'Extra', how: 'merged', teacher: '', substitute: p.teacher, date: p.date, session: p.session, cls: p.cls, subject: 'Extra class' });
@@ -3594,11 +3601,38 @@ function renderWeek() {
       } else if (p) {
         const c = coverAt(t, date, s), g = subAt(t, date, s), off = offAt(t, date, s);
         const menu = W.cellMenu && W.cellMenu.date === date && W.cellMenu.session === s;
-        if (off) {
+        if (off && (extra || sub)) {      // the cancelled session's time is used for another class
+          const u = extra || sub;
+          td.className = 'subcell' + (extra ? ' click' : '');
+          td.innerHTML = `<b>${esc(u.cls)}</b><small>${extra ? 'extra class' : (u.type === 'Sub' ? 'takes ' : 'covers ') + esc(u.teacher)} · ${esc(p.cls)} ${off.type === 'Deleted' ? 'removed' : 'cancelled'}</small>`;
+          if (extra) {
+            td.title = 'Click to remove this extra class';
+            td.onclick = () => { if (!window.confirm(`Remove the extra ${extra.cls} class on ${dn}, session ${s}?`)) return; W.cover.splice(W.cover.indexOf(extra), 1); markWeekDirty(); };
+          }
+        } else if (off) {
           td.className = 'click offcell' + (off.type === 'Deleted' ? ' del' : '');
-          td.innerHTML = off.type === 'Deleted' ? `<small>removed</small>` : `<b><s>${esc(p.cls)}</s></b><small>cancelled${off.reason ? ' · ' + esc(off.reason) : ''}</small>`;
-          td.title = (off.type === 'Deleted' ? 'Removed' : 'Cancelled') + ' with the PIN. Click to bring it back';
-          td.onclick = () => ttOffUndo(p, dn, off);
+          if (W.adding && W.adding.date === date && W.adding.session === s) {
+            const sel = document.createElement('select');
+            sel.setAttribute('aria-label', `${t}, ${dn} session ${s}`);
+            sel.add(new Option(p.cls + ' ' + (off.type === 'Deleted' ? 'removed' : 'cancelled') + '…', ''));
+            sel.add(new Option('Bring back ' + p.cls, 'back'));
+            W.extraClasses.forEach(k => sel.add(new Option('Extra class: ' + k, k)));
+            sel.add(new Option('Close', '-'));
+            sel.onclick = e => e.stopPropagation();
+            sel.onchange = () => {
+              const k = sel.value; W.adding = null;
+              if (k === 'back') return ttOffUndo(p, dn, off);
+              if (!k || k === '-' || !okToAdd(t, date, counts)) { renderWeek(); return; }
+              W.cover.push({ type: 'Extra', teacher: '', substitute: t, date, session: s, cls: k, subject: 'Extra class' });
+              markWeekDirty();
+            };
+            td.appendChild(sel);
+            setTimeout(() => sel.focus(), 0);
+          } else {
+            td.innerHTML = off.type === 'Deleted' ? `<small>removed · free</small>` : `<b><s>${esc(p.cls)}</s></b><small>cancelled${off.reason ? ' · ' + esc(off.reason) : ''} · free</small>`;
+            td.title = (off.type === 'Deleted' ? 'Removed' : 'Cancelled') + ' with the PIN. Click to bring it back, or to give an extra class in this free session';
+            td.onclick = e => { e.stopPropagation(); W.adding = { date, session: s }; renderWeek(); };
+          }
         } else if (g) {
           td.className = 'click given';
           td.innerHTML = `<b>${esc(p.cls)}</b><small>${esc(coverNote(g))}${g.reason && !g.how ? ' · ' + esc(g.reason.split(':')[0].toLowerCase()) : ''}</small>`;
@@ -3723,9 +3757,11 @@ const dbPhone = () => window.matchMedia('(max-width: 700px)').matches;
 // Any time one half is handed over (absent, given, swap, assessment duty), not only for an absence.
 function mergeHalves(r) {
   if (!(r.type === 'Absent' || (r.type === 'Sub' && (!r.how || r.how === 'duty' || r.how === 'merged')))) return [];
-  return W.planned.filter(q => q.teacher !== r.teacher && q.date === r.date && q.session === r.session && q.cls === r.cls && !q.factory &&
+  return W.planned.filter(q => q.teacher !== r.teacher && q.date === r.date && q.session === r.session && !q.factory &&
     !coverAt(q.teacher, q.date, q.session) && !subAt(q.teacher, q.date, q.session) && !offAt(q.teacher, q.date, q.session) && !absentThatDay(q.teacher, q.date) &&
-    !dutyAt(q.teacher, q.date, q.session));
+    !dutyAt(q.teacher, q.date, q.session) &&
+    !W.cover.some(c => c !== r && c.how === 'merged' && c.type !== 'Extra' && c.substitute === q.teacher && c.date === q.date && c.session === q.session))
+    .sort((a, b) => sameCls(b.cls, r.cls) - sameCls(a.cls, r.cls));
 }
 // a split class (e.g. S1) where this teacher has one half and the other half has no class then: an extra class can join it
 function extraHalf(p) {
@@ -3744,7 +3780,8 @@ function dbRanked(r, counts) {
 }
 // why a free teacher is free in that session (their own class there was moved or taken by an academic teacher)
 function dbFreedNote(x, date, s) {
-  const g = subAt(x, date, s);
+  const g = subAt(x, date, s), o = !g && offAt(x, date, s);
+  if (o) { const p = W.planned.find(q => q.teacher === x && q.date === date && q.session === s && !q.factory); return 'freed · ' + (p ? p.cls + ' ' : '') + (o.type === 'Deleted' ? 'removed' : 'cancelled'); }
   return g ? (g.how === 'academic' ? 'freed · ' + g.cls + ' → academic' : g.how === 'moved' ? 'freed · ' + g.cls + ' moved' : 'freed · ' + g.cls + ' given') : '';
 }
 // what one teacher has in one session of the day
@@ -3762,7 +3799,7 @@ function dbCell(t, date, s) {
   }
   if (p) {
     const c = coverAt(t, date, s), g = subAt(t, date, s), off = offAt(t, date, s), mg = mergedInto(t, date, s);
-    if (off) return { k: 'off', cls: p.cls, note: off.type === 'Deleted' ? 'removed' : 'cancelled', p };
+    if (off) return covering ? asCover(covering) : { k: 'off', cls: p.cls, note: (off.type === 'Deleted' ? 'removed' : 'cancelled') + ' · free', p, off };
     if (c) return isOpenCover(c) ? { k: 'gap', cls: p.cls, note: 'absent · needs cover', row: c, p }
       : { k: c.how === 'merged' ? 'mrg' : c.how === 'outside' ? 'out' : 'cvd', cls: p.cls, note: coverNote(c), row: c, p };
     if (g) {
@@ -3812,7 +3849,7 @@ function renderBoard(counts) {
     const f = freeTeachers({ teacher: '', date, session: s });
     return `<td>${f.length ? f.map(x => esc(firstName(x)) + (dbFreedNote(x, date, s) ? '*' : '')).join(', ') : '—'}</td>`; }).join('') + '</tr></tbody></table>';
   h += '<div class="dbKey"><span><i class="cls"></i>Class</span><span><i class="gap"></i>Needs cover</span><span><i class="cvd"></i>Covered</span><span><i class="mrg"></i>Merged</span><span><i class="out"></i>Outside team</span><span><i class="giv"></i>Given</span><span><i class="freed"></i>Freed (moved or academic): can take another class</span><span><i class="duty"></i>Assessment duty</span><span><i class="none"></i>Free</span></div>' +
-    '<p class="hint" style="margin:6px 0 0">* freed: their own class in that session was moved or taken by an academic teacher.</p>';
+    '<p class="hint" style="margin:6px 0 0">* freed: their own class in that session was cancelled, merged, given, moved or taken by an academic teacher.</p>';
   $('dbGridBox').innerHTML = h;
   dbSide(date, counts);
 }
@@ -3823,7 +3860,7 @@ function dbChoices(r, counts) {
   let h = list.length ? '<div class="dbL">Free now, best first</div>' : '<p class="hint">No team teacher is free in this session.</p>';
   list.forEach((x, i) => { const why = dbFreedNote(x, r.date, r.session);
     h += `<button type="button" class="dbPick${i === 0 ? ' best' : ''}" data-dbgo="team|${esc(x)}"><span><b>${esc(x)}</b><small>${why ? esc(why) + ' · ' : ''}${k(x).perDay[r.date] || 0} today · ${k(x).total} of ${k(x).max} this week</small></span><em>Assign</em></button>`; });
-  mergeHalves(r).forEach(q => { h += `<button type="button" class="dbPick mrg" data-dbgo="merge|${esc(q.teacher)}"><span><b>Merge · ${esc(q.teacher)}</b><small>teaches the other ${esc(q.cls)} half now · takes both</small></span><em>Assign</em></button>`; });
+  mergeHalves(r).forEach(q => { const L = mergeLabel(q, r.cls); h += `<button type="button" class="dbPick mrg" data-dbgo="merge|${esc(q.teacher)}"><span><b>${esc(L.b)}</b><small>${esc(L.s)}</small></span><em>Assign</em></button>`; });
   if (r.type === 'Absent') h += `<div class="dbRow2"><button type="button" class="btn alt small" data-dbgo="outside">Outside the team…</button>${isOpenCover(r) ? '' : '<button type="button" class="btn alt small" data-dbgo="none">Remove cover</button>'}</div>
     <div class="dbOut" hidden><input id="dbOutName" maxlength="60" placeholder="Name (optional), e.g. أ. هاني – Math" aria-label="Who covers outside the team"><button type="button" class="btn small" data-dbgo="outsideSave">Save</button></div>`;
   else if (baseHow(r) === 'duty') h += `<div class="dbRow2">${r.substitute ? '<button type="button" class="btn alt small" data-dbgo="none">Remove cover</button>' : ''}<button type="button" class="btn alt small" data-duty="${esc(r.teacher)}">Change assessment duty…</button></div>`;
@@ -3855,11 +3892,12 @@ function dbSide(date, counts) {
     side.innerHTML = `<div class="dbWhen">${esc(when)}</div><h3>${esc(firstName(sel.t))} ${r.type === 'Extra' ? 'has an extra ' + esc(r.cls) + ' class' : 'covers ' + esc(firstName(r.teacher)) + "'s " + esc(r.cls)}</h3>` +
       `<div class="dbRow2"><button type="button" class="btn alt small" data-dbgo="${r.type === 'Extra' ? 'dropExtra' : 'none'}">${r.type === 'Extra' ? 'Remove the extra class' : 'Remove (back to needs cover)'}</button></div>`;
     side.dataset.row = String(W.cover.indexOf(r));
-  } else if (c.k === 'none' || c.k === 'freed') {
+  } else if (c.k === 'none' || c.k === 'freed' || c.k === 'off') {
     const t = sel.t, why = c.k === 'freed' ? dbFreedNote(t, date, sel.s) : '';
     const gaps = W.cover.filter(g => g.date === date && g.session === sel.s && isOpenCover(g) && g.teacher !== t);
     side.innerHTML = `<div class="dbWhen">${esc(when)}</div><h3>${esc(firstName(t))} is free${why ? ' · ' + esc(why.replace('freed · ', '')) : ''}</h3>` +
       (c.k === 'freed' ? '<p class="hint" style="margin:2px 0 8px">Their own class here was moved or taken by an academic teacher, so this session is free for another class.</p>' : '') +
+      (c.k === 'off' ? `<p class="hint" style="margin:2px 0 8px">${esc(c.p.cls)} is ${c.off.type === 'Deleted' ? 'removed' : 'cancelled'}${c.off.reason ? ' (' + esc(c.off.reason) + ')' : ''}, so this session is free.</p><div class="dbRow2"><button type="button" class="btn small" data-dbgo="offBack">Bring back ${esc(c.p.cls)}</button></div>` : '') +
       `<div class="dbL">Cover a gap in this session</div>${gaps.length ? gaps.map(g => `<button type="button" class="dbPick" data-dbgo="cover|${W.cover.indexOf(g)}"><span><b>${esc(g.cls)}</b><small>${esc(g.teacher)} · ${g.type === 'Sub' ? 'given' : 'absent'}</small></span><em>Assign</em></button>`).join('') : '<p class="hint" style="margin:2px 0">No gap in this session.</p>'}` +
       `<div class="dbL">Or an extra class</div><div class="dbRow2">${W.extraClasses.map(k => `<button type="button" class="btn alt small" data-dbgo="extra|${esc(k)}">${esc(k)}</button>`).join('')}</div>`;
     side.dataset.row = '';
@@ -3869,7 +3907,7 @@ function dbSide(date, counts) {
 function dbApply(go, r, counts) {
   const [what, arg] = go.split('|');
   if (what === 'team') { if (!okToAdd(arg, r.date, counts)) return false; r.how = baseHow(r); r.substitute = arg; return `${arg} covers ${r.cls}`; }
-  if (what === 'merge') { r.how = 'merged'; r.substitute = arg; return `${arg} takes both halves of ${r.cls}`; }
+  if (what === 'merge') { r.how = 'merged'; r.substitute = arg; return mergeSays(r).replace(/^(\S+)/, arg) + (sameCls(clsAtTT(arg, r.date, r.session), r.cls) ? ' of ' + r.cls : ''); }
   if (what === 'outsideSave') { r.how = 'outside'; r.substitute = ($('dbOutName') || {}).value ? $('dbOutName').value.trim() : ''; return `${r.cls} covered outside the team`; }
   if (what === 'none') { r.how = baseHow(r); r.substitute = ''; return `${r.cls} needs cover again`; }
   if (what === 'undo') { W.cover.splice(W.cover.indexOf(r), 1); return `${r.cls} goes back to ${r.teacher}`; }
@@ -3890,6 +3928,12 @@ document.addEventListener('click', async e => {
   const v = go.dataset.dbgo, phone = !!go.closest('#dbSheet'), box = phone ? $('dbSheet') : $('dbSide');
   if (v === 'outside') { const o = box.querySelector('.dbOut'); o.hidden = false; o.querySelector('input').focus(); return; }
   if (v === 'close') { CVB.sheet = null; $('dbSheet').hidden = true; return; }
+  if (v === 'offBack') {          // a cancelled or removed session: bring it back (PIN)
+    const dd = addDays(W.weekStart, CVB.day), c = CVB.sel && dbCell(CVB.sel.t, dd, CVB.sel.s);
+    if (!c || c.k !== 'off') return;
+    CVB.sheet = null; $('dbSheet').hidden = true;
+    return ttOffUndo(c.p, TT_DAYS[CVB.day], c.off);
+  }
   const counts = weekCounts(), date = addDays(W.weekStart, CVB.day);
   let msg = false;
   if (v.indexOf('cover|') === 0 || v.indexOf('extra|') === 0) {
@@ -4029,7 +4073,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 // and is not absent that day
 function freeTeachers(r) {
   return W.teachers.filter(x => x !== r.teacher &&
-    !W.planned.some(p => p.teacher === x && p.date === r.date && p.session === r.session && !subAt(x, r.date, r.session)) &&
+    !W.planned.some(p => p.teacher === x && p.date === r.date && p.session === r.session && !subAt(x, r.date, r.session) && !offAt(x, r.date, r.session)) &&
     !W.cover.some(c => c !== r && (c.type === 'Extra' || !c.how || c.how === 'duty') && c.substitute === x && c.date === r.date && c.session === r.session) &&
     !movedInto(x, r.date, r.session) && !dutyAt(x, r.date, r.session) && !goneOn(x, r.date) &&
     !absentThatDay(x, r.date));
@@ -4076,7 +4120,7 @@ function renderNeeds(counts) {
       });
     // an absence can also be merged (the other half of a split class, same time) or covered outside the team
     const halves = mergeHalves(r);
-    halves.forEach(q => sel.add(new Option(`Merge · ${q.teacher} takes both halves (teaches the other ${q.cls} half now)`, 'merge|' + q.teacher)));
+    halves.forEach(q => sel.add(new Option(sameCls(q.cls, r.cls) ? `Merge · ${q.teacher} takes both halves (teaches the other ${q.cls} half now)` : `Merge into ${q.cls} · ${q.teacher} takes ${r.cls} with ${q.cls}`, 'merge|' + q.teacher)));
     if (r.type === 'Absent') sel.add(new Option('Someone outside the team…', 'outside'));
     const cur = r.how === 'merged' ? 'merge|' + r.substitute : r.how === 'outside' ? 'outside' : (r.substitute || '');
     if (r.how === 'merged' && ![...sel.options].some(o => o.value === cur)) sel.add(new Option(`Merge · ${r.substitute} (no longer fits)`, cur));

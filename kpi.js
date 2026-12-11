@@ -20,8 +20,8 @@
     { id: 'comp', pts: 20, who: 'board', en: 'EVA competencies & values', ar: 'جدارات وقيم إيفا',
       ruleEn: 'The board types the number (signed with the member\'s PIN).', ruleAr: 'يكتب مجلس الإدارة الدرجة (بتوقيع العضو برقمه السري).' },
     { id: 'assess', pts: 40, who: 'auto', en: 'Assessments', ar: 'التقييمات',
-      ruleEn: "The best first-attempt pass rate of the month's competency assessments the teacher taught, × 40. No assessment that month: his last quiz, share of students with 90% or more, × 40.",
-      ruleAr: 'أعلى نسبة نجاح من المحاولة الأولى في تقييمات الجدارات التي درّسها المعلم خلال الشهر × ٤٠. إن لم يوجد تقييم: آخر اختبار قصير له، نسبة الطلاب الحاصلين على ٩٠٪ فأكثر × ٤٠.' }
+      ruleEn: "For each class of the teacher's timetable in the period: the higher first-attempt pass rate of the competency assessments he taught for that class; with no assessment, that class's most recent quiz of the period (share of students with 70% or more); with neither, 0% (shown in red so a senior can remind him). Average of the classes × 40.",
+      ruleAr: 'لكل فصل في جدول المعلم خلال الفترة: أعلى نسبة نجاح من المحاولة الأولى في تقييمات الجدارات التي درّسها لهذا الفصل؛ وإن لم يوجد تقييم: آخر اختبار قصير لهذا الفصل في الفترة (نسبة الطلاب الحاصلين على ٧٠٪ فأكثر)؛ وإن لم يوجد أيهما: صفر٪ (يظهر بالأحمر ليذكّره السينيور). متوسط الفصول × ٤٠.' },
   ];
   const TEACHER_AR = { 'george ayad': 'جورج عياد', 'ramy nabih': 'رامي نبيه', 'maria morcos': 'ماريا مرقس', 'dalia mahmoud': 'داليا محمود', 'sufian abdalla': 'سفيان عبدالله', 'jan ossama': 'جان اسامة', 'mohamed sherief': 'محمد شريف' };
   const BOARD_AR = { 'mariam fayez': 'مريم فايز', 'mohamed mahdy': 'محمد مهدي', 'robert raouf': 'روبرت رؤوف' };
@@ -38,6 +38,10 @@
       part_grading: 'Class grading sent', part_factory: 'Factory evaluations', part_tasks: 'Assigned tasks done', noParts: 'Nothing was assigned yet this month.',
       asDone: '{code} · {cls} · {date} · assessed by {by}: {n} of {of} passed on the first attempt ({p}%)',
       quizDone: 'No assessment this month · last quiz "{t}" ({cls}, {date}): {n} of {of} got 90% or more ({p}%)', noAssess: 'No assessment and no quiz yet.',
+      waitSeniors: 'Not given yet: a senior (George or Ramy) fills this in.', waitBoard: 'Not given yet: a board member fills this in.',
+      clsAs: '{cls}: assessment {code} ({date}) · {n} of {of} passed on the first attempt = {p}%', clsQz: '{cls}: no assessment · last quiz "{t}" ({date}) · {n} of {of} got 70% or more = {p}%',
+      clsNone: '{cls}: no assessment and no quiz this period = 0% · remind the teacher', asSum: '({list}) ÷ {n} = {avg}% × 40 = {v}',
+      wkCls: 'week of {w}: {list} · average {p}%', stSum: 'Period average {p}% × 12 = {v}', taSum: '({d} − {a}) ÷ {d} × 7 = {v}', repSum: 'Average {p}% × 7 = {v}', clsMiss: '{list}: nothing',
       givenBy: 'Given by {by} · {at}', changedBy: 'Changed by {by} · {at}', why: 'Why: {r}', autoWas: 'Automatic number: {v}',
       historyT: 'Changes', backAuto: 'back to automatic',
       signT: 'Change a number · signed', newVal: 'New number (0–{max})', signedBy: 'Signed by', yourPin: 'Your own PIN (6 digits)',
@@ -68,6 +72,10 @@
       dutyL: 'مهام تقييم: {n} حصص في هذه الفترة (وقت عمل وليس غيابًا).', dutyTag: '+{n} تقييم', covers: 'غطّى {n} حصص لزملائه في هذه الفترة.', coversHi: 'غطّى {n} حصص لزملائه في هذه الفترة: يستحق درجة أعلى عند المراجعة.', coverTag: '+{n} تغطية',
       part_grading: 'رصد درجات الحصص', part_factory: 'تقييمات المصنع', part_tasks: 'المهام المنجزة', noParts: 'لا توجد تكليفات بعد هذا الشهر.',
       asDone: '{code} · {cls} · {date} · المقيّم {by}: نجح {n} من {of} من المحاولة الأولى ({p}٪)',
+      waitSeniors: 'لم تُعطَ بعد: يملؤها السينيور (جورج أو رامي).', waitBoard: 'لم تُعطَ بعد: يملؤها عضو مجلس الإدارة.',
+      clsAs: '{cls}: تقييم {code} ({date}) · نجح {n} من {of} من المحاولة الأولى = {p}٪', clsQz: '{cls}: لا يوجد تقييم · آخر اختبار "{t}" ({date}) · {n} من {of} حصلوا على ٧٠٪ فأكثر = {p}٪',
+      clsNone: '{cls}: لا يوجد تقييم ولا اختبار في هذه الفترة = صفر٪ · ذكّر المعلم', asSum: '({list}) ÷ {n} = {avg}٪ × ٤٠ = {v}',
+      wkCls: 'أسبوع {w}: {list} · المتوسط {p}٪', stSum: 'متوسط الفترة {p}٪ × ١٢ = {v}', taSum: '({d} − {a}) ÷ {d} × ٧ = {v}', repSum: 'المتوسط {p}٪ × ٧ = {v}', clsMiss: '{list}: لا شيء',
       quizDone: 'لا يوجد تقييم هذا الشهر · آخر اختبار "{t}" ({cls}، {date}): {n} من {of} حصلوا على ٩٠٪ فأكثر ({p}٪)', noAssess: 'لا يوجد تقييم ولا اختبار بعد.',
       givenBy: 'أعطاها {by} · {at}', changedBy: 'عدّلها {by} · {at}', why: 'السبب: {r}', autoWas: 'الدرجة التلقائية: {v}',
       historyT: 'التعديلات', backAuto: 'رجوع للتلقائي',
@@ -121,6 +129,9 @@
 .kpiDet{border:1px solid var(--line,#e8e2cf);border-radius:12px;padding:14px 16px;margin-top:14px}
 .kpiDet h3{margin:0 0 8px;font-size:17px}.kpiDetG{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .kpiBox{border:1px solid var(--line,#e8e2cf);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55}
+.kpiBox.as{grid-column:span 2}@media(max-width:700px){.kpiBox.as{grid-column:auto}}
+.kpiBox .m.bad{color:#B91C1C;font-weight:600}.kpiBox .m.calc{color:var(--ink,#222);font-weight:600;border-top:1px dashed var(--line,#e8e2cf);margin-top:4px;padding-top:3px}
+.kpiC small.kpiMissCls{display:block;font-size:10.5px;font-weight:700;color:#B91C1C}.kpiC.miss{box-shadow:inset 0 0 0 1.5px #FCA5A5}
 .kpiBox b.v{float:inline-end;font-size:17px}.kpiBox .h{font-weight:700;margin-bottom:4px}.kpiBox .m{color:var(--muted,#6b6b6b);font-size:12.5px}
 .kpiActs{margin-top:16px}.kpiActs h3{font-size:16px;margin:0 0 6px}
 .kpiAct{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border-top:1px solid var(--line,#e8e2cf);padding:10px 0}
@@ -188,7 +199,8 @@
       if (c.value === null) return `<td><button type="button" class="kpiC empty" data-kc="${esc(r.teacher)}|${k.id}">${t.fill}</button></td>`;
       const cov = (k.id === 'tAtt' && c.detail && c.detail.covers >= 5 ? `<small class="kpiCov">${fill(t.coverTag, { n: c.detail.covers })}</small>` : '')
         + (k.id === 'tAtt' && c.detail && c.detail.duty ? `<small class="kpiCov duty">${fill(t.dutyTag, { n: c.detail.duty })}</small>` : '');
-      return `<td><button type="button" class="kpiC${handEd ? ' ed' : ''}" data-kc="${esc(r.teacher)}|${k.id}" title="${esc(c.by ? fill(c.role === 'board' && k.who === 'auto' ? t.changedBy : t.givenBy, { by: c.by, at: c.at }) : '')}">${c.value}${handEd ? `<small>✎ ${esc(nameOf(c.by, lang).split(' ')[0])}</small>` : ''}${cov}</button></td>`;
+      const miss = k.id === 'assess' && c.detail && c.detail.missing && c.detail.missing.length ? `<small class="kpiMissCls">${esc(fill(t.clsMiss, { list: c.detail.missing.join(', ') }))}</small>` : '';
+      return `<td><button type="button" class="kpiC${handEd ? ' ed' : ''}${miss ? ' miss' : ''}" data-kc="${esc(r.teacher)}|${k.id}" title="${esc(c.by ? fill(c.role === 'board' && k.who === 'auto' ? t.changedBy : t.givenBy, { by: c.by, at: c.at }) : '')}">${c.value}${handEd ? `<small>✎ ${esc(nameOf(c.by, lang).split(' ')[0])}</small>` : ''}${cov}${miss}</button></td>`;
     };
     let h = `<div class="kpiStatus"><b>${rangeTxt(D, lang)}</b>${D.custom ? ' (' + t.pCustom + ')' : ''} · ${status}</div>
       <div class="kpiTools"><button type="button" class="kpiBtn alt" data-kper="1">${t.adjust}</button><button type="button" class="kpiBtn alt" data-kxls="1">${t.exportX}</button>
@@ -206,7 +218,9 @@
   }
   function lines(r, k, lang) {
     const t = T[lang], c = r.k[k.id], d = c.detail, L = [];
-    if (k.id === 'stAtt') { if (d && d.weeks && d.weeks.length) { d.weeks.forEach(w => L.push(fill(t.weeks, { w: dayTxt(w.week, lang), s: w.sessions, p: w.pct }))); L.push(fill(t.avg, { p: d.pct })); } else L.push(t.noData); }
+    if (k.id === 'stAtt') { if (d && d.weeks && d.weeks.length) {
+        d.weeks.forEach(w => L.push(w.classes && Object.keys(w.classes).length ? fill(t.wkCls, { w: dayTxt(w.week, lang), list: Object.keys(w.classes).sort().map(c => c + ' ' + w.classes[c] + '%').join(' · '), p: w.pct }) : fill(t.weeks, { w: dayTxt(w.week, lang), s: w.sessions, p: w.pct })));
+        L.push('=' + fill(t.stSum, { p: d.pct, v: c.auto === null ? '—' : c.auto })); } else L.push(t.noData); }
     if (k.id === 'tAtt' && d) {
       L.push(fill(t.days, { d: d.days }));
       if (d.list) {      // Dec 2026: each day with what was missed (Attendance.gs)
@@ -217,21 +231,28 @@
         if (d.list.length) L.push(fill(t.absDays, { n: d.absentDays }));
       } else L.push(d.absent.length ? fill(t.absentOn, { list: d.absent.map(x => dayTxt(x, lang)).join(', ') }) : t.noAbsent);
       if (d.covers) L.push(fill(d.covers >= 5 ? t.coversHi : t.covers, { n: d.covers }));
+      if (d.days && c.auto !== null) L.push('=' + fill(t.taSum, { d: d.days, a: d.absentDays !== undefined ? d.absentDays : (d.absent || []).length, v: c.auto }));
       if (d.duty) L.push(fill(t.dutyL, { n: d.duty }));
     }
     if (k.id === 'rep') { if (d && d.parts.length) d.parts.forEach(p => { L.push(t['part_' + p.part] + ': ' + p.done + ' / ' + p.of);
       if (p.missing && p.missing.length) L.push(fill(t.missingL, { list: p.missing.slice(0, 5).map(x => (x.cls || x.title || '') + ' ' + dayTxt(x.date, lang)).join(', ') + (p.missing.length > 5 ? ' ' + fill(t.more, { n: p.missing.length - 5 }) : '') })); });
-      else L.push(t.noParts); }
-    if (k.id === 'assess') { if (d) L.push(d.kind === 'assessment' ? fill(t.asDone, { code: d.code, cls: d.cls, date: dayTxt(d.date, lang), by: d.assessor || '—', n: d.pass, of: d.of, p: d.pct }) : fill(t.quizDone, { t: d.title, cls: d.cls, date: dayTxt(d.date, lang), n: d.pass, of: d.of, p: d.pct })); else L.push(t.noAssess); }
+      else L.push(t.noParts);
+      if (d && d.parts.length && c.auto !== null) L.push('=' + fill(t.repSum, { p: Math.round(d.parts.reduce((s, p) => s + p.done / p.of, 0) / d.parts.length * 1000) / 10, v: c.auto })); }
+    if (k.id === 'assess' && d && d.classes) {        // Jan 2027: per class
+      d.classes.forEach(x => L.push(x.kind === 'assessment' ? fill(t.clsAs, { cls: x.cls, code: x.code, date: dayTxt(x.date, lang), n: x.pass, of: x.of, p: x.pct })
+        : x.kind === 'quiz' ? fill(t.clsQz, { cls: x.cls, t: x.title, date: dayTxt(x.date, lang), n: x.pass, of: x.of, p: x.pct }) : '!' + fill(t.clsNone, { cls: x.cls })));
+      L.push('=' + fill(t.asSum, { list: d.classes.map(x => x.pct + '%').join(' + '), n: d.classes.length, avg: d.pct, v: c.auto === null ? '—' : c.auto }));
+    } else if (k.id === 'assess') { if (d) L.push(d.kind === 'assessment' ? fill(t.asDone, { code: d.code, cls: d.cls, date: dayTxt(d.date, lang), by: d.assessor || '—', n: d.pass, of: d.of, p: d.pct }) : fill(t.quizDone, { t: d.title, cls: d.cls, date: dayTxt(d.date, lang), n: d.pass, of: d.of, p: d.pct })); else L.push(t.noAssess); }
     if (c.by) { L.push(fill(k.who === 'auto' ? t.changedBy : t.givenBy, { by: nameOf(c.by, lang), at: c.at })); if (c.comment) L.push(fill(t.why, { r: c.comment })); if (k.who === 'auto') L.push(fill(t.autoWas, { v: c.auto === null ? '—' : c.auto })); }
     if (k.id === 'extra' && r.acts.length) r.acts.forEach(a => L.push('• ' + a.title + ' (' + (a.stage === 'idea' ? t.idea : t.done) + ')'));
+    if (!L.length && c.value === null && k.who !== 'auto') L.push(k.who === 'board' ? t.waitBoard : t.waitSeniors);
     return L;
   }
   function detailHTML(r, lang) {
     if (!r) return '';
     const t = T[lang];
     return `<div class="kpiDet"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>${esc(nameOf(r.teacher, lang))} · ${r.total} / 100</h3><span style="display:flex;gap:6px;flex-wrap:wrap">${S.opts.role !== 'board' && !S.data.locked ? `${hasMissing(r) ? `<button type="button" class="kpiBtn alt" data-krem="grades|${esc(r.teacher)}">${t.remindGrades}</button>` : ''}<button type="button" class="kpiBtn alt" data-krem="acts|${esc(r.teacher)}">${t.remindActs}</button>` : ''}<button type="button" class="kpiBtn alt" data-kprint="${lang}|${esc(r.teacher)}">${t.printOne}</button><button type="button" class="kpiBtn alt" data-kclose="1">${t.close}</button></span></div>
-      <div class="kpiDetG">${KPIS.map(k => `<div class="kpiBox"><b class="v">${r.k[k.id].value === null ? '—' : r.k[k.id].value}<small style="font-size:12px;font-weight:500"> / ${k.pts}</small></b><div class="h">${esc(k[lang])}</div>${lines(r, k, lang).map(x => `<div class="m">${esc(x)}</div>`).join('')}</div>`).join('')}</div></div>`;
+      <div class="kpiDetG">${KPIS.slice().sort((a, b) => (b.id === 'assess') - (a.id === 'assess')).map(k => `<div class="kpiBox${k.id === 'assess' ? ' as' : ''}"><b class="v">${r.k[k.id].value === null ? '—' : r.k[k.id].value}<small style="font-size:12px;font-weight:500"> / ${k.pts}</small></b><div class="h">${esc(k[lang])}</div>${lines(r, k, lang).map(x => x[0] === '!' ? `<div class="m bad">${esc(x.slice(1))}</div>` : x[0] === '=' ? `<div class="m calc">${esc(x.slice(1))}</div>` : `<div class="m">${esc(x)}</div>`).join('')}</div>`).join('')}</div></div>`;
   }
   function hasMissing(r) { return ((r.k.rep.detail || {}).parts || []).some(p => p.missing && p.missing.length); }
   function actsHTML(lang) {
@@ -284,7 +305,7 @@
   function openDialog(r, k) {
     const lang = S.opts.lang === 'ar' ? 'ar' : 'en', t = T[lang], c = r.k[k.id], role = S.opts.role, D = S.data;
     const head = `<div class="sub">${rangeTxt(D, lang)} · ${esc(nameOf(r.teacher, lang))}</div><h3>${esc(k[lang])} · ${c.value === null ? '—' : c.value} / ${k.pts}</h3>`;
-    const info = lines(r, k, lang).map(x => `<div class="sub">${esc(x)}</div>`).join('');
+    const info = lines(r, k, lang).map(x => `<div class="sub"${x[0] === '!' ? ' style="color:#B91C1C;font-weight:600"' : ''}>${esc(x.replace(/^[!=]/, ''))}</div>`).join('');
     const canBoard = role === 'board' && k.who !== 'seniors', canSenior = role !== 'board' && k.who === 'seniors';
     if (D.locked || (!canBoard && !canSenior)) {
       dialog(head + info + `<div class="sub" style="color:inherit">${D.locked ? t.lockedMsg : role === 'board' ? t.onlySeniors : t.onlyBoard}</div>` + histHTML(c, lang) + `<div class="btns"><button type="button" class="kpiBtn alt" data-kx="1">${t.close}</button></div>`);
@@ -359,7 +380,7 @@
     const sum = [['Teacher', 'Arabic name'].concat(KPIS.map(k => k.en + ' (' + k.pts + ')'), ['Total (100)', 'Missing'])];
     D.rows.forEach(r => sum.push([r.teacher, TEACHER_AR[r.teacher.toLowerCase()] || ''].concat(KPIS.map(k => r.k[k.id].value === null ? '' : r.k[k.id].value), [r.total, r.missing.map(id => KPIS.find(k => k.id === id).en).join(', ')])));
     const det = [['Teacher', 'KPI', 'Points', 'Score', 'Automatic number', 'Given / changed by', 'When', 'Comment / reason', 'How it was calculated']];
-    D.rows.forEach(r => KPIS.forEach(k => { const c = r.k[k.id]; det.push([r.teacher, k.en, k.pts, c.value === null ? '' : c.value, k.who === 'auto' ? (c.auto === null ? '' : c.auto) : '', c.by || '', c.at || '', c.comment || '', lines(r, k, 'en').filter(x => !/^(Given by|Changed by|Why:|Automatic number)/.test(x)).join(' | ')]); }));
+    D.rows.forEach(r => KPIS.forEach(k => { const c = r.k[k.id]; det.push([r.teacher, k.en, k.pts, c.value === null ? '' : c.value, k.who === 'auto' ? (c.auto === null ? '' : c.auto) : '', c.by || '', c.at || '', c.comment || '', lines(r, k, 'en').map(x => x.replace(/^[!=]/, '')).filter(x => !/^(Given by|Changed by|Why:|Automatic number)/.test(x)).join(' | ')]); }));
     const hist = [['Teacher', 'KPI', 'From', 'To', 'By', 'Reason', 'When']];
     D.rows.forEach(r => KPIS.forEach(k => (r.k[k.id].history || []).forEach(h => hist.push([r.teacher, k.en, h.from, h.to, h.by, h.reason, h.at]))));
     const acts = [['Teacher', 'Activity', 'Details', 'Stage', 'Sent', 'Status']];
@@ -392,7 +413,7 @@
       return `<section class="pg"><div class="top"><div><b>OMHG EVA SCHOOL</b><div class="sub">${t.title}</div></div><div class="sub">${t.period}: ${rangeTxt(D, lang)}</div></div>
         <h1>${esc(nm(r.teacher))}</h1><div class="sub" style="margin-bottom:4mm">${esc(other(r.teacher))}</div>
         <table><thead><tr><th>${ar ? 'المؤشر' : 'KPI'}</th><th style="width:16mm">${t.score}</th><th>${t.how}</th></tr></thead><tbody>` +
-        KPIS.map(k => `<tr><td><b>${esc(k[lang])}</b><div class="how">${t[k.who]}</div></td><td class="n">${r.k[k.id].value === null ? '—' : r.k[k.id].value} / ${k.pts}</td><td class="how">${lines(r, k, lang).map(esc).join('<br>')}</td></tr>`).join('') +
+        KPIS.map(k => `<tr><td><b>${esc(k[lang])}</b><div class="how">${t[k.who]}</div></td><td class="n">${r.k[k.id].value === null ? '—' : r.k[k.id].value} / ${k.pts}</td><td class="how">${lines(r, k, lang).map(x => x[0] === '!' ? `<b style="color:#B91C1C">${esc(x.slice(1))}</b>` : esc(x.replace(/^=/, ''))).join('<br>')}</td></tr>`).join('') +
         `<tr class="tot"><td>${t.total}</td><td class="n">${r.total} / 100</td><td>${r.missing.length ? t.missing : t.complete}</td></tr></tbody></table>` +
         (notes ? `<div class="cm"><b>${t.comments}</b>${notes}</div>` : '') +
         `<div class="sig"><div>${t.sigTeacher}</div><div>${t.sigSenior}</div><div>${t.sigBoard}</div></div></section>`;
