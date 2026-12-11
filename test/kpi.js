@@ -20,8 +20,8 @@
     { id: 'comp', pts: 20, who: 'board', en: 'EVA competencies & values', ar: 'جدارات وقيم إيفا',
       ruleEn: 'The board types the number (signed with the member\'s PIN).', ruleAr: 'يكتب مجلس الإدارة الدرجة (بتوقيع العضو برقمه السري).' },
     { id: 'assess', pts: 40, who: 'auto', en: 'Assessments', ar: 'التقييمات',
-      ruleEn: "For each class of the teacher's timetable in the period: the higher first-attempt pass rate of the competency assessments he taught for that class; with no assessment, that class's most recent quiz of the period (share of students with 70% or more); with neither, 0% (shown in red so a senior can remind him). Average of the classes × 40.",
-      ruleAr: 'لكل فصل في جدول المعلم خلال الفترة: أعلى نسبة نجاح من المحاولة الأولى في تقييمات الجدارات التي درّسها لهذا الفصل؛ وإن لم يوجد تقييم: آخر اختبار قصير لهذا الفصل في الفترة (نسبة الطلاب الحاصلين على ٧٠٪ فأكثر)؛ وإن لم يوجد أيهما: صفر٪ (يظهر بالأحمر ليذكّره السينيور). متوسط الفصول × ٤٠.' },
+      ruleEn: "For each class of the teacher's timetable in the period (capstone and field-training sessions don't count): the higher first-attempt pass rate of the competency assessments he taught for that class; with no assessment, that class's most recent quiz of the period (share of students with 70% or more); with neither, 0% (shown in red so a senior can remind him). Average of the classes × 40.",
+      ruleAr: 'لكل فصل في جدول المعلم خلال الفترة (حصص الكابستون والتدريب الميدانى لا تُحسب): أعلى نسبة نجاح من المحاولة الأولى في تقييمات الجدارات التي درّسها لهذا الفصل؛ وإن لم يوجد تقييم: آخر اختبار قصير لهذا الفصل في الفترة (نسبة الطلاب الحاصلين على ٧٠٪ فأكثر)؛ وإن لم يوجد أيهما: صفر٪ (يظهر بالأحمر ليذكّره السينيور). متوسط الفصول × ٤٠.' },
   ];
   const TEACHER_AR = { 'george ayad': 'جورج عياد', 'ramy nabih': 'رامي نبيه', 'maria morcos': 'ماريا مرقس', 'dalia mahmoud': 'داليا محمود', 'sufian abdalla': 'سفيان عبدالله', 'jan ossama': 'جان اسامة', 'mohamed sherief': 'محمد شريف' };
   const BOARD_AR = { 'mariam fayez': 'مريم فايز', 'mohamed mahdy': 'محمد مهدي', 'robert raouf': 'روبرت رؤوف' };
