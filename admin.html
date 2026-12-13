@@ -674,7 +674,7 @@ button.feDot{cursor:pointer}button.feDot:hover{filter:brightness(.96)}
 
 .asCellB{border:0;background:none;padding:0;cursor:pointer;font:inherit}.asCellB:hover .asL{outline:2px solid var(--line)}
 .asL.ed{box-shadow:inset 0 -3px 0 #7c3aed}
-.asExp{margin-left:auto;display:flex;gap:6px}.asLvl{align-items:center}
+.asExp{margin-left:auto;display:flex;gap:6px}.asSegW{display:grid!important;grid-template-columns:1fr 1fr}.asSegW button{border-radius:0!important}.asLvl{align-items:center}
 .asLetters{display:flex;gap:8px;align-items:center;margin:12px 0}.asLetters .asL{width:42px;height:38px;font-size:16px;border:2px solid transparent;cursor:pointer}.asLetters .sel{border-color:var(--ink)!important;transform:scale(1.08)}
 #prDoc .asPT th,#prDoc .asPT td{font-size:9px;padding:2px 3px}#prDoc .asL{min-width:18px;height:16px;font-size:10px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
 
@@ -5986,6 +5986,96 @@ function ywBuild(rows, roster, g, teacher, from) {
   }
   return pages;
 }
+// Competency report workbook (Assessments → Excel): right-to-left tabs, the school heading and logo, borders and coloured grades.
+// sheets: [{ name, title, sub, blocks: [{ head, groups: [{ label, n }], cols: ['1-01\nname'], rows: [{ cls } | { name, cells, passed }] }] }]
+function asStyledXlsx(sheets, logo) {
+  const enc = new TextEncoder(), files = [], add = (n, t) => files.push({ name: n, data: enc.encode(t) });
+  const H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', PR = 'http://schemas.openxmlformats.org/package/2006/relationships';
+  const x = v => String(v === undefined || v === null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const col = i => { let t = ''; i++; while (i) { const m = (i - 1) % 26; t = String.fromCharCode(65 + m) + t; i = Math.floor((i - 1) / 26); } return t; };
+  const S = { min: 1, title: 2, sub: 3, th: 4, cls: 5, name: 6, cell: 7, A: 8, B: 9, F: 10, W: 11, pass: 12, key: 13, trk: 14 };
+  const gradeStyle = v => { v = String(v || ''); return /^A/.test(v) ? S.A : /^[BCD]/.test(v) ? S.B : /^F/.test(v) ? S.F : /^\(/.test(v) ? S.W : S.cell; };
+  const used = {};
+  sheets.forEach((sh, si) => {
+    const width = 2 + Math.max(...sh.blocks.map(b => b.cols.length)), last = width - 1;
+    const rows = [], merges = [], heights = {};
+    let r = 0;
+    const put = (cells, ht) => { rows.push(cells); if (ht) heights[r] = ht; r++; };
+    const mergeRow = (row, a, b) => { if (b > a) merges.push(`${col(a)}${row + 1}:${col(b)}${row + 1}`); };
+    ['وزارة التربية والتعليم والتعليم الفني', 'وحدة تشغيل وإدارة مدارس التكنولوجيا التطبيقية', 'مدرسة إيفا الدولية للتكنولوجيا التطبيقية'].forEach(t => { mergeRow(r, 0, Math.min(3, last)); put([[0, t, S.min]], 18); });
+    put([], 8);
+    mergeRow(r, 0, last); put([[0, sh.title, S.title]], 26);
+    mergeRow(r, 0, last); put([[0, sh.sub, S.sub]], 18);
+    put([], 8);
+    let freeze = 0;
+    sh.blocks.forEach((b, bi) => {
+      if (bi) put([], 12);
+      if (b.head) { mergeRow(r, 0, b.cols.length + 1); put(Array.from({ length: b.cols.length + 2 }, (_, i) => [i, i ? '' : b.head, S.trk]), 20); }
+      const g = r, n = b.cols.length;
+      const top = [[0, 'اسم الطالب', S.th]]; let c = 1;
+      b.groups.forEach(gr => { for (let i = 0; i < gr.n; i++) top.push([c + i, i ? '' : gr.label, S.th]); mergeRow(g, c, c + gr.n - 1); c += gr.n; });
+      top.push([n + 1, 'الجدارات المجتازة', S.th]);
+      put(top, 20);
+      put([[0, '', S.th]].concat(b.cols.map((t, i) => [i + 1, t, S.th])).concat([[n + 1, '', S.th]]), 96);
+      merges.push(`A${g + 1}:A${g + 2}`, `${col(n + 1)}${g + 1}:${col(n + 1)}${g + 2}`);
+      if (!freeze) freeze = r;
+      b.rows.forEach(row => {
+        if (row.cls) { mergeRow(r, 0, n + 1); put(Array.from({ length: n + 2 }, (_, i) => [i, i ? '' : row.cls, S.cls]), 18); return; }
+        put([[0, row.name, S.name]].concat(row.cells.map((v, i) => [i + 1, v, gradeStyle(v)])).concat([[n + 1, row.passed, S.pass]]), 18);
+      });
+    });
+    put([], 8);
+    mergeRow(r, 0, last);
+    put([[0, 'A اجتاز من المحاولة الأولى · B الثانية · C الثالثة · D الرابعة (الأخيرة) · F رسب في ٤ محاولات ويعيد السنة · (B) رسب وينتظر الإعادة · … مخطط لها · – ليست من تخصصه · * عُدّلت يدويًا', S.key]], 30);
+    const xmlRows = rows.map((cells, i) => `<row r="${i + 1}"${heights[i] ? ` ht="${heights[i]}" customHeight="1"` : ''}>` +
+      cells.map(([c, v, st]) => `<c r="${col(c)}${i + 1}" s="${st}"${v === '' ? '' : ' t="inlineStr"'}>${v === '' ? '' : `<is><t xml:space="preserve">${x(v)}</t></is>`}</c>`).join('') + '</row>').join('');
+    const single = sh.blocks.length === 1;
+    const pane = `<pane xSplit="1"${single ? ` ySplit="${freeze}" topLeftCell="B${freeze + 1}"` : ' topLeftCell="B1"'} activePane="${single ? 'bottomRight' : 'topRight'}" state="frozen"/>`;
+    let nm = sh.name.replace(/[\\/?*\[\]:]/g, ' ').slice(0, 28); used[nm] = (used[nm] || 0) + 1; if (used[nm] > 1) nm += ' ' + used[nm];
+    sh._tab = nm;
+    add(`xl/worksheets/sheet${si + 1}.xml`, H + `<worksheet xmlns="${NS}" xmlns:r="${R}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>` +
+      `<sheetViews><sheetView rightToLeft="1" workbookViewId="0"${si === 0 ? ' tabSelected="1"' : ''}>${pane}</sheetView></sheetViews>` +
+      `<sheetFormatPr defaultRowHeight="16"/><cols><col min="1" max="1" width="34" customWidth="1"/>` +
+      (width > 2 ? `<col min="2" max="${width - 1}" width="12.5" customWidth="1"/>` : '') + `<col min="${width}" max="${width}" width="13" customWidth="1"/></cols>` +
+      `<sheetData>${xmlRows}</sheetData>` + (merges.length ? `<mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '') +
+      `<pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>` +
+      (logo ? '<drawing r:id="rId1"/>' : '') + '</worksheet>');
+    if (logo) {
+      const cy = 60 * 9525, cx = Math.round(cy * logo.w / logo.h);
+      add(`xl/worksheets/_rels/sheet${si + 1}.xml.rels`, H + `<Relationships xmlns="${PR}"><Relationship Id="rId1" Type="${R}/drawing" Target="../drawings/drawing${si + 1}.xml"/></Relationships>`);
+      add(`xl/drawings/drawing${si + 1}.xml`, H + `<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="${R}">` +
+        `<xdr:oneCellAnchor><xdr:from><xdr:col>${Math.max(last - 2, 1)}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>30000</xdr:rowOff></xdr:from><xdr:ext cx="${cx}" cy="${cy}"/>` +
+        `<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="Logo"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>` +
+        `<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>`);
+      add(`xl/drawings/_rels/drawing${si + 1}.xml.rels`, H + `<Relationships xmlns="${PR}"><Relationship Id="rId1" Type="${R}/image" Target="../media/logo.png"/></Relationships>`);
+    }
+  });
+  const n = sheets.length;
+  add('[Content_Types].xml', H + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>' +
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+    sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>` +
+      (logo ? `<Override PartName="/xl/drawings/drawing${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>` : '')).join('') + '</Types>');
+  add('_rels/.rels', H + `<Relationships xmlns="${PR}"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
+  add('xl/workbook.xml', H + `<workbook xmlns="${NS}" xmlns:r="${R}"><bookViews><workbookView activeTab="0"/></bookViews><sheets>` +
+    sheets.map((sh, i) => `<sheet name="${x(sh._tab)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') + '</sheets></workbook>');
+  add('xl/_rels/workbook.xml.rels', H + `<Relationships xmlns="${PR}">` + sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${R}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('') +
+    `<Relationship Id="rId${n + 1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`);
+  const font = (sz, b, color) => `<font>${b ? '<b/>' : ''}<sz val="${sz}"/>${color ? `<color rgb="FF${color}"/>` : ''}<name val="Arial"/></font>`;
+  const fill = c => `<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`;
+  const xf = (f, fi, bd, al) => `<xf numFmtId="0" fontId="${f}" fillId="${fi}" borderId="${bd}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al}</xf>`;
+  const AL = (h, wrap) => `<alignment horizontal="${h}" vertical="center"${wrap ? ' wrapText="1"' : ''} readingOrder="2"/>`;
+  add('xl/styles.xml', H + `<styleSheet xmlns="${NS}"><fonts count="6">${font(10)}${font(11, 1)}${font(15, 1)}${font(11, 0, '333333')}${font(10, 1, '9B1C1C')}${font(9, 0, '333333')}</fonts>` +
+    `<fills count="9"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fill('E7E6E6')}${fill('F2F2F2')}${fill('D9F2DC')}${fill('FFF2CC')}${fill('F8D7D7')}${fill('FCE4D6')}${fill('DDEBF7')}</fills>` +
+    `<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FF808080"/></left><right style="thin"><color rgb="FF808080"/></right><top style="thin"><color rgb="FF808080"/></top><bottom style="thin"><color rgb="FF808080"/></bottom><diagonal/></border></borders>` +
+    `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="15">` +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' + xf(1, 0, 0, AL('right')) + xf(2, 0, 0, AL('center')) + xf(3, 0, 0, AL('center')) +
+    xf(1, 2, 1, AL('center', 1)) + xf(1, 3, 1, AL('right')) + xf(0, 0, 1, AL('right')) + xf(0, 0, 1, AL('center')) +
+    xf(1, 4, 1, AL('center')) + xf(1, 5, 1, AL('center')) + xf(4, 6, 1, AL('center')) + xf(0, 7, 1, AL('center')) + xf(1, 0, 1, AL('center')) +
+    xf(5, 0, 0, AL('right', 1)) + xf(1, 8, 1, AL('right')) + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>');
+  if (logo) files.push({ name: 'xl/media/logo.png', data: Uint8Array.from(atob(logo.b64), c => c.charCodeAt(0)) });
+  return new Blob([zipFiles(files)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
 // one workbook, one tab per page; tab names like "W1 جورج 1"
 function ywWorkbook(T, pages) {
   const enc = new TextEncoder();
@@ -7629,14 +7719,18 @@ else adminGateShow(gateNote);
   </div>
 </div>
 <div class="ovl" id="asPdfOvl" hidden data-keep="1">
-  <div class="ovlCard" role="dialog" aria-labelledby="asPdfTitle" style="max-width:420px">
-    <div class="ovlHead"><h2 id="asPdfTitle">Print / PDF</h2><button class="btn alt" type="button" data-close aria-label="Close">✕</button></div>
-    <label>Language</label>
-    <div class="asSeg" id="asPdfLang"><button type="button" data-pl="ar" class="on">عربي (right to left)</button><button type="button" data-pl="en">English</button></div>
-    <label style="margin-top:12px">What to print</label>
-    <div class="asSeg" id="asPdfWhat"><button type="button" data-pw="year" class="on">Whole school year</button><button type="button" data-pw="tab">This tab only</button></div>
+  <div class="ovlCard" role="dialog" aria-labelledby="asPdfTitle" style="max-width:480px">
+    <div class="ovlHead"><h2 id="asPdfTitle">Export competencies</h2><button class="btn alt" type="button" data-close aria-label="Close">✕</button></div>
+    <label>File</label>
+    <div class="asSeg" id="asPdfFmt"><button type="button" data-pf="xlsx" class="on">Excel</button><button type="button" data-pf="pdf">PDF</button><button type="button" data-pf="raw">Raw list (Excel)</button></div>
+    <label style="margin-top:12px">What</label>
+    <div class="asSeg asSegW" id="asPdfWhat"><button type="button" data-pw="term" class="on">One term · all year groups</button><button type="button" data-pw="level">One year group · up to today</button><button type="button" data-pw="year">As on screen · all year groups</button><button type="button" data-pw="tab">As on screen · this tab</button></div>
+    <div id="asPdfTermRow" style="margin-top:10px"><label>Term</label><div class="asSeg" id="asPdfTerm"><button type="button" data-pt="1" class="on">Term 1</button><button type="button" data-pt="2">Term 2</button></div></div>
+    <div id="asPdfLvlRow" style="margin-top:10px" hidden><label>Year group</label><div class="asSeg" id="asPdfLvl"><button type="button" data-pv="Junior" class="on">Juniors</button><button type="button" data-pv="Wheeler">Wheelers</button><button type="button" data-pv="Senior">Seniors</button></div></div>
+    <div id="asPdfLangRow" style="margin-top:10px" hidden><label>Language</label>
+    <div class="asSeg" id="asPdfLang"><button type="button" data-pl="ar" class="on">عربي (right to left)</button><button type="button" data-pl="en">English</button></div></div>
     <p class="hint" id="asPdfHint"></p>
-    <div class="asFoot"><button class="btn alt" type="button" data-close>Cancel</button><button class="btn save" type="button" id="asPdfGo">Print / PDF</button></div>
+    <div class="asFoot"><button class="btn alt" type="button" data-close>Cancel</button><button class="btn save" type="button" id="asPdfGo">Export</button></div>
   </div>
 </div>
 <footer class="copyFoot">© 2026 George Ayad · OMHG EVA SCHOOL · All rights reserved</footer>
@@ -7804,7 +7898,7 @@ else adminGateShow(gateNote);
     const back = yv && yv !== AS.year ? Number(AS.year.slice(0, 4)) - Number(yv.slice(0, 4)) : 0;   // years back
     const tn = back > 0 ? 2 : termNow();
     // the competencies the year should have by then: every earlier year, and that year up to this term (graded or not)
-    let cols = AS.comps.filter(k => k.active && GR.indexOf(k.grade) <= li && (GR.indexOf(k.grade) < li || LVL === 'Senior' || !k.term || Number(k.term) <= tn));
+    let cols = AS.comps.filter(k => k.active && GR.indexOf(k.grade) <= li && (GR.indexOf(k.grade) < li || !k.term || Number(k.term) <= tn));
     if (narrowed || back > 0) { const codes = new Set(F.map(a => a.code)); if (narrowed) cols = cols.filter(k => codes.has(k.code)); }
     const inF = new Set(); F.forEach(a => a.students.forEach(n => inF.add(key(n))));
     // students who were in this year group in the chosen school year
@@ -7822,7 +7916,7 @@ else adminGateShow(gateNote);
     GRIDV = { flat, groups, byCls, back, yv: yv || AS.year, tn, lvl: LVL };
     const table = (byCls, groups, studs, title) => {
       let h = '<div class="card asGridCard"><div class="tw asScroll"><table class="asT"><thead><tr><th rowspan="2" class="asNameH">Student</th>' +
-        groups.map(x => `<th colspan="${x.cols.length}" class="asGrpH">${GRP[x.gr]} year${x.gr === LVL && LVL !== 'Senior' && !back ? ' · up to term ' + tn : ''}</th>`).join('') + '<th rowspan="2">Passed</th></tr><tr>' +
+        groups.map(x => `<th colspan="${x.cols.length}" class="asGrpH">${GRP[x.gr]} year${x.gr === LVL && !back ? ' · up to term ' + tn : ''}</th>`).join('') + '<th rowspan="2">Passed</th></tr><tr>' +
         groups.map(x => x.cols.map(k => `<th class="asCode" title="${e(k.name)} · ${e(k.nameAr)}${k.track ? ' · ' + e(k.track) : ''} · taught by ${e(k.taughtBy)}"><b>${e(k.code)}</b><small>${e(k.short || k.name)}</small></th>`).join('')).join('') + '</tr></thead><tbody>';
       const flat = groups.flatMap(x => x.cols);
       Object.keys(byCls).sort().forEach(cl => {
@@ -8347,12 +8441,59 @@ else adminGateShow(gateNote);
   const sub = () => { const f = [$('asFCls').value, $('asFMonth').value, $('asFWeek').value && 'week of ' + $('asFWeek').value, $('asFTeacher').value && $('asFRole').value.replace('assessor', 'assessed by').replace('taughtBy', 'taught by') + ' ' + $('asFTeacher').value, $('asFQ').value && 'search: ' + $('asFQ').value].filter(Boolean);
     return `الفصل: ${GRP[GRIDV.lvl]} (${Object.keys(GRIDV.byCls).sort().join(' · ')})${f.length ? ' · ' + f.join(' · ') : ''}`; };
   const plain = (v, k, s) => k.track && s.track && k.track !== s.track ? '–' : !v ? '' : v.letter ? v.letter + (v.edited ? '*' : '') : v.tries ? '(' + 'ABCD'[v.tries] + ')' : v.open ? '…' : '';
-  // PDF: the whole school year (Juniors, Wheelers, Seniors) or this tab, in Arabic (right to left) or English
-  let PDF = { lang: 'ar', what: 'year' };
-  function pdfOpen() {
+  // Export (PDF or Excel): one term for every year group, one year group up to today, or what the grid shows.
+  // Term and year-group exports only have the competencies that have grades, for the students shown.
+  let PDF = { lang: 'ar', what: 'term', fmt: 'xlsx', term: 1, lvl: 'Junior' };
+  function pdfSeg() {
+    const on = (id, at, v) => $(id).querySelectorAll('[' + at + ']').forEach(b => b.classList.toggle('on', b.getAttribute(at) === String(v)));
+    on('asPdfFmt', 'data-pf', PDF.fmt); on('asPdfWhat', 'data-pw', PDF.what); on('asPdfTerm', 'data-pt', PDF.term); on('asPdfLvl', 'data-pv', PDF.lvl); on('asPdfLang', 'data-pl', PDF.lang);
+    const raw = PDF.fmt === 'raw';
+    $('asPdfWhat').hidden = raw; $('asPdfWhat').previousElementSibling.hidden = raw;
+    $('asPdfTermRow').hidden = raw || PDF.what !== 'term'; $('asPdfLvlRow').hidden = raw || PDF.what !== 'level'; $('asPdfLangRow').hidden = PDF.fmt !== 'pdf';
+    const yv = GRIDV ? GRIDV.yv.replace('-', '/') : '';
+    $('asPdfHint').textContent = raw ? 'Every assessment in the list below the filters, one row each (as before).'
+      : PDF.what === 'term' ? `School year ${yv}, term ${PDF.term}: Juniors, Wheelers and Seniors (Operation and Utilities), only that term's competencies of each year group (Lists → Competencies → Term) that have grades.` + (PDF.fmt === 'xlsx' ? ' One tab per year group, right to left.' : '')
+      : PDF.what === 'level' ? `Every competency ${GRP[PDF.lvl]} have grades in, up to today.` + (PDF.fmt === 'xlsx' ? ' Seniors: Operation and Utilities in the same tab.' : '')
+      : `School year ${yv}. The filters above (class, month, week, teacher, search) are used too.`;
+  }
+  function pdfOpen(fmt) {
     if (!GRIDV) return;
-    $('asPdfHint').textContent = `School year ${GRIDV.yv.replace('-', '/')}. The filters above (class, month, week, teacher, search) are used too.`;
+    PDF.fmt = fmt || PDF.fmt; PDF.lvl = LVL; PDF.term = termNow(); pdfSeg();
     $('asPdfOvl').hidden = false;
+  }
+  // the school year's term dates: term 1 = September to January, term 2 = February to August
+  function termRange(yv, t) { const y = Number(String(yv).slice(0, 4)); return t === 2 ? [(y + 1) + '-02-01', (y + 1) + '-08-31'] : [y + '-09-01', (y + 1) + '-01-31']; }
+  // one year group with only the competencies that have grades in [from, to] for its students
+  function gradedLevel(lvl, from, to, term) {
+    const keep = LVL, keepV = GRIDV; LVL = lvl; drawGrid(); const G = GRIDV && GRIDV.lvl === lvl && Object.keys(GRIDV.byCls).length ? GRIDV : null; LVL = keep; drawGrid();
+    if (!G) return null;
+    const studs = Object.values(G.byCls).flat(), names = new Set(studs.map(s => key(s.name)));
+    const codes = new Set(AS.assessments.filter(a => a.status === 'Marked' && String(a.date).slice(0, 10) >= from && String(a.date).slice(0, 10) <= to &&
+      (a.students || []).some(n => names.has(key(n)))).map(a => a.code));
+    const graded = k => studs.some(s => { const v = st(s.name, k.code); return v && (v.letter || v.tries); });
+    const cols = term ? AS.comps.filter(k => k.grade === lvl && Number(k.term) === term && graded(k)) : AS.comps.filter(k => codes.has(k.code) && graded(k));
+    const groups = GR.map(gr => ({ gr, cols: cols.filter(x => x.grade === gr) })).filter(x => x.cols.length);
+    return Object.assign({}, G, { groups, flat: groups.flatMap(x => x.cols) });
+  }
+  // the blocks to export: [{ lvl, track, groups, flat, byCls }], seniors split by track; empty blocks left out
+  function exportBlocks() {
+    let lv;
+    if (PDF.what === 'term') lv = GR.map(l => gradedLevel(l, '0000', '9999', PDF.term));
+    else if (PDF.what === 'level') lv = [gradedLevel(PDF.lvl, '0000', AS.today)];
+    else lv = PDF.what === 'year' ? GR.map(levelData) : [GRIDV];
+    return lv.filter(Boolean).flatMap(G => G.lvl !== 'Senior' ? [G] : splitTracks(G)).filter(G => G.flat.length && Object.keys(G.byCls).length);
+  }
+  function exportScope(AR) {
+    const yv = GRIDV.yv.replace('-', '/');
+    if (PDF.what === 'term') return AR ? `العام الدراسى ${yv} — ${PDF.term === 2 ? 'الفصل الدراسى الثانى' : 'الفصل الدراسى الاول'}` : `school year ${yv} · term ${PDF.term}`;
+    if (PDF.what === 'level') { const d = String(AS.today).split('-').reverse().join('/'); return AR ? `حتى ${d}` : `up to ${d}`; }
+    return AR ? `العام الدراسى ${yv} — ${GRIDV.back ? 'العام كاملاً' : GRIDV.tn === 2 ? 'حتى الفصل الدراسى الثانى' : 'الفصل الدراسى الاول'}` : (GRIDV.back ? 'whole year' : 'up to term ' + GRIDV.tn);
+  }
+  function exportGo() {
+    if (PDF.fmt === 'raw') { exportXlsx(); return; }
+    const blocks = exportBlocks();
+    if (!blocks.length) { alert(PDF.what === 'term' ? 'No competencies have grades in that term.' : 'Nothing to export for this choice.'); return; }
+    if (PDF.fmt === 'pdf') exportPdf(blocks); else exportXlsxStyled(blocks);
   }
   function levelData(lvl) {
     const keep = LVL; LVL = lvl; drawGrid(); const d = GRIDV && GRIDV.lvl === lvl && Object.keys(GRIDV.byCls).length ? GRIDV : null; LVL = keep; drawGrid(); return d;
@@ -8367,16 +8508,12 @@ else adminGateShow(gateNote);
       return Object.assign({}, G, { byCls: bc, groups, flat: groups.flatMap(x => x.cols), track: T });
     });
   }
-  function exportPdf() {
+  function exportPdf(levels) {
     const AR = PDF.lang === 'ar', yv = GRIDV.yv.replace('-', '/');
     const T = AR ? { title: `كشف تقييم جدارات السنة الدراسية ${yv}`, st: 'اسم الطالب', pass: 'الجدارات المجتازة', rep: 'يعيد السنة', yr: { Junior: 'الصف الأول (Juniors)', Wheeler: 'الصف الثاني (Wheelers)', Senior: 'الصف الثالث (Seniors)' },
         cls: 'الفصل', key: 'A اجتاز من المحاولة الأولى · B الثانية · C الثالثة · D الرابعة (الأخيرة) · F رسب في ٤ محاولات ويعيد السنة · الحرف المنقط = رسب وينتظر الإعادة (أعلى تقدير ممكن الآن) · … تقييم مخطط · · لم يُقيَّم بعد · * تم تعديله', term: GRIDV.back ? 'العام كاملاً' : GRIDV.tn === 2 ? 'حتى الفصل الدراسى الثانى' : 'حتى الفصل الدراسى الاول' }
       : { title: `Competency assessment report · school year ${yv}`, st: 'Student', pass: 'Passed', rep: 'repeating', yr: { Junior: 'Juniors', Wheeler: 'Wheelers', Senior: 'Seniors' },
         cls: 'Class', key: 'A passed on the 1st try · B 2nd · C 3rd · D 4th (last) · F failed 4 times, repeats the year · dashed letter = failed, waiting for the retake (best grade now) · … planned · · not yet · * edited', term: GRIDV.back ? 'whole year' : 'up to term ' + GRIDV.tn };
-    const levels0 = PDF.what === 'year' ? GR.map(levelData).filter(Boolean) : [GRIDV];
-    // seniors: one page per track, with that track's competencies only
-    const levels = levels0.flatMap(G => G.lvl !== 'Senior' ? [G] : splitTracks(G));
-    if (!levels.length) { alert('Nothing to print for these filters.'); return; }
     const pages = levels.map(G => {
       const { flat, groups, byCls } = G;
       const cname = k => AR ? (k.nameAr || k.name) : (k.short || k.name);
@@ -8392,41 +8529,49 @@ else adminGateShow(gateNote);
       });
       h += `</tbody></table><p class="asPTk"${AR ? ' dir="rtl"' : ''}>${T.key}</p>`;
       const trk = G.track ? (AR ? { Operation: 'تشغيل', Utilities: 'مرافق' }[G.track] || G.track : G.track) : '';
-      const sb = `${T.yr[G.lvl]}${trk ? ' · ' + trk : ''} · ${T.term}${$('asFCls').value ? ' · ' + $('asFCls').value : ''}`;
+      const sb = `${T.yr[G.lvl]}${trk ? ' · ' + trk : ''} · ${exportScope(AR)}${$('asFCls').value ? ' · ' + $('asFCls').value : ''}`;
       return AR ? { html: `<div dir="rtl" style="text-align:right"><div class="prTitle">${e(T.title)}</div><div class="prSub">${e(sb)}</div>${h}</div>` } : { title: T.title, sub: sb, html: h };
     });
-    prPrint({ file: (AR ? 'كشف تقييم جدارات ' : 'Competency assessment report ') + GRIDV.yv + (PDF.what === 'year' ? '' : ' - ' + GRP[GRIDV.lvl]), landscape: true, pages });
+    prPrint({ file: (AR ? 'كشف تقييم جدارات ' : 'Competency assessment report ') + GRIDV.yv + (PDF.what === 'term' ? ' - term ' + PDF.term : PDF.what === 'level' ? ' - ' + GRP[PDF.lvl] + ' to ' + AS.today : PDF.what === 'year' ? '' : ' - ' + GRP[GRIDV.lvl]), landscape: true, pages });
   }
-  function exportXlsx2() {
-    if (!GRIDV) return;
-    const parts = GRIDV.lvl === 'Senior' ? splitTracks(GRIDV) : [GRIDV];
-    const sheets = parts.flatMap(P => xlsSheets(P));
-    prDownload(xlsxBlob(sheets), `Competencies - ${GRP[GRIDV.lvl]} - ${GRIDV.yv}.xlsx`);
-  }
-  function xlsSheets(P) {
-    const { flat, groups, byCls } = P;
-    const head = [['وزارة التربية والتعليم والتعليم الفني'], ['وحدة تشغيل وإدارة مدارس التكنولوجيا التطبيقية'], ['مدرسة إيفا الدولية للتكنولوجيا التطبيقية'], [ttl()], [sub()], []];
-    const sheets = Object.keys(byCls).sort().map(cl => {
-      const rows = head.concat([['Student'].concat(groups.flatMap(x => x.cols.map((k, i) => i === 0 ? GRP[x.gr] + ' year' : ''))).concat(['']), ['', ...flat.map(k => k.code + ' ' + (k.short || k.name)), 'Passed']]);
-      byCls[cl].slice().sort((a, b) => a.name.localeCompare(b.name, 'ar')).forEach(s => {
-        const due = flat.filter(k => !k.track || !s.track || k.track === s.track), passed = due.filter(k => { const v = st(s.name, k.code); return v && v.letter && v.letter !== 'F'; }).length;
-        rows.push([s.name, ...flat.map(k => plain(st(s.name, k.code), k, s)), passed + '/' + due.length]);
+  // Excel: one tab per year group (term) or one tab (year group), right to left, school heading with the logo, borders
+  async function exportXlsxStyled(blocks) {
+    const tabs = [];
+    blocks.forEach(G => { let t = tabs.find(x => x.lvl === G.lvl); if (!t) tabs.push(t = { lvl: G.lvl, blocks: [] }); t.blocks.push(G); });
+    const TR = { Operation: 'تشغيل', Utilities: 'مرافق' }, YR = { Junior: 'الصف الأول (Juniors)', Wheeler: 'الصف الثاني (Wheelers)', Senior: 'الصف الثالث (Seniors)' };
+    const title = `كشف تقييم الجدارات — ${exportScope(true)}`;
+    const sheets = tabs.map(t => ({ name: GRP[t.lvl], title, sub: YR[t.lvl] + ($('asFCls').value ? ' · ' + $('asFCls').value : ''), blocks: t.blocks.map(G => {
+      const rows = [];
+      Object.keys(G.byCls).sort().forEach(cl => {
+        rows.push({ cls: 'الفصل: ' + cl + ' · ' + G.byCls[cl].length + ' طالب' });
+        G.byCls[cl].slice().sort((a, b) => a.name.localeCompare(b.name, 'ar')).forEach(s => {
+          const due = G.flat.filter(k => !k.track || !s.track || k.track === s.track);
+          const passed = due.filter(k => { const v = st(s.name, k.code); return v && v.letter && v.letter !== 'F'; }).length;
+          const rep = G.flat.some(k => (st(s.name, k.code) || {}).letter === 'F');
+          rows.push({ name: s.name + (rep ? ' (يعيد السنة)' : ''), cells: G.flat.map(k => plain(st(s.name, k.code), k, s)), passed: passed + '/' + due.length });
+        });
       });
-      rows.push([], ['A 1st try · B 2nd · C 3rd · D 4th · F failed, repeats the year · (B) failed, waiting for the retake · … planned · * edited']);
-      return { name: cl.replace(/[\\/?*\[\]:]/g, ' ').slice(0, 31), rows, bold: [0, 1, 2, 3, 6, 7] };
-    });
-    return sheets;
+      return { head: G.track ? 'التخصص: ' + (TR[G.track] || G.track) + ' (' + G.track + ')' : '', groups: G.groups.map(x => ({ label: YR[x.gr], n: x.cols.length })),
+        cols: G.flat.map(k => k.code + '\n' + (k.nameAr || k.short || k.name)), rows };
+    }) }));
+    const logo = await prLogo();
+    let size = null;
+    if (logo) size = await new Promise(ok => { const im = new Image(); im.onload = () => ok([im.naturalWidth, im.naturalHeight]); im.onerror = () => ok(null); im.src = 'data:image/png;base64,' + logo; });
+    const name = PDF.what === 'term' ? `كشف الجدارات ${GRIDV.yv} - الترم ${PDF.term}` : PDF.what === 'level' ? `كشف الجدارات ${GRP[PDF.lvl]} حتى ${AS.today}` : `كشف الجدارات ${GRIDV.yv}`;
+    prDownload(asStyledXlsx(sheets, logo && size ? { b64: logo, w: size[0], h: size[1] } : null), name + '.xlsx');
   }
-
   // ---------- events (delegated: the overlays sit after this script) ----------
   document.addEventListener('click', ev => {
     const t = ev.target;
     if (t.closest('#asFTog')) { $('asFBox').classList.toggle('open'); t.closest('#asFTog').textContent = $('asFBox').classList.contains('open') ? 'Filters ▴' : 'Filters ▾'; return; }
-    if (t.closest('#asPdf')) { pdfOpen(); return; }
-    if (t.closest('#asPdfLang [data-pl]')) { PDF.lang = t.closest('[data-pl]').dataset.pl; $('asPdfLang').querySelectorAll('[data-pl]').forEach(b => b.classList.toggle('on', b.dataset.pl === PDF.lang)); return; }
-    if (t.closest('#asPdfWhat [data-pw]')) { PDF.what = t.closest('[data-pw]').dataset.pw; $('asPdfWhat').querySelectorAll('[data-pw]').forEach(b => b.classList.toggle('on', b.dataset.pw === PDF.what)); return; }
-    if (t.closest('#asPdfGo')) { $('asPdfOvl').hidden = true; exportPdf(); return; }
-    if (t.closest('#asXls')) { exportXlsx2(); return; }
+    if (t.closest('#asPdf')) { pdfOpen('pdf'); return; }
+    if (t.closest('#asPdfFmt [data-pf]')) { PDF.fmt = t.closest('[data-pf]').dataset.pf; pdfSeg(); return; }
+    if (t.closest('#asPdfTerm [data-pt]')) { PDF.term = Number(t.closest('[data-pt]').dataset.pt); pdfSeg(); return; }
+    if (t.closest('#asPdfLvl [data-pv]')) { PDF.lvl = t.closest('[data-pv]').dataset.pv; pdfSeg(); return; }
+    if (t.closest('#asPdfLang [data-pl]')) { PDF.lang = t.closest('[data-pl]').dataset.pl; pdfSeg(); return; }
+    if (t.closest('#asPdfWhat [data-pw]')) { PDF.what = t.closest('[data-pw]').dataset.pw; pdfSeg(); return; }
+    if (t.closest('#asPdfGo')) { $('asPdfOvl').hidden = true; exportGo(); return; }
+    if (t.closest('#asXls')) { pdfOpen('xlsx'); return; }
     if (t.closest('[data-edit]') && t.closest('#asGrid')) { const b = t.closest('[data-edit]'); edOpen(b.dataset.edit, b.dataset.code); return; }
     if (t.closest('#asEditL [data-el]')) { ED.letter = t.closest('[data-el]').dataset.el; $('asEditL').querySelectorAll('[data-el]').forEach(x => x.classList.toggle('sel', x.dataset.el === ED.letter)); return; }
     if (t.closest('#asEditGo')) { edGo(); return; }
@@ -8434,7 +8579,7 @@ else adminGateShow(gateNote);
     if (t.closest('#asTabs [data-ast]')) { TAB = t.closest('[data-ast]').dataset.ast; draw(); return; }
     if (t.closest('#asNewBtn')) { if (!AS) return; nOpen(); return; }
     if (t.closest('#asImportBtn')) { if (!AS) return; $('asImpFile').value = ''; $('asImpBox').innerHTML = ''; $('asImpGo').disabled = true; $('asImpOvl').hidden = false; return; }
-    if (t.closest('#asExportBtn')) { if (AS) exportXlsx(); return; }
+    if (t.closest('#asExportBtn')) { if (AS) { if (!GRIDV) { const k = TAB; TAB = 'grid'; draw(); TAB = k; draw(); } pdfOpen('xlsx'); } return; }
     if (t.closest('#asFClear')) { ['asFGrade', 'asFCls', 'asFMonth', 'asFWeek', 'asFTeacher', 'asFQ'].forEach(id => { $(id).value = ''; }); $('asFYear').value = AS ? AS.year : ''; draw(); return; }
     if (t.closest('[data-prof]') && t.closest('#asGrid')) { if (typeof profShow === 'function') profShow(t.closest('[data-prof]').dataset.prof); return; }
     if (t.closest('[data-asopen]')) { mOpen(t.closest('[data-asopen]').dataset.asopen); return; }
