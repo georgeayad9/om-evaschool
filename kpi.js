@@ -20,8 +20,8 @@
     { id: 'comp', pts: 20, who: 'board', en: 'EVA competencies & values', ar: 'جدارات وقيم إيفا',
       ruleEn: 'The board types the number (signed with the member\'s PIN).', ruleAr: 'يكتب مجلس الإدارة الدرجة (بتوقيع العضو برقمه السري).' },
     { id: 'assess', pts: 40, who: 'auto', en: 'Assessments', ar: 'التقييمات',
-      ruleEn: "For each class of the teacher's timetable in the period (capstone, field training, chemistry, extra classes and merged sessions don't count; a senior can edit the classes): the higher first-attempt pass rate of the competency assessments he taught for that class; with no assessment, that class's most recent quiz of the period (share of students with 70% or more); with neither, 0% (shown in red so a senior can remind him). Average of the classes × 40.",
-      ruleAr: 'لكل فصل في جدول المعلم خلال الفترة (الكابستون والتدريب الميدانى والكيمياء والحصص الإضافية والمدمجة لا تُحسب؛ ويمكن للسينيور تعديل الفصول): أعلى نسبة نجاح من المحاولة الأولى في تقييمات الجدارات التي درّسها لهذا الفصل؛ وإن لم يوجد تقييم: آخر اختبار قصير لهذا الفصل في الفترة (نسبة الطلاب الحاصلين على ٧٠٪ فأكثر)؛ وإن لم يوجد أيهما: صفر٪ (يظهر بالأحمر ليذكّره السينيور). متوسط الفصول × ٤٠.' },
+      ruleEn: "For each class of the teacher's timetable in the period (capstone, field training, chemistry, extra classes and merged sessions don't count; a senior can edit the classes): the students who passed the competency assessment he taught on the first attempt; with no assessment, that class's most recent quiz of the period (students with 70% or more); with neither, none passed (shown in red so a senior can remind him). Absent students count as not passed. The classes of each year group are added up (passed ÷ students), the year groups are averaged, and the average gives 40 (89% or more), 30 (79%), 20 (69%), 10 (50%) or 0.",
+      ruleAr: 'لكل فصل في جدول المعلم خلال الفترة (الكابستون والتدريب الميدانى والكيمياء والحصص الإضافية والمدمجة لا تُحسب؛ ويمكن للسينيور تعديل الفصول): الطلاب الناجحون من المحاولة الأولى في تقييم الجدارة التي درّسها؛ وإن لم يوجد تقييم: آخر اختبار قصير للفصل في الفترة (الحاصلون على ٧٠٪ فأكثر)؛ وإن لم يوجد أيهما: لا ناجحين (يظهر بالأحمر ليذكّره السينيور). الغائب يُحسب غير ناجح. تُجمع فصول كل صف (الناجحون ÷ الطلاب)، ثم متوسط الصفوف، ويعطي المتوسط ٤٠ (٨٩٪ فأكثر) أو ٣٠ (٧٩٪) أو ٢٠ (٦٩٪) أو ١٠ (٥٠٪) أو صفر.' },
   ];
   const TEACHER_AR = { 'george ayad': 'جورج عياد', 'ramy nabih': 'رامي نبيه', 'maria morcos': 'ماريا مرقس', 'dalia mahmoud': 'داليا محمود', 'sufian abdalla': 'سفيان عبدالله', 'jan ossama': 'جان اسامة', 'mohamed sherief': 'محمد شريف' };
   const BOARD_AR = { 'mariam fayez': 'مريم فايز', 'mohamed mahdy': 'محمد مهدي', 'robert raouf': 'روبرت رؤوف' };
@@ -39,8 +39,9 @@
       asDone: '{code} · {cls} · {date} · assessed by {by}: {n} of {of} passed on the first attempt ({p}%)',
       quizDone: 'No assessment this month · last quiz "{t}" ({cls}, {date}): {n} of {of} got 90% or more ({p}%)', noAssess: 'No assessment and no quiz yet.',
       waitSeniors: 'Not given yet: a senior (George or Ramy) fills this in.', waitBoard: 'Not given yet: a board member fills this in.',
-      clsAs: '{cls}: assessment {code} ({date}) · {n} of {of} passed on the first attempt = {p}%', clsQz: '{cls}: no assessment · last quiz "{t}" ({date}) · {n} of {of} got 70% or more = {p}%',
-      clsNone: '{cls}: no assessment and no quiz this period = 0% · remind the teacher', asSum: '({list}) ÷ {n} = {avg}% × 40 = {v}',
+      clsAs: '{cls}: assessment {code} ({date}) · {n} of {of} passed on the first attempt{ab} = {p}%', clsQz: '{cls}: no assessment · last quiz "{t}" ({date}) · {n} of {of} got 70% or more{ab} = {p}%',
+      clsNone: '{cls}: no assessment and no quiz this period = 0 of {of} · remind the teacher to submit quiz grades', asSum: '({list}) ÷ {n} = {avg}% → {v}',
+      abs: ' ({a} absent counted as not passed)', grp: '{g}: {cls} · {n} of {of} = {p}%', grpN: { J: 'Juniors', W: 'Wheelers', S: 'Seniors' }, band: '40 from 89% · 30 from 79% · 20 from 69% · 10 from 50% · else 0',
       wkCls: 'week of {w}: {list} · average {p}%', stSum: 'Period average {p}% × 12 = {v}', taSum: '({d} − {a}) ÷ {d} × 7 = {v}', repSum: 'Average {p}% × 7 = {v}', clsMiss: '{list}: nothing',
       edBtn: 'Edit classes', edT: 'Classes that count · {n}', edNote: 'Tick the classes this teacher taught in this period. Capstone, field training, chemistry, extra classes and merged sessions are already left out automatically.', edAuto: 'Back to automatic', edAutoWas: 'Automatic: {list}', edBy: 'Classes set by hand by {by} · {at} (automatic: {list})', edByT: 'Classes set by hand by a senior', edNone: 'No classes counted.', edPick: 'Tick at least one class, or use Back to automatic.',
       givenBy: 'Given by {by} · {at}', changedBy: 'Changed by {by} · {at}', why: 'Why: {r}', autoWas: 'Automatic number: {v}',
@@ -75,7 +76,8 @@
       asDone: '{code} · {cls} · {date} · المقيّم {by}: نجح {n} من {of} من المحاولة الأولى ({p}٪)',
       waitSeniors: 'لم تُعطَ بعد: يملؤها السينيور (جورج أو رامي).', waitBoard: 'لم تُعطَ بعد: يملؤها عضو مجلس الإدارة.',
       clsAs: '{cls}: تقييم {code} ({date}) · نجح {n} من {of} من المحاولة الأولى = {p}٪', clsQz: '{cls}: لا يوجد تقييم · آخر اختبار "{t}" ({date}) · {n} من {of} حصلوا على ٧٠٪ فأكثر = {p}٪',
-      clsNone: '{cls}: لا يوجد تقييم ولا اختبار في هذه الفترة = صفر٪ · ذكّر المعلم', asSum: '({list}) ÷ {n} = {avg}٪ × ٤٠ = {v}',
+      clsNone: '{cls}: لا يوجد تقييم ولا اختبار في هذه الفترة = صفر من {of} · ذكّر المعلم بإدخال درجات الاختبار', asSum: '({list}) ÷ {n} = {avg}٪ ← {v}',
+      abs: ' ({a} غائب يُحسبون غير ناجحين)', grp: '{g}: {cls} · {n} من {of} = {p}٪', grpN: { J: 'الصف الأول', W: 'الصف الثاني', S: 'الصف الثالث' }, band: '٤٠ من ٨٩٪ · ٣٠ من ٧٩٪ · ٢٠ من ٦٩٪ · ١٠ من ٥٠٪ · غير ذلك صفر',
       wkCls: 'أسبوع {w}: {list} · المتوسط {p}٪', stSum: 'متوسط الفترة {p}٪ × ١٢ = {v}', taSum: '({d} − {a}) ÷ {d} × ٧ = {v}', repSum: 'المتوسط {p}٪ × ٧ = {v}', clsMiss: '{list}: لا شيء',
       edBtn: 'تعديل الفصول', edT: 'الفصول المحسوبة · {n}', edNote: 'اختر الفصول التي درّسها هذا المعلم في هذه الفترة. الكابستون والتدريب الميدانى والكيمياء والحصص الإضافية والحصص المدمجة مستبعدة تلقائيًا.', edAuto: 'رجوع للتلقائي', edAutoWas: 'التلقائي: {list}', edBy: 'الفصول حددها يدويًا {by} · {at} (التلقائي: {list})', edByT: 'الفصول حددها أحد السينيور يدويًا', edNone: 'لا توجد فصول محسوبة.', edPick: 'اختر فصلًا واحدًا على الأقل، أو استخدم رجوع للتلقائي.',
       quizDone: 'لا يوجد تقييم هذا الشهر · آخر اختبار "{t}" ({cls}، {date}): {n} من {of} حصلوا على ٩٠٪ فأكثر ({p}٪)', noAssess: 'لا يوجد تقييم ولا اختبار بعد.',
@@ -243,9 +245,14 @@
     if (k.id === 'assess' && d && d.edit) L.push(d.edit.by ? fill(t.edBy, { by: nameOf(d.edit.by, lang), at: d.edit.at, list: (d.autoClasses || []).join(', ') || '—' }) : t.edByT);
     if (k.id === 'assess' && d && d.classes && !d.classes.length) L.push(t.edNone);
     else if (k.id === 'assess' && d && d.classes) {        // Jan 2027: per class
-      d.classes.forEach(x => L.push(x.kind === 'assessment' ? fill(t.clsAs, { cls: x.cls, code: x.code, date: dayTxt(x.date, lang), n: x.pass, of: x.of, p: x.pct })
-        : x.kind === 'quiz' ? fill(t.clsQz, { cls: x.cls, t: x.title, date: dayTxt(x.date, lang), n: x.pass, of: x.of, p: x.pct }) : '!' + fill(t.clsNone, { cls: x.cls })));
-      L.push('=' + fill(t.asSum, { list: d.classes.map(x => x.pct + '%').join(' + '), n: d.classes.length, avg: d.pct, v: c.auto === null ? '—' : c.auto }));
+      const ab = x => x.absent ? fill(t.abs, { a: x.absent }) : '';
+      d.classes.forEach(x => L.push(x.kind === 'assessment' ? fill(t.clsAs, { cls: x.cls, code: x.code, date: dayTxt(x.date, lang), n: x.pass, of: x.of, ab: ab(x), p: x.pct })
+        : x.kind === 'quiz' ? fill(t.clsQz, { cls: x.cls, t: x.title, date: dayTxt(x.date, lang), n: x.pass, of: x.of, ab: ab(x), p: x.pct }) : '!' + fill(t.clsNone, { cls: x.cls, of: x.of || 0 })));
+      if (d.groups) {        // 21 Dec 2026: per year group, then bands
+        d.groups.forEach(g => L.push(fill(t.grp, { g: t.grpN[g.g] || g.g, cls: g.classes.join(' + '), n: g.pass, of: g.of, p: g.pct })));
+        L.push('=' + fill(t.asSum, { list: d.groups.map(g => g.pct + '%').join(' + '), n: d.groups.length, avg: d.pct, v: c.auto === null ? '—' : c.auto }));
+        L.push(t.band);
+      } else L.push('=' + fill(t.asSum, { list: d.classes.map(x => x.pct + '%').join(' + '), n: d.classes.length, avg: d.pct, v: c.auto === null ? '—' : c.auto }));
     } else if (k.id === 'assess') { if (d) L.push(d.kind === 'assessment' ? fill(t.asDone, { code: d.code, cls: d.cls, date: dayTxt(d.date, lang), by: d.assessor || '—', n: d.pass, of: d.of, p: d.pct }) : fill(t.quizDone, { t: d.title, cls: d.cls, date: dayTxt(d.date, lang), n: d.pass, of: d.of, p: d.pct })); else L.push(t.noAssess); }
     if (c.by) { L.push(fill(k.who === 'auto' ? t.changedBy : t.givenBy, { by: nameOf(c.by, lang), at: c.at })); if (c.comment) L.push(fill(t.why, { r: c.comment })); if (k.who === 'auto') L.push(fill(t.autoWas, { v: c.auto === null ? '—' : c.auto })); }
     if (k.id === 'extra' && r.acts.length) r.acts.forEach(a => L.push('• ' + a.title + ' (' + (a.stage === 'idea' ? t.idea : t.done) + ')'));
