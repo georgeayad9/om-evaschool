@@ -763,7 +763,17 @@ table.dbGrid thead th:first-child,table.dbGrid tbody th{width:150px}
 @media (max-width:700px){#paneTT .ttBar{position:static}.ttBarIn > select{flex:1 1 100%}}
 /* ---------- assessments ---------- */
 .asTop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 12px}
-.asH1{margin:0;font-size:26px}.asBtns{display:flex;gap:8px;flex-wrap:wrap}
+.asH1{margin:0;font-size:26px}.asBtns{display:flex;gap:8px;flex-wrap:wrap;position:relative}
+.asMore{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:6px;min-width:230px}
+.asMore button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}.asMore button:hover{background:#F4F4F5}.asMore button.btn{border:0!important;box-shadow:none!important;background:none!important;font-weight:400;height:auto;justify-content:flex-start}.asMore button.btn:hover{background:#F4F4F5!important}.asMore hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+#asFBox .asFx{display:none}#asFBox.more .asFx{display:flex}
+.asMoreF{border:0;background:none;color:var(--brand);font:inherit;font-size:13px;font-weight:600;cursor:pointer;align-self:end;padding:8px 4px}
+.asChips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}.asChips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}.asChips button.on{background:#18181B;color:#fff;border-color:#18181B}.asChips button:disabled{opacity:.4;cursor:default}
+.asChips button small{opacity:.7;margin-left:4px}
+details.asOutD{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0 10px}details.asOutD summary{cursor:pointer;font-weight:600;font-size:14px}details.asOutD[open] summary{margin-bottom:8px}
+.asPrf{max-width:560px}.asPrfSum{display:flex;align-items:center;gap:12px;margin:4px 0 14px}.asPrfBar{flex:1;height:10px;border-radius:999px;background:#F4F4F5;overflow:hidden}.asPrfBar i{display:block;height:100%;background:#16A34A}
+.asPrfT{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:12px 0 6px}
+.asPrfR{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #F4F4F5}.asPrfR:last-child{border-bottom:0}.asPrfR b{font-size:13px;min-width:62px}.asPrfR span.n{flex:1;font-size:14px}
 .asFilters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding:12px 14px}
 .asFilters label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:3px;margin:0}
 .asFilters select,.asFilters input{min-width:0;max-width:170px}
@@ -1712,22 +1722,22 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
   <div id="paneAssess" hidden>
     <div class="asTop">
       <div><h1 class="asH1">Assessments</h1><div class="hint" id="asYearTxt" style="margin:2px 0 0">Loading…</div></div>
-      <div class="asBtns"><button class="btn alt" type="button" id="asImportBtn">Import Excel</button><button class="btn alt" type="button" id="asExportBtn">Export Excel</button><button class="btn save" type="button" id="asNewBtn">+ New assessment</button></div>
+      <div class="asBtns"><button class="btn save" type="button" id="asNewBtn">+ New assessment</button><button class="btn alt" type="button" id="asMoreBtn" aria-label="More">⋯</button><div class="asMore" id="asMoreBox" hidden><button type="button" data-ast-go="kpi">First try by teacher</button><button type="button" data-ast-go="check">Data check <span class="n" id="asChkN"></span></button><hr><button class="btn alt" type="button" id="asImportBtn">Import Excel</button><button class="btn alt" type="button" id="asExportBtn">Export Excel</button></div></div>
     </div>
     <button class="btn alt asFTog" type="button" id="asFTog">Filters ▾</button>
     <div class="card asFilters" id="asFBox">
-      <label>School year<select id="asFYear"></select></label>
+      <label class="asFx">School year<select id="asFYear"></select></label>
       <label>Year group<select id="asFGrade"><option value="">All</option><option>Junior</option><option>Wheeler</option><option>Senior</option></select></label>
       <label>Class<select id="asFCls"></select></label>
-      <label>Month<input type="month" id="asFMonth"></label>
-      <label>Week of<input type="date" id="asFWeek"></label>
-      <label>Teacher<select id="asFTeacher"></select></label>
-      <label>as<select id="asFRole"><option value="assessor">assessed by</option><option value="taughtBy">taught by</option></select></label>
+      <label class="asFx">Month<input type="month" id="asFMonth"></label>
+      <label class="asFx">Week of<input type="date" id="asFWeek"></label>
+      <label class="asFx">Teacher<select id="asFTeacher"></select></label>
+      <label class="asFx">as<select id="asFRole"><option value="assessor">assessed by</option><option value="taughtBy">taught by</option></select></label>
       <label>Search<input type="search" id="asFQ" placeholder="Student…"></label>
-      <button class="btn alt" type="button" id="asFClear">Clear</button>
+      <button class="asMoreF" type="button" id="asFMore">More filters ▾</button><button class="btn alt" type="button" id="asFClear">Clear</button>
     </div>
     <div id="asMsg"></div>
-    <nav class="hubTabs" id="asTabs"><button type="button" data-ast="grid" class="on">Final status</button><button type="button" data-ast="list">Assessments <span class="n" id="asOpenN"></span></button><button type="button" data-ast="plan">Teaching plan</button><button type="button" data-ast="kpi">First try by teacher</button><button type="button" data-ast="check">Data check <span class="n" id="asChkN"></span></button></nav>
+    <nav class="hubTabs" id="asTabs"><button type="button" data-ast="grid" class="on">Status</button><button type="button" data-ast="list">Planned <span class="n" id="asOpenN"></span></button><button type="button" data-ast="plan">Teaching plan</button></nav>
     <section data-asp="grid"><div class="asLvl" id="asLvl"><button type="button" data-lvl="Junior">Juniors</button><button type="button" data-lvl="Wheeler">Wheelers</button><button type="button" data-lvl="Senior">Seniors</button><span class="asExp"><button class="btn alt sm" type="button" id="asPdf">PDF</button><button class="btn alt sm" type="button" id="asXls">Excel</button></span></div><div class="asLegend"><span class="asL A">A</span> 1st try <span class="asL B">B</span> 2nd <span class="asL C">C</span> 3rd <span class="asL D">D</span> 4th (last) <span class="asL F">F</span> failed · repeats the year <span class="asL Rw">B</span> waiting for retake (best now) <span class="asL Rw last">D</span> last chance <span class="asL O">…</span> planned <span class="asL N">·</span> not yet <label class="asOnlyF"><input type="checkbox" id="asFOnly"> only students who need a retake or failed</label></div><div id="asGrid"></div></section>
     <section data-asp="list" hidden><div id="asList"></div></section>
     <section data-asp="check" hidden><div id="asCheck"></div></section>
@@ -5466,6 +5476,7 @@ function profOpenBox() {
 }
 async function profShow(student) {
   const card = profOpenBox();
+  card.classList.remove('asPrf');
   card.innerHTML = `<div class="profHead"><h2>${String(student).replace(/</g, '&lt;')}</h2><button class="profX" type="button" data-prof-close aria-label="Close">×</button></div><p class="profNote">Loading…</p>`;
   try {
     const p = await post(PROF_ACTION, { student, ...PROF_EXTRA() });
@@ -8255,14 +8266,19 @@ else adminGateShow(gateNote);
 <div class="ovl" id="asNewOvl" hidden data-keep="1">
   <div class="ovlCard" role="dialog" aria-labelledby="asNewTitle">
     <div class="ovlHead"><h2 id="asNewTitle">New assessment</h2><button class="btn alt" type="button" data-close aria-label="Close">✕</button></div>
-    <label>Class<select id="asNCls"></select></label>
+    <label>Assessed by<select id="asNAssessor"></select></label>
+    <label>First class<select id="asNCls"></select></label>
     <label>Competency (only the ones this class still needs)<select id="asNComp"></select></label>
+    <div class="hint" style="margin:6px 0 0">Classes <small>(tap more classes: the same teacher assesses them all)</small></div>
+    <div class="asChips" id="asNMore"></div>
     <div class="hint" id="asNInfo"></div>
-    <div class="asTwo"><label>Assessed by<select id="asNAssessor"></select></label><label>Taught by (for the KPI)<select id="asNTaught"></select></label></div>
-    <label>Date<input type="date" id="asNDate"></label>
-    <label>Learning outcomes <small>(the student must pass every one)</small></label>
+    <div class="hint" style="margin:8px 0 0">Date</div>
+    <div class="asChips" id="asNDays"></div>
+    <input type="date" id="asNDate" hidden>
+    <details class="asOutD" id="asNOutD"><summary id="asNOutS">Learning outcomes</summary>
     <div id="asNOut"></div>
-    <button class="btn alt" type="button" id="asNAddOut">+ Add a learning outcome</button>
+    <button class="btn alt" type="button" id="asNAddOut">+ Add a learning outcome</button></details>
+    <details class="asOutD"><summary>Taught by <small id="asNTaughtS">(set for each class from Setup)</small></summary><label>Taught by (for the KPI), when the class has no teacher set<select id="asNTaught"></select></label></details>
     <div id="asNMsg"></div>
     <div class="asFoot"><button class="btn alt" type="button" data-close>Cancel</button><button class="btn save" type="button" id="asNSave">Plan assessment</button></div>
   </div>
@@ -8271,7 +8287,7 @@ else adminGateShow(gateNote);
   <div class="ovlCard" role="dialog" aria-labelledby="asMarkTitle">
     <div class="feDH"><div style="flex:1"><div class="hint" style="margin:0" id="asMarkKind">Assessment</div><h2 id="asMarkTitle"></h2><div class="hint" id="asMarkSub" style="margin:2px 0 0"></div></div><button class="btn alt" type="button" data-close aria-label="Close">✕</button></div>
     <div class="feDSum" id="asMarkSum"></div>
-    <div class="asApprBar"><button class="btn alt sm" type="button" id="asMarkAll">✓ Pass everyone</button><span id="asApprTxt" class="hint" style="margin:0"></span><button class="btn alt sm" type="button" id="asApprBtn" hidden>Approve results (اعتماد)</button></div>
+    <div class="asApprBar"><button class="btn alt sm" type="button" id="asMarkAll">✓ All passed for the rest</button><span id="asApprTxt" class="hint" style="margin:0"></span><button class="btn alt sm" type="button" id="asApprBtn" hidden>Approve results (اعتماد)</button></div>
     <div class="feDList" id="asMarkList"></div>
     <div class="feDF"><button class="btn rm" type="button" id="asMarkCancel">Remove this assessment</button><span class="hint" id="asMarkMsg"></span><button class="btn save" type="button" id="asMarkSave">Save results</button></div>
   </div>
@@ -8469,6 +8485,8 @@ else adminGateShow(gateNote);
     if (!AS) return;
     $('asOpenN').textContent = AS.assessments.filter(a => a.status === 'Open').length || '';
     document.querySelectorAll('#asTabs [data-ast]').forEach(b => b.classList.toggle('on', b.dataset.ast === TAB));
+    if ($('asTabs').querySelector('.asSide')) $('asTabs').querySelector('.asSide').remove();
+    if (TAB === 'kpi' || TAB === 'check') $('asTabs').insertAdjacentHTML('beforeend', `<button type="button" class="on asSide">${TAB === 'kpi' ? 'First try by teacher' : 'Data check'}</button>`);
     document.querySelectorAll('#paneAssess [data-asp]').forEach(s => { s.hidden = s.dataset.asp !== TAB; });
     $('asFTog').hidden = $('asFBox').hidden = TAB === 'plan';
     $('asChkN').textContent = checks().reduce((n, c) => n + c.items.length, 0) || '';
@@ -8482,6 +8500,41 @@ else adminGateShow(gateNote);
     if (s.open) return `<span class="asL O" title="Assessment planned">…</span>`;
     return '<span class="asL N">·</span>';
   };
+  // ---------- the student's competency profile: the final status only, no learning outcomes ----------
+  let PRF = null;
+  function asPrfData(name) {
+    const s = allStudents().find(x => key(x.name) === key(name)) || { name, grade: '' };
+    const gi = GR.indexOf(s.grade);
+    const due = AS.comps.filter(k => k.active && (gi === -1 || GR.indexOf(k.grade) <= gi) && (!k.track || !s.track || k.track === s.track));
+    const groups = [];
+    GR.forEach(gr => [1, 2, 0].forEach(t => {
+      const L = due.filter(k => k.grade === gr && (t ? Number(k.term) === t : !Number(k.term)));
+      if (L.length) groups.push({ title: GRP[gr] + ' year' + (t ? ' · term ' + t : ''), L });
+    }));
+    const pass = due.filter(k => { const v = st(s.name, k.code); return v && v.letter && v.letter !== 'F'; }).length;
+    return { s, due, groups, pass };
+  }
+  const prfWord = v => !v ? 'Not yet' : v.letter === 'F' ? 'Failed · repeats the year' : v.letter ? 'Passed · attempt ' + ('ABCD'.indexOf(v.letter) + 1) : v.tries ? 'Waiting for the retake' : v.open ? 'Planned' : 'Not yet';
+  function asPrfHTML(P, print) {
+    const pct = P.due.length ? Math.round(P.pass * 100 / P.due.length) : 0;
+    return `<div class="asPrfSum"><b style="font-size:20px">${P.pass} of ${P.due.length}</b><span class="hint" style="margin:0">competencies passed</span><div class="asPrfBar"><i style="width:${pct}%"></i></div></div>` +
+      P.groups.map(g => `<div class="asPrfT">${e(g.title)}</div>` + g.L.map(k => { const v = st(P.s.name, k.code);
+        return `<div class="asPrfR"><b>${e(k.code)}</b><span class="n">${e(k.short || k.name)}${print ? '' : `<br><small class="hint" style="margin:0">${prfWord(v)}</small>`}</span>${cell(v, k)}</div>`; }).join('')).join('') +
+      `<div class="asLegend" style="margin-top:12px"><span class="asL A">A</span> 1st try <span class="asL B">B</span> 2nd <span class="asL C">C</span> 3rd <span class="asL D">D</span> 4th <span class="asL F">F</span> failed <span class="asL O">…</span> planned <span class="asL N">·</span> not yet</div>`;
+  }
+  function asPrfOpen(name) {
+    PRF = asPrfData(name);
+    const card = profOpenBox();
+    card.classList.add('asPrf');
+    card.innerHTML = `<div class="profHead"><div><h2>${e(PRF.s.name)}</h2><div class="hint" style="margin:0">${e(PRF.s.cls || '')}${PRF.s.track ? ' · ' + e(PRF.s.track) : ''} · competencies</div></div><button class="profX" type="button" data-prof-close aria-label="Close">×</button></div>` +
+      asPrfHTML(PRF) + `<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn save" type="button" data-asprf-pdf>PDF</button><button class="btn alt" type="button" data-asprf-full="${e(PRF.s.name)}">Full profile (evaluations)</button></div>`;
+  }
+  window.asPrfOpen = asPrfOpen;
+  function asPrfPdf() {
+    if (!PRF) return;
+    const css = '<style>.asPrfSum{display:flex;gap:10px;align-items:center;margin:0 0 10px}.asPrfBar{flex:1;height:8px;background:#eee;border-radius:9px;overflow:hidden}.asPrfBar i{display:block;height:100%;background:#16A34A}.asPrfT{font-size:11px;font-weight:700;text-transform:uppercase;color:#555;margin:10px 0 4px}.asPrfR{display:flex;gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid #eee;font-size:12px}.asPrfR b{min-width:58px}.asPrfR .n{flex:1}.asL{display:inline-block;min-width:22px;text-align:center;border-radius:6px;font-weight:700;padding:2px 4px;border:1px solid #ccc}.asLegend{font-size:10px;color:#555}</style>';
+    prPrint({ file: `Competencies - ${PRF.s.name}`, pages: [{ title: 'Competency profile', sub: `${PRF.s.name} · ${PRF.s.cls || ''} · printed ${prToday()}`, html: css + asPrfHTML(PRF, true) }] });
+  }
   let LVL = 'Junior', GRIDV = null;
   const termNow = () => { const m = Number(String(AS.today).slice(5, 7)); return m >= 2 && m < 9 ? 2 : 1; };
   function drawGrid() {
@@ -8652,10 +8705,42 @@ else adminGateShow(gateNote);
     const tOpt = AS.teachers.map(t => `<option>${e(t)}</option>`).join('');
     $('asNAssessor').innerHTML = '<option value="">Choose…</option>' + tOpt;
     $('asNTaught').innerHTML = '<option value="">Choose…</option>' + tOpt;
-    if (!$('asNDate').value) $('asNDate').value = AS.today;
+    $('asNDate').value = nextDay(AS.today); $('asNDate').hidden = true;
     msg('asNMsg', '');
-    nComps();
+    nComps(); nDays();
     $('asNewOvl').hidden = false;
+  }
+  // the next school day: not Friday or Saturday, not a team day off (Thursday → Sunday)
+  const isOff = d => { const w = new Date(d + 'T12:00:00Z').getUTCDay(); return w === 5 || w === 6 || (AS.daysOff || []).some(x => (x.date || x) === d); };
+  function nextDay(d) { let x = d; for (let i = 0; i < 14; i++) { x = addDays(x, 1); if (!isOff(x)) return x; } return addDays(d, 1); }
+  function nDays() {
+    const a = nextDay(AS.today), b = nextDay(a), c = nextDay(b), v = $('asNDate').value;
+    const opts = [[a, (a === addDays(AS.today, 1) ? 'Tomorrow' : 'Next school day') + ' · ' + day(a)], [b, day(b)], [c, day(c)]];
+    const other = !opts.some(o => o[0] === v);
+    $('asNDays').innerHTML = opts.map(o => `<button type="button" data-nday="${o[0]}" class="${o[0] === v ? 'on' : ''}">${e(o[1])}</button>`).join('') +
+      `<button type="button" data-nday="other" class="${other ? 'on' : ''}">${other ? e(day(v)) : 'Other…'}</button>`;
+    $('asNDate').hidden = !other;
+    nPlanNote();
+  }
+  // classes of the same year group that also still need the competency
+  let NMORE = new Set();
+  function leftOf(cls, k) { return eligible(cls, k).filter(s => { const v = st(s.name, k.code); return !v || (!v.letter && !v.open); }); }
+  function nMore() {
+    const cls = $('asNCls').value, k = AS.comps.find(x => x.code === $('asNComp').value);
+    if (!k) { $('asNMore').innerHTML = ''; return; }
+    NMORE.delete(cls);
+    $('asNMore').innerHTML = AS.classes.filter(c => gradeOf(c.name) === k.grade).map(c => {
+      const n = c.name === cls ? leftOf(cls, k).length : (c.track && k.track && c.track !== k.track ? 0 : leftOf(c.name, k).length);
+      if (c.name !== cls && !n) NMORE.delete(c.name);
+      return `<button type="button" data-ncls="${e(c.name)}" class="${c.name === cls || NMORE.has(c.name) ? 'on' : ''}" ${c.name === cls || !n ? 'disabled' : ''}>${e(c.name)}<small>${n ? n : 'done'}</small></button>`;
+    }).join('');
+  }
+  function nPlanNote() {
+    const k = AS.comps.find(x => x.code === $('asNComp').value), w = k && (AS.plan || {})[k.code], v = $('asNDate').value, box = $('asNInfo');
+    const old = box.querySelector('.asPlanW'); if (old) old.remove();
+    if (!k) return;
+    const re = leftOf($('asNCls').value, k).some(s => (st(s.name, k.code) || {}).tries);
+    if (w && !re && (v < w.from || v > w.to)) box.insertAdjacentHTML('beforeend', `<div class="asPlanW">Note: the teaching plan puts ${e(k.code)} in term ${w.t} · week ${w.n} (${e(day(w.from))} to ${e(day(w.to))}). You can still plan it on ${e(day(v))}.</div>`);
   }
   function nComps() {
     const cls = $('asNCls').value, cl = AS.classes.find(c => c.name === cls) || {}, g = gradeOf(cls);
@@ -8688,29 +8773,36 @@ else adminGateShow(gateNote);
     const arOf = o => { const j = k.outcomes.indexOf(o); return j === -1 ? '' : k.outcomesAr[j] || ''; };
     $('asNOut').innerHTML = outs.map((o, i) => `<div class="asOutRow"><span>${i + 1}</span><div style="flex:1"><input style="width:100%" value="${e(o)}" placeholder="Learning outcome ${i + 1}" ${re.length && prev ? 'disabled' : ''}>${arOf(o) ? `<small class="asAr" dir="rtl">${e(arOf(o))}</small>` : ''}</div>${re.length && prev ? '' : '<button class="btn alt sm" type="button" data-rmout>✕</button>'}</div>`).join('');
     $('asNAddOut').hidden = !!(re.length && prev);
-    const w = (AS.plan || {})[k.code], dt = $('asNDate');
-    if (w && !re.length) {
-      dt.min = w.from; dt.max = w.to;
-      if (!dt.value || dt.value < w.from || dt.value > w.to) dt.value = w.from;
-      $('asNInfo').insertAdjacentHTML('beforeend', `<div class="asPlanW">Teaching plan: the assessment week (التقييم) of ${e(k.code)} is <b>term ${w.t} · week ${w.n}</b>, ${e(day(w.from))} to ${e(day(w.to))}. Choose a date in that week.</div>`);
-    } else {
-      dt.min = ''; dt.max = '';
-      $('asNInfo').insertAdjacentHTML('beforeend', `<div class="asPlanW">${re.length ? 'Retake: any date.' : `${e(k.code)} is not in the teaching plan yet, so any date is allowed (Assessments → Teaching plan).`}</div>`);
-    }
+    $('asNOutS').innerHTML = `Learning outcomes · ${outs.filter(Boolean).length} <small style="font-weight:400;color:var(--muted)">${re.length && prev ? '(same as the first attempt)' : '· tap to edit'}</small>`;
+    $('asNTaughtS').textContent = '(' + (AS.teachers.includes(kt) ? kt : 'not set') + ' for ' + cls + ')';
+    nMore(); nPlanNote();
   }
   async function nSave() {
     const sen = senior(); if (!sen) return;
-    const assessment = { cls: $('asNCls').value, code: $('asNComp').value, assessor: $('asNAssessor').value, taughtBy: $('asNTaught').value, date: $('asNDate').value,
-      outcomes: [...$('asNOut').querySelectorAll('input')].map(i => i.value.trim()).filter(Boolean) };
+    const k = AS.comps.find(x => x.code === $('asNComp').value);
+    if (!$('asNAssessor').value) { msg('asNMsg', 'Choose who assesses.'); return; }
+    if (!k) { msg('asNMsg', 'Choose the competency.'); return; }
+    const outcomes = [...$('asNOut').querySelectorAll('input')].map(i => i.value.trim()).filter(Boolean);
+    const list = [$('asNCls').value].concat(AS.classes.map(c => c.name).filter(n => NMORE.has(n) && n !== $('asNCls').value));
+    const taughtOf = cls => { const kt = (k.byClass || {})[cls] || k.taughtBy; return AS.teachers.includes(kt) ? kt : $('asNTaught').value; };
     $('asNSave').disabled = true;
-    try {
-      const r = await post('asNew', { assessment, senior: sen });
-      $('asNewOvl').hidden = true;
-      await load(); fillFilters(); TAB = 'list'; draw();
-      msg('asMsg', `Planned for ${r.students} student(s)${r.attempt > 1 ? ' (retake, attempt ' + r.attempt + ')' : ''}. ${assessment.assessor} was told in Team hub and marks it from their page.`, true);
-    } catch (err) { msg('asNMsg', err.message); }
+    const done = [], bad = [];
+    for (const cls of list) {
+      const assessment = { cls, code: k.code, assessor: $('asNAssessor').value, taughtBy: taughtOf(cls), date: $('asNDate').value, outcomes };
+      try { const r = await post('asNew', { assessment, senior: sen }); done.push(`${cls} · ${r.students}${r.attempt > 1 ? ' (retake)' : ''}`); }
+      catch (err) { bad.push(cls + ': ' + err.message); }
+    }
     $('asNSave').disabled = false;
+    if (bad.length && !done.length) { msg('asNMsg', bad.join(' · ')); return; }
+    $('asNewOvl').hidden = true; NMORE = new Set();
+    await load(); fillFilters(); TAB = 'list'; draw();
+    msg('asMsg', `${k.code} planned on ${day($('asNDate').value)} for ${done.join(', ')}. ${$('asNAssessor').value} was told in Team hub.` + (bad.length ? ' Not planned: ' + bad.join(' · ') : ''), !bad.length);
   }
+  window.asNPick = (t) => {
+    const c = t.closest('[data-ncls]'); if (c && !c.disabled) { const n = c.dataset.ncls; NMORE.has(n) ? NMORE.delete(n) : NMORE.add(n); nMore(); return true; }
+    const d = t.closest('[data-nday]'); if (d) { if (d.dataset.nday === 'other') { $('asNDate').hidden = false; $('asNDate').focus(); try { $('asNDate').showPicker(); } catch (err) {} } else $('asNDate').value = d.dataset.nday; nDays(); return true; }
+    return false;
+  };
 
   // ---------- mark / view one assessment ----------
   let MK = null, MARKS = {};
@@ -8766,8 +8858,8 @@ else adminGateShow(gateNote);
   async function mApprove() {
     const sen = senior(); if (!sen) return;
     const on = !MK.approved;
-    if (!confirm(on ? 'Approve these results (اعتماد)? ' + MK.assessor + ' will no longer be able to change them.' : 'Remove the approval? ' + MK.assessor + ' will be able to change the results again.')) return;
-    try { await post('asApprove', { id: MK.id, approve: on, senior: sen }); MK.approved = on ? 'yes' : ''; MK.approvedBy = on ? sen : ''; apprDraw(); await load(); draw(); }
+    if (!confirm(on ? 'Approve these results (اعتماد)? ' + MK.assessor + ' will no longer be able to change them.\n\nStudents who failed or were absent get a retake automatically: same assessor, next school day.' : 'Remove the approval? ' + MK.assessor + ' will be able to change the results again.')) return;
+    try { const r = await post('asApprove', { id: MK.id, approve: on, senior: sen }); MK.approved = on ? 'yes' : ''; MK.approvedBy = on ? sen : ''; apprDraw(); await load(); draw(); if (r.retake) $('asApprTxt').insertAdjacentHTML('beforeend', r.retake.error ? ` · <span style="color:#B91C1C">No automatic retake: ${e(r.retake.error)}</span>` : ` · <b>Retake planned automatically:</b> ${r.retake.students} student(s), ${e(r.retake.assessor)}, ${e(day(r.retake.date))}`); }
     catch (err) { $('asMarkMsg').textContent = err.message; }
   }
   async function mSave() {
@@ -9170,12 +9262,19 @@ else adminGateShow(gateNote);
     if (t.closest('#asEditL [data-el]')) { ED.letter = t.closest('[data-el]').dataset.el; $('asEditL').querySelectorAll('[data-el]').forEach(x => x.classList.toggle('sel', x.dataset.el === ED.letter)); return; }
     if (t.closest('#asEditGo')) { edGo(); return; }
     if (t.closest('#asLvl [data-lvl]')) { LVL = t.closest('[data-lvl]').dataset.lvl; draw(); return; }
+    if (t.closest('#asMoreBtn')) { $('asMoreBox').hidden = !$('asMoreBox').hidden; return; }
+    if (!t.closest('#asMoreBox')) $('asMoreBox').hidden = true;
+    if (t.closest('[data-ast-go]')) { TAB = t.closest('[data-ast-go]').dataset.astGo; $('asMoreBox').hidden = true; draw(); return; }
+    if (t.closest('#asFMore')) { const on = $('asFBox').classList.toggle('more'); t.closest('#asFMore').textContent = on ? 'Fewer filters ▴' : 'More filters ▾'; return; }
+    if (t.closest('#asNewOvl') && window.asNPick(t)) return;
     if (t.closest('#asTabs [data-ast]')) { TAB = t.closest('[data-ast]').dataset.ast; draw(); return; }
     if (t.closest('#asNewBtn')) { if (!AS) return; nOpen(); return; }
     if (t.closest('#asImportBtn')) { if (!AS) return; $('asImpFile').value = ''; $('asImpBox').innerHTML = ''; $('asImpGo').disabled = true; $('asImpOvl').hidden = false; return; }
     if (t.closest('#asExportBtn')) { if (AS) { if (!GRIDV) { const k = TAB; TAB = 'grid'; draw(); TAB = k; draw(); } pdfOpen('xlsx'); } return; }
     if (t.closest('#asFClear')) { ['asFGrade', 'asFCls', 'asFMonth', 'asFWeek', 'asFTeacher', 'asFQ'].forEach(id => { $(id).value = ''; }); $('asFYear').value = AS ? AS.year : ''; draw(); return; }
-    if (t.closest('[data-prof]') && t.closest('#asGrid')) { if (typeof profShow === 'function') profShow(t.closest('[data-prof]').dataset.prof); return; }
+    if (t.closest('[data-prof]') && t.closest('#asGrid')) { asPrfOpen(t.closest('[data-prof]').dataset.prof); return; }
+    if (t.closest('[data-asprf-full]')) { if (typeof profShow === 'function') profShow(t.closest('[data-asprf-full]').dataset.asprfFull); return; }
+    if (t.closest('[data-asprf-pdf]')) { asPrfPdf(); return; }
     if (t.closest('[data-asopen]')) { mOpen(t.closest('[data-asopen]').dataset.asopen); return; }
     if (t.closest('#asNAddOut')) { const n = $('asNOut').children.length + 1; $('asNOut').insertAdjacentHTML('beforeend', `<div class="asOutRow"><span>${n}</span><input placeholder="Learning outcome ${n}"><button class="btn alt sm" type="button" data-rmout>✕</button></div>`); $('asNOut').lastElementChild.querySelector('input').focus(); return; }
     if (t.closest('[data-rmout]')) { t.closest('.asOutRow').remove(); [...$('asNOut').children].forEach((r, i) => { r.firstElementChild.textContent = i + 1; }); return; }
@@ -9186,8 +9285,8 @@ else adminGateShow(gateNote);
     if (t.closest('#asApprBtn')) { mApprove(); return; }
     if (t.closest('#asApprAll')) { (async () => { const sen = senior(); if (!sen) return; const ids = t.closest('#asApprAll').dataset.ids.split(',');
       if (!confirm(`Approve ${ids.length} result(s) (اعتماد)? The teachers can no longer change them.`)) return;
-      try { const r = await post('asApproveMany', { ids, senior: sen }); await load(); draw(); msg('asMsg', `${r.approved} result(s) approved.`, true); } catch (err) { msg('asMsg', err.message); } })(); return; }
-    if (t.closest('#asMarkAll') && MK) { MK.students.forEach(x => { MARKS[x.name].absent = false; x.need.forEach(o => { MARKS[x.name].marks[o] = 'P'; }); }); keepDraft(); mDraw(); return; }
+      try { const r = await post('asApproveMany', { ids, senior: sen }); await load(); draw(); const rt = r.retakes || []; msg('asMsg', `${r.approved} result(s) approved.` + (rt.length ? ` ${rt.length} retake(s) planned automatically for ${rt.reduce((n, x) => n + x.students, 0)} student(s) (same assessor, ${day(rt[0].date)}).` : ''), true); } catch (err) { msg('asMsg', err.message); } })(); return; }
+    if (t.closest('#asMarkAll') && MK) { MK.students.forEach(x => { const m = MARKS[x.name]; if (m.absent || x.need.some(o => m.marks[o])) return; x.need.forEach(o => { m.marks[o] = 'P'; }); }); keepDraft(); mDraw(); return; }
     if (t.closest('#asMarkCancel')) { mCancel(); return; }
     if (t.closest('#asImpGo')) { impGo(); return; }
     if (t.closest('#asMvGo')) { mvGo(); return; }
@@ -9207,6 +9306,7 @@ else adminGateShow(gateNote);
     if (t.closest('.asFilters') || t.id === 'asFOnly') { draw(); return; }
     if (t.id === 'asNCls') { nComps(); return; }
     if (t.id === 'asNComp') { nComp(); return; }
+    if (t.id === 'asNDate') { nDays(); return; }
     if (t.id === 'asNDate' && t.min && t.value && (t.value < t.min || t.value > t.max)) { msg('asNMsg', 'That date is outside the assessment week of the teaching plan: choose a day from ' + day(t.min) + ' to ' + day(t.max) + '.'); return; }
     if (t.id === 'asNDate') { msg('asNMsg', ''); return; }
     if (t.id === 'asImpFile') { impFile(); return; }

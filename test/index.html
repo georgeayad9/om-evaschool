@@ -427,7 +427,7 @@
 #asTOvl{position:fixed;inset:0;z-index:90;background:var(--bg);overflow:auto}#asTOvl[hidden]{display:none}
 .asTIn{max-width:760px;margin:0 auto;padding:16px 14px 110px}
 .asTHead{display:flex;gap:10px;align-items:flex-start}.asTHead h2{margin:2px 0}.asTHead .x{margin-left:auto}
-.asTSum{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}.asTSum span{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--line)}
+.asTSum{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px;align-items:center}.asTSum .asTBarP{flex-basis:100%;height:8px;border-radius:99px;background:var(--line);overflow:hidden;padding:0}.asTSum .asTBarP i{display:block;height:100%;background:#16A34A;transition:width .2s}.asTSum span{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--line)}
 .asMk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 10px}.asMk.abs{opacity:.6}
 .asMkH{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.asMkBtns{margin-left:auto;display:flex;gap:6px}
 .asMkBtns button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:5px 10px;font-size:13px;cursor:pointer}.asMkBtns button.on{background:var(--ink);color:var(--card)}
@@ -1045,7 +1045,7 @@ table.tGrid td.k.mis,td.k.mis{background:#D5F0EC!important;color:#0F766E}td.k.mi
     <div class="card" id="wsTCard" hidden><div id="wsTMount"></div></div>
     <div class="card" id="asTCard" hidden>
       <div class="hT"><h2>My assessments</h2></div>
-      <div class="asTTabs" id="asTTabs"><button type="button" data-ttab="mark" class="on">To mark</button><button type="button" data-ttab="plan">Planned</button><button type="button" data-ttab="done">Done</button></div>
+      <div class="asTTabs" id="asTTabs"><button type="button" data-ttab="mark" class="on">Today</button><button type="button" data-ttab="plan">Coming</button><button type="button" data-ttab="done">Done</button></div>
       <div id="asTBody"><div class="hint">Loading…</div></div>
     </div>
     <div class="card soon" id="soon" hidden></div>
@@ -4570,9 +4570,9 @@ loadLists();
   <div class="asTHead"><div><div class="hint" id="asTKind" style="margin:0"></div><h2 id="asTTitle"></h2><div class="hint" id="asTSub" style="margin:0"></div></div><button class="ghost x" type="button" id="asTClose">✕ Close</button></div>
   <div class="asTSum" id="asTSum"></div>
   <div id="asTAppr" class="asAppr" hidden></div>
-  <button type="button" class="ghost" id="asTAll" style="margin:0 0 10px">✓ Pass everyone, then mark only who failed</button>
+  <button type="button" class="ghost" id="asTAll" style="margin:0 0 10px">✓ All passed for the rest</button><div class="hint" style="margin:-4px 0 10px">Mark who failed or was absent first, then tap it: every student not marked yet passes all outcomes. You can still change any mark.</div>
   <div id="asTList"></div>
-</div><div class="asTBar"><span class="hint" id="asTMsg"></span><button class="primary" type="button" id="asTSave">Save results</button></div></div>
+</div><div class="asTBar"><span class="hint" id="asTMsg"></span><button class="primary" type="button" id="asTSave">Finish · send for approval</button></div></div>
 <script>
 // ===================== ASSESSMENTS the teacher marks (Assess.gs) =====================
 (() => {
@@ -4589,13 +4589,13 @@ loadLists();
   };
   function tDraw() {
     const sets = { mark: LIST.filter(a => a.status === 'Open' && a.date <= TODAY), plan: LIST.filter(a => a.status === 'Open' && a.date > TODAY), done: LIST.filter(a => a.status === 'Marked').reverse() };
-    document.querySelectorAll('#asTTabs [data-ttab]').forEach(b => { b.classList.toggle('on', b.dataset.ttab === TTAB); b.textContent = { mark: 'To mark', plan: 'Planned', done: 'Done' }[b.dataset.ttab] + ' · ' + sets[b.dataset.ttab].length; });
+    document.querySelectorAll('#asTTabs [data-ttab]').forEach(b => { b.classList.toggle('on', b.dataset.ttab === TTAB); b.textContent = { mark: 'Today', plan: 'Coming', done: 'Done' }[b.dataset.ttab] + ' · ' + sets[b.dataset.ttab].length; });
     const L = sets[TTAB];
     $('asTBody').innerHTML = L.length ? L.map(a => {
       const res = a.status === 'Marked' ? (() => { const p = a.students.filter(s => !s.absent && s.need.every(o => s.marks[o] === 'P')).length, f = a.students.filter(s => !s.absent && s.need.some(o => s.marks[o] === 'F')).length; return `${p} passed · ${f} retake`; })() : `${a.students.length} students · ${a.outcomes.length} learning outcomes`;
       return `<div class="asTRow"><span><b>${e(a.code)} ${e(a.short || a.name)}</b> · ${e(a.cls)}${a.approved ? ' <span class="pill" style="background:#DCFCE7;color:#14532D">approved ✓</span>' : ''}${a.attempt > 1 ? ` <span class="pill" style="background:#FDF1C8;color:#5c4500">retake · attempt ${a.attempt}</span>` : ''}<br><small>${day(a.date)} · ${res}</small></span>` +
         (TTAB === 'plan' ? `<small>from ${day(a.date)}</small>` : `<button class="${TTAB === 'mark' ? 'primary' : 'ghost'}" type="button" data-asm="${e(a.id)}">${TTAB === 'mark' ? 'Mark' : a.approved ? 'View' : 'View / fix'}</button>`) + '</div>';
-    }).join('') : `<p class="hint">${{ mark: 'Nothing to mark right now.', plan: 'No assessments planned for you.', done: 'You have not marked any assessment yet.' }[TTAB]}</p>`;
+    }).join('') : `<p class="hint">${{ mark: 'Nothing to mark today.', plan: 'Nothing coming for you.', done: 'You have not marked any assessment yet.' }[TTAB]}</p>`;
   }
   window.asTLoad = async () => {
     const card = $('hAssess'); if (!card) return;
@@ -4632,7 +4632,7 @@ loadLists();
     }).join('');
     let done = 0, pass = 0, fail = 0, abs = 0;
     MK.students.forEach(s => { const m = MARKS[s.name]; if (m.absent) { abs++; done++; return; } if (!s.need.every(o => m.marks[o])) return; done++; if (s.need.every(o => m.marks[o] === 'P')) pass++; else fail++; });
-    $('asTSum').innerHTML = `<span>${done} of ${MK.students.length} marked</span><span style="background:#DCFCE7">${pass} pass</span><span style="background:#FEE2E2">${fail} retake</span>${abs ? `<span>${abs} absent</span>` : ''}`;
+    $('asTSum').innerHTML = `<span class="asTBarP"><i style="width:${MK.students.length ? Math.round(done * 100 / MK.students.length) : 0}%"></i></span><span>${done} of ${MK.students.length} marked</span><span style="background:#DCFCE7">${pass} pass</span><span style="background:#FEE2E2">${fail} retake</span>${abs ? `<span>${abs} absent</span>` : ''}`;
     $('asTSave').disabled = done < MK.students.length;
     $('asTMsg').textContent = DRAFT_NOTE || (done < MK.students.length ? 'Mark every student to save. Your marks are kept on this device until you save.' : 'Ready to save.');
   }
@@ -4657,7 +4657,7 @@ loadLists();
     const m = t.closest('[data-asm]'); if (m) { open(m.dataset.asm); return; }
     if (t.closest('#asTClose')) { $('asTOvl').hidden = true; return; }
     if (t.closest('#asTSave')) { save(); return; }
-    if (t.closest('#asTAll') && MK) { MK.students.forEach(x => { MARKS[x.name].absent = false; x.need.forEach(o => { MARKS[x.name].marks[o] = 'P'; }); }); DRAFT_NOTE = ''; keepDraft(); draw(); return; }
+    if (t.closest('#asTAll') && MK) { MK.students.forEach(x => { const m = MARKS[x.name]; if (m.absent || x.need.some(o => m.marks[o])) return; x.need.forEach(o => { m.marks[o] = 'P'; }); }); DRAFT_NOTE = ''; keepDraft(); draw(); return; }
     if (!t.closest('#asTList') || !MK || MK.approved) return;
     const b = t.closest('[data-st],[data-allp],[data-abs]'); if (!b) return;
     if (b.dataset.st) { const mm = MARKS[b.dataset.st].marks; mm[b.dataset.o] = mm[b.dataset.o] === b.dataset.v ? '' : b.dataset.v; }

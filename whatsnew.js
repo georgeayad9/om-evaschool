@@ -2,14 +2,10 @@
 // To release a new version, add an entry at the TOP of WN_VERSIONS. Only teachers see this (not admin).
 // Each item: t = title, d = one short line, ic = an icon name from WN_IC below.
 window.WN_VERSIONS = [
-  { v: '3.4', date: '2026-12-23', items: [
-    { ic: 'box', t: 'Class outings', d: 'A factory day, field trip or trip with a class shows like a factory day, with the class name.' },
-    { ic: 'list', t: 'Class out = sessions cancelled', d: 'When a class is out, its sessions that day show as cancelled: you are free then.' }
-  ] },
-  { v: '3.3', date: '2026-12-23', items: [
-    { ic: 'list', t: 'See who is on a mission', d: 'In Team timetable, a teacher on a mission shows in teal, with who covers each class.' },
-    { ic: 'chart', t: 'Assessment times for everyone', d: 'Assessment duty shows in purple, with what is being assessed.' },
-    { ic: 'star', t: 'Your missions, counted apart', d: 'Your week shows "On a mission": those classes are covered by others and not counted as absent.' }
+  { v: '3.5', date: '2026-12-24', items: [
+    { ic: 'list', t: 'Assessments: Today, Coming, Done', d: 'Your assessments to mark today are first. Tap Mark to start.' },
+    { ic: 'check', t: 'All passed for the rest', d: 'Mark who failed or was absent, then one tap passes everyone not marked yet.' },
+    { ic: 'box', t: 'Retakes plan themselves', d: 'After approval, students who failed or were absent get a retake with you on the next school day.' }
   ] },
   { v: '3.2', date: '2026-12-23', items: [
     { ic: 'face', t: 'Make your own face', d: 'Tap the circle next to your name at the top. Pick hair, eyes, glasses… It shows next to your name.' },
