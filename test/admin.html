@@ -601,6 +601,27 @@ table.dbGrid thead th:first-child,table.dbGrid tbody th{width:150px}
 [data-theme="dark"] .dbGrid th.dbNowH{background:#4A3B0C;color:#FCE3A0}
 .dbGrid td.dbNowC .dbC:not(.gap):not(.sel){box-shadow:0 0 0 2px #F7C948}
 .dbPick .dbPN{flex:1;min-width:0}
+/* Day · Week · Teacher, and day tiles in one row (Dec 2026) */
+.dbSeg{display:flex;gap:4px;background:var(--bg,#EFE9DA);border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 12px;max-width:420px}
+.dbSeg button{flex:1;height:36px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:600 13.5px Inter,system-ui,sans-serif;cursor:pointer}
+.dbSeg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.dbWG{display:grid;grid-template-columns:minmax(78px,1.4fr) repeat(var(--n),minmax(0,1fr));gap:4px;align-items:center}
+.dbWGh{border:0;background:none;font:700 12px Inter,system-ui,sans-serif;color:var(--muted);padding:4px 0;border-radius:8px;cursor:pointer;text-align:center}.dbWGh small{display:block;font-weight:500;font-size:10.5px}
+.dbWGh.now{background:#F7C948;color:#18181B}.dbWGh.now small{color:#18181B}
+.dbWGc{height:44px;border-radius:9px;border:1px solid var(--k-cls-b);background:var(--k-cls);color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 2px;overflow:hidden}
+.dbWGc b{font-size:15px;line-height:1.1;white-space:nowrap}.dbWGc small{font-size:10px;color:var(--muted);white-space:nowrap}
+.dbWGc.gap{background:var(--k-red);border:2px solid #DC2626}.dbWGc.gap b,.dbWGc.gap small{color:var(--k-red-i)}
+.dbWGc.hi{background:var(--k-org);border-color:transparent}.dbWGc.away{background:var(--k-fac);border-color:transparent}.dbWGc.away b{font-size:11px;color:var(--muted)}
+.dbTP{display:flex;flex-direction:column;gap:6px;max-width:560px}
+.dbTPb{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.dbTPb span{flex:1;text-align:left;min-width:0}.dbTPb b{display:block;font-size:14.5px}.dbTPb small{font-size:12px;color:var(--muted)}.dbTPb i{font-style:normal;font-size:20px;color:var(--muted)}
+@media (max-width:700px){
+  #dbCard .dbTop{flex-wrap:wrap}#dbCard .dbTopR{display:grid !important;grid-template-columns:1fr 1fr;gap:8px;width:100%}#dbCard .dbTopR .btn{width:100%;margin:0;padding:10px 6px;font-size:13.5px}#dbCard .dbTopR .btn:last-child{grid-column:1 / -1}
+  #dbCard .dbDays{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;flex-wrap:nowrap}
+  #dbCard .dbDays button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px;border-radius:12px;font-size:13px;font-weight:600}
+  #dbCard .dbDays button small{font-size:11px;font-weight:500}#dbCard .dbDays button b{margin:0;font-size:10.5px;white-space:nowrap}
+  .dbSeg{max-width:none}
+}
 .dbPG{display:grid;grid-template-columns:minmax(78px,1.5fr) repeat(8,minmax(0,1fr));gap:3px;align-items:center}
 .dbPGh{font-size:10.5px;font-weight:700;text-align:center;color:var(--muted);padding:2px 0;border-radius:6px}.dbPGh.now{background:#F7C948;color:#18181B}
 .dbPGn{display:flex;align-items:center;gap:5px;min-width:0;padding:2px 0}.dbPGn span{min-width:0}.dbPGn b{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dbPGn .dbLd{font-size:10.5px}
@@ -1687,6 +1708,8 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
       <div class="card" id="dbCard">
         <div class="dbTop"><h2>Daily changes</h2><div class="dbTopR"><button class="btn alt" id="dutyBtn" type="button">Assessment duty…</button><button class="btn alt" id="leaveBtn" type="button">Teacher leaving…</button><button class="btn" id="cvFill" type="button">Fill all with suggestions</button></div></div>
         <div class="dbDays" id="dbDays"></div>
+        <div class="dbSeg" id="dbSeg" role="tablist" aria-label="View"><button type="button" role="tab" data-dbview="day">Day</button><button type="button" role="tab" data-dbview="week">Week</button><button type="button" role="tab" data-dbview="teacher">Teacher</button></div>
+        <div class="dbWk" id="dbWk" hidden></div>
         <div class="dbDesk" id="dbDesk"><div class="dbGridBox" id="dbGridBox"></div><aside class="dbSide" id="dbSide" aria-live="polite"></aside></div>
         <div class="dbPhone" id="dbPhone" hidden></div>
       </div>
@@ -3891,9 +3914,37 @@ function dbLoadTag(t, date, counts) {
   const cl = k.total > k.max ? 'over' : k.total >= k.max - 1 ? 'near' : 'ok';
   return `<small class="dbLd ${cl}">${k.total} / ${k.max}${atFactory(t, date) ? ' · factory' : ''}</small>`;
 }
+// Week: every teacher × Sun–Thu (classes that day; red = classes still needing cover). Tap a day to open it.
+function dbWeekGrid(counts) {
+  const names = W.teachers.filter(t => W.planned.some(p => p.teacher === t) || W.cover.some(c => c.teacher === t || c.substitute === t));
+  const days = TT_DAYS.map((dn, d) => ({ dn, d, date: addDays(W.weekStart, d) })), today = isoDay(new Date());
+  let h = `<div class="dbWG" style="--n:${days.length}"><div></div>` + days.map(x => `<button type="button" class="dbWGh${x.date === today ? ' now' : ''}" data-dbday="${x.d}">${esc(x.dn.slice(0, 3))}<small>${esc(shortDate(x.date))}</small></button>`).join('');
+  names.forEach(t => {
+    const k = counts[t] || { perDay: {}, total: 0, max: 0 };
+    h += `<div class="dbPGn">${ttFace(t, 26)}<span><b>${esc(firstName(t))}</b>${k.max ? `<small class="dbLd ${k.total > k.max ? 'over' : k.total >= k.max - 1 ? 'near' : 'ok'}">${k.total} / ${k.max}</small>` : ''}</span></div>`;
+    days.forEach(x => {
+      const gaps = W.cover.filter(c => c.date === x.date && c.teacher === t && isOpenCover(c)).length, n = k.perDay[x.date] || 0;
+      let cl = 'n', txt = n ? String(n) : '·', sub = n ? (n === 1 ? 'class' : 'classes') : 'free';
+      if (goneOn(t, x.date)) { cl = 'away'; txt = ''; sub = 'left'; }
+      else if (absentThatDay(t, x.date)) { cl = gaps ? 'gap' : 'away'; txt = gaps ? '! ' + gaps : 'Absent'; sub = gaps ? (gaps > 1 ? 'gaps' : 'gap') : ''; }
+      else if (atFactory(t, x.date)) { cl = 'away'; txt = 'Factory'; sub = ''; }
+      else if (gaps) { cl = 'gap'; txt = '! ' + gaps; sub = gaps > 1 ? 'gaps' : 'gap'; }
+      else if (n >= W.dayWarning) cl = 'hi';
+      h += `<button type="button" class="dbWGc ${cl}" data-dbday="${x.d}" title="${esc(t)} · ${esc(x.dn)}"><b>${esc(txt)}</b><small>${esc(sub)}</small></button>`;
+    });
+  });
+  return h + '</div><p class="hint" style="margin:8px 0 0">Classes each teacher has that day. Red = classes still needing cover, orange = ' + W.dayWarning + ' or more. Tap a day to open it.</p>';
+}
+// Teacher: pick one teacher to open their week
+function dbTeacherPick(counts) {
+  const names = W.teachers.filter(t => !goneOn(t, isoDay(new Date())));
+  return '<div class="dbTP">' + names.map(t => { const k = counts[t] || {};
+    return `<button type="button" class="dbTPb" data-ld="${esc(t)}">${ttFace(t, 40)}<span><b>${esc(t)}</b>${k.max ? `<small>${k.total} of ${k.max} classes this week</small>` : ''}</span><i>›</i></button>`; }).join('') + '</div>';
+}
 function dbGapsOn(date) { return W.cover.filter(c => c.date === date && isOpenCover(c)).length; }
 function renderBoard(counts) {
   const card = $('dbCard'); if (!card || !W.loaded) return;
+  if (!CVB.view) CVB.view = localStorage.getItem('dbView') || 'day';
   if (CVB.week !== W.weekStart) {
     CVB.week = W.weekStart; CVB.sel = null;
     const today = isoDay(new Date()), i = TT_DAYS.findIndex((_, d) => addDays(W.weekStart, d) === today);
@@ -3902,7 +3953,10 @@ function renderBoard(counts) {
   const date = addDays(W.weekStart, CVB.day);
   try { attDraw(); } catch (e) {}
   $('dbDays').innerHTML = TT_DAYS.map((dn, d) => { const n = dbGapsOn(addDays(W.weekStart, d));
-    return `<button type="button" data-dbday="${d}" class="${d === CVB.day ? 'on' : ''}${n ? ' hasGap' : ''}">${dn.slice(0, 3)} <small>${shortDate(addDays(W.weekStart, d))}</small><b>${n ? n + ' gap' + (n > 1 ? 's' : '') : '✓'}</b></button>`; }).join('');
+    return `<button type="button" data-dbday="${d}" class="${d === CVB.day && CVB.view === 'day' ? 'on' : ''}${n ? ' hasGap' : ''}"><span>${dn.slice(0, 3)}</span> <small>${shortDate(addDays(W.weekStart, d))}</small><b>${n ? n + ' gap' + (n > 1 ? 's' : '') : '✓'}</b></button>`; }).join('');
+  $('dbSeg').querySelectorAll('[data-dbview]').forEach(b => { const on = b.dataset.dbview === CVB.view; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  if (CVB.view !== 'day') { $('dbDesk').hidden = true; $('dbPhone').hidden = true; $('dbWk').hidden = false; $('dbWk').innerHTML = CVB.view === 'week' ? dbWeekGrid(counts) : dbTeacherPick(counts); return; }
+  $('dbWk').hidden = true;
   if (dbPhone()) return dbPhoneList(date, counts);
   $('dbPhone').hidden = true; $('dbDesk').hidden = false;
   const names = W.teachers.filter(t => W.planned.some(p => p.teacher === t) || W.cover.some(c => c.teacher === t || c.substitute === t));
@@ -3989,7 +4043,11 @@ function dbApply(go, r, counts) {
 }
 document.addEventListener('click', async e => {
   const dd = e.target.closest('[data-dbday]');
-  if (dd) { CVB.day = Number(dd.dataset.dbday); CVB.sel = null; CVB.sheet = null; renderBoard(weekCounts()); return; }
+  if (dd) { CVB.day = Number(dd.dataset.dbday); CVB.sel = null; CVB.sheet = null; CVB.view = 'day'; localStorage.setItem('dbView', 'day'); renderBoard(weekCounts()); return; }
+  const vw = e.target.closest('[data-dbview]');
+  if (vw) { CVB.view = vw.dataset.dbview; localStorage.setItem('dbView', CVB.view); CVB.sel = null; CVB.sheet = null; $('dbSheet').hidden = true; renderBoard(weekCounts()); return; }
+  const tp = e.target.closest('.dbTPb[data-ld]');
+  if (tp) { $('wkTeacher').value = tp.dataset.ld; localStorage.setItem('ttTeacher', tp.dataset.ld); ttTab('week'); renderWeek(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   const cell = e.target.closest('[data-dbt]');
   if (cell) {
     const t = cell.dataset.dbt, s = Number(cell.dataset.dbs), date = addDays(W.weekStart, CVB.day), c = dbCell(t, date, s);
