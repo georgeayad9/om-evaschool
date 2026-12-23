@@ -2,6 +2,10 @@
 // To release a new version, add an entry at the TOP of WN_VERSIONS. Only teachers see this (not admin).
 // Each item: t = title, d = one short line, ic = an icon name from WN_IC below.
 window.WN_VERSIONS = [
+  { v: '3.4', date: '2026-12-23', items: [
+    { ic: 'box', t: 'Class outings', d: 'A factory day, field trip or trip with a class shows like a factory day, with the class name.' },
+    { ic: 'list', t: 'Class out = sessions cancelled', d: 'When a class is out, its sessions that day show as cancelled: you are free then.' }
+  ] },
   { v: '3.3', date: '2026-12-23', items: [
     { ic: 'list', t: 'See who is on a mission', d: 'In Team timetable, a teacher on a mission shows in teal, with who covers each class.' },
     { ic: 'chart', t: 'Assessment times for everyone', d: 'Assessment duty shows in purple, with what is being assessed.' },

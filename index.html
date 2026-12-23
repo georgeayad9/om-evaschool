@@ -224,7 +224,7 @@
 .tmGrid td.tmMB{background:#D5F0EC!important;color:#0F766E!important;font-weight:700;text-align:center}.tmGrid td.tmME{background:#D5F0EC!important}
 [data-theme="dark"] .tmGrid td.tmMB,[data-theme="dark"] .tmGrid td.tmME{background:#0F3B37!important;color:#9EE6DA!important}
 
-.tmGrid td.tmM small,.tmGrid td.tmD small{display:block;font-size:9.5px;font-weight:600;line-height:1.1}
+.tmGrid td.tmF small,.tmGrid td.tmM small,.tmGrid td.tmD small{display:block;font-size:9.5px;font-weight:600;line-height:1.1}
 [data-theme="dark"] .tmGrid td.tmM{background:#0F3B37!important;color:#9EE6DA!important}[data-theme="dark"] .tmGrid td.tmD{background:#3B2A66!important;color:#DDD0FF!important}
 .tmLegend i.tmM{background:#D5F0EC}.tmLegend i.tmD{background:#E9DDFD}
 .tmBans{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}
@@ -3811,8 +3811,8 @@ $('tToday').onclick = () => tLoad(tIso(new Date()));
 function tRender(w) {
   const c = w.counts || { planned: 0, absent: 0, given: 0, subs: 0, extra: 0, total: 0 };
   const added = (c.subs || 0) + (c.extra || 0), gv = (c.absent || 0) + (c.given || 0);
-  const misN = w.classes.filter(x => x.absent && /mission/i.test(x.reason || '')).length;
-  $('tStats').innerHTML = kStats(misN ? { ...c, absent: Math.max(0, (c.absent || 0) - misN), mission: misN } : c);
+  const misN = w.classes.filter(x => x.absent && /mission/i.test(x.reason || '')).length, outN = w.classes.filter(x => x.absent && /Class outing/.test(x.reason || '')).length;
+  $('tStats').innerHTML = kStats(misN || outN ? { ...c, absent: Math.max(0, (c.absent || 0) - misN - outN), mission: misN, outing: outN } : c);
   T_WEEK = w;
   rqMineDraw(w.requests || []);
   const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
@@ -3835,7 +3835,7 @@ function tRender(w) {
         html += '<td class="fac" title="Factory day"><small>factory</small></td>';
       } else if (mine) {
         const note = mine.note ? esc(mine.note) : mine.given ? 'given to ' + esc(String(mine.coveredBy).split(' ')[0]) + (mine.reason ? ' · ' + esc(mine.reason.split(':')[0].toLowerCase()) : '')
-          : mine.absent ? (/mission/i.test(mine.reason || '') ? 'mission' : 'absent') + (mine.coveredBy ? ' · ' + esc(String(mine.coveredBy).split(' ')[0]) + ' covers' : '') : esc(mine.subject);
+          : mine.absent ? (/Class outing/.test(mine.reason || '') ? 'outing' : /mission/i.test(mine.reason || '') ? 'mission' : 'absent') + (mine.coveredBy ? ' · ' + esc(String(mine.coveredBy).split(' ')[0]) + ' covers' : '') : esc(mine.subject);
         html += `<td class="k${mine.given ? ' given' : mine.cancelled ? ' cancelled' : mine.absent ? (/mission/i.test(mine.reason || '') ? ' mis' : ' abs') : ''}" data-k="${day}|${s}"><b>${mine.cancelled ? '<s>' + esc(mine.cls) + '</s>' : esc(mine.cls)}</b><small>${mine.cancelled ? 'cancelled' + (mine.reason ? ' · ' + esc(mine.reason) : '') : note}</small></td>`;
       } else if (sub) {
         html += sub.type === 'Moved'
@@ -3888,7 +3888,7 @@ function tAgendaDraw() {
     const mine = w.classes.find(x => x.day === day && x.session === s), sub = w.subs.find(x => x.day === day && x.session === s);
     if (mine && mine.factory) continue;
     let k = '', t = '', n = '';
-    if (mine) { k = mine.given ? 'given' : mine.cancelled ? 'cancelled' : mine.absent ? (/mission/i.test(mine.reason || '') ? 'mis' : 'abs') : ''; t = mine.cls; n = mine.note ? mine.note : mine.cancelled ? 'cancelled' + (mine.reason ? ' · ' + mine.reason : '') : mine.given ? 'given to ' + String(mine.coveredBy).split(' ')[0] : mine.absent ? (/mission/i.test(mine.reason || '') ? 'mission' : 'absent') + (mine.coveredBy ? ' · ' + mine.coveredBy + ' covers' : '') : mine.factoryDay ? 'factory · ' + (mine.coveredBy || '') + ' covers' : mine.subject; }
+    if (mine) { k = mine.given ? 'given' : mine.cancelled ? 'cancelled' : mine.absent ? (/mission/i.test(mine.reason || '') ? 'mis' : 'abs') : ''; t = mine.cls; n = mine.note ? mine.note : mine.cancelled ? 'cancelled' + (mine.reason ? ' · ' + mine.reason : '') : mine.given ? 'given to ' + String(mine.coveredBy).split(' ')[0] : mine.absent ? (/Class outing/.test(mine.reason || '') ? 'outing' : /mission/i.test(mine.reason || '') ? 'mission' : 'absent') + (mine.coveredBy ? ' · ' + mine.coveredBy + ' covers' : '') : mine.factoryDay ? 'factory · ' + (mine.coveredBy || '') + ' covers' : mine.subject; }
     else if (sub) { k = 'sub'; t = sub.cls; n = sub.note ? sub.note : sub.type === 'Extra' ? 'extra class' : 'for ' + sub.forTeacher; }
     else continue;
     rows.push(`<button type="button" class="agRow ${k}${s === now ? ' isNow' : ''}" data-k="${day}|${s}"><span class="agT"><b>S${s}</b><small>${fmtTime(SESSION_TIMES[s - 1][0])}</small></span><span class="agC"><b>${esc(t)}</b><small>${esc(n || '')}</small></span>${s === now ? '<span class="nowTag" style="position:static">NOW</span>' : ''}</button>`);
@@ -3970,6 +3970,7 @@ function kStats(c) {
   return `<div><span>Planned</span><b>${c.planned || 0}</b><small>in the timetable</small></div>` +
     `<div><span>Absent</span><b>${c.absent || 0}</b><small>${c.absent ? 'classes missed' : 'none'}</small></div>` +
     (c.mission ? `<div class="kMis"><span>On a mission</span><b>${c.mission}</b><small>covered by others · not absent</small></div>` : '') +
+    (c.outing ? `<div><span>Class outing</span><b>${c.outing}</b><small>covered by others · not absent</small></div>` : '') +
     `<div><span>Given to others</span><b>${c.given || 0}</b><small>${c.given ? 'not counted as absent' : 'none'}</small></div>` +
     `<div><span>Covers and extra</span><b>${add}</b><small>${add ? [c.subs ? c.subs + ' covered' : '', c.merged ? c.merged + ' merged' : '', c.extra ? c.extra + ' extra' : ''].filter(Boolean).join(' · ') : 'none'}</small></div>` +
     `<div class="main"><span>Teaching this week</span><b>${c.total || 0}${c.max !== undefined ? ` <small style="display:inline;font-size:13px">/ ${c.max}</small>` : ''}</b>${c.max ? `<div class="kBar${over ? ' over' : ''}"><i style="width:${Math.min(100, Math.round((c.total || 0) / c.max * 100))}%"></i></div><small>${over ? 'over by ' + (c.total - c.max) : (c.max - (c.total || 0)) + ' left'}</small>` : ''}</div>` +
@@ -4048,7 +4049,9 @@ function teamHTML(o) {
     const name = `<td class="tmN" title="${esc(t)}">${esc(tmFirst(t))}</td>`;
     const rowCls = t === o.me ? ' class="me"' : '';
     if (mine.length || covering.length) anything = true;
-    if (mine.some(p => p.factory) || dayCover.some(c => c.type === 'Factory' && c.teacher === t)) { html += `<tr${rowCls}>${name}<td class="tmF" colspan="8">Factory day</td></tr>`; return; }
+    const facRow = dayCover.find(c => c.type === 'Factory' && c.teacher === t);
+    if (mine.some(p => p.factory) || facRow) { const out = facRow && /^Class outing · /.test(facRow.reason || '') ? String(facRow.reason).replace(/^Class outing · /, '') : '';
+      html += `<tr${rowCls}>${name}<td class="tmF" colspan="8">${out ? esc(out) : 'Factory day'}</td></tr>`; return; }
     const md = misOf(t);
     if (md === 'all' && !mine.length && !covering.length) { anything = true; html += `<tr${rowCls}>${name}<td class="tmMB" colspan="8">Mission · all day</td></tr>`; return; }
     if (mine.length && mine.every(p => absent.some(a => a.session === p.session)) && !covering.length && !absent.some(isMis) && !md) {
@@ -4060,6 +4063,7 @@ function teamHTML(o) {
       const c = covering.find(x => x.session === s);
       const ab = absent.find(a => a.session === s), gv = given.find(a => a.session === s), du = duty.find(a => a.session === s);
       if (du && !c) html += `<td class="tmD" title="Assessment duty${du.subject ? ' · ' + esc(du.subject) : ''}${gv && gv.substitute ? ' · ' + esc(gv.substitute) + ' covers' : ''}">${esc(p ? p.cls : 'Assess')}<small>assess</small></td>`;
+      else if (p && ab && /Class outing/.test(ab.reason || '')) html += `<td class="tmF" title="${esc(String(ab.reason).replace(/^Absent: /, ''))}${ab.substitute ? ' · ' + esc(ab.substitute) + ' covers' : ''}">${esc(p.cls)}<small>${ab.substitute ? '→ ' + esc(tFirst(ab.substitute)) : 'open'}</small></td>`;
       else if (p && isMis(ab)) html += `<td class="tmM${ab.substitute || ab.how ? '' : ' open'}" title="Mission${ab.substitute ? ' · ' + esc(ab.substitute) + ' covers' : ' · cover being arranged'}">${esc(p.cls)}<small>${ab.substitute ? '→ ' + esc(tFirst(ab.substitute)) : 'open'}</small></td>`;
       else if (c) html += `<td class="tmS" title="${c.moved ? 'Moved here' : c.type === 'Extra' ? 'Extra class' : (c.type === 'Sub' ? 'Takes the class of ' : 'Substitution for ') + esc(c.teacher)}">${esc(c.cls)}</td>`;
       else if (p && both.some(a => a.session === s)) html += `<td class="tmS" title="Both halves (${esc(both.find(a => a.session === s).teacher)} is absent)">${esc(p.cls)}+</td>`;

@@ -997,7 +997,8 @@ function coverDraw() {
   let gaps = 0;
   const rows = W.teachers.map(x => {
     const at = A.find(a => a.teacher === x);
-    const tag = facOf(x) ? t("cvFactory")
+    const outR = C.find(c => c.type === "Factory" && c.teacher === x && c.outing);
+    const tag = outR ? outR.outing : facOf(x) ? t("cvFactory")
       : at ? (at.excused ? ((T[LANG].rsn || {})[at.reason] || at.reason || t("cvAbsentDay")) : at.status === "partial" ? t("cvPartTag", { m: at.sessions.length, o: ownN(x) }) : t("cvAbsentDay"))
       : C.some(c => c.type === "Absent" && c.teacher === x) ? (C.some(c => c.type === "Absent" && c.teacher === x && c.mission) ? t("cvMis") : t("cvAbsentDay")) : "";
     const misAll = at && /mission/i.test(at.reason || "") && at.status === "absent", misS = at && /mission/i.test(at.reason || "") ? at.sessions || [] : [];
