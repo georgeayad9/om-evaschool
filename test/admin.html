@@ -595,7 +595,7 @@ table.dbGrid thead th:first-child,table.dbGrid tbody th{width:150px}
 .dbGrid .dbName,.dbGrid .dbName b,.dbGrid .dbName small{text-decoration:none}
 .dbName{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
 .dbName b{display:block;font-size:13.5px}.dbLd{display:block;font-size:11.5px;font-weight:600}
-.dbLd.ok{color:#15803D}.dbLd.near{color:#B45309}.dbLd.over,.dbLd.abs{color:#B91C1C}
+.dbLd.mis{color:var(--muted)}.dbLd.ok{color:#15803D}.dbLd.near{color:#B45309}.dbLd.over,.dbLd.abs{color:#B91C1C}
 [data-theme="dark"] .dbLd.ok{color:#4ADE80}[data-theme="dark"] .dbLd.near{color:#FBBF24}[data-theme="dark"] .dbLd.over,[data-theme="dark"] .dbLd.abs{color:#F87171}
 .dbGrid th.dbNowH{background:#FCEFC4;color:#7A5B00;border-radius:8px;text-align:center}
 [data-theme="dark"] .dbGrid th.dbNowH{background:#4A3B0C;color:#FCE3A0}
@@ -2524,10 +2524,12 @@ const clsAtTT = (t, date, s) => (W.planned.find(q => q.teacher === t && q.date =
 const sameCls = (a, b) => String(a || '').replace(/\s+/g, '').toUpperCase() === String(b || '').replace(/\s+/g, '').toUpperCase();
 const mergeSays = c => { const o = clsAtTT(c.substitute, c.date, c.session); return !o || sameCls(o, c.cls) ? firstName(c.substitute) + ' takes both halves' : firstName(c.substitute) + ' takes ' + c.cls + ' with ' + o; };
 const mergeLabel = (q, cls) => sameCls(q.cls, cls) ? { b: 'Merge · ' + q.teacher, s: 'teaches the other ' + q.cls + ' half now · takes both' } : { b: 'Merge into ' + q.cls + ' · ' + q.teacher, s: firstName(q.teacher) + ' teaches ' + q.cls + ' now · takes ' + cls + ' too' };
+const rowMission = c => c && c.type === 'Absent' && /mission/i.test(c.reason || '');
+const onMission = (t, date) => W.cover.some(c => c.teacher === t && c.date === date && rowMission(c));
 function coverNote(c) {
   if (c.type === 'Absent') return c.how === 'merged' ? 'merged · ' + mergeSays(c)
     : c.how === 'outside' ? 'outside the team' + (c.substitute ? ' · ' + c.substitute : '')
-    : c.substitute ? 'covered by ' + c.substitute : 'absent · not covered';
+    : c.substitute ? 'covered by ' + c.substitute : (rowMission(c) ? 'mission' : 'absent') + ' · not covered';
   if (c.type === 'Extra') return c.how === 'merged' ? 'extra · joins ' + firstName(c.substitute) + "'s half" : 'extra class';
   if (c.how === 'merged') return (c.reason === 'Assessment duty' ? 'assessment duty · ' : c.reason === 'Swap' ? 'swap · ' : 'merged · ') + mergeSays(c);
   return c.how === 'moved' ? 'moved to ' + dayShort(c.toDate) + ' S' + c.toSession + (c.substitute ? ' · ' + c.substitute : '')
@@ -3952,7 +3954,7 @@ function dbCell(t, date, s) {
   if (p) {
     const c = coverAt(t, date, s), g = subAt(t, date, s), off = offAt(t, date, s), mg = mergedInto(t, date, s);
     if (off) return covering ? asCover(covering) : { k: 'off', cls: p.cls, note: (off.type === 'Deleted' ? 'removed' : 'cancelled') + ' · free', p, off };
-    if (c) return isOpenCover(c) ? { k: 'gap', cls: p.cls, note: 'absent · needs cover', row: c, p }
+    if (c) return isOpenCover(c) ? { k: 'gap', cls: p.cls, note: (rowMission(c) ? 'mission' : 'absent') + ' · needs cover', row: c, p }
       : { k: c.how === 'merged' ? 'mrg' : c.how === 'outside' ? 'out' : 'cvd', cls: p.cls, note: coverNote(c), row: c, p };
     if (g) {
       if (isOpenCover(g)) return { k: 'gap', cls: p.cls, note: 'to give · choose who', row: g, p };
@@ -3979,7 +3981,7 @@ function dbNowS(date) {
   return 0;
 }
 function dbLoadTag(t, date, counts) {
-  if (absentThatDay(t, date)) return '<small class="dbLd abs">absent</small>';
+  if (absentThatDay(t, date)) return onMission(t, date) ? '<small class="dbLd mis">on a mission</small>' : '<small class="dbLd abs">absent</small>';
   const k = counts[t]; if (!k || !k.max) return '';
   const cl = k.total > k.max ? 'over' : k.total >= k.max - 1 ? 'near' : 'ok';
   return `<small class="dbLd ${cl}">${k.total} / ${k.max}${atFactory(t, date) ? ' · factory' : ''}</small>`;
@@ -3996,7 +3998,7 @@ function dbWeekGrid(counts) {
       const gaps = W.cover.filter(c => c.date === x.date && c.teacher === t && isOpenCover(c)).length, n = k.perDay[x.date] || 0;
       let cl = 'n', txt = n ? String(n) : '·', sub = n ? (n === 1 ? 'class' : 'classes') : 'free';
       if (goneOn(t, x.date)) { cl = 'away'; txt = ''; sub = 'left'; }
-      else if (absentThatDay(t, x.date)) { cl = gaps ? 'gap' : 'away'; txt = gaps ? '! ' + gaps : 'Absent'; sub = gaps ? (gaps > 1 ? 'gaps' : 'gap') : ''; }
+      else if (absentThatDay(t, x.date)) { cl = gaps ? 'gap' : 'away'; txt = gaps ? '! ' + gaps : onMission(t, x.date) ? 'Mission' : 'Absent'; sub = gaps ? (gaps > 1 ? 'gaps' : 'gap') : ''; }
       else if (atFactory(t, x.date)) { cl = 'away'; txt = 'Factory'; sub = ''; }
       else if (gaps) { cl = 'gap'; txt = '! ' + gaps; sub = gaps > 1 ? 'gaps' : 'gap'; }
       else if (n >= W.dayWarning) cl = 'hi';
@@ -4210,8 +4212,10 @@ function dbApply(go, r, counts) {
   if (what === 'merge') { r.how = 'merged'; r.substitute = arg; return mergeSays(r).replace(/^(\S+)/, arg) + (sameCls(clsAtTT(arg, r.date, r.session), r.cls) ? ' of ' + r.cls : ''); }
   if (what === 'outsideSave') {
     const nm = (($('dbOutName') || {}).value || '').trim(), acad = (document.querySelector('.dbOut[data-kind="academic"]:not([hidden])') !== null);
-    if (baseHow(r) === 'duty') r.reason = 'Assessment duty';   // stays linked to the assessment duty
-    r.how = 'outside'; r.substitute = acad ? 'Academic' + (nm ? ' · ' + nm : '') : nm;
+    if (r.type === 'Sub') {           // a class given away (assessment duty): the server keeps these as "academic", still linked to the duty
+      if (baseHow(r) === 'duty') r.reason = 'Assessment duty';
+      r.how = 'academic'; r.substitute = acad ? (nm ? 'Academic · ' + nm : 'Academic') : (nm ? 'Outside · ' + nm : 'Outside the team');
+    } else { r.how = 'outside'; r.substitute = acad ? 'Academic' + (nm ? ' · ' + nm : '') : nm; }
     return `${r.cls} covered by ${acad ? 'an academic teacher' : 'someone outside the team'}`;
   }
   if (what === 'none') { r.how = baseHow(r); r.substitute = ''; return `${r.cls} needs cover again`; }
@@ -4285,7 +4289,7 @@ function dbPhoneList(date, counts) {
   const head = allRows.length ? `<div class="dbListH"><b class="${open.length ? 'red' : ''}">${open.length ? 'Still needs cover · ' + open.length : 'Every class is covered'}</b>${allRows.length > open.length ? `<button type="button" data-dball>${CVB.allRows ? 'Only what needs cover' : 'Show all changes (' + allRows.length + ')'}</button>` : ''}</div>` : '';
   $('dbPhone').innerHTML = dbPhoneGrid(date, counts) + head + (rows.length ? rows.map(r => `<button type="button" class="dbCard${isOpenCover(r) ? ' gap' : ''}" data-dbrow="${W.cover.indexOf(r)}">
       <span class="t"><b>S${r.session}</b><small>${DB_TIMES[r.session - 1]}</small></span>
-      <span class="c"><b>${esc(r.cls)} · ${esc(firstName(r.teacher))} ${r.how === 'duty' ? '(assessment duty)' : r.type === 'Sub' ? '(not absent)' : 'absent'}</b><small>${isOpenCover(r) ? 'Needs cover · tap to choose' : esc(coverNote(r))}</small></span></button>`).join('')
+      <span class="c"><b>${esc(r.cls)} · ${esc(firstName(r.teacher))} ${r.how === 'duty' || r.reason === 'Assessment duty' ? '(assessment duty)' : r.type === 'Sub' ? '(not absent)' : rowMission(r) ? '(mission)' : 'absent'}</b><small>${isOpenCover(r) ? 'Needs cover · tap to choose' : esc(coverNote(r))}</small></span></button>`).join('')
     : allRows.length ? '' : '<p class="hint">No absences or substitutions this day.</p>');
   if (CVB.sheet !== null && W.cover[CVB.sheet]) dbOpenSheet(CVB.sheet, counts);
 }
