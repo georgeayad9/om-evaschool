@@ -2,6 +2,11 @@
 // To release a new version, add an entry at the TOP of WN_VERSIONS. Only teachers see this (not admin).
 // Each item: t = title, d = one short line, ic = an icon name from WN_IC below.
 window.WN_VERSIONS = [
+  { v: '3.3', date: '2026-12-23', items: [
+    { ic: 'list', t: 'See who is on a mission', d: 'In Team timetable, a teacher on a mission shows in teal, with who covers each class.' },
+    { ic: 'chart', t: 'Assessment times for everyone', d: 'Assessment duty shows in purple, with what is being assessed.' },
+    { ic: 'star', t: 'Your missions, counted apart', d: 'Your week shows "On a mission": those classes are covered by others and not counted as absent.' }
+  ] },
   { v: '3.2', date: '2026-12-23', items: [
     { ic: 'face', t: 'Make your own face', d: 'Tap the circle next to your name at the top. Pick hair, eyes, glasses… It shows next to your name.' },
     { ic: 'bar', t: 'New menu bar', d: 'On the phone the menu now floats at the bottom. Icons only: the open page shows its name.' },

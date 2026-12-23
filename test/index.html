@@ -219,6 +219,17 @@
 .tmLegend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:11px;color:var(--muted)}
 .tmLegend span{display:inline-flex;align-items:center;gap:5px}
 .tmLegend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.tmGrid td.tmM{background:#D5F0EC!important;color:#0F766E!important;font-weight:700}.tmGrid td.tmM.open{box-shadow:inset 0 0 0 2px #DC2626}
+.tmGrid td.tmD{background:#E9DDFD!important;color:#5B21B6!important;font-weight:700}
+.tmGrid td.tmM small,.tmGrid td.tmD small{display:block;font-size:9.5px;font-weight:600;line-height:1.1}
+[data-theme="dark"] .tmGrid td.tmM{background:#0F3B37!important;color:#9EE6DA!important}[data-theme="dark"] .tmGrid td.tmD{background:#3B2A66!important;color:#DDD0FF!important}
+.tmLegend i.tmM{background:#D5F0EC}.tmLegend i.tmD{background:#E9DDFD}
+.tmBans{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}
+.tmBan{display:flex;align-items:center;gap:10px;border-radius:12px;padding:8px 10px;font-size:13px}.tmBan b{display:block}.tmBan small{display:block;font-size:12.5px}
+.tmBan.mis{background:#D5F0EC;color:#0F766E}.tmBan.duty{background:#E9DDFD;color:#5B21B6}
+[data-theme="dark"] .tmBan.mis{background:#0F3B37;color:#9EE6DA}[data-theme="dark"] .tmBan.duty{background:#3B2A66;color:#DDD0FF}
+.tmBanF{display:inline-flex;flex:none}
+
 .tmNone{font-size:13px;color:var(--muted);margin:8px 0 0}
 /* student profile (opens from any student name) */
 .stLink{color:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--brand-dark);text-underline-offset:3px}
@@ -550,6 +561,9 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
 .agDays button small{font-weight:400;font-size:10.5px;color:var(--muted)}.agDays button b{font-size:15px;margin-top:2px}
 .agDays button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}.agDays button.on small{color:var(--card)}
 .agRow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--k-cls-b);background:var(--k-cls);color:var(--ink);border-radius:12px;padding:10px 12px;margin:0 0 6px;cursor:pointer;font:inherit}
+.agRow.mis{background:#D5F0EC;color:#0F766E}[data-theme="dark"] .agRow.mis{background:#0F3B37;color:#9EE6DA}
+table.tGrid td.k.mis,td.k.mis{background:#D5F0EC!important;color:#0F766E}td.k.mis small{color:#0F766E}[data-theme="dark"] td.k.mis{background:#0F3B37!important;color:#9EE6DA}[data-theme="dark"] td.k.mis small{color:#9EE6DA}
+.kMis{background:#D5F0EC!important;color:#0F766E}.kMis b,.kMis span,.kMis small{color:#0F766E!important}[data-theme="dark"] .kMis{background:#0F3B37!important}[data-theme="dark"] .kMis b,[data-theme="dark"] .kMis span,[data-theme="dark"] .kMis small{color:#9EE6DA!important}
 .agRow.sub{background:var(--k-blue)}.agRow.given{background:var(--k-pur)}.agRow.abs{background:var(--k-red)}.agRow.cancelled{background:var(--k-off);color:var(--muted)}
 .agRow.isNow{outline:2px solid #F7C948}
 .agT{display:flex;flex-direction:column;min-width:44px}.agT small{color:var(--muted);font-size:11px}.agC{flex:1;display:flex;flex-direction:column}.agC small{color:var(--muted);font-size:12.5px}
@@ -3794,7 +3808,8 @@ $('tToday').onclick = () => tLoad(tIso(new Date()));
 function tRender(w) {
   const c = w.counts || { planned: 0, absent: 0, given: 0, subs: 0, extra: 0, total: 0 };
   const added = (c.subs || 0) + (c.extra || 0), gv = (c.absent || 0) + (c.given || 0);
-  $('tStats').innerHTML = kStats(c);
+  const misN = w.classes.filter(x => x.absent && /mission/i.test(x.reason || '')).length;
+  $('tStats').innerHTML = kStats(misN ? { ...c, absent: Math.max(0, (c.absent || 0) - misN), mission: misN } : c);
   T_WEEK = w;
   rqMineDraw(w.requests || []);
   const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
@@ -3815,8 +3830,8 @@ function tRender(w) {
         html += '<td class="fac" title="Factory day"><small>factory</small></td>';
       } else if (mine) {
         const note = mine.note ? esc(mine.note) : mine.given ? 'given to ' + esc(String(mine.coveredBy).split(' ')[0]) + (mine.reason ? ' · ' + esc(mine.reason.split(':')[0].toLowerCase()) : '')
-          : mine.absent ? (mine.coveredBy ? 'absent · ' + esc(mine.coveredBy) + ' covers' : 'absent') : esc(mine.subject);
-        html += `<td class="k${mine.given ? ' given' : mine.cancelled ? ' cancelled' : mine.absent ? ' abs' : ''}" data-k="${day}|${s}"><b>${mine.cancelled ? '<s>' + esc(mine.cls) + '</s>' : esc(mine.cls)}</b><small>${mine.cancelled ? 'cancelled' + (mine.reason ? ' · ' + esc(mine.reason) : '') : note}</small></td>`;
+          : mine.absent ? (/mission/i.test(mine.reason || '') ? 'mission' : 'absent') + (mine.coveredBy ? ' · ' + esc(String(mine.coveredBy).split(' ')[0]) + ' covers' : '') : esc(mine.subject);
+        html += `<td class="k${mine.given ? ' given' : mine.cancelled ? ' cancelled' : mine.absent ? (/mission/i.test(mine.reason || '') ? ' mis' : ' abs') : ''}" data-k="${day}|${s}"><b>${mine.cancelled ? '<s>' + esc(mine.cls) + '</s>' : esc(mine.cls)}</b><small>${mine.cancelled ? 'cancelled' + (mine.reason ? ' · ' + esc(mine.reason) : '') : note}</small></td>`;
       } else if (sub) {
         html += sub.type === 'Moved'
           ? `<td class="sub k" data-k="${day}|${s}" title="Your class, moved here"><b>${esc(sub.cls)}</b><small>${esc(sub.note || 'moved here')}</small></td>`
@@ -3868,7 +3883,7 @@ function tAgendaDraw() {
     const mine = w.classes.find(x => x.day === day && x.session === s), sub = w.subs.find(x => x.day === day && x.session === s);
     if (mine && mine.factory) continue;
     let k = '', t = '', n = '';
-    if (mine) { k = mine.given ? 'given' : mine.cancelled ? 'cancelled' : mine.absent ? 'abs' : ''; t = mine.cls; n = mine.note ? mine.note : mine.cancelled ? 'cancelled' + (mine.reason ? ' · ' + mine.reason : '') : mine.given ? 'given to ' + String(mine.coveredBy).split(' ')[0] : mine.absent ? 'absent' + (mine.coveredBy ? ' · ' + mine.coveredBy + ' covers' : '') : mine.factoryDay ? 'factory · ' + (mine.coveredBy || '') + ' covers' : mine.subject; }
+    if (mine) { k = mine.given ? 'given' : mine.cancelled ? 'cancelled' : mine.absent ? (/mission/i.test(mine.reason || '') ? 'mis' : 'abs') : ''; t = mine.cls; n = mine.note ? mine.note : mine.cancelled ? 'cancelled' + (mine.reason ? ' · ' + mine.reason : '') : mine.given ? 'given to ' + String(mine.coveredBy).split(' ')[0] : mine.absent ? (/mission/i.test(mine.reason || '') ? 'mission' : 'absent') + (mine.coveredBy ? ' · ' + mine.coveredBy + ' covers' : '') : mine.factoryDay ? 'factory · ' + (mine.coveredBy || '') + ' covers' : mine.subject; }
     else if (sub) { k = 'sub'; t = sub.cls; n = sub.note ? sub.note : sub.type === 'Extra' ? 'extra class' : 'for ' + sub.forTeacher; }
     else continue;
     rows.push(`<button type="button" class="agRow ${k}${s === now ? ' isNow' : ''}" data-k="${day}|${s}"><span class="agT"><b>S${s}</b><small>${fmtTime(SESSION_TIMES[s - 1][0])}</small></span><span class="agC"><b>${esc(t)}</b><small>${esc(n || '')}</small></span>${s === now ? '<span class="nowTag" style="position:static">NOW</span>' : ''}</button>`);
@@ -3948,6 +3963,7 @@ function kStats(c) {
   const add = (c.subs || 0) + (c.extra || 0) + (c.merged || 0), over = c.max !== undefined && c.total > c.max;
   return `<div><span>Planned</span><b>${c.planned || 0}</b><small>in the timetable</small></div>` +
     `<div><span>Absent</span><b>${c.absent || 0}</b><small>${c.absent ? 'classes missed' : 'none'}</small></div>` +
+    (c.mission ? `<div class="kMis"><span>On a mission</span><b>${c.mission}</b><small>covered by others · not absent</small></div>` : '') +
     `<div><span>Given to others</span><b>${c.given || 0}</b><small>${c.given ? 'not counted as absent' : 'none'}</small></div>` +
     `<div><span>Covers and extra</span><b>${add}</b><small>${add ? [c.subs ? c.subs + ' covered' : '', c.merged ? c.merged + ' merged' : '', c.extra ? c.extra + ' extra' : ''].filter(Boolean).join(' · ') : 'none'}</small></div>` +
     `<div class="main"><span>Teaching this week</span><b>${c.total || 0}${c.max !== undefined ? ` <small style="display:inline;font-size:13px">/ ${c.max}</small>` : ''}</b>${c.max ? `<div class="kBar${over ? ' over' : ''}"><i style="width:${Math.min(100, Math.round((c.total || 0) / c.max * 100))}%"></i></div><small>${over ? 'over by ' + (c.total - c.max) : (c.max - (c.total || 0)) + ' left'}</small>` : ''}</div>` +
@@ -3994,6 +4010,23 @@ function teamHTML(o) {
   const free = [0, 0, 0, 0, 0, 0, 0, 0];
   const dayPlanned = o.planned.filter(p => p.date === date);
   const dayCover = o.cover.filter(c => c.date === date);
+  const isMis = a => a && a.type === 'Absent' && /mission/i.test(a.reason || '');
+  const tFirst = n => String(n || '').trim().split(/\s+/)[0];
+  if (!o.print) {                       // who is on a mission or assessing this day: shown to the whole team
+    const sesList = ss => { ss = [...new Set(ss)].sort((a, b) => a - b); const out = []; ss.forEach(x => { const l = out[out.length - 1]; if (l && l[1] === x - 1) l[1] = x; else out.push([x, x]); }); return out.map(([a, b]) => a === b ? 'S' + a : 'S' + a + '–S' + b).join(', '); };
+    const fm = (typeof FACES !== 'undefined' && FACES) || window.FACES_MAP || {};
+    const face = t => window.Faces ? `<span class="tmBanF">${window.Faces.svg(fm[t], 30, t)}</span>` : '';
+    let ban = '';
+    o.teachers.forEach(t => {
+      const m = dayCover.filter(c => c.teacher === t && isMis(c));
+      if (m.length) { const cov = m.filter(c => c.substitute || c.how).length;
+        ban += `<div class="tmBan mis">${face(t)}<span><b>${esc(tFirst(t))} is on a mission</b><small>${sesList(m.map(c => c.session))} · ${cov} of ${m.length} class${m.length > 1 ? 'es' : ''} covered</small></span></div>`; }
+      const d = dayCover.filter(c => c.teacher === t && c.type === 'Duty');
+      if (d.length) { const what = [...new Set(d.map(c => String(c.subject || '').split(' · ').pop()).filter(x => x && !/^assessment duty$/i.test(x)))].join(', ');
+        ban += `<div class="tmBan duty">${face(t)}<span><b>${esc(tFirst(t))} is assessing ${sesList(d.map(c => c.session))}</b><small>${what ? esc(what) : 'assessment duty'}</small></span></div>`; }
+    });
+    if (ban) html += '<div class="tmBans">' + ban + '</div>';
+  }
   let anything = false;
   o.teachers.forEach(t => {
     const mine = dayPlanned.filter(p => p.teacher === t);
@@ -4002,19 +4035,22 @@ function teamHTML(o) {
     const covering = dayCover.filter(c => c.substitute === t && (c.type === 'Extra' || !c.how))
       .concat(o.cover.filter(c => c.how === 'moved' && c.teacher === t && c.toDate === date).map(c => ({ ...c, session: c.toSession, moved: true })));
     const both = dayCover.filter(c => c.how === 'merged' && c.substitute === t);
+    const duty = dayCover.filter(c => c.type === 'Duty' && c.teacher === t);
     const name = `<td class="tmN" title="${esc(t)}">${esc(tmFirst(t))}</td>`;
     const rowCls = t === o.me ? ' class="me"' : '';
     if (mine.length || covering.length) anything = true;
     if (mine.some(p => p.factory) || dayCover.some(c => c.type === 'Factory' && c.teacher === t)) { html += `<tr${rowCls}>${name}<td class="tmF" colspan="8">Factory day</td></tr>`; return; }
-    if (mine.length && mine.every(p => absent.some(a => a.session === p.session)) && !covering.length) {
+    if (mine.length && mine.every(p => absent.some(a => a.session === p.session)) && !covering.length && !absent.some(isMis)) {
       html += `<tr${rowCls}>${name}<td class="tmX" colspan="8">Absent</td></tr>`; return;
     }
     html += `<tr${rowCls}>${name}`;
     for (let s = 1; s <= 8; s++) {
       const p = mine.find(x => x.session === s);
       const c = covering.find(x => x.session === s);
-      const ab = absent.find(a => a.session === s), gv = given.find(a => a.session === s);
-      if (c) html += `<td class="tmS" title="${c.moved ? 'Moved here' : c.type === 'Extra' ? 'Extra class' : (c.type === 'Sub' ? 'Takes the class of ' : 'Substitution for ') + esc(c.teacher)}">${esc(c.cls)}</td>`;
+      const ab = absent.find(a => a.session === s), gv = given.find(a => a.session === s), du = duty.find(a => a.session === s);
+      if (du && !c) html += `<td class="tmD" title="Assessment duty${du.subject ? ' · ' + esc(du.subject) : ''}${gv && gv.substitute ? ' · ' + esc(gv.substitute) + ' covers' : ''}">${esc(p ? p.cls : 'Assess')}<small>assess</small></td>`;
+      else if (p && isMis(ab)) html += `<td class="tmM${ab.substitute || ab.how ? '' : ' open'}" title="Mission${ab.substitute ? ' · ' + esc(ab.substitute) + ' covers' : ' · cover being arranged'}">${esc(p.cls)}<small>${ab.substitute ? '→ ' + esc(tFirst(ab.substitute)) : 'open'}</small></td>`;
+      else if (c) html += `<td class="tmS" title="${c.moved ? 'Moved here' : c.type === 'Extra' ? 'Extra class' : (c.type === 'Sub' ? 'Takes the class of ' : 'Substitution for ') + esc(c.teacher)}">${esc(c.cls)}</td>`;
       else if (p && both.some(a => a.session === s)) html += `<td class="tmS" title="Both halves (${esc(both.find(a => a.session === s).teacher)} is absent)">${esc(p.cls)}+</td>`;
       else if (p && ab) html += `<td class="tmA" title="${ab.how === 'merged' ? 'Absent · ' + esc(ab.substitute) + ' takes both halves' : ab.how === 'outside' ? 'Absent · covered outside the team' + (ab.substitute ? ' (' + esc(ab.substitute) + ')' : '') : 'Absent'}">${esc(p.cls)}</td>`;
       else if (p && gv && gv.how) html += `<td class="tmG" title="${gv.how === 'moved' ? 'Moved to ' + esc(TM_DAYS[Math.round((new Date(gv.toDate) - new Date(o.weekStart)) / 86400000)] || '') + ' S' + gv.toSession : 'Taken by ' + esc(gv.substitute || 'an academic teacher')}">${esc(p.cls)}</td>`;
@@ -4026,7 +4062,7 @@ function teamHTML(o) {
   });
   html += '<tr class="tmFree"><td class="tmN">Free</td>' + free.map(n => `<td>${n}</td>`).join('') + '</tr></table></div>';
   html += '<div class="tmLegend"><span><i class="tmC"></i>Class</span><span><i class="tmF"></i>Factory</span>' +
-    '<span><i class="tmS"></i>Substitution / extra</span><span><i class="tmG"></i>Given (not absent)</span><span><i class="tmA"></i>Absent</span><span><i class="tmE"></i>Free</span></div>';
+    '<span><i class="tmS"></i>Substitution / extra</span><span><i class="tmG"></i>Given (not absent)</span><span><i class="tmA"></i>Absent</span><span><i class="tmM"></i>Mission</span><span><i class="tmD"></i>Assessing</span><span><i class="tmE"></i>Free</span></div>';
   if (!anything) html += '<p class="tmNone">No classes on this day.</p>';
   if (!o.print) html += kTeamExtra(o);
   return html;
