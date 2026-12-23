@@ -244,6 +244,7 @@
 .profTools{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}
 .profBtn{background:transparent;border:1px solid var(--brand-dark);color:var(--ink);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer}
 
+.wnFootBtn{border:0;background:none;color:#7A5B00;font:600 12.5px Inter,system-ui,sans-serif;padding:8px 10px;margin-top:4px;cursor:pointer}[data-theme="dark"] .wnFootBtn{color:#F7C948}
 .copyFoot{text-align:center;font-size:12px;color:var(--muted,#888);padding:24px 12px 30px}@media print{.copyFoot{display:none !important}}
   .hubH{font-size:15px;margin:18px 0 8px}
   .hubT{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px}
@@ -1041,6 +1042,7 @@ td.isNow{outline:2px solid #F7C948;outline-offset:-2px;position:relative}
 <script src="help.js"></script>
 <script src="workshop.js"></script>
 <script src="faces.js"></script>
+<script src="whatsnew.js"></script>
 <script src="push.js"></script>
 <script>
 // ===================== SETTINGS =====================
@@ -1733,6 +1735,7 @@ function showApp() {
   setTimeout(hubLoad, 400);   // Team hub badge
   $('whoName').textContent = me;
   facesLoad();
+  if (window.WhatsNew) WhatsNew.maybeShow();   // once after each update (whatsnew.js)
   fillClassSelect();
   fillMineClasses();
   fillGradeClasses();
@@ -4504,7 +4507,8 @@ fillBulkValues();
 fillEditOptions();
 loadLists();
 </script>
-<footer class="copyFoot">© 2026 George Ayad · OMHG EVA SCHOOL · All rights reserved</footer>
+<footer class="copyFoot">© 2026 George Ayad · OMHG EVA SCHOOL · All rights reserved<br><button type="button" class="wnFootBtn" data-wn="history">Version <span id="wnVer"></span> · What's new</button></footer>
+<script>if (window.WhatsNew) document.getElementById('wnVer').textContent = WhatsNew.version;</script>
 <div id="asTOvl" hidden><div class="asTIn">
   <div class="asTHead"><div><div class="hint" id="asTKind" style="margin:0"></div><h2 id="asTTitle"></h2><div class="hint" id="asTSub" style="margin:0"></div></div><button class="ghost x" type="button" id="asTClose">✕ Close</button></div>
   <div class="asTSum" id="asTSum"></div>
