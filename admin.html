@@ -568,6 +568,31 @@ button.feDot{cursor:pointer}button.feDot:hover{filter:brightness(.96)}
 .ttTabs{display:flex;gap:2px;margin-top:10px;overflow-x:auto}
 .ttTabs button{border:0;border-bottom:2px solid transparent;background:none;padding:11px 14px;font:500 14px Inter,system-ui,sans-serif;color:var(--muted);cursor:pointer;white-space:nowrap}
 .ttTabs button.on{color:var(--ink);font-weight:600;border-bottom-color:#18181B}
+/* Timetable facelift (Dec 2026): Absences · All timetables · ⚙ Setup; the week and covers history open from inside */
+.ttTabs .ttHid:not(.on){display:none}
+.ttTabs .ttGear{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+#paneTT:not([data-tab="week"]) #wkTeacher{display:none}
+.ttBackRow,.ttLinks{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.ttLinks{justify-content:center;margin:12px 0 4px}
+.ttBack{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 14px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+.ttBack:hover{background:var(--bg)}
+.ttAllBtn{display:block;width:100%;height:50px;border:0;border-radius:14px;background:#18181B;color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer;margin-top:4px}
+[data-theme="dark"] .ttAllBtn{background:#F7C948;color:#18181B}
+.ttFace{display:inline-flex;flex:none;border-radius:50%}
+.ttNow{padding:14px 16px}
+.ttNowH{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.ttNowH b{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}.ttNowH span{font-size:12px;color:var(--muted)}
+.ttNowRow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.ttNowT{flex:0 0 66px;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;padding:2px 0;cursor:pointer;color:var(--ink);font:inherit}
+.ttNowT b{font-size:12px;font-weight:600;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ttNowT small{font-size:11px;font-weight:700;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ttNowT.free small{color:#15803D}.ttNowT.cov small{color:#1D4ED8}.ttNowT.abs small{color:#B91C1C}.ttNowT.off small{color:var(--muted)}
+.ttNowT.abs .ttFace,.ttNowT.off .ttFace{opacity:.45}
+[data-theme="dark"] .ttNowT.free small{color:#4ADE80}[data-theme="dark"] .ttNowT.cov small{color:#93B4F5}[data-theme="dark"] .ttNowT.abs small{color:#F87171}
+.ldRow .n{display:flex;align-items:center;gap:10px;min-width:0}
+#tmBox td.tmN[title]{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+@media (max-width:700px){.ttTabs .ttGear span{display:none}.ttTabs button{padding:11px 12px}}
+@media (max-width:420px){.ttNowH span{display:none}}
 [data-theme="dark"] .ttTabs button.on{border-bottom-color:#F7C948}
 .ttBadge,.sideBadge{display:inline-block;min-width:18px;padding:0 6px;border-radius:99px;background:#DC2626;color:#fff;font-size:11px;font-weight:600;line-height:18px;text-align:center;margin-left:6px}
 .side .lbl{display:flex;align-items:center;justify-content:space-between;flex:1}
@@ -751,12 +776,16 @@ body.nav2 header .tools{flex-wrap:nowrap;margin-left:auto}
   body.nav2 header{padding:8px 12px;min-height:52px}
   body.nav2 header h1 .n2Brand{display:none}
   .n2Tabs{display:none}
-  .n2Bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:55;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
-  .n2Bar button{flex:1;flex-direction:column;height:54px;gap:3px;font-size:11px;padding:0 2px;justify-content:center}
-  .n2Bar button svg{width:22px;height:22px}
-  .n2Bar button.on{color:var(--ink);font-weight:700}
-  .n2Bar button.on svg{stroke-width:2.4}
-  body.nav2{padding-bottom:72px}
+  /* floating bar, icons only; the open page shows its name on yellow (same as the teacher page, Dec 2026) */
+  .n2Bar{display:flex;position:fixed;left:50%;right:auto;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:55;align-items:center;gap:0;width:max-content;max-width:calc(100% - 20px);height:60px;padding:0 7px;box-sizing:border-box;border-radius:30px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.14)}
+  [data-theme="dark"] .n2Bar{background:#2A2A31;border-color:rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.55)}
+  .n2Bar button{flex:none;flex-direction:row;height:44px;min-width:44px;gap:0;padding:0 10px;border-radius:22px;font-size:13.5px;justify-content:center;color:var(--muted)}
+  [data-theme="dark"] .n2Bar button{color:#D9D3C3}
+  .n2Bar button svg{width:22px;height:22px;flex:0 0 22px}
+  .n2Bar button span{font-size:0;width:0;overflow:hidden}
+  .n2Bar button.on{background:#F7C948 !important;color:#18181B !important;font-weight:600;gap:6px;padding:0 14px 0 11px}
+  .n2Bar button.on span{font-size:13.5px;width:auto;max-width:96px;text-overflow:ellipsis;white-space:nowrap}
+  body.nav2{padding-bottom:104px}
   .n2MoreW .n2List{position:fixed;left:0;right:0;top:auto;bottom:0;max-width:none;min-width:0;border-radius:18px 18px 0 0;padding:8px 8px calc(14px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto;z-index:70}
   .n2MoreW .n2List::before{content:"";display:block;width:40px;height:4px;border-radius:9px;background:var(--line);margin:2px auto 8px}
   .n2MoreW .n2List button{padding:14px 12px;font-size:15px}
@@ -1604,17 +1633,18 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
         </div>
       </div>
       <div class="ttTabs" role="tablist" aria-label="Timetable">
-        <button type="button" role="tab" data-tt="week">Week</button>
-        <button type="button" role="tab" data-tt="cover">Cover <span class="ttBadge" id="ttCoverN" hidden></span></button>
-        <button type="button" role="tab" data-tt="team">Team</button>
-        <button type="button" role="tab" data-tt="covers">Covers</button>
-        <button type="button" role="tab" data-tt="setup">Setup</button>
+        <button type="button" role="tab" data-tt="cover">Absences <span class="ttBadge" id="ttCoverN" hidden></span></button>
+        <button type="button" role="tab" data-tt="team">All timetables</button>
+        <button type="button" role="tab" data-tt="week" class="ttHid">One teacher</button>
+        <button type="button" role="tab" data-tt="covers" class="ttHid">Covers history</button>
+        <button type="button" role="tab" data-tt="setup" class="ttGear" aria-label="Setup"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Setup</span></button>
       </div>
     </div>
     <div id="ttStatus"></div>
 
     <!-- WEEK: one teacher's week -->
-    <section data-ttp="week">
+    <section data-ttp="week" hidden>
+      <div class="ttBackRow"><button type="button" class="ttBack" data-tt-go="cover">← Absences</button><button type="button" class="ttBack" data-tt-go="team">All timetables</button></div>
       <div class="ttToday" id="ttToday"></div>
       <div class="ttStats" id="wkStats"></div>
       <div class="card ttGridCard">
@@ -1632,6 +1662,7 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
 
     <!-- COVER: everything that needs a decision -->
     <section data-ttp="cover" hidden>
+      <div class="card ttNow" id="ttNow" hidden></div>
       <!-- TEAM ATTENDANCE (Attendance.gs): present / absent all day / absent some classes, even without classes -->
       <div class="card" id="attCard">
         <div class="attTop"><h2 id="attHead">Team attendance</h2><span class="hint" id="attCount"></span>
@@ -1657,12 +1688,8 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
         <div id="needList"></div>
         <p class="hint" style="margin-bottom:0">Suggest picks the free teacher with the most room left and the fewest classes that day.</p>
       </div>
-    </section>
-
-    <!-- TEAM: everyone's load and day -->
-    <section data-ttp="team" hidden>
       <div class="card">
-        <div class="feT"><h2>Classes taken this week</h2><button class="btn alt small" id="ttLimBtn" type="button">Edit days &amp; max</button></div>
+        <div class="feT"><h2>Team this week</h2><button class="btn alt small" id="ttLimBtn" type="button">Edit days &amp; max</button></div>
         <p class="hint" style="margin-top:0">Click a teacher to open their week. Yellow = room left · orange = nearly full · red = over the max.</p>
         <div id="ttLoad"></div>
         <div id="ttLimBox" hidden>
@@ -1676,9 +1703,15 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
         Press Save week to keep changes.</p>
         </div>
       </div>
+      <button type="button" class="ttAllBtn" data-tt-go="team">See all team timetables →</button>
+      <div class="ttLinks"><button type="button" class="ttBack" data-tt-go="covers">Covers history</button></div>
+    </section>
+
+    <!-- ALL TIMETABLES: every teacher, one day at a time -->
+    <section data-ttp="team" hidden>
       <div class="card">
-        <h2>Team timetable</h2>
-        <p class="hint" style="margin-top:-6px">The same view teachers see under their timetable, including changes you have not saved yet.</p>
+        <h2>All team timetables</h2>
+        <p class="hint" style="margin-top:-6px">Every teacher on one day, including changes you have not saved yet. Tap a name to open that teacher's week.</p>
         <div id="tmBox"></div>
       </div>
     </section>
@@ -1686,6 +1719,7 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
     <!-- SETUP: factory days, upload, saved timetables -->
     <!-- COVERS: how many sessions each teacher took for teammates, by week or month (Attendance.gs attCoverStats) -->
     <section data-ttp="covers" hidden>
+      <div class="ttBackRow"><button type="button" class="ttBack" data-tt-go="cover">← Absences</button></div>
       <div class="card">
         <div class="feT"><h2>Covers for teammates</h2>
           <div class="feSeg" id="covBy"><button type="button" data-by="week" class="on">By week</button><button type="button" data-by="month">By month</button></div></div>
@@ -2515,9 +2549,10 @@ $('wkUndo').onclick = () => {
   renderWeek();
 };
 // ----- tabs -----
-let TT_TAB = localStorage.getItem('ttTab') || 'week';
+let TT_TAB = localStorage.getItem('ttTab2') || 'cover';
 function ttTab(t) {
-  TT_TAB = t; localStorage.setItem('ttTab', t);
+  TT_TAB = t; localStorage.setItem('ttTab2', t);
+  $('paneTT').dataset.tab = t;
   document.querySelectorAll('#paneTT [data-ttp]').forEach(x => { x.hidden = x.dataset.ttp !== t; });
   document.querySelectorAll('#paneTT [data-tt]').forEach(b => { b.classList.toggle('on', b.dataset.tt === t); b.setAttribute('aria-selected', b.dataset.tt === t); });
   ttPopClose();
@@ -3725,6 +3760,7 @@ function renderWeek() {
   doffDraw();
   ttTodayLine();
   ttLoadBars(counts);
+  ttNowDraw();
   const nOpen = W.cover.filter(isOpenCover).length + (W.requests || []).filter(q => q.status === 'pending').length;
   $('ttCoverN').hidden = !nOpen; $('ttCoverN').textContent = nOpen;
   const lbl = document.querySelector('#tabTT .lbl'); if (lbl) lbl.innerHTML = 'Timetable' + (nOpen ? `<span class="sideBadge">${nOpen}</span>` : '');
@@ -3993,15 +4029,58 @@ function ttTodayLine() {
   if (subs.length) parts.push(`${subs.length} substitution${subs.length > 1 ? 's' : ''}`);
   if (req.length) parts.push(`${req.length} request${req.length > 1 ? 's' : ''} waiting`);
   if (open.length) parts.push(`<b class="warnTxt">${open.length} class${open.length > 1 ? 'es' : ''} still need${open.length > 1 ? '' : 's'} someone</b>`);
-  $('ttToday').innerHTML = `<b>${day ? 'Today' : 'This week'}</b><span>${parts.join(' · ')}</span>${open.length || req.length ? '<button type="button" class="btn alt small" data-tt-go="cover">Open Cover</button>' : ''}`;
+  $('ttToday').innerHTML = `<b>${day ? 'Today' : 'This week'}</b><span>${parts.join(' · ')}</span>${open.length || req.length ? '<button type="button" class="btn alt small" data-tt-go="cover">Open Absences</button>' : ''}`;
 }
-document.addEventListener('click', e => { const g = e.target.closest('[data-tt-go]'); if (g) ttTab(g.dataset.ttGo); });
+document.addEventListener('click', e => { const g = e.target.closest('[data-tt-go]'); if (g) { ttTab(g.dataset.ttGo); if (g.classList.contains('ttBack') || g.classList.contains('ttAllBtn')) window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+// All timetables: tap a name to open that teacher's week
+$('tmBox').addEventListener('click', e => { const n = e.target.closest('td.tmN[title]'); if (!n || !W.teachers.includes(n.title)) return; $('wkTeacher').value = n.title; localStorage.setItem('ttTeacher', n.title); ttTab('week'); renderWeek(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+// ----- Absences: who is where now (faces from faces.js) -----
+let TT_FACES_ASKED = false;
+function ttFace(t, size) {
+  if (!window.Faces) return '';
+  if (!window.FACES_MAP && !TT_FACES_ASKED) {
+    TT_FACES_ASKED = true;
+    post('facesAdmin', {}).then(r => { window.FACES_MAP = r.faces || {}; if (W.loaded) { ttNowDraw(); ttLoadBars(weekCounts()); } }).catch(() => { window.FACES_MAP = {}; });
+  }
+  return `<span class="ttFace">${window.Faces.svg((window.FACES_MAP || {})[t], size, t)}</span>`;
+}
+const TT_START = [450, 505, 560, 645, 700, 755, 840, 895];   // 7:30 8:25 9:20 10:45 11:40 12:35 2:00 2:55, in minutes
+function ttNowDraw() {
+  const box = $('ttNow'); if (!box) return;
+  const now = new Date(), date = isoDay(now), m = now.getHours() * 60 + now.getMinutes();
+  const inWeek = W.loaded && date >= W.weekStart && date <= addDays(W.weekStart, 4) && !(W.daysOff || []).some(d => (d.date || d) === date);
+  let s = 0, next = false;
+  for (let i = 0; i < TT_START.length; i++) if (m >= TT_START[i] && m < TT_START[i] + 50) s = i + 1;
+  if (!s) { const n = TT_START.findIndex(x => x > m); if (n >= 0) { s = n + 1; next = true; } }
+  if (!inWeek || !s) { box.hidden = true; return; }
+  const shown = W.teachers.filter(t => !goneOn(t, date));
+  const at = t => {
+    if (absentThatDay(t, date)) return givenFactory(t, date) ? ['Factory', 'off'] : ['Absent', 'abs'];
+    if (atFactory(t, date)) return ['Factory', 'off'];
+    if (dutyAt(t, date, s)) return ['Duty', 'cov'];
+    const c = W.cover.find(x => x.date === date && x.session === s && x.substitute === t && (x.type === 'Absent' || x.type === 'Sub' || x.type === 'Extra'));
+    if (c) return [(c.cls || 'Class') + (c.type === 'Extra' ? '' : ' cover'), 'cov'];
+    const p = W.planned.find(x => x.teacher === t && x.date === date && x.session === s && !x.factory);
+    if (p && coverAt(t, date, s)) return ['Absent', 'abs'];
+    if (p && !subAt(t, date, s) && !offAt(t, date, s)) return [p.cls, 'cls'];
+    return ['Free', 'free'];
+  };
+  const hh = x => { const h = Math.floor(x / 60), mm = String(x % 60).padStart(2, '0'); return (h > 12 ? h - 12 : h) + ':' + mm; };
+  box.hidden = false;
+  box.innerHTML = `<div class="ttNowH"><b>${next ? 'Next' : 'Now'} · Session ${s} · ${hh(TT_START[s - 1])}</b><span>Tap a face to open the week</span></div>` +
+    `<div class="ttNowRow">${shown.map(t => { const [w, k] = at(t); return `<button type="button" class="ttNowT ${k}" data-ld="${esc(t)}" title="${esc(t)}">${ttFace(t, 46)}<b>${esc(firstName(t))}</b><small>${esc(w)}</small></button>`; }).join('')}</div>`;
+}
+document.addEventListener('click', e => {
+  const r = e.target.closest('#ttNow [data-ld]');
+  if (r) { $('wkTeacher').value = r.dataset.ld; localStorage.setItem('ttTeacher', r.dataset.ld); ttTab('week'); renderWeek(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+});
+setInterval(() => { if (W.loaded && TT_TAB === 'cover' && !document.hidden) ttNowDraw(); }, 60000);
 function ttLoadBars(counts) {
   $('ttLoad').innerHTML = W.teachers.map(t => {
     const c = counts[t]; if (!c) return '';
     const pct = c.max ? Math.min(100, Math.round(c.total / c.max * 100)) : 0, over = c.room < 0, near = !over && c.max && c.total / c.max >= 0.9;
     const note = [c.duty ? c.duty + ' assessment duty' : '', c.factory ? c.factory + ' factory day' + (c.factory > 1 ? 's' : '') : '', c.absent ? '−' + c.absent + ' absent' : '', c.given ? '−' + c.given + ' substituted' : '', c.subs ? '+' + c.subs + ' covered' : '', c.extra ? '+' + c.extra + ' extra' : ''].filter(Boolean).join(' · ');
-    return `<button type="button" class="ldRow" data-ld="${esc(t)}"><span class="n"><b>${esc(t)}</b>${note ? `<small>${note}</small>` : ''}</span>
+    return `<button type="button" class="ldRow" data-ld="${esc(t)}"><span class="n">${ttFace(t, 34)}<span><b>${esc(t)}</b>${note ? `<small>${note}</small>` : ''}</span></span>
       <span class="b"><span class="tr"><i style="width:${pct}%" class="${over ? 'over' : near ? 'near' : ''}"></i></span>${c.busyDays.length ? `<em>⚠ ${c.busyDays.map(d => c.perDay[d] + ' on ' + TT_DAYS[dayIdx(d)].slice(0, 3)).join(', ')}</em>` : ''}</span>
       <span class="v"><b class="${over ? 'warnTxt' : ''}">${c.total}</b> of ${c.max}<small class="${over ? 'warnTxt' : ''}">${over ? 'over by ' + (-c.room) : c.room + ' left'}</small></span></button>`;
   }).join('');
@@ -8832,7 +8911,7 @@ else adminGateShow(gateNote);
     if (isPhone()) {
       const y = window.scrollY; box.innerHTML = phoneView(); window.scrollTo(0, y);
       const nb = document.querySelector('.n2Bar'), sv = box.querySelector('.tpSave');
-      if (sv) sv.style.bottom = (nb && nb.offsetHeight ? nb.offsetHeight + 8 : 12) + 'px';
+      if (sv) sv.style.bottom = (nb && nb.offsetHeight ? Math.max(12, window.innerHeight - nb.getBoundingClientRect().top + 8) : 12) + 'px';
       return;
     }
     const bad = termsBad();
@@ -9260,7 +9339,7 @@ window.pinRun = (action, body, what) => new Promise(done => {
       EXTRA.filter(id => $(id) && !$(id).hidden).map(id => `<button type="button" data-n2x="${id}" class="${id === 'signOutBtn' ? 'n2Out' : ''}">${id === 'themeBtn' ? 'Theme: ' + $(id).textContent + ' <small style="margin-left:auto">change</small>' : $(id).textContent.replace(/^[^A-Za-z]+/, '')}</button>`).join('') + '</div>';
     const more = `<div class="n2MoreW"><button type="button" class="n2More${inMore ? ' on' : ''}" aria-expanded="false">${MORE_IC}<span>${inMore ? cur.l : 'More'}</span></button>${list}</div>`;
     tabs.innerHTML = main.map(k => btn(PAGES.find(p => p.k === k))).join('') + more;
-    bar.innerHTML = main.map(k => btn(PAGES.find(p => p.k === k))).join('') + `<button type="button" class="n2More${inMore ? ' on' : ''}" data-n2sheet>${MORE_IC}<span>More</span></button>`;
+    bar.innerHTML = main.map(k => { const p = PAGES.find(x => x.k === k); return btn(p).replace('<button ', `<button aria-label="${p.l}" `); }).join('') + `<button type="button" class="n2More${inMore ? ' on' : ''}" data-n2sheet aria-label="More">${MORE_IC}<span>${inMore ? cur.l : 'More'}</span></button>`;
     // the phone sheet is the laptop list, reused
     $('n2Sheet') && $('n2Sheet').remove();
     const sheet = document.createElement('div'); sheet.className = 'n2MoreW'; sheet.id = 'n2Sheet'; sheet.innerHTML = list; document.body.appendChild(sheet);
