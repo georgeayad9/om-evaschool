@@ -625,7 +625,7 @@ Object.assign(T.en, { tabCover: "Timetable", grpStu: "Students", grpTch: "Teache
   cvMovedTo: "moved → {d} {s}", cvAcademic: "academic teacher", cvSwap: "swap", cvMovedHere: "moved here", cvBoth: "both halves",
   cvExtra: "extra class", cvCovers: "for {x}", cvAbsentDay: "absent", cvFactory: "factory day", cvDayOff: "Day off for the whole team · {x}",
   cvGaps: "No cover yet · {n}", cvCovered: "Covered · {n}", cvAbsents: "Absent: {x}", cvNone: "No changes on this day. Every class is as planned.",
-  cvMis: "on a mission", cvMisGap: "mission · no cover", lMis: "{x} on a mission — {y} covers", lMisOpen: "{x} on a mission — no cover yet",
+  cvMis: "on a mission", cvMisAll: "Mission · all day", cvMisGap: "mission · no cover", lMis: "{x} on a mission — {y} covers", lMisOpen: "{x} on a mission — no cover yet",
   lAbs: "{x} absent — {y} covers", lAbsOpen: "{x} absent — no cover yet", lMerged: "{x} absent — {y} takes both halves",
   lOutside: "{x} absent — covered outside the team{y}", lMoved: "{x}'s class moved to {d}, {n}", lAcad: "{x}'s class taken by {y}",
   lAcadDef: "an academic teacher", lSwap: "{x} swapped with {y}", lGiveOpen: "{x}'s class — not given to anyone yet",
@@ -644,7 +644,7 @@ Object.assign(T.ar, { tabCover: "الجدول", grpStu: "الطلاب", grpTch: 
   cvMovedTo: "نُقلت ← {d} {s}", cvAcademic: "معلم أكاديمي", cvSwap: "تبديل", cvMovedHere: "نُقلت إلى هنا", cvBoth: "النصفان معًا",
   cvExtra: "حصة إضافية", cvCovers: "بدل {x}", cvAbsentDay: "غائب", cvFactory: "يوم مصنع", cvDayOff: "إجازة للفريق كله · {x}",
   cvGaps: "بلا بديل · {n}", cvCovered: "تمت تغطيتها · {n}", cvAbsents: "الغائبون: {x}", cvNone: "لا تغييرات في هذا اليوم. كل الحصص كما في الجدول.",
-  cvMis: "في مأمورية", cvMisGap: "مأمورية · بلا بديل", lMis: "{x} في مأمورية — {y} يغطي", lMisOpen: "{x} في مأمورية — لا يوجد بديل حتى الآن",
+  cvMis: "في مأمورية", cvMisAll: "مأمورية · اليوم كله", cvMisGap: "مأمورية · بلا بديل", lMis: "{x} في مأمورية — {y} يغطي", lMisOpen: "{x} في مأمورية — لا يوجد بديل حتى الآن",
   lAbs: "{x} غائب — {y} يغطي", lAbsOpen: "{x} غائب — لا يوجد بديل حتى الآن", lMerged: "{x} غائب — {y} يأخذ النصفين معًا",
   lOutside: "{x} غائب — التغطية من خارج الفريق{y}", lMoved: "حصة {x} نُقلت إلى {d}، {n}", lAcad: "حصة {x} أخذها {y}",
   lAcadDef: "معلم أكاديمي", lSwap: "{x} بدّل حصته مع {y}", lGiveOpen: "حصة {x} — لم تُسلَّم لأحد بعد",
@@ -1000,8 +1000,10 @@ function coverDraw() {
     const tag = facOf(x) ? t("cvFactory")
       : at ? (at.excused ? ((T[LANG].rsn || {})[at.reason] || at.reason || t("cvAbsentDay")) : at.status === "partial" ? t("cvPartTag", { m: at.sessions.length, o: ownN(x) }) : t("cvAbsentDay"))
       : C.some(c => c.type === "Absent" && c.teacher === x) ? (C.some(c => c.type === "Absent" && c.teacher === x && c.mission) ? t("cvMis") : t("cvAbsentDay")) : "";
+    const misAll = at && /mission/i.test(at.reason || "") && at.status === "absent", misS = at && /mission/i.test(at.reason || "") ? at.sessions || [] : [];
+    if (misAll && !P.some(p => p.teacher === x) && !C.some(c => c.substitute === x)) return `<tr><td class="nm">${hEsc(hName(x))}<small>${hEsc(t("cvMis"))}</small></td><td colspan="${sess.length}"><div class="cvx mis cvMisBar"><b>${hEsc(t("cvMisAll"))}</b></div></td></tr>`;
     return `<tr><td class="nm">${hEsc(hName(x))}${tag ? `<small>${hEsc(tag)}</small>` : ""}</td>${sess.map(n => {
-      const v = cell(x, n); if (v && v.k === "gap") gaps++;
+      const v = cell(x, n) || (misAll || misS.includes(n) ? { k: "mis", c: "", n: "" } : null); if (v && v.k === "gap") gaps++;
       return `<td>${v ? `<div class="cvx ${v.k}${v.mis ? " mis" : ""}"><b>${hEsc(hCls(v.c))}</b>${v.n ? `<i>${hEsc(v.n)}</i>` : ""}</div>` : ""}</td>`;
     }).join("")}</tr>`;
   }).join("");

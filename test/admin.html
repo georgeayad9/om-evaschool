@@ -592,6 +592,9 @@ button.feDot{cursor:pointer}button.feDot:hover{filter:brightness(.96)}
 .ldRow .n{display:flex;align-items:center;gap:10px;min-width:0}
 .tmGrid td.tmM{background:#D5F0EC!important;color:#0F766E!important;font-weight:700}.tmGrid td.tmM.open{box-shadow:inset 0 0 0 2px #DC2626}
 .tmGrid td.tmD{background:#E9DDFD!important;color:#5B21B6!important;font-weight:700}
+.tmGrid td.tmMB{background:#D5F0EC!important;color:#0F766E!important;font-weight:700;text-align:center}.tmGrid td.tmME{background:#D5F0EC!important}
+[data-theme="dark"] .tmGrid td.tmMB,[data-theme="dark"] .tmGrid td.tmME{background:#0F3B37!important;color:#9EE6DA!important}
+
 .tmGrid td.tmM small,.tmGrid td.tmD small{display:block;font-size:9.5px;font-weight:600;line-height:1.1}
 [data-theme="dark"] .tmGrid td.tmM{background:#0F3B37!important;color:#9EE6DA!important}[data-theme="dark"] .tmGrid td.tmD{background:#3B2A66!important;color:#DDD0FF!important}
 .tmLegend i.tmM{background:#D5F0EC}.tmLegend i.tmD{background:#E9DDFD}
@@ -605,6 +608,10 @@ button.feDot{cursor:pointer}button.feDot:hover{filter:brightness(.96)}
 [data-theme="dark"] .dbC.mis,[data-theme="dark"] .dbPGc.mis{background:#0F3B37!important;color:#9EE6DA!important}[data-theme="dark"] .dbC.mis small,[data-theme="dark"] .dbC.mis b{color:#9EE6DA!important}
 .dbLd.mis{color:#0F766E}[data-theme="dark"] .dbLd.mis{color:#5EEAD4}
 .dbKey i.mis{background:#D5F0EC}
+.dbC.misBar,.dbPGc.misBar{background:#D5F0EC;color:#0F766E;border:0;text-align:center;font-weight:700;cursor:default;display:flex;align-items:center;justify-content:center}.dbC.misBar{min-height:50px}
+.dbC.misE,.dbPGc.misE{background:#D5F0EC;border:0;cursor:default}.dbC.misE small{color:#0F766E;text-align:center}
+.dbWGc.mis{background:#D5F0EC;border-color:transparent}.dbWGc.mis b,.dbWGc.mis small{color:#0F766E}.dbWGc.gap.mis{border:2px solid #DC2626}
+[data-theme="dark"] .dbC.misBar,[data-theme="dark"] .dbPGc.misBar,[data-theme="dark"] .dbC.misE,[data-theme="dark"] .dbPGc.misE,[data-theme="dark"] .dbWGc.mis{background:#0F3B37;color:#9EE6DA}
 /* Daily changes (C) */
 table.dbGrid thead th:first-child,table.dbGrid tbody th{width:150px}
 .dbGrid .dbName,.dbGrid .dbName b,.dbGrid .dbName small{text-decoration:none}
@@ -2540,7 +2547,18 @@ const sameCls = (a, b) => String(a || '').replace(/\s+/g, '').toUpperCase() === 
 const mergeSays = c => { const o = clsAtTT(c.substitute, c.date, c.session); return !o || sameCls(o, c.cls) ? firstName(c.substitute) + ' takes both halves' : firstName(c.substitute) + ' takes ' + c.cls + ' with ' + o; };
 const mergeLabel = (q, cls) => sameCls(q.cls, cls) ? { b: 'Merge · ' + q.teacher, s: 'teaches the other ' + q.cls + ' half now · takes both' } : { b: 'Merge into ' + q.cls + ' · ' + q.teacher, s: firstName(q.teacher) + ' teaches ' + q.cls + ' now · takes ' + cls + ' too' };
 const rowMission = c => c && c.type === 'Absent' && /mission/i.test(c.reason || '');
-const onMission = (t, date) => W.cover.some(c => c.teacher === t && c.date === date && rowMission(c));
+// a mission day from team attendance, even with no classes: 'all', a set of sessions, or null
+const dbMissions = () => (ATT.rows || []).filter(r => /mission/i.test(r.reason || '')).map(r => ({ teacher: r.teacher, date: r.date, status: r.status, sessions: r.sessions || [] }));
+function misDayOf(t, date) {
+  const r = (ATT.rows || []).find(x => x.date === date && x.teacher === t && /mission/i.test(x.reason || ''));
+  if (r) return r.status === 'absent' ? 'all' : new Set(r.sessions || []);
+  const m = W.cover.filter(c => c.teacher === t && c.date === date && rowMission(c));
+  if (!m.length) return null;
+  const own = W.planned.filter(p => p.teacher === t && p.date === date && !p.factory);
+  return own.every(p => m.some(c => c.session === p.session)) ? 'all' : new Set(m.map(c => c.session));
+}
+const misIn = (md, s) => md === 'all' || (md && md.has && md.has(s));
+const onMission = (t, date) => !!misDayOf(t, date);
 function coverNote(c) {
   if (c.type === 'Absent') return c.how === 'merged' ? 'merged · ' + mergeSays(c)
     : c.how === 'outside' ? 'outside the team' + (c.substitute ? ' · ' + c.substitute : '')
@@ -3044,6 +3062,7 @@ async function attLoad(force) {
   } catch (e) { $('attBody').innerHTML = `<div class="msg err">Could not load attendance: ${esc(e.message)}</div>`; ATT.busy = false; return; }
   ATT.busy = false;
   attDraw();
+  if (W.loaded && $('dbCard')) renderBoard(weekCounts());   // mission days come from attendance
 }
 function attState(t, date) {
   const own = ((ATT.classes[t] || {})[date] || []);
@@ -3603,6 +3622,8 @@ function teamHTML(o) {
   const dayPlanned = o.planned.filter(p => p.date === date);
   const dayCover = o.cover.filter(c => c.date === date);
   const isMis = a => a && a.type === 'Absent' && /mission/i.test(a.reason || '');
+  const misOf = t => { const m = (o.missions || []).find(x => x.teacher === t && x.date === date); if (m) return m.status === 'absent' ? 'all' : new Set(m.sessions || []);
+    const r = dayCover.filter(c => c.teacher === t && isMis(c)); return r.length ? new Set(r.map(c => c.session)) : null; };
   const tFirst = n => String(n || '').trim().split(/\s+/)[0];
   if (!o.print) {                       // who is on a mission or assessing this day: shown to the whole team
     const sesList = ss => { ss = [...new Set(ss)].sort((a, b) => a - b); const out = []; ss.forEach(x => { const l = out[out.length - 1]; if (l && l[1] === x - 1) l[1] = x; else out.push([x, x]); }); return out.map(([a, b]) => a === b ? 'S' + a : 'S' + a + '–S' + b).join(', '); };
@@ -3610,9 +3631,10 @@ function teamHTML(o) {
     const face = t => window.Faces ? `<span class="tmBanF">${window.Faces.svg(fm[t], 30, t)}</span>` : '';
     let ban = '';
     o.teachers.forEach(t => {
-      const m = dayCover.filter(c => c.teacher === t && isMis(c));
+      const m = dayCover.filter(c => c.teacher === t && isMis(c)), md = misOf(t);
+      if (md && !m.length) ban += `<div class="tmBan mis">${face(t)}<span><b>${esc(tFirst(t))} is on a mission</b><small>${md === 'all' ? 'all day' : sesList([...md])} · no classes to cover</small></span></div>`;
       if (m.length) { const cov = m.filter(c => c.substitute || c.how).length;
-        ban += `<div class="tmBan mis">${face(t)}<span><b>${esc(tFirst(t))} is on a mission</b><small>${sesList(m.map(c => c.session))} · ${cov} of ${m.length} class${m.length > 1 ? 'es' : ''} covered</small></span></div>`; }
+        ban += `<div class="tmBan mis">${face(t)}<span><b>${esc(tFirst(t))} is on a mission</b><small>${md === 'all' ? 'all day' : sesList(m.map(c => c.session))} · ${cov} of ${m.length} class${m.length > 1 ? 'es' : ''} covered</small></span></div>`; }
       const d = dayCover.filter(c => c.teacher === t && c.type === 'Duty');
       if (d.length) { const what = [...new Set(d.map(c => String(c.subject || '').split(' · ').pop()).filter(x => x && !/^assessment duty$/i.test(x)))].join(', ');
         ban += `<div class="tmBan duty">${face(t)}<span><b>${esc(tFirst(t))} is assessing ${sesList(d.map(c => c.session))}</b><small>${what ? esc(what) : 'assessment duty'}</small></span></div>`; }
@@ -3632,7 +3654,9 @@ function teamHTML(o) {
     const rowCls = t === o.me ? ' class="me"' : '';
     if (mine.length || covering.length) anything = true;
     if (mine.some(p => p.factory) || dayCover.some(c => c.type === 'Factory' && c.teacher === t)) { html += `<tr${rowCls}>${name}<td class="tmF" colspan="8">Factory day</td></tr>`; return; }
-    if (mine.length && mine.every(p => absent.some(a => a.session === p.session)) && !covering.length && !absent.some(isMis)) {
+    const md = misOf(t);
+    if (md === 'all' && !mine.length && !covering.length) { anything = true; html += `<tr${rowCls}>${name}<td class="tmMB" colspan="8">Mission · all day</td></tr>`; return; }
+    if (mine.length && mine.every(p => absent.some(a => a.session === p.session)) && !covering.length && !absent.some(isMis) && !md) {
       html += `<tr${rowCls}>${name}<td class="tmX" colspan="8">Absent</td></tr>`; return;
     }
     html += `<tr${rowCls}>${name}`;
@@ -3648,6 +3672,7 @@ function teamHTML(o) {
       else if (p && gv && gv.how) html += `<td class="tmG" title="${gv.how === 'moved' ? 'Moved to ' + esc(TM_DAYS[Math.round((new Date(gv.toDate) - new Date(o.weekStart)) / 86400000)] || '') + ' S' + gv.toSession : 'Taken by ' + esc(gv.substitute || 'an academic teacher')}">${esc(p.cls)}</td>`;
       else if (p && given.some(a => a.session === s)) html += `<td class="tmG" title="Given to ${esc(given.find(a => a.session === s).substitute)} (not absent)">${esc(p.cls)}</td>`;
       else if (p) html += `<td class="tmC">${esc(p.cls)}</td>`;
+      else if (md === 'all' || (md && md.has(s))) html += '<td class="tmME" title="Mission"></td>';
       else { html += '<td class="tmE"></td>'; free[s - 1]++; }
     }
     html += '</tr>';
@@ -3666,7 +3691,7 @@ function tmDraw() {
   if (TM_WEEK !== W.weekStart) { TM_WEEK = W.weekStart; TM_DAY = tmDefaultDay(W.weekStart); }
   const names = W.teachers.slice();
   W.planned.forEach(p => { if (!names.includes(p.teacher)) names.push(p.teacher); });
-  $('tmBox').innerHTML = teamHTML({ weekStart: W.weekStart, teachers: names, planned: W.planned, cover: W.cover,
+  $('tmBox').innerHTML = teamHTML({ weekStart: W.weekStart, teachers: names, planned: W.planned, cover: W.cover, missions: dbMissions(),
     me: $('wkTeacher').value, day: TM_DAY });
 }
 $('tmBox').addEventListener('click', e => {
@@ -4016,6 +4041,7 @@ function dbNowS(date) {
   return 0;
 }
 function dbLoadTag(t, date, counts) {
+  if (onMission(t, date)) return '<small class="dbLd mis">on a mission</small>';
   if (absentThatDay(t, date)) return onMission(t, date) ? '<small class="dbLd mis">on a mission</small>' : '<small class="dbLd abs">absent</small>';
   const k = counts[t]; if (!k || !k.max) return '';
   const cl = k.total > k.max ? 'over' : k.total >= k.max - 1 ? 'near' : 'ok';
@@ -4033,6 +4059,7 @@ function dbWeekGrid(counts) {
       const gaps = W.cover.filter(c => c.date === x.date && c.teacher === t && isOpenCover(c)).length, n = k.perDay[x.date] || 0;
       let cl = 'n', txt = n ? String(n) : '·', sub = n ? (n === 1 ? 'class' : 'classes') : 'free';
       if (goneOn(t, x.date)) { cl = 'away'; txt = ''; sub = 'left'; }
+      else if (onMission(t, x.date)) { cl = gaps ? 'gap mis' : 'mis'; txt = gaps ? '! ' + gaps : 'Mission'; sub = gaps ? (gaps > 1 ? 'gaps' : 'gap') : 'all day'; }
       else if (absentThatDay(t, x.date)) { cl = gaps ? 'gap' : 'away'; txt = gaps ? '! ' + gaps : onMission(t, x.date) ? 'Mission' : 'Absent'; sub = gaps ? (gaps > 1 ? 'gaps' : 'gap') : ''; }
       else if (atFactory(t, x.date)) { cl = 'away'; txt = 'Factory'; sub = ''; }
       else if (gaps) { cl = 'gap'; txt = '! ' + gaps; sub = gaps > 1 ? 'gaps' : 'gap'; }
@@ -4054,7 +4081,9 @@ function dbTeacherPick(counts) {
     const date = addDays(W.weekStart, d);
     h += `<button type="button" class="dbTVd${date === today ? ' now' : ''}" data-dbday="${d}">${esc(dn.slice(0, 3))}</button>`;
     if (atFactory(t, date)) { h += '<div class="dbPGc fac" style="grid-column:span 8">Factory day</div>'; return; }
-    for (let s = 1; s <= 8; s++) { const c = dbCell(t, date, s), txt = c.k === 'gap' || c.k === 'orph' ? '!' : c.k === 'away' || c.k === 'none' ? '' : c.k === 'duty' ? 'Duty' : String(c.cls || '').replace(' +', '+');
+    const md = misDayOf(t, date);
+    if (md === 'all' && !W.planned.some(p => p.teacher === t && p.date === date && !p.factory)) { h += `<div class="dbPGc misBar" data-dbday="${d}" style="grid-column:span 8">Mission · all day</div>`; return; }
+    for (let s = 1; s <= 8; s++) { const c = dbCell(t, date, s); if (misIn(md, s) && (c.k === 'away' || c.k === 'none')) { h += `<div class="dbPGc misE" data-dbday="${d}"></div>`; continue; } const txt = c.k === 'gap' || c.k === 'orph' ? '!' : c.k === 'away' || c.k === 'none' ? '' : c.k === 'duty' ? 'Duty' : String(c.cls || '').replace(' +', '+');
       h += `<div class="dbPGc ${c.k}${c.mis ? ' mis' : ''}" data-dbday="${d}" title="${esc(c.cls || '')} ${esc(c.note)}">${esc(txt)}</div>`; }
   });
   return h + `</div><div class="dbTVf"><button type="button" class="dbTVfull" data-ld2="${esc(t)}">Edit this week in full ›</button><button type="button" class="dbTVfull" data-tsheet="${esc(t)}">Mark absent, mission or duty ›</button></div>`;
@@ -4174,8 +4203,11 @@ function renderBoard(counts) {
   names.forEach(t => {
     h += `<tr><th scope="row" title="${esc(t)} · tap for assessment duty"><button type="button" class="dbName" data-tsheet="${esc(t)}">${ttFace(t, 34)}<span><b>${esc(firstName(t))}</b>${dbLoadTag(t, date, counts)}</span></button></th>`;
     if (atFactory(t, date)) { h += `<td colspan="8"><div class="dbC fac">Factory day${factoryClass(t, date) ? ' · ' + esc(factoryClass(t, date)) : ''}</div></td></tr>`; return; }
+    const md = misDayOf(t, date);
+    if (md === 'all' && !W.planned.some(p => p.teacher === t && p.date === date && !p.factory) && !W.cover.some(c => c.substitute === t && c.date === date)) { h += '<td colspan="8"><div class="dbC misBar">Mission · all day</div></td></tr>'; return; }
     for (let s = 1; s <= 8; s++) {
       const c = dbCell(t, date, s), on = CVB.sel && CVB.sel.t === t && CVB.sel.s === s;
+      if (misIn(md, s) && (c.k === 'away' || c.k === 'none')) { h += `<td${s === nowS ? ' class="dbNowC"' : ''}><div class="dbC misE"><small>mission</small></div></td>`; continue; }
       const plus = c.k === 'freed' ? '<i>+ assign</i>' : '';   // plain free cells stay quiet; clicking them still works
       h += `<td${s === nowS ? ' class="dbNowC"' : ''}><button type="button" class="dbC ${c.k}${c.mis ? ' mis' : ''}${on ? ' sel' : ''}" data-dbt="${esc(t)}" data-dbs="${s}"${c.k === 'away' ? ' disabled' : ''} aria-label="${esc(firstName(t))}, session ${s}: ${esc(c.cls || '')} ${esc(c.note)}"><b>${esc(c.cls)}</b><small>${esc(c.note)}</small>${plus}</button></td>`;
     }
@@ -4308,8 +4340,11 @@ function dbPhoneGrid(date, counts) {
   names.forEach(t => {
     h += `<div class="dbPGn" data-tsheet="${esc(t)}" role="button" tabindex="0">${ttFace(t, 26)}<span><b>${esc(firstName(t))}</b>${dbLoadTag(t, date, counts)}</span></div>`;
     if (atFactory(t, date)) { h += '<div class="dbPGc fac" style="grid-column:span 8">Factory day</div>'; return; }
+    const md = misDayOf(t, date);
+    if (md === 'all' && !W.planned.some(p => p.teacher === t && p.date === date && !p.factory) && !W.cover.some(c => c.substitute === t && c.date === date)) { h += '<div class="dbPGc misBar" style="grid-column:span 8">Mission · all day</div>'; return; }
     for (let s = 1; s <= 8; s++) {
       const c = dbCell(t, date, s), txt = c.k in short ? short[c.k] : String(c.cls || '').replace(' +', '+');
+      if (misIn(md, s) && (c.k === 'away' || c.k === 'none')) { h += `<div class="dbPGc misE${s === nowS ? ' now' : ''}"></div>`; continue; }
       const row = c.row && W.cover.indexOf(c.row) >= 0 ? ` data-dbrow="${W.cover.indexOf(c.row)}"` : '';
       h += `<div class="dbPGc ${c.k}${c.mis ? ' mis' : ''}${s === nowS ? ' now' : ''}"${row} title="S${s}: ${esc(c.cls || '')} ${esc(c.note)}">${esc(txt)}</div>`;
     }
