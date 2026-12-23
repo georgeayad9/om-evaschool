@@ -221,6 +221,7 @@
 .tmLegend i{width:12px;height:12px;border-radius:3px;display:inline-block}
 .tmGrid td.tmM{background:#D5F0EC!important;color:#0F766E!important;font-weight:700}.tmGrid td.tmM.open{box-shadow:inset 0 0 0 2px #DC2626}
 .tmGrid td.tmD{background:#E9DDFD!important;color:#5B21B6!important;font-weight:700}
+.tmGrid td.tmK{background:var(--k-off)!important;color:var(--muted)!important;text-decoration:line-through}
 .tmGrid td.tmMB{background:#D5F0EC!important;color:#0F766E!important;font-weight:700;text-align:center}.tmGrid td.tmME{background:#D5F0EC!important}
 [data-theme="dark"] .tmGrid td.tmMB,[data-theme="dark"] .tmGrid td.tmME{background:#0F3B37!important;color:#9EE6DA!important}
 
@@ -4050,7 +4051,8 @@ function teamHTML(o) {
     const rowCls = t === o.me ? ' class="me"' : '';
     if (mine.length || covering.length) anything = true;
     const facRow = dayCover.find(c => c.type === 'Factory' && c.teacher === t);
-    if (mine.some(p => p.factory) || facRow) { const out = facRow && /^Class outing · /.test(facRow.reason || '') ? String(facRow.reason).replace(/^Class outing · /, '') : '';
+    const facOn = mine.some(p => p.factory) || !!facRow, facCells = facOn && mine.some(p => !p.factory);
+    if (facOn && !facCells) { const out = facRow && /^Class outing · /.test(facRow.reason || '') ? String(facRow.reason).replace(/^Class outing · /, '') : '';
       html += `<tr${rowCls}>${name}<td class="tmF" colspan="8">${out ? esc(out) : 'Factory day'}</td></tr>`; return; }
     const md = misOf(t);
     if (md === 'all' && !mine.length && !covering.length) { anything = true; html += `<tr${rowCls}>${name}<td class="tmMB" colspan="8">Mission · all day</td></tr>`; return; }
@@ -4062,6 +4064,9 @@ function teamHTML(o) {
       const p = mine.find(x => x.session === s);
       const c = covering.find(x => x.session === s);
       const ab = absent.find(a => a.session === s), gv = given.find(a => a.session === s), du = duty.find(a => a.session === s);
+      const cx = p && dayCover.find(c => (c.type === 'Cancelled' || c.type === 'Deleted') && c.teacher === t && c.session === s);
+      if (cx && !c) { html += `<td class="tmK" title="${cx.type === 'Deleted' ? 'Removed' : 'Cancelled'}${cx.reason ? ' · ' + esc(String(cx.reason).replace(/^Class outing · /, '')) : ''}">${esc(p.cls)}</td>`; continue; }
+      if (facCells && !p && !c) { html += '<td class="tmF"></td>'; continue; }
       if (du && !c) html += `<td class="tmD" title="Assessment duty${du.subject ? ' · ' + esc(du.subject) : ''}${gv && gv.substitute ? ' · ' + esc(gv.substitute) + ' covers' : ''}">${esc(p ? p.cls : 'Assess')}<small>assess</small></td>`;
       else if (p && ab && /Class outing/.test(ab.reason || '')) html += `<td class="tmF" title="${esc(String(ab.reason).replace(/^Absent: /, ''))}${ab.substitute ? ' · ' + esc(ab.substitute) + ' covers' : ''}">${esc(p.cls)}<small>${ab.substitute ? '→ ' + esc(tFirst(ab.substitute)) : 'open'}</small></td>`;
       else if (p && isMis(ab)) html += `<td class="tmM${ab.substitute || ab.how ? '' : ' open'}" title="Mission${ab.substitute ? ' · ' + esc(ab.substitute) + ' covers' : ' · cover being arranged'}">${esc(p.cls)}<small>${ab.substitute ? '→ ' + esc(tFirst(ab.substitute)) : 'open'}</small></td>`;

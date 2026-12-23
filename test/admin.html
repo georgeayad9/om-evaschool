@@ -592,6 +592,7 @@ button.feDot{cursor:pointer}button.feDot:hover{filter:brightness(.96)}
 .ldRow .n{display:flex;align-items:center;gap:10px;min-width:0}
 .tmGrid td.tmM{background:#D5F0EC!important;color:#0F766E!important;font-weight:700}.tmGrid td.tmM.open{box-shadow:inset 0 0 0 2px #DC2626}
 .tmGrid td.tmD{background:#E9DDFD!important;color:#5B21B6!important;font-weight:700}
+.tmGrid td.tmK{background:var(--k-off)!important;color:var(--muted)!important;text-decoration:line-through}
 .tmGrid td.tmMB{background:#D5F0EC!important;color:#0F766E!important;font-weight:700;text-align:center}.tmGrid td.tmME{background:#D5F0EC!important}
 [data-theme="dark"] .tmGrid td.tmMB,[data-theme="dark"] .tmGrid td.tmME{background:#0F3B37!important;color:#9EE6DA!important}
 
@@ -643,7 +644,7 @@ table.dbGrid thead th:first-child,table.dbGrid tbody th{width:150px}
 [data-theme="dark"] .outBox{background:#3D2A0E;color:#FCD9A8}
 .outRow{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.outRow b{width:28px;font-size:13px}.outRow span{flex:1}
 .outRow em{font-style:normal;font-size:11.5px;font-weight:700;border-radius:8px;padding:2px 8px}.outRow em.off{background:var(--k-off);color:var(--muted)}.outRow em.gap{background:var(--k-red);color:var(--k-red-i)}
-.dbC.fac{width:100%;font:inherit;font-weight:600;color:var(--ink)}
+.dbC.fac{width:100%;font:inherit;font-weight:600;color:var(--ink)}.dbC.facE{min-height:50px;display:flex;align-items:center;justify-content:center}.dbC.facE small{font-size:10.5px;color:var(--k-fac-i,#5F5E5A);white-space:normal;line-height:1.2}
 .dbOther{margin-top:0}
 .fillRow{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid var(--line)}.fillRow .s{width:58px;font-size:12.5px}.fillRow .c{flex:1;font-size:14px;color:var(--muted)}.fillRow .c b{color:var(--ink)}.fillRow .n{font-size:13.5px}
 .fillRow button{border:0;background:none;color:var(--muted);font-size:17px;width:32px;height:32px;cursor:pointer}.fillRow.skip{opacity:.45}.fillRow.skip .n{text-decoration:line-through}
@@ -2553,7 +2554,8 @@ const rowMission = c => c && c.type === 'Absent' && /mission/i.test(c.reason || 
 const rowOuting = c => c && /Class outing/.test(c.reason || '');
 // the class outing of t that day: { kind, cls, full } (Outing.gs), or null
 function outingOf(t, date) {
-  const r = W.cover.find(c => c.date === date && c.teacher === t && (c.type === 'Factory' || c.type === 'Absent' || c.type === 'Cancelled') && rowOuting(c));
+  const going = (ATT.rows || []).some(x => x.date === date && x.teacher === t && x.reason === 'Class outing');   // only the teacher who goes (a cancelled class alone is not their outing)
+  const r = W.cover.find(c => c.date === date && c.teacher === t && (c.type === 'Factory' || c.type === 'Absent' || (c.type === 'Cancelled' && going)) && rowOuting(c));
   if (!r) return null;
   const m = String(r.reason).replace(/^Absent: /, '').match(/^Class outing · (.+?) · (.+)$/);
   return m ? { kind: m[1], cls: m[2], full: W.cover.some(c => c.type === 'Factory' && c.teacher === t && c.date === date && rowOuting(c)) } : null;
@@ -3665,7 +3667,8 @@ function teamHTML(o) {
     const rowCls = t === o.me ? ' class="me"' : '';
     if (mine.length || covering.length) anything = true;
     const facRow = dayCover.find(c => c.type === 'Factory' && c.teacher === t);
-    if (mine.some(p => p.factory) || facRow) { const out = facRow && /^Class outing · /.test(facRow.reason || '') ? String(facRow.reason).replace(/^Class outing · /, '') : '';
+    const facOn = mine.some(p => p.factory) || !!facRow, facCells = facOn && mine.some(p => !p.factory);
+    if (facOn && !facCells) { const out = facRow && /^Class outing · /.test(facRow.reason || '') ? String(facRow.reason).replace(/^Class outing · /, '') : '';
       html += `<tr${rowCls}>${name}<td class="tmF" colspan="8">${out ? esc(out) : 'Factory day'}</td></tr>`; return; }
     const md = misOf(t);
     if (md === 'all' && !mine.length && !covering.length) { anything = true; html += `<tr${rowCls}>${name}<td class="tmMB" colspan="8">Mission · all day</td></tr>`; return; }
@@ -3677,6 +3680,9 @@ function teamHTML(o) {
       const p = mine.find(x => x.session === s);
       const c = covering.find(x => x.session === s);
       const ab = absent.find(a => a.session === s), gv = given.find(a => a.session === s), du = duty.find(a => a.session === s);
+      const cx = p && dayCover.find(c => (c.type === 'Cancelled' || c.type === 'Deleted') && c.teacher === t && c.session === s);
+      if (cx && !c) { html += `<td class="tmK" title="${cx.type === 'Deleted' ? 'Removed' : 'Cancelled'}${cx.reason ? ' · ' + esc(String(cx.reason).replace(/^Class outing · /, '')) : ''}">${esc(p.cls)}</td>`; continue; }
+      if (facCells && !p && !c) { html += '<td class="tmF"></td>'; continue; }
       if (du && !c) html += `<td class="tmD" title="Assessment duty${du.subject ? ' · ' + esc(du.subject) : ''}${gv && gv.substitute ? ' · ' + esc(gv.substitute) + ' covers' : ''}">${esc(p ? p.cls : 'Assess')}<small>assess</small></td>`;
       else if (p && ab && /Class outing/.test(ab.reason || '')) html += `<td class="tmF" title="${esc(String(ab.reason).replace(/^Absent: /, ''))}${ab.substitute ? ' · ' + esc(ab.substitute) + ' covers' : ''}">${esc(p.cls)}<small>${ab.substitute ? '→ ' + esc(tFirst(ab.substitute)) : 'open'}</small></td>`;
       else if (p && isMis(ab)) html += `<td class="tmM${ab.substitute || ab.how ? '' : ' open'}" title="Mission${ab.substitute ? ' · ' + esc(ab.substitute) + ' covers' : ' · cover being arranged'}">${esc(p.cls)}<small>${ab.substitute ? '→ ' + esc(tFirst(ab.substitute)) : 'open'}</small></td>`;
@@ -4057,6 +4063,7 @@ function dbNowS(date) {
 function dbLoadTag(t, date, counts) {
   if (onMission(t, date)) return '<small class="dbLd mis">on a mission</small>';
   { const o = outingOf(t, date); if (o) return `<small class="dbLd out">${esc(o.kind.toLowerCase())} · ${esc(o.cls)}</small>`; }
+  if (atFactory(t, date)) return `<small class="dbLd out">factory day${factoryClass(t, date) ? ' · ' + esc(factoryClass(t, date)) : ''}</small>`;
   if (absentThatDay(t, date)) return onMission(t, date) ? '<small class="dbLd mis">on a mission</small>' : '<small class="dbLd abs">absent</small>';
   const k = counts[t]; if (!k || !k.max) return '';
   const cl = k.total > k.max ? 'over' : k.total >= k.max - 1 ? 'near' : 'ok';
@@ -4095,10 +4102,11 @@ function dbTeacherPick(counts) {
   TT_DAYS.forEach((dn, d) => {
     const date = addDays(W.weekStart, d);
     h += `<button type="button" class="dbTVd${date === today ? ' now' : ''}" data-dbday="${d}">${esc(dn.slice(0, 3))}</button>`;
-    if (atFactory(t, date)) { h += '<div class="dbPGc fac" style="grid-column:span 8">Factory day</div>'; return; }
+    const facCls = atFactory(t, date) && W.planned.some(p => p.teacher === t && p.date === date && !p.factory);
+    if (atFactory(t, date) && !facCls) { h += `<div class="dbPGc fac" style="grid-column:span 8">${esc(facLabel(t, date))}</div>`; return; }
     const md = misDayOf(t, date);
     if (md === 'all' && !W.planned.some(p => p.teacher === t && p.date === date && !p.factory)) { h += `<div class="dbPGc misBar" data-dbday="${d}" style="grid-column:span 8">Mission · all day</div>`; return; }
-    for (let s = 1; s <= 8; s++) { const c = dbCell(t, date, s); if (misIn(md, s) && (c.k === 'away' || c.k === 'none')) { h += `<div class="dbPGc misE" data-dbday="${d}"></div>`; continue; } const txt = c.k === 'gap' || c.k === 'orph' ? '!' : c.k === 'away' || c.k === 'none' ? '' : c.k === 'duty' ? 'Duty' : String(c.cls || '').replace(' +', '+');
+    for (let s = 1; s <= 8; s++) { const c = dbCell(t, date, s); if (misIn(md, s) && (c.k === 'away' || c.k === 'none')) { h += `<div class="dbPGc misE" data-dbday="${d}"></div>`; continue; } if (facCls && (c.k === 'away' || c.k === 'none')) { h += `<div class="dbPGc fac" data-dbday="${d}"></div>`; continue; } const txt = c.k === 'gap' || c.k === 'orph' ? '!' : c.k === 'away' || c.k === 'none' ? '' : c.k === 'duty' ? 'Duty' : String(c.cls || '').replace(' +', '+');
       h += `<div class="dbPGc ${c.k}${c.mis ? ' mis' : ''}" data-dbday="${d}" title="${esc(c.cls || '')} ${esc(c.note)}">${esc(txt)}</div>`; }
   });
   return h + `</div><div class="dbTVf"><button type="button" class="dbTVfull" data-ld2="${esc(t)}">Edit this week in full ›</button><button type="button" class="dbTVfull" data-tsheet="${esc(t)}">Mark absent, mission or duty ›</button></div>`;
@@ -4209,6 +4217,13 @@ function tsDraw() {
 }
 async function tsSave(dropCovers) {
   if (TS.mode === 'outing') return outSave();
+  if (TS.cur && TS.mode !== 'outing') {          // changing an outing to Present / Absent / Mission / duty: the outing goes first
+    if (!window.confirm(`Remove ${firstName(TS.t)}'s ${TS.cur.kind.toLowerCase()} with ${TS.cur.cls}? Its cancelled classes come back.`)) return;
+    try { await post('ttOutingUndo', { date: TS.date, teacher: TS.t, cls: TS.cur.cls, senior: attSen() }); } catch (e) { TS.err = String(e.message); return tsDraw(); }
+    TS.cur = null;
+    if (TS.mode === 'present') { $('dbSheet').hidden = true; ATT.week = ''; await loadWeek(W.weekStart); return ttToast(firstName(TS.t) + ': present — saved'); }
+    await loadWeek(W.weekStart);
+  }
   if (TS.mode === 'duty') { $('dbSheet').hidden = true; return dutyOpen(TS.t); }
   const sen = attSen();
   if (!sen) { TS.err = 'First choose who you are (George or Ramy) in Team hub.'; return tsDraw(); }
@@ -4296,12 +4311,14 @@ function renderBoard(counts) {
   let h = '<table class="dbGrid"><thead><tr><th></th>' + DB_TIMES.map((tm, i) => `<th${i + 1 === nowS ? ' class="dbNowH"' : ''}>S${i + 1}<small>${i + 1 === nowS ? 'now · ' : ''}${tm}</small></th>`).join('') + '</tr></thead><tbody>';
   names.forEach(t => {
     h += `<tr><th scope="row" title="${esc(t)} · tap for assessment duty"><button type="button" class="dbName" data-tsheet="${esc(t)}">${ttFace(t, 34)}<span><b>${esc(firstName(t))}</b>${dbLoadTag(t, date, counts)}</span></button></th>`;
-    if (atFactory(t, date)) { h += `<td colspan="8"><button type="button" class="dbC fac" data-tsheet="${esc(t)}">${esc(facLabel(t, date))}</button></td></tr>`; return; }
+    const facCls = atFactory(t, date) && W.planned.some(p => p.teacher === t && p.date === date && !p.factory);
+    if (atFactory(t, date) && !facCls) { h += `<td colspan="8"><button type="button" class="dbC fac" data-tsheet="${esc(t)}">${esc(facLabel(t, date))}</button></td></tr>`; return; }
     const md = misDayOf(t, date);
     if (md === 'all' && !W.planned.some(p => p.teacher === t && p.date === date && !p.factory) && !W.cover.some(c => c.substitute === t && c.date === date)) { h += '<td colspan="8"><div class="dbC misBar">Mission · all day</div></td></tr>'; return; }
     for (let s = 1; s <= 8; s++) {
       const c = dbCell(t, date, s), on = CVB.sel && CVB.sel.t === t && CVB.sel.s === s;
       if (misIn(md, s) && (c.k === 'away' || c.k === 'none')) { h += `<td${s === nowS ? ' class="dbNowC"' : ''}><div class="dbC misE"><small>mission</small></div></td>`; continue; }
+      if (facCls && (c.k === 'away' || c.k === 'none')) { h += `<td><button type="button" class="dbC fac facE" data-tsheet="${esc(t)}"><small>${esc(facLabel(t, date))}</small></button></td>`; continue; }
       const plus = c.k === 'freed' ? '<i>+ assign</i>' : '';   // plain free cells stay quiet; clicking them still works
       h += `<td${s === nowS ? ' class="dbNowC"' : ''}><button type="button" class="dbC ${c.k}${c.mis ? ' mis' : ''}${on ? ' sel' : ''}" data-dbt="${esc(t)}" data-dbs="${s}"${c.k === 'away' ? ' disabled' : ''} aria-label="${esc(firstName(t))}, session ${s}: ${esc(c.cls || '')} ${esc(c.note)}"><b>${esc(c.cls)}</b><small>${esc(c.note)}</small>${plus}</button></td>`;
     }
@@ -4433,12 +4450,14 @@ function dbPhoneGrid(date, counts) {
   let h = '<div class="dbPG"><div class="dbPGh"></div>' + DB_TIMES.map((tm, i) => `<div class="dbPGh${i + 1 === nowS ? ' now' : ''}">S${i + 1}</div>`).join('');
   names.forEach(t => {
     h += `<div class="dbPGn" data-tsheet="${esc(t)}" role="button" tabindex="0">${ttFace(t, 26)}<span><b>${esc(firstName(t))}</b>${dbLoadTag(t, date, counts)}</span></div>`;
-    if (atFactory(t, date)) { h += `<div class="dbPGc fac" data-tsheet="${esc(t)}" style="grid-column:span 8">${esc(facLabel(t, date))}</div>`; return; }
+    const facCls = atFactory(t, date) && W.planned.some(p => p.teacher === t && p.date === date && !p.factory);
+    if (atFactory(t, date) && !facCls) { h += `<div class="dbPGc fac" data-tsheet="${esc(t)}" style="grid-column:span 8">${esc(facLabel(t, date))}</div>`; return; }
     const md = misDayOf(t, date);
     if (md === 'all' && !W.planned.some(p => p.teacher === t && p.date === date && !p.factory) && !W.cover.some(c => c.substitute === t && c.date === date)) { h += '<div class="dbPGc misBar" style="grid-column:span 8">Mission · all day</div>'; return; }
     for (let s = 1; s <= 8; s++) {
       const c = dbCell(t, date, s), txt = c.k in short ? short[c.k] : String(c.cls || '').replace(' +', '+');
       if (misIn(md, s) && (c.k === 'away' || c.k === 'none')) { h += `<div class="dbPGc misE${s === nowS ? ' now' : ''}"></div>`; continue; }
+      if (facCls && (c.k === 'away' || c.k === 'none')) { h += `<div class="dbPGc fac" data-tsheet="${esc(t)}"></div>`; continue; }
       const row = c.row && W.cover.indexOf(c.row) >= 0 ? ` data-dbrow="${W.cover.indexOf(c.row)}"` : '';
       h += `<div class="dbPGc ${c.k}${c.mis ? ' mis' : ''}${s === nowS ? ' now' : ''}"${row} title="S${s}: ${esc(c.cls || '')} ${esc(c.note)}">${esc(txt)}</div>`;
     }
