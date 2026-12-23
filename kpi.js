@@ -121,6 +121,7 @@
 .kpiT td{text-align:center;padding:6px;border-bottom:1px solid var(--line,var(--border,#e8e2cf))}
 .kpiT td.tName button{font:inherit;font-weight:600;color:var(--ink,#1d1d1d);background:none;border:0;padding:6px 0;cursor:pointer;text-align:start;text-decoration:underline;text-decoration-color:var(--line,#ddd)}
 .kpiT td.tName small{display:block;font-weight:400;color:var(--muted,#6b6b6b);font-size:12px}
+.kpiFace{display:inline-flex;vertical-align:middle;margin-inline-end:8px;flex:none}.kpiFace svg{display:block}.kpiT td.tName .kpiFace{float:inline-start;margin-top:4px}
 .kpiC{font:inherit;min-width:58px;min-height:40px;padding:5px 8px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--ink,#1d1d1d);cursor:pointer;font-variant-numeric:tabular-nums;font-size:14px}
 .kpiC:hover{border-color:var(--line,#ddd)}.kpiC.empty{border:1px dashed var(--line,#cfcfcf);color:var(--muted,#6b6b6b);font-size:12px}
 .kpiC.ed{background:#FEF9C3;border-color:#FACC15;font-weight:600}.kpiC.ed small{display:block;font-size:10.5px;font-weight:500;color:#713F12}
@@ -210,7 +211,7 @@
       <div class="kpiTools"><button type="button" class="kpiBtn alt" data-kper="1">${t.adjust}</button><button type="button" class="kpiBtn alt" data-kxls="1">${t.exportX}</button>
         <span class="kpiPrintBox"><button type="button" class="kpiBtn alt" data-kprint="en">${t.printP} · English</button><button type="button" class="kpiBtn alt" data-kprint="ar">${t.printP} · العربية</button></span></div>
       <div class="kpiScroll"><table class="kpiT"><thead><tr><th class="tName">${t.teacher}</th>${KPIS.map(head).join('')}<th class="sum">${t.total}<span class="pts">/ 100</span></th></tr></thead><tbody>` +
-      (D.rows.length ? D.rows.map(r => `<tr class="${S.sel === r.teacher ? 'sel' : ''}"><td class="tName"><button type="button" data-kt="${esc(r.teacher)}">${esc(nameOf(r.teacher, lang))}</button>${lang === 'en' && TEACHER_AR[r.teacher.toLowerCase()] ? `<small>${TEACHER_AR[r.teacher.toLowerCase()]}</small>` : ''}</td>` +
+      (D.rows.length ? D.rows.map(r => `<tr class="${S.sel === r.teacher ? 'sel' : ''}"><td class="tName">${faceOf(r.teacher, 30)}<button type="button" data-kt="${esc(r.teacher)}">${esc(nameOf(r.teacher, lang))}</button>${lang === 'en' && TEACHER_AR[r.teacher.toLowerCase()] ? `<small>${TEACHER_AR[r.teacher.toLowerCase()]}</small>` : ''}</td>` +
         KPIS.map(k => cell(r, k)).join('') + `<td class="sum">${r.total}<small style="color:${r.missing.length ? '#B45309' : '#166534'}">${r.missing.length ? t.missing : t.complete}</small></td></tr>`).join('')
         : `<tr><td class="tName" colspan="9">${t.none}</td></tr>`) + `</tbody></table></div><p class="kpiNote">${t.legendEd}</p>`;
     if (S.sel) h += detailHTML(D.rows.find(r => r.teacher === S.sel), lang);
@@ -259,10 +260,12 @@
     if (!L.length && c.value === null && k.who !== 'auto') L.push(k.who === 'board' ? t.waitBoard : t.waitSeniors);
     return L;
   }
+  // line-art faces (faces.js; the admin page loads FACES_MAP), none on pages without them
+  const faceOf = (n, size) => window.Faces && window.FACES_MAP ? `<span class="kpiFace">${window.Faces.svg(window.FACES_MAP[n], size, n)}</span>` : '';
   function detailHTML(r, lang) {
     if (!r) return '';
     const t = T[lang];
-    return `<div class="kpiDet"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>${esc(nameOf(r.teacher, lang))} · ${r.total} / 100</h3><span style="display:flex;gap:6px;flex-wrap:wrap">${S.opts.role !== 'board' && !S.data.locked ? `${hasMissing(r) ? `<button type="button" class="kpiBtn alt" data-krem="grades|${esc(r.teacher)}">${t.remindGrades}</button>` : ''}<button type="button" class="kpiBtn alt" data-krem="acts|${esc(r.teacher)}">${t.remindActs}</button>` : ''}<button type="button" class="kpiBtn alt" data-kprint="${lang}|${esc(r.teacher)}">${t.printOne}</button><button type="button" class="kpiBtn alt" data-kclose="1">${t.close}</button></span></div>
+    return `<div class="kpiDet"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="display:flex;align-items:center;gap:10px">${faceOf(r.teacher, 40)}${esc(nameOf(r.teacher, lang))} · ${r.total} / 100</h3><span style="display:flex;gap:6px;flex-wrap:wrap">${S.opts.role !== 'board' && !S.data.locked ? `${hasMissing(r) ? `<button type="button" class="kpiBtn alt" data-krem="grades|${esc(r.teacher)}">${t.remindGrades}</button>` : ''}<button type="button" class="kpiBtn alt" data-krem="acts|${esc(r.teacher)}">${t.remindActs}</button>` : ''}<button type="button" class="kpiBtn alt" data-kprint="${lang}|${esc(r.teacher)}">${t.printOne}</button>${S.opts.role === 'seniors' && window.FACES_MAP && FACES_MAP[r.teacher] ? `<button type="button" class="kpiBtn alt" data-kface="${esc(r.teacher)}">${lang === 'ar' ? 'إعادة ضبط الوجه' : 'Reset face'}</button>` : ''}<button type="button" class="kpiBtn alt" data-kclose="1">${t.close}</button></span></div>
       <div class="kpiDetG">${KPIS.slice().sort((a, b) => (b.id === 'assess') - (a.id === 'assess')).map(k => `<div class="kpiBox${k.id === 'assess' ? ' as' : ''}"><b class="v">${r.k[k.id].value === null ? '—' : r.k[k.id].value}<small style="font-size:12px;font-weight:500"> / ${k.pts}</small></b><div class="h">${esc(k[lang])}</div>${lines(r, k, lang).map(x => x[0] === '!' ? `<div class="m bad">${esc(x.slice(1))}</div>` : x[0] === '=' ? `<div class="m calc">${esc(x.slice(1))}</div>` : `<div class="m">${esc(x)}</div>`).join('')}${k.id === 'assess' && !S.data.locked ? `<button type="button" class="kpiBtn alt" style="margin-top:6px" data-kcls="${esc(r.teacher)}">${t.edBtn}</button>` : ''}</div>`).join('')}</div></div>`;
   }
   function hasMissing(r) { return ((r.k.rep.detail || {}).parts || []).some(p => p.missing && p.missing.length); }
@@ -280,6 +283,9 @@
   function onClick(e) {
     const tn = e.target.closest('[data-kt]'); if (tn) { S.sel = S.sel === tn.dataset.kt ? null : tn.dataset.kt; draw(); return; }
     if (e.target.closest('[data-kclose]')) { S.sel = null; draw(); return; }
+    const kf = e.target.closest('[data-kface]');
+    if (kf) { const n = kf.dataset.kface; if (!confirm('Reset ' + n + "'s face? They can make a new one.")) return;
+      S.opts.call('faceReset', { teacher: n }).then(() => { delete window.FACES_MAP[n]; draw(); }).catch(err => alert(err.message)); return; }
     if (e.target.closest('[data-kper]')) return periodDialog();
     const kc = e.target.closest('[data-kcls]'); if (kc) return classesDialog(S.data.rows.find(r => r.teacher === kc.dataset.kcls));
     if (e.target.closest('[data-kxls]')) return exportXlsx();

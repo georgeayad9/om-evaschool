@@ -7,6 +7,7 @@
 <!-- Server address (and test mode, in the test copy) -->
 <script src="config.js"></script>
 <script src="kpi.js"></script>
+<script src="faces.js"></script>
 <script src="workshop.js"></script>
 <script src="visits.js"></script>
 <script src="meetings.js"></script>
@@ -2307,6 +2308,7 @@ $('aFind').addEventListener('keydown', e => {
 let KPI_TEACHERS = null;
 async function kpiInit() {
   if (!window.KPI) return;
+  try { window.FACES_MAP = (await post('facesAdmin', {})).faces || {}; } catch (e) { window.FACES_MAP = window.FACES_MAP || {}; }   // line-art faces (faces.js)
   // seniors: extra activities and behaviour marks; the board signs its changes on the board page (kpi.js, Kpi.gs)
   window.KPI.render($('kpiBox'), { lang: 'en', role: 'seniors', call: (action, data) => post(action, { ...(data || {}), senior: localStorage.getItem('hubSenior') || '' }),
     saveXlsx: (sheets, name) => prDownload(xlsxBlob(sheets.map(s => ({ name: s.name, bold: [0], rows: s.rows.length > 1 ? s.rows : s.rows.concat([['(none)']]) }))), name + '.xlsx') });
