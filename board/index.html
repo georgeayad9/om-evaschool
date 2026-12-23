@@ -218,6 +218,8 @@ table.cvG td.nm small{display:block;font-weight:600;font-size:11.5px;color:#B453
 .cvx.cov{background:#E3F4E8;color:#166534}.cvx.duty{background:#EDE9FE;color:#5B21B6;border:1.5px dashed #7C3AED}
 .cvChips .cvC-duty{background:#EDE9FE;color:#5B21B6}[data-theme="dark"] .cvx.duty,[data-theme="dark"] .cvChips .cvC-duty{background:#2A2142;color:#DDD6FE}.cvx.away,.cvx.off{background:transparent;color:var(--muted);border:1px dashed var(--border)}
 .cvx.away b,.cvx.off b{text-decoration:line-through}
+.cvx.mis{background:#D5F0EC;color:#0F766E}.cvx.gap.mis{background:#D5F0EC;color:#B91C1C;outline:2px solid #DC2626}
+[data-theme="dark"] .cvx.mis{background:#0F3B37;color:#9EE6DA}[data-theme="dark"] .cvx.gap.mis{background:#0F3B37;color:#FCA5A5}
 [data-theme="dark"] .cvx.cls{background:#26262D;color:#E4E4E7}[data-theme="dark"] .cvx.gap{background:#3a1e1e;color:#FCA5A5;outline-color:#7F1D1D}[data-theme="dark"] .cvx.cov{background:#16301F;color:#86EFAC}
 .cvL{display:flex;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.6}
 .cvL:last-child{border-bottom:0}
@@ -618,11 +620,12 @@ Object.assign(T.ar, { tabHome: "الرئيسية", hmNums: "المدرسة في 
 Object.assign(T.en, { tabCover: "Timetable", grpStu: "Students", grpTch: "Teachers", subTch: "Evaluations by teacher",
   keep: "Remember me on this device for 30 days", keepNote: "Only on your own phone or computer. Sign out to forget it.",
   again: "Please sign in again.", cvToday: "Today", cvRO: "View only", cvChanges: "Changes on this day",
-  cvKey: "Red: no cover yet · green: covering or an extra class · crossed out: the teacher is away or the class was given, moved or cancelled.",
+  cvKey: "Red: no cover yet · green: covering or an extra class · teal: on a mission · crossed out: the teacher is away or the class was given, moved or cancelled.",
   cvNoCover: "no cover", cvToGive: "not given yet", cvCancelled: "cancelled", cvMergedTo: "merged · {x}", cvOutside: "outside the team",
   cvMovedTo: "moved → {d} {s}", cvAcademic: "academic teacher", cvSwap: "swap", cvMovedHere: "moved here", cvBoth: "both halves",
   cvExtra: "extra class", cvCovers: "for {x}", cvAbsentDay: "absent", cvFactory: "factory day", cvDayOff: "Day off for the whole team · {x}",
   cvGaps: "No cover yet · {n}", cvCovered: "Covered · {n}", cvAbsents: "Absent: {x}", cvNone: "No changes on this day. Every class is as planned.",
+  cvMis: "on a mission", cvMisGap: "mission · no cover", lMis: "{x} on a mission — {y} covers", lMisOpen: "{x} on a mission — no cover yet",
   lAbs: "{x} absent — {y} covers", lAbsOpen: "{x} absent — no cover yet", lMerged: "{x} absent — {y} takes both halves",
   lOutside: "{x} absent — covered outside the team{y}", lMoved: "{x}'s class moved to {d}, {n}", lAcad: "{x}'s class taken by {y}",
   lAcadDef: "an academic teacher", lSwap: "{x} swapped with {y}", lGiveOpen: "{x}'s class — not given to anyone yet",
@@ -641,6 +644,7 @@ Object.assign(T.ar, { tabCover: "الجدول", grpStu: "الطلاب", grpTch: 
   cvMovedTo: "نُقلت ← {d} {s}", cvAcademic: "معلم أكاديمي", cvSwap: "تبديل", cvMovedHere: "نُقلت إلى هنا", cvBoth: "النصفان معًا",
   cvExtra: "حصة إضافية", cvCovers: "بدل {x}", cvAbsentDay: "غائب", cvFactory: "يوم مصنع", cvDayOff: "إجازة للفريق كله · {x}",
   cvGaps: "بلا بديل · {n}", cvCovered: "تمت تغطيتها · {n}", cvAbsents: "الغائبون: {x}", cvNone: "لا تغييرات في هذا اليوم. كل الحصص كما في الجدول.",
+  cvMis: "في مأمورية", cvMisGap: "مأمورية · بلا بديل", lMis: "{x} في مأمورية — {y} يغطي", lMisOpen: "{x} في مأمورية — لا يوجد بديل حتى الآن",
   lAbs: "{x} غائب — {y} يغطي", lAbsOpen: "{x} غائب — لا يوجد بديل حتى الآن", lMerged: "{x} غائب — {y} يأخذ النصفين معًا",
   lOutside: "{x} غائب — التغطية من خارج الفريق{y}", lMoved: "حصة {x} نُقلت إلى {d}، {n}", lAcad: "حصة {x} أخذها {y}",
   lAcadDef: "معلم أكاديمي", lSwap: "{x} بدّل حصته مع {y}", lGiveOpen: "حصة {x} — لم تُسلَّم لأحد بعد",
@@ -968,6 +972,7 @@ function coverDraw() {
     if (p) {
       if (C.find(c => (c.type === "Cancelled" || c.type === "Deleted") && c.teacher === x && c.session === n)) return { k: "off", c: p.cls, n: t("cvCancelled") };
       const a = mine("Absent");
+      if (a && a.mission) return cvOpen(a) ? { k: "gap", mis: 1, c: p.cls, n: t("cvMisGap") } : { k: "mis", c: p.cls, n: cvTo() + cvFirst(a.substitute) };   // a mission (Dec 2026)
       if (a) return cvOpen(a) ? { k: "gap", c: p.cls, n: t("cvNoCover") }
         : { k: "away", c: p.cls, n: a.how === "merged" ? t("cvMergedTo", { x: cvFirst(a.substitute) }) : a.how === "outside" ? t("cvOutside") : cvTo() + cvFirst(a.substitute) };
       const g = mine("Sub");
@@ -994,10 +999,10 @@ function coverDraw() {
     const at = A.find(a => a.teacher === x);
     const tag = facOf(x) ? t("cvFactory")
       : at ? (at.excused ? ((T[LANG].rsn || {})[at.reason] || at.reason || t("cvAbsentDay")) : at.status === "partial" ? t("cvPartTag", { m: at.sessions.length, o: ownN(x) }) : t("cvAbsentDay"))
-      : C.some(c => c.type === "Absent" && c.teacher === x) ? t("cvAbsentDay") : "";
+      : C.some(c => c.type === "Absent" && c.teacher === x) ? (C.some(c => c.type === "Absent" && c.teacher === x && c.mission) ? t("cvMis") : t("cvAbsentDay")) : "";
     return `<tr><td class="nm">${hEsc(hName(x))}${tag ? `<small>${hEsc(tag)}</small>` : ""}</td>${sess.map(n => {
       const v = cell(x, n); if (v && v.k === "gap") gaps++;
-      return `<td>${v ? `<div class="cvx ${v.k}"><b>${hEsc(hCls(v.c))}</b>${v.n ? `<i>${hEsc(v.n)}</i>` : ""}</div>` : ""}</td>`;
+      return `<td>${v ? `<div class="cvx ${v.k}${v.mis ? " mis" : ""}"><b>${hEsc(hCls(v.c))}</b>${v.n ? `<i>${hEsc(v.n)}</i>` : ""}</div>` : ""}</td>`;
     }).join("")}</tr>`;
   }).join("");
   $("cvGrid").innerHTML = `<table class="cvG"><thead><tr><th></th>${sess.map(n => `<th>${cvSess(n)}<small>${CV_TIMES[n - 1] || ""}</small></th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
@@ -1005,6 +1010,7 @@ function coverDraw() {
   const who = n => n ? hName(n) : "";
   const line = c => {
     const x = who(c.teacher), y = who(c.substitute);
+    if (c.type === "Absent" && c.mission) return cvOpen(c) ? t("lMisOpen", { x }) : t("lMis", { x, y });
     if (c.type === "Absent") return cvOpen(c) ? t("lAbsOpen", { x }) : c.how === "merged" ? t("lMerged", { x, y })
       : c.how === "outside" ? t("lOutside", { x, y: c.substitute ? " · " + c.substitute : "" }) : t("lAbs", { x, y });
     if (c.type === "Sub" && c.how === "merged") return t("lSubMerged", { x, y });
