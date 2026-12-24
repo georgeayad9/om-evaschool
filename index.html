@@ -4044,7 +4044,7 @@ function teamHTML(o) {
     const mine = dayPlanned.filter(p => p.teacher === t);
     const absent = dayCover.filter(c => c.type === 'Absent' && c.teacher === t);
     const given = dayCover.filter(c => c.type === 'Sub' && c.teacher === t);
-    const covering = dayCover.filter(c => c.substitute === t && (c.type === 'Extra' || !c.how))
+    const covering = dayCover.filter(c => c.substitute === t && (c.type === 'Extra' || !c.how || c.how === 'duty'))
       .concat(o.cover.filter(c => c.how === 'moved' && c.teacher === t && c.toDate === date).map(c => ({ ...c, session: c.toSession, moved: true })));
     const both = dayCover.filter(c => c.how === 'merged' && c.substitute === t);
     const duty = dayCover.filter(c => c.type === 'Duty' && c.teacher === t);
@@ -4071,7 +4071,8 @@ function teamHTML(o) {
       if (du && !c) html += `<td class="tmD" title="Assessment duty${du.subject ? ' · ' + esc(du.subject) : ''}${gv && gv.substitute ? ' · ' + esc(gv.substitute) + ' covers' : ''}">${esc(p ? p.cls : 'Assess')}<small>assess</small></td>`;
       else if (p && ab && /Class outing/.test(ab.reason || '')) html += `<td class="tmF" title="${esc(String(ab.reason).replace(/^Absent: /, ''))}${ab.substitute ? ' · ' + esc(ab.substitute) + ' covers' : ''}">${esc(p.cls)}<small>${ab.substitute ? '→ ' + esc(tFirst(ab.substitute)) : 'open'}</small></td>`;
       else if (p && isMis(ab)) html += `<td class="tmM${ab.substitute || ab.how ? '' : ' open'}" title="Mission${ab.substitute ? ' · ' + esc(ab.substitute) + ' covers' : ' · cover being arranged'}">${esc(p.cls)}<small>${ab.substitute ? '→ ' + esc(tFirst(ab.substitute)) : 'open'}</small></td>`;
-      else if (c) html += `<td class="tmS" title="${c.moved ? 'Moved here' : c.type === 'Extra' ? 'Extra class' : (c.type === 'Sub' ? 'Takes the class of ' : 'Substitution for ') + esc(c.teacher)}">${esc(c.cls)}</td>`;
+      else if (c) { const why = c.how === 'duty' ? ' (assessing)' : isMis(c) ? ' (mission)' : c.type === 'Absent' ? ' (absent)' : '';
+        html += `<td class="tmS" title="${c.moved ? 'Moved here' : c.type === 'Extra' ? 'Extra class' : (c.type === 'Sub' ? 'Takes the class of ' : 'Substitution for ') + esc(c.teacher) + why}">${esc(c.cls)}${c.moved || c.type === 'Extra' ? '' : `<small>for ${esc(tFirst(c.teacher))}</small>`}</td>`; }
       else if (p && both.some(a => a.session === s)) html += `<td class="tmS" title="Both halves (${esc(both.find(a => a.session === s).teacher)} is absent)">${esc(p.cls)}+</td>`;
       else if (p && ab) html += `<td class="tmA" title="${ab.how === 'merged' ? 'Absent · ' + esc(ab.substitute) + ' takes both halves' : ab.how === 'outside' ? 'Absent · covered outside the team' + (ab.substitute ? ' (' + esc(ab.substitute) + ')' : '') : 'Absent'}">${esc(p.cls)}</td>`;
       else if (p && gv && gv.how) html += `<td class="tmG" title="${gv.how === 'moved' ? 'Moved to ' + esc(TM_DAYS[Math.round((new Date(gv.toDate) - new Date(o.weekStart)) / 86400000)] || '') + ' S' + gv.toSession : 'Taken by ' + esc(gv.substitute || 'an academic teacher')}">${esc(p.cls)}</td>`;

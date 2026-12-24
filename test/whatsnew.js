@@ -2,6 +2,10 @@
 // To release a new version, add an entry at the TOP of WN_VERSIONS. Only teachers see this (not admin).
 // Each item: t = title, d = one short line, ic = an icon name from WN_IC below.
 window.WN_VERSIONS = [
+  { v: '3.6', date: '2026-12-24', items: [
+    { ic: 'list', t: 'Every cover shown to the team', d: 'Covers for an absence, a mission or an assessment duty show in the team timetable, with who it is for.' },
+    { ic: 'box', t: 'Cover back to open if you are away', d: 'If the teacher covering a class is absent or away, that class needs cover again.' }
+  ] },
   { v: '3.5', date: '2026-12-24', items: [
     { ic: 'list', t: 'Assessments: Today, Coming, Done', d: 'Your assessments to mark today are first. Tap Mark to start.' },
     { ic: 'check', t: 'All passed for the rest', d: 'Mark who failed or was absent, then one tap passes everyone not marked yet.' },

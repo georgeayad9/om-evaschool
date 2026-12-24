@@ -4075,14 +4075,14 @@ function dbCell(t, date, s) {
   if (du) {          // on assessment duty in this session
     const g = p && subAt(t, date, s);
     const what = String(du.subject || '').split(' · ').pop();
-    if (g && (g.how === 'duty' || (g.how === 'merged' && g.reason === 'Assessment duty'))) return isOpenCover(g) ? { k: 'gap', cls: 'Assessing', note: p.cls + ' needs cover', row: g, p, duty: du }
+    if (g && (g.how === 'duty' || (g.how === 'merged' && g.reason === 'Assessment duty'))) return isOpenCover(g) ? { k: 'gap', cls: 'Assessing', note: p.cls + (g.released ? ' · ' + firstName(g.released) + ' is away' : ' needs cover'), row: g, p, duty: du }
       : { k: 'duty', cls: 'Assessing', note: p.cls + (g.how === 'merged' ? ' merged · ' : ' → ') + firstName(g.substitute), row: g, p, duty: du };
     return { k: 'duty', cls: 'Assessing', note: what || 'assessment', duty: du };
   }
   if (p) {
     const c = coverAt(t, date, s), g = subAt(t, date, s), off = offAt(t, date, s), mg = mergedInto(t, date, s);
     if (off) return covering ? asCover(covering) : { k: 'off', cls: p.cls, note: (off.type === 'Deleted' ? 'removed' : 'cancelled') + ' · free', p, off };
-    if (c) return isOpenCover(c) ? { k: 'gap', mis: rowMission(c), cls: p.cls, note: (rowOuting(c) ? 'outing' : rowMission(c) ? 'mission' : 'absent') + ' · needs cover', row: c, p }
+    if (c) return isOpenCover(c) ? { k: 'gap', mis: rowMission(c), cls: p.cls, note: (c.released ? firstName(c.released) + ' is away · ' : (rowOuting(c) ? 'outing' : rowMission(c) ? 'mission' : 'absent') + ' · ') + 'needs cover', row: c, p }
       : { k: c.how === 'merged' ? 'mrg' : c.how === 'outside' ? 'out' : 'cvd', mis: rowMission(c), cls: p.cls, note: (rowMission(c) ? 'mission · ' : '') + coverNote(c), row: c, p };
     if (g) {
       if (isOpenCover(g)) return { k: 'gap', cls: p.cls, note: 'to give · choose who', row: g, p };
