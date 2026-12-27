@@ -7,7 +7,7 @@
   "use strict";
   const TX = {
     en: {
-      ws: "Workshop", items: "Items", takes: "Stock-takes", log: "Change log", shop: "Purchase requests", newWs: "New workshop", settings: "Workshop settings",
+      ws: "Workshop", items: "Items", benches: "Benches", takes: "Stock-takes", log: "Change log", shop: "Purchase requests", newWs: "New workshop", settings: "Workshop settings",
       none: "No workshop yet.", noneT: "You are not responsible for a workshop yet. George or Ramy can add you.", addFirst: "Add the first workshop",
       total: "items", low: "low", maint: "in maintenance", missDam: "missing or damaged", open: "stock-take in progress",
       search: "Search name, ID or old code…", all: "All", allKinds: "All types", allCats: "All categories", allPlaces: "All places", allStatus: "Any status",
@@ -25,6 +25,12 @@
       condOf: "of {n} on record", condWhat: "What happened? (e.g. CPU fan, screen cracked)",
       unitsT: "Units", numberU: "Give each unit its own number and QR label", numberMore: "Number {n} more", numberHint: "Each unit gets a number like {id}, its serial and a QR label of its own. The counts above are given to the last units: check which ones.",
       serial: "Serial no.", model: "Model", unitNo: "Unit", cond: "Condition", note: "Note", unitLabels: "Labels for these units", unitOf: "Unit {no} of {q}", allUnits: "All units",
+      bench: "Bench", benches: "Benches", noBench: "no bench", onBench: "Is it on bench {b}?", yesHere: "Yes", foundAt: "No, found at…", wrongBench: "wrong bench", foundAtB: "found at {b}",
+      parts: "Parts", partsList: "Parts list", partsHint: "One part per line. The first part is the device itself (missing → the unit is missing, broken → broken).", copyParts: "Copy from…",
+      checkT: "Check", checkSave: "Save check", checkNext: "Save · next unit", checked: "Checked", countedTake: "counted in the open stock-take", lastCheck: "Last check", never: "never",
+      notChecked: "not checked", allOk: "all OK", pOk: "OK", pBroken: "Broken", pMissing: "Missing", condFromParts: "Condition (from the parts, you can change it)", editDetails: "Edit details",
+      benchHere: "Devices on bench {b}", benchEmpty: "Nothing on this bench yet.", editBenches: "Edit benches", benchesHint: "One bench per line or separated by commas, e.g. 1A, 1B … 6B, Store.",
+      dupSerial: "same serial as {u}", sortBy: "Tap a column title to sort", belongsTo: "belongs to {b}", missingHere: "{u} is not here (found at {b})", noPartsYet: "No parts list yet: set it to check each part.",
       serialHint: "iPhone: tap the serial field, then Scan Text, and point at the nameplate.", unitsN: "{n} numbered", noUnitsChange: "Nothing changed.", unitGone: "That unit no longer exists.", unitsMaint: "units need maintenance", unitsProb: "units broken or missing",
       minPctL: "Minimum for consumables (%)", minPctHint: "A purchase request is made by itself when a consumable falls to this share of its quantity.", applyAll: "Apply this percentage to all consumables now",
       minPctOf: "% of the current quantity", sortHint: "Click a column title to sort", scanHint: "Scan the QR to open this item",
@@ -71,6 +77,12 @@
       condOf: "من {n} مسجل", condWhat: "ماذا حدث؟ (مثال: مروحة المعالج، شاشة مكسورة)",
       unitsT: "الوحدات", numberU: "رقّم كل وحدة بملصق QR خاص بها", numberMore: "رقّم {n} وحدة أخرى", numberHint: "كل وحدة تأخذ رقمًا مثل {id} والرقم التسلسلي وملصق QR خاصًا بها. الأعداد الحالية تُعطى لآخر الوحدات: راجع أيّها.",
       serial: "الرقم التسلسلي", model: "الموديل", unitNo: "الوحدة", cond: "الحالة", note: "ملاحظة", unitLabels: "ملصقات هذه الوحدات", unitOf: "الوحدة {no} من {q}", allUnits: "كل الوحدات",
+      bench: "البنش", benches: "البنشات", noBench: "بدون بنش", onBench: "هل الجهاز على البنش {b}؟", yesHere: "نعم", foundAt: "لا، وجدته على…", wrongBench: "بنش خطأ", foundAtB: "وُجد على {b}",
+      parts: "الأجزاء", partsList: "قائمة الأجزاء", partsHint: "جزء في كل سطر. أول جزء هو الجهاز نفسه (ناقص ← الوحدة ناقصة، تالف ← تالفة).", copyParts: "انسخ من…",
+      checkT: "فحص", checkSave: "حفظ الفحص", checkNext: "حفظ · الوحدة التالية", checked: "تم الفحص", countedTake: "اتحسب في الجرد المفتوح", lastCheck: "آخر فحص", never: "لم يُفحص",
+      notChecked: "لم يُفحص", allOk: "كله سليم", pOk: "سليم", pBroken: "تالف", pMissing: "ناقص", condFromParts: "الحالة (من الأجزاء، ويمكنك تغييرها)", editDetails: "تعديل البيانات",
+      benchHere: "الأجهزة على البنش {b}", benchEmpty: "لا يوجد شيء على هذا البنش بعد.", editBenches: "تعديل البنشات", benchesHint: "بنش في كل سطر أو مفصولة بفواصل، مثل 1A, 1B … 6B, المخزن.",
+      dupSerial: "نفس الرقم التسلسلي مثل {u}", sortBy: "اضغط على عنوان العمود للترتيب", belongsTo: "مكانه {b}", missingHere: "{u} ليس هنا (وُجد على {b})", noPartsYet: "لا توجد قائمة أجزاء بعد: أضفها لفحص كل جزء.",
       serialHint: "على الآيفون: اضغط على خانة الرقم التسلسلي ثم \"مسح النص\" ووجّه الكاميرا للوحة الجهاز.", unitsN: "{n} مرقّمة", noUnitsChange: "لا يوجد تغيير.", unitGone: "هذه الوحدة لم تعد موجودة.", unitsMaint: "وحدات تحتاج صيانة", unitsProb: "وحدات تالفة أو مفقودة",
       minPctL: "الحد الأدنى للمستهلكات (%)", minPctHint: "يُنشأ طلب شراء تلقائيًا عندما تنزل كمية صنف مستهلك إلى هذه النسبة.", applyAll: "طبّق هذه النسبة على كل المستهلكات الآن",
       minPctOf: "% من الكمية الحالية", sortHint: "اضغط على عنوان العمود للترتيب", scanHint: "امسح الكود لفتح الصنف",
@@ -184,7 +196,7 @@
         <button type="button" class="m" data-wskpi="maintenance"><b>${k.maint}</b><span>${esc(L("unitsMaint"))}</span></button><button type="button" class="d" data-wskpi="problem"><b>${k.prob}</b><span>${esc(L("unitsProb"))}</span></button>
         <button type="button" class="w" data-wskpi="shop"><b>${k.req}</b><span>${esc(L("reqOpen"))}</span></button>
         ${S.take ? `<div class="t"><b>${S.take.counted}/${k.total}</b><span>${esc(L("open"))}</span></div>` : ""}</div>
-      <div class="wsTabs">${["items", "takes", "shop", "log"].map(v => `<button type="button" class="${S.view === v ? "on" : ""}" data-wsview="${v}">${esc(L(v))}${v === "takes" && S.take ? " ●" : v === "shop" && k.req ? ` (${k.req})` : ""}</button>`).join("")}</div>
+      <div class="wsTabs">${["items", "benches", "takes", "shop", "log"].map(v => `<button type="button" class="${S.view === v ? "on" : ""}" data-wsview="${v}">${esc(L(v))}${v === "takes" && S.take ? " ●" : v === "shop" && k.req ? ` (${k.req})` : ""}</button>`).join("")}</div>
       <div id="wsView"></div>` : ""}</div>`;
     if (w) drawView();
   }
@@ -197,7 +209,7 @@
     S.el.innerHTML = `<div class="wsBox wsPh" dir="${ar ? "rtl" : "ltr"}">
       <div class="wsPTop"><button type="button" class="wsPName" ${S.list.length > 1 ? "data-wspick" : ""}>${esc(ar ? w.nameAr || w.name : w.name)}${S.list.length > 1 ? " ▾" : ""}</button><span class="wsGrow"></span>
         <button type="button" class="wsBtn sm" data-ws="lang">${esc(L("lang"))}</button><button type="button" class="wsBtn sm" data-wsmore aria-label="${esc(L("moreB"))}">⋯</button></div>
-      <div class="wsPTabs">${["items", "takes", "shop", "log"].map(v => `<button type="button" class="${S.view === v ? "on" : ""}" data-wsview="${v}">${esc(L(v))}${v === "takes" && S.take ? " ●" : v === "shop" && req ? ` ${req}` : ""}</button>`).join("")}</div>
+      <div class="wsPTabs">${["items", "benches", "takes", "shop", "log"].map(v => `<button type="button" class="${S.view === v ? "on" : ""}" data-wsview="${v}">${esc(L(v))}${v === "takes" && S.take ? " ●" : v === "shop" && req ? ` ${req}` : ""}</button>`).join("")}</div>
       ${S.view === "items" ? `<div class="wsPChips">${chip(low, "w", "low", "lowN")}${chip(maint, "m", "maintenance", "maintU")}${chip(prob, "d", "problem", "probU")}${chip(req, "w", "shop", "reqN")}</div>` : ""}
       <div id="wsView"></div></div>`;
     drawView();
@@ -312,6 +324,7 @@
     if (S.view === "items") box.innerHTML = S.phone ? itemsPhone() : itemsHtml();
     else if (S.view === "takes") box.innerHTML = takesHtml();
     else if (S.view === "shop") box.innerHTML = S.phone ? shopPhone() : shopHtml();
+    else if (S.view === "benches") box.innerHTML = benchMapHtml();
     else { box.innerHTML = logHead(); loadLog(); }
   }
 
@@ -553,42 +566,149 @@
     const box = o.querySelector(".wsErrBox"), units = [];
     rows.forEach(r => { const u = unitsOf().find(x => x.id === r.dataset.unit); if (!u) return;
       const v = k => { const e = r.querySelector(`[data-uf="${k}"]`); return e ? e.value.trim() : (u[k] || ""); };
-      const n = { id: u.id, serial: v("serial"), model: v("model"), place: v("place"), status: v("status") || u.status, note: v("note") };
-      if (["serial", "model", "place", "status", "note"].some(k => String(n[k] || "") !== String(u[k] || ""))) units.push(n); });
+      const n = { id: u.id, serial: v("serial"), model: v("model"), place: v("place"), bench: v("bench"), status: v("status") || u.status, note: v("note") };
+      if (["serial", "model", "place", "bench", "status", "note"].some(k => String(n[k] || "") !== String(u[k] || ""))) units.push(n); });
     if (!units.length) { o.remove(); toast(L("noUnitsChange")); return; }
     try { await S.call("wsUnitsSave", { workshop: S.cur, units }); o.remove(); toast(L("saved")); await loadWs(); }
     catch (e) { box.innerHTML = `<div class="wsErr">${esc(e.message)}</div>`; }
   }
+  // Dec 2026: benches, part checks, sorting by serial; duplicate serials (older data) are shown in red
+  const benchesOf = () => ((W() && W().benches) || ["1A", "1B", "2A", "2B", "3A", "3B", "4A", "4B", "5A", "5B", "6A", "6B"]);
+  const benchSel = u => `<select data-uf="bench" aria-label="${esc(L("bench"))} ${esc(u.id)}"><option value="">—</option>${benchesOf().map(b => `<option ${u.bench === b ? "selected" : ""}>${esc(b)}</option>`).join("")}</select>`;
+  const skey = v => { const t = String(v || "").trim(); return t.replace(/[^0-9a-z]/gi, "").toLowerCase() || t.toLowerCase(); }; // same rule as the server: spaces, dashes and dots ignored
+  function dupOf(u) { const k = skey(u.serial); if (!k) return null; return ((S.data && S.data.units) || []).find(x => x.id !== u.id && skey(x.serial) === k) || null; }
+  function partsSum(u, it) {
+    const P = it.parts || []; if (!P.length || !u.checked) return "—";
+    const bad = P.filter(p => u.parts && u.parts[p] && u.parts[p] !== "ok");
+    return (P.length - bad.length) + "/" + P.length + (bad.length ? " · " + bad.map(p => p + " " + L(u.parts[p] === "broken" ? "pBroken" : "pMissing").toLowerCase()).join(", ") : "");
+  }
+  function sortUnits(us) {
+    const k = S.usort || "no", d = S.udir || 1, rank = { ok: 0, maintenance: 1, damaged: 2, missing: 3 };
+    const val = u => k === "serial" ? skey(u.serial) || "\uffff" : k === "bench" ? (u.bench || "\uffff") : k === "status" ? rank[u.status] : k === "checked" ? (u.checked || "") : u.no;
+    return us.slice().sort((a, b) => { const x = val(a), y = val(b); return (x < y ? -1 : x > y ? 1 : a.no - b.no) * d; });
+  }
   function unitsDialog(it) {
-    const us = unitsOf(it.id), q = Number(it.qty) || 0, more = Math.max(0, q - us.length);
+    const us = sortUnits(unitsOf(it.id)), q = Number(it.qty) || 0, more = Math.max(0, q - us.length);
+    const th = (k, l) => `<th data-usort="${k}" style="cursor:pointer">${esc(L(l))}${(S.usort || "no") === k ? ((S.udir || 1) > 0 ? " ▲" : " ▼") : ""}</th>`;
     const sel = u => `<select data-uf="status" aria-label="${esc(L("cond"))} ${esc(u.id)}">${UST.map(([k, l]) => `<option value="${k}" ${u.status === k ? "selected" : ""}>${esc(L(l))}</option>`).join("")}</select>`;
-    const rows = us.map(u => `<tr data-unit="${esc(u.id)}" class="${u.status !== "ok" ? "wsFlag" : ""}"><td class="mono">${esc(u.id)}</td><td>${unitFields(u)}</td>
+    const rows = us.map(u => { const dp = dupOf(u); return `<tr data-unit="${esc(u.id)}" class="${u.status !== "ok" ? "wsFlag" : ""}"><td class="mono">${esc(u.id)}</td><td>${unitFields(u)}${dp ? `<small class="wsDup">${esc(L("dupSerial", { u: dp.id }))}</small>` : ""}</td>
+      <td>${benchSel(u)}${u.wrongBench ? `<small class="wsDup">${esc(L("foundAtB", { b: u.foundAt }))}</small>` : ""}</td>
       <td><input data-uf="model" value="${esc(u.model || "")}" aria-label="${esc(L("model"))} ${esc(u.id)}"></td><td><input data-uf="place" value="${esc(u.place || "")}" aria-label="${esc(L("place"))} ${esc(u.id)}"></td>
-      <td>${sel(u)}</td><td><input data-uf="note" value="${esc(u.note || "")}" aria-label="${esc(L("note"))} ${esc(u.id)}"></td></tr>`).join("");
+      <td>${sel(u)}</td><td class="wsSmallT">${esc(partsSum(u, it))}</td><td class="wsSmallT">${u.checked ? esc(String(u.checked).slice(5, 10)) + " · " + esc(String(u.checkedBy || "").split(" ")[0]) : esc(L("never"))}</td>
+      <td><input data-uf="note" value="${esc(u.note || "")}" aria-label="${esc(L("note"))} ${esc(u.id)}"></td><td><button type="button" class="wsBtn sm" data-ucheck="${esc(u.id)}">${esc(L("checkT"))}</button></td></tr>`; }).join("");
     const o = dialog(`<h3>${esc(it.name)} <small class="mono">${esc(it.id)}</small></h3>
-      <p class="wsSub">${esc(L("unitsN", { n: us.length + " / " + num(it.qty) }))} · ${esc(L("serialHint"))}</p>
-      <div class="wsTw wsUnitsTw"><table class="wsT wsUnitsT"><thead><tr><th>${esc(L("unitNo"))}</th><th>${esc(L("serial"))}</th><th>${esc(L("model"))}</th><th>${esc(L("place"))}</th><th>${esc(L("cond"))}</th><th>${esc(L("note"))}</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="wsSub">${esc(L("unitsN", { n: us.length + " / " + num(it.qty) }))} · ${esc(L("sortBy"))} · ${esc(L("serialHint"))}</p>
+      <div class="wsTw wsUnitsTw"><table class="wsT wsUnitsT"><thead><tr>${th("no", "unitNo")}${th("serial", "serial")}${th("bench", "bench")}<th>${esc(L("model"))}</th><th>${esc(L("place"))}</th>${th("status", "cond")}<th>${esc(L("parts"))}</th>${th("checked", "lastCheck")}<th>${esc(L("note"))}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
       <div class="wsErrBox"></div>
-      <div class="wsBtns"><button type="button" class="wsBtn" data-ulab>${esc(L("unitLabels"))}</button>${more ? `<button type="button" class="wsBtn" data-umore>${esc(L("numberMore", { n: more }))}</button>` : ""}
+      <div class="wsBtns"><button type="button" class="wsBtn" data-ulab>${esc(L("unitLabels"))}</button><button type="button" class="wsBtn" data-uparts>${esc(L("partsList"))}${(it.parts || []).length ? " · " + it.parts.length : ""}</button>${more ? `<button type="button" class="wsBtn" data-umore>${esc(L("numberMore", { n: more }))}</button>` : ""}
         <span class="wsGrow"></span><button type="button" class="wsBtn" data-x>${esc(L("cancel"))}</button><button type="button" class="wsBtn p" data-ugo>${esc(L("save"))}</button></div>`, true);
     o.addEventListener("change", ev => { const r = ev.target.closest("tr[data-unit]"); if (r && ev.target.dataset.uf === "status") r.classList.toggle("wsFlag", ev.target.value !== "ok"); });
     o.addEventListener("click", async ev => {
       if (ev.target.closest("[data-ugo]")) return saveUnits(o, [...o.querySelectorAll("tr[data-unit]")]);
       if (ev.target.closest("[data-ulab]")) return printLabels(us.map(u => unitLabel(u, it)));
+      if (ev.target.closest("[data-uparts]")) { o.remove(); return partsDialog(it); }
+      const so = ev.target.closest("[data-usort]"); if (so) { const k = so.dataset.usort; S.udir = S.usort === k ? -(S.udir || 1) : 1; S.usort = k; o.remove(); return unitsDialog(it); }
+      const ck = ev.target.closest("[data-ucheck]"); if (ck) { const u = unitsOf().find(x => x.id === ck.dataset.ucheck); o.remove(); if (u) checkCard(u, () => unitsDialog(S.data.items.find(i => i.id === it.id) || it)); return; }
       if (ev.target.closest("[data-umore]")) {
         try { await S.call("wsUnitsMake", { workshop: S.cur, item: it.id }); o.remove(); await loadWs(); const it2 = S.data.items.find(i => i.id === it.id); if (it2) unitsDialog(it2); }
         catch (e) { o.querySelector(".wsErrBox").innerHTML = `<div class="wsErr">${esc(e.message)}</div>`; }
       }
     });
   }
-  // a unit opened from its own QR label (phone)
-  function unitCard(u) {
+  // a unit opened from its own QR label (phone): the check screen (Dec 2026)
+  function unitCard(u) { checkCard(u); }
+  function checkCard(u, back) {
+    const it = S.data.items.find(i => i.id === u.item) || { name: u.item, qty: "", parts: [] }, P = it.parts || [];
+    const ST = { ok: "pOk", broken: "pBroken", missing: "pMissing" };
+    const st0 = {}; P.forEach(p => { st0[p] = (u.parts && u.parts[p]) || "ok"; });
+    const derive = () => { if (!P.length) return u.status; const v = P.map(p => st0[p]); if (v.every(x => x === "missing") || v[0] === "missing") return "missing"; if (v[0] === "broken") return "damaged"; return v.some(x => x !== "ok") ? "maintenance" : "ok"; };
+    let condTouched = false, where = u.bench ? "here" : "";
+    const o = dialog(`<h3>${esc(it.name)}</h3><p class="wsSub mono">${esc(u.id)}${u.serial ? " · SN " + esc(u.serial) : ""}${u.bench ? " · " + esc(L("bench")) + " " + esc(u.bench) : ""}</p>
+      ${u.bench ? `<div class="wsQ"><b>${esc(L("onBench", { b: u.bench }))}</b><div class="wsSeg"><button type="button" data-wh="here" class="on">${esc(L("yesHere"))}</button><button type="button" data-wh="other">${esc(L("foundAt"))}</button></div>
+        <select data-whsel hidden aria-label="${esc(L("foundAt"))}">${benchesOf().filter(b => b !== u.bench).map(b => `<option>${esc(b)}</option>`).join("")}</select></div>` : `<div class="wsQ"><label>${esc(L("bench"))} ${benchSel(u)}</label></div>`}
+      ${P.length ? `<div class="wsParts">${P.map((p, k) => `<div class="wsPart" data-part="${k}"><span>${esc(p)}</span><div class="wsSeg">${["ok", "broken", "missing"].map(v => `<button type="button" data-pv="${v}" class="${st0[p] === v ? "on " + v : ""}">${esc(L(ST[v]))}</button>`).join("")}</div></div>`).join("")}</div>`
+        : `<p class="wsSub">${esc(L("noPartsYet"))} <button type="button" class="wsLink" data-cparts>${esc(L("partsList"))}</button></p>`}
+      <label class="wsCkL">${esc(L("condFromParts"))}<select data-ccond>${UST.map(([k, l]) => `<option value="${k}" ${derive() === k ? "selected" : ""}>${esc(L(l))}</option>`).join("")}</select></label>
+      <label class="wsCkL">${esc(L("note"))}<input data-cnote value="${esc(u.note || "")}" placeholder="${esc(L("condWhat"))}"></label>
+      ${u.checked ? `<p class="wsSub">${esc(L("lastCheck"))}: ${esc(String(u.checked).slice(0, 16))} · ${esc(u.checkedBy || "")}</p>` : ""}<div class="wsErrBox"></div>
+      <div class="wsBtns"><button type="button" class="wsBtn" data-cdet>${esc(L("editDetails"))}</button><span class="wsGrow"></span><button type="button" class="wsBtn" data-x>${esc(L("cancel"))}</button>${back ? "" : `<button type="button" class="wsBtn" data-cgo="next">${esc(L("checkNext"))}</button>`}<button type="button" class="wsBtn p" data-cgo="save">${esc(L("checkSave"))}</button></div>`);
+    o.addEventListener("change", ev => { if (ev.target.matches("[data-ccond]")) condTouched = true; });
+    o.addEventListener("click", async ev => {
+      const wh = ev.target.closest("[data-wh]"); if (wh) { where = wh.dataset.wh; o.querySelectorAll("[data-wh]").forEach(b => b.classList.toggle("on", b === wh)); o.querySelector("[data-whsel]").hidden = where !== "other"; return; }
+      const pv = ev.target.closest("[data-pv]"); if (pv) { const row = pv.closest("[data-part]"), p = P[Number(row.dataset.part)]; st0[p] = pv.dataset.pv; row.querySelectorAll("[data-pv]").forEach(b => { b.className = b === pv ? "on " + pv.dataset.pv : ""; }); if (!condTouched) o.querySelector("[data-ccond]").value = derive(); return; }
+      if (ev.target.closest("[data-cparts]")) { o.remove(); return partsDialog(it); }
+      if (ev.target.closest("[data-cdet]")) { o.remove(); return detailsCard(u); }
+      const go = ev.target.closest("[data-cgo]"); if (!go) return;
+      const body = { workshop: S.cur, unit: u.id, parts: st0, status: o.querySelector("[data-ccond]").value, note: o.querySelector("[data-cnote]").value };
+      if (u.bench) body.foundAt = where === "other" ? o.querySelector("[data-whsel]").value : u.bench;
+      try {
+        const bs = o.querySelector('[data-uf="bench"]');
+        if (bs && bs.value !== (u.bench || "")) await S.call("wsUnitsSave", { workshop: S.cur, units: [{ id: u.id, bench: bs.value }] });
+        const r = await S.call("wsCheck", body); o.remove(); toast(L("checked") + (r.counted ? " · " + L("countedTake") : "")); await loadWs();
+        if (back) return back();
+        if (go.dataset.cgo === "next") { const nx = unitsOf(u.item).find(x => x.no > u.no); if (nx) checkCard(nx); }
+      } catch (e) { o.querySelector(".wsErrBox").innerHTML = `<div class="wsErr">${esc(e.message)}</div>`; }
+    });
+  }
+  function partsDialog(it) {
+    const others = S.data.items.filter(i => i.id !== it.id && (i.parts || []).length);
+    const o = dialog(`<h3>${esc(L("partsList"))} · ${esc(it.name)}</h3><p class="wsSub">${esc(L("partsHint"))}</p>
+      <textarea data-plist rows="8" style="width:100%;font:inherit;padding:8px;border-radius:10px">${esc((it.parts || []).join("\n"))}</textarea>
+      ${others.length ? `<label class="wsCkL">${esc(L("copyParts"))}<select data-pcopy><option value=""></option>${others.map(i => `<option value="${esc(i.id)}">${esc(i.name)} (${i.parts.length})</option>`).join("")}</select></label>` : ""}
+      <div class="wsErrBox"></div><div class="wsBtns"><span class="wsGrow"></span><button type="button" class="wsBtn" data-x>${esc(L("cancel"))}</button><button type="button" class="wsBtn p" data-pgo>${esc(L("save"))}</button></div>`);
+    o.addEventListener("change", ev => { if (ev.target.matches("[data-pcopy]") && ev.target.value) { const s2 = S.data.items.find(i => i.id === ev.target.value); o.querySelector("[data-plist]").value = s2.parts.join("\n"); } });
+    o.addEventListener("click", async ev => {
+      if (!ev.target.closest("[data-pgo]")) return;
+      const parts = o.querySelector("[data-plist]").value.split(/\n/).map(x => x.trim()).filter(Boolean);
+      try { await S.call("wsParts", { workshop: S.cur, item: it.id, parts }); o.remove(); toast(L("saved")); await loadWs(); const it2 = S.data.items.find(i => i.id === it.id); if (it2) unitsDialog(it2); }
+      catch (e) { o.querySelector(".wsErrBox").innerHTML = `<div class="wsErr">${esc(e.message)}</div>`; }
+    });
+  }
+  // the bench map: what needs attention on each bench (Dec 2026)
+  function benchInfo(b) {
+    const items = S.data.items, all = (S.data.units || []);
+    const mine = all.filter(u => u.bench === b), visitors = all.filter(u => u.wrongBench && u.foundAt === b);
+    const nm = u => (items.find(i => i.id === u.item) || {}).name || u.item;
+    const issues = [];
+    mine.forEach(u => { if (u.wrongBench) issues.push({ k: "w", t: L("missingHere", { u: nm(u) + " " + u.id.slice(-2), b: u.foundAt }) });
+      else if (u.status !== "ok") issues.push({ k: u.status === "maintenance" ? "m" : "d", t: nm(u) + " · " + L(UST.find(x => x[0] === u.status)[1]).toLowerCase() + (u.note ? " (" + u.note + ")" : "") });
+      else { const it = items.find(i => i.id === u.item) || {}; (it.parts || []).forEach(p => { if (u.parts && u.parts[p] && u.parts[p] !== "ok") issues.push({ k: "m", t: nm(u) + " · " + p + " " + L(u.parts[p] === "broken" ? "pBroken" : "pMissing").toLowerCase() }); }); } });
+    visitors.forEach(u => issues.push({ k: "w", t: nm(u) + " " + u.id.slice(-2) + " · " + L("belongsTo", { b: u.bench }) }));
+    return { mine, visitors, issues, unchecked: mine.filter(u => !u.checked).length, nm };
+  }
+  function benchMapHtml() {
+    const B = benchesOf();
+    return `<div class="wsBenchTop"><span class="wsSub">${esc(L("benches"))} · ${B.length}</span><button type="button" class="wsBtn sm" data-ws="editBenches">${esc(L("editBenches"))}</button></div>
+      <div class="wsBenchG">${B.map(b => { const x = benchInfo(b), worst = x.issues.find(i => i.k === "d") ? "d" : x.issues.find(i => i.k === "w") ? "w" : x.issues.length ? "m" : "";
+        return `<button type="button" class="wsBench ${worst}" data-bench="${esc(b)}"><b>${esc(b)}</b><span>${x.mine.length ? (x.issues.length ? esc(x.issues[0].t) + (x.issues.length > 1 ? " +" + (x.issues.length - 1) : "") : x.unchecked === x.mine.length ? esc(L("notChecked")) : esc(L("allOk"))) : "—"}</span><small>${x.mine.length} · ${x.unchecked ? x.unchecked + " " + esc(L("notChecked")) : "✓"}</small></button>`; }).join("")}</div>`;
+  }
+  function benchDialog(b) {
+    const x = benchInfo(b);
+    const o = dialog(`<h3>${esc(L("benchHere", { b }))}</h3>
+      ${x.issues.length ? `<div class="wsBenchIss">${x.issues.map(i => `<div class="${i.k}">${esc(i.t)}</div>`).join("")}</div>` : ""}
+      ${x.mine.length ? `<div class="wsTw"><table class="wsT"><tbody>${x.mine.map(u => `<tr><td class="mono">${esc(u.id)}</td><td>${esc(x.nm(u))}</td><td>${esc(L(UST.find(s2 => s2[0] === u.status)[1]))}${u.wrongBench ? " · " + esc(L("wrongBench")) : ""}</td><td>${u.checked ? esc(String(u.checked).slice(5, 10)) : esc(L("never"))}</td><td><button type="button" class="wsBtn sm" data-bck="${esc(u.id)}">${esc(L("checkT"))}</button></td></tr>`).join("")}</tbody></table></div>` : `<p class="wsSub">${esc(L("benchEmpty"))}</p>`}
+      <div class="wsBtns"><span class="wsGrow"></span><button type="button" class="wsBtn" data-x>${esc(L("cancel"))}</button></div>`, true);
+    o.addEventListener("click", ev => { const c = ev.target.closest("[data-bck]"); if (c) { const u = unitsOf().find(y => y.id === c.dataset.bck); o.remove(); if (u) checkCard(u, () => benchDialog(b)); } });
+  }
+  function benchesDialog() {
+    const o = dialog(`<h3>${esc(L("editBenches"))}</h3><p class="wsSub">${esc(L("benchesHint"))}</p>
+      <textarea data-blist rows="6" style="width:100%;font:inherit;padding:8px;border-radius:10px">${esc(benchesOf().join(", "))}</textarea>
+      <div class="wsErrBox"></div><div class="wsBtns"><span class="wsGrow"></span><button type="button" class="wsBtn" data-x>${esc(L("cancel"))}</button><button type="button" class="wsBtn p" data-bgo>${esc(L("save"))}</button></div>`);
+    o.addEventListener("click", async ev => {
+      if (!ev.target.closest("[data-bgo]")) return;
+      const benches = o.querySelector("[data-blist]").value.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
+      try { await S.call("wsBenches", { workshop: S.cur, benches }); o.remove(); toast(L("saved")); await loadWs(); }
+      catch (e) { o.querySelector(".wsErrBox").innerHTML = `<div class="wsErr">${esc(e.message)}</div>`; }
+    });
+  }
+  function detailsCard(u) {
     const it = S.data.items.find(i => i.id === u.item) || { name: u.item, qty: "" };
     const o = dialog(`<h3>${esc(it.name)}</h3><p class="wsSub mono">${esc(u.id)} · ${esc(L("unitOf", { no: u.no, q: num(it.qty) }))}</p>
       <div class="wsForm" data-unit="${esc(u.id)}">
         <label class="span2">${esc(L("serial"))}${unitFields(u)}<small>${esc(L("serialHint"))}</small></label>
         <label>${esc(L("model"))}<input data-uf="model" value="${esc(u.model || "")}"></label>
         <label>${esc(L("place"))}<input data-uf="place" value="${esc(u.place || "")}"></label>
+        <label>${esc(L("bench"))}${benchSel(u)}</label>
         <label class="span2">${esc(L("cond"))}<select data-uf="status">${UST.map(([k, l]) => `<option value="${k}" ${u.status === k ? "selected" : ""}>${esc(L(l))}</option>`).join("")}</select></label>
         <label class="span2">${esc(L("note"))}<input data-uf="note" value="${esc(u.note || "")}" placeholder="${esc(L("condWhat"))}"></label></div>
       ${u.updated ? `<p class="wsSub">${esc(u.by || "")} · ${esc(String(u.updated).slice(0, 16))}</p>` : ""}<div class="wsErrBox"></div>
@@ -786,6 +906,8 @@
     if (mb) { const m = S.el.querySelector(`[data-wsml="${mb.dataset.wsmenu}"]`); m.hidden = !m.hidden; return; }
     const go = t.closest("[data-wsgo]"); if (go) { S.cur = go.dataset.wsgo; S.tick.clear(); await loadWs(); return; }
     const v = t.closest("[data-wsview]"); if (v) { S.view = v.dataset.wsview; draw(); return; }
+    const bn = t.closest("[data-bench]"); if (bn) { benchDialog(bn.dataset.bench); return; }
+    if (t.closest('[data-ws="editBenches"]')) { benchesDialog(); return; }
     if (t.closest("[data-wsmore]")) { moreSheet(); return; }
     if (t.closest("[data-wspick]")) { pickSheet(); return; }
     if (t.closest("[data-wsfilters]")) { filterSheet(); return; }
@@ -988,6 +1110,22 @@
     if (document.getElementById("wsCss")) return;
     const s = document.createElement("style"); s.id = "wsCss";
     s.textContent = `
+.wsDlg.wide:has(.wsUnitsT){width:min(1180px,100%)}.wsUnitsT select{min-width:64px}
+.wsDup{display:block;color:#B91C1C;font-size:11px;margin-top:2px}.wsSmallT{font-size:12px;color:var(--muted,#71717a);white-space:nowrap}
+.wsQ{border:1px solid var(--line,#e4e4e7);border-radius:12px;padding:10px 12px;margin:0 0 10px}.wsQ b{display:block;margin:0 0 8px}.wsQ select{margin-top:8px;width:100%}
+.wsSeg{display:flex;gap:4px;flex-wrap:wrap}.wsSeg button{border:1px solid var(--line,#e4e4e7);background:var(--card,#fff);color:var(--ink,#18181b);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+.wsSeg button.on{background:#18181B;color:#fff;border-color:#18181B}.wsSeg button.on.ok{background:#16A34A;border-color:#16A34A}.wsSeg button.on.broken{background:#DC2626;border-color:#DC2626}.wsSeg button.on.missing{background:#52525B;border-color:#52525B}
+.wsParts{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}.wsPart{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line,#e4e4e7)}.wsPart span{flex:1;font-size:14px}
+.wsDlg .wsCkL{display:flex;flex-direction:column;align-items:stretch;text-align:start;gap:4px;font-size:12px;font-weight:600;margin:0 0 10px}.wsCkL select,.wsCkL input{font:inherit;font-weight:400;width:100%;box-sizing:border-box}
+.wsLink{border:0;background:none;color:#B45309;font:inherit;font-weight:600;cursor:pointer;padding:0;text-decoration:underline}
+.wsBenchTop{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}
+.wsBenchG{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.wsBench{display:flex;flex-direction:column;gap:3px;text-align:left;border:1px solid var(--line,#e4e4e7);background:var(--card,#fff);color:var(--ink,#18181b);border-radius:12px;padding:10px;font:inherit;cursor:pointer;min-height:78px}
+.wsBench b{font-size:16px}.wsBench span{font-size:12px;color:#15803D}.wsBench small{font-size:11px;color:var(--muted,#71717a);margin-top:auto}
+.wsBench.m{border-color:#F59E0B}.wsBench.m span{color:#B45309}.wsBench.d{border-color:#DC2626}.wsBench.d span{color:#B91C1C}.wsBench.w{border-color:#F97316}.wsBench.w span{color:#C2410C}
+.wsBenchIss{display:flex;flex-direction:column;gap:4px;margin:0 0 10px}.wsBenchIss div{font-size:13px;padding:6px 10px;border-radius:8px;background:#FEF3C7;color:#92400E}.wsBenchIss div.d{background:#FEE2E2;color:#991B1B}.wsBenchIss div.w{background:#FFEDD5;color:#9A3412}
+[data-theme="dark"] .wsBenchIss div{background:#3a3320;color:#ffd77a}[data-theme="dark"] .wsBenchIss div.d{background:#4c1414;color:#fca5a5}[data-theme="dark"] .wsBenchIss div.w{background:#43260f;color:#fdba74}
+[data-theme="dark"] .wsSeg button.on{background:#fafafa;color:#18181b}[data-theme="dark"] .wsSeg button.on.ok{background:#16A34A;border-color:#16A34A;color:#fff}[data-theme="dark"] .wsSeg button.on.broken{background:#DC2626;border-color:#DC2626;color:#fff}[data-theme="dark"] .wsSeg button.on.missing{background:#71717A;border-color:#71717A;color:#fff}
 .wsBox{display:block}.wsTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.wsTop h2{margin:0;font-size:20px}.wsTopR{display:flex;gap:6px;margin-inline-start:auto;flex-wrap:wrap}
 .wsChips{display:flex;gap:6px;flex-wrap:wrap}.wsChip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13.5px inherit;cursor:pointer}
 .wsChip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}.wsChip i{font-style:normal;background:#F59E0B;color:#fff;border-radius:99px;padding:0 6px;font-size:11px;margin-inline-start:4px}.wsChip.arch{opacity:.55}

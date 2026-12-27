@@ -2,6 +2,11 @@
 // To release a new version, add an entry at the TOP of WN_VERSIONS. Only teachers see this (not admin).
 // Each item: t = title, d = one short line, ic = an icon name from WN_IC below.
 window.WN_VERSIONS = [
+  { v: '4.2', date: '2026-12-27', items: [
+    { ic: 'scan', t: 'Check a device by its QR', d: 'Scan a device label: confirm its bench, tap OK, Broken or Missing for each part, and save. During a stock-take the check is counted for you.' },
+    { ic: 'box', t: 'Benches', d: 'Every device has a bench (1A to 6B). The new Benches tab shows what needs attention on each bench, and devices found on the wrong bench.' },
+    { ic: 'list', t: 'Serial numbers', d: 'Sort units by serial number. The same serial can\'t be used twice (spaces and dashes don\'t count).' }
+  ] },
   { v: '4.1', date: '2026-12-27', items: [
     { ic: 'star', t: 'Your term recap', d: 'When a term closes, Today shows your recap: a few cards about your term, ready to share.' },
     { ic: 'check', t: 'Badges', d: 'Earn badges for covers, assessments, grading and more. They stay across terms (Today → Team hub → Badges).' }
