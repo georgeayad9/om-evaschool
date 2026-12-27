@@ -2,6 +2,10 @@
 // To release a new version, add an entry at the TOP of WN_VERSIONS. Only teachers see this (not admin).
 // Each item: t = title, d = one short line, ic = an icon name from WN_IC below.
 window.WN_VERSIONS = [
+  { v: '4.1', date: '2026-12-27', items: [
+    { ic: 'star', t: 'Your term recap', d: 'When a term closes, Today shows your recap: a few cards about your term, ready to share.' },
+    { ic: 'check', t: 'Badges', d: 'Earn badges for covers, assessments, grading and more. They stay across terms (Today → Team hub → Badges).' }
+  ] },
   { v: '4.0', date: '2026-12-27', items: [
     { ic: 'box', t: 'The break home', d: 'During the break, Today shows when the next term starts and your break tasks.' },
     { ic: 'check', t: 'Break tasks', d: 'Tick each break task when it is done. The seniors see who finished.' },

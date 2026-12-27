@@ -879,6 +879,10 @@ details.asOutD{border:1px solid var(--line);border-radius:10px;padding:8px 12px;
 .ttPopF{display:flex;flex-direction:column;gap:4px;padding:6px 10px;font-size:13px;font-weight:600}.ttPopF select,.ttPopF input{font:inherit;font-weight:400;min-height:38px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box}
 .ttPopC{display:flex;gap:8px;align-items:center;padding:6px 10px;font-size:13px}
 .calToday{font-size:13px;color:var(--muted);margin:0 0 10px}
+.rcTop2{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.rcTop2 select{width:auto!important;font:inherit}
+.rcM{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:0 0 12px}.rcM div{background:var(--line);border-radius:10px;padding:10px}.rcM small{display:block;color:var(--muted);font-size:12px}.rcM b{font-size:22px}
+.rcT{width:100%;border-collapse:collapse;font-size:13px}.rcT th,.rcT td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.rcT th:first-child,.rcT td:first-child{text-align:left}.rcT th{font-size:11px;color:var(--muted);text-transform:uppercase}
+.rcBarC{display:inline-block;height:7px;border-radius:4px;background:#2563EB;vertical-align:middle;margin-right:6px}
 .trS{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}.trS h3{margin:0 0 6px;font-size:15px}
 .trItem{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}.trItem:last-child{border-bottom:0}.trItem small{color:var(--muted)}
 .trN{font-weight:700;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--line);color:var(--muted)}.trN.red{background:#FEE2E2;color:#991B1B}.trN.ok{background:#DCFCE7;color:#14532D}
@@ -1910,6 +1914,11 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
         <div id="termNow" class="calToday"></div>
         <div id="termBody"><div class="empty">Loading…</div></div>
         <div id="termMsg"></div>
+      </div>
+      <div class="card" id="rcCard">
+        <h2>Team recap</h2>
+        <div class="rcTop2"><select id="rcTerm" aria-label="Term"></select><button class="btn alt" type="button" id="rcPdf">PDF</button></div>
+        <div id="rcBody"><div class="empty">Loading…</div></div>
       </div>
       <div class="card" id="calCard">
         <h2>School calendar · session times</h2>
@@ -10840,6 +10849,45 @@ window.pinRun = (action, body, what) => new Promise(done => {
   const sec = document.querySelector('section[data-ttp="setup"]');
   if (typeof window.ttTab === 'function') { const _tt = window.ttTab; window.ttTab = function (x) { const r = _tt.apply(this, arguments); if (x === 'setup' && !TR) load(); return r; }; }
   if (sec && !sec.hidden) setTimeout(() => { if (!TR && typeof ADMIN_KEY !== 'undefined' && ADMIN_KEY) load(); }, 0);
+})();
+</script>
+<script>
+// ---------- Team recap: the term's numbers per teacher (Recap.gs, Dec 2026) ----------
+(() => {
+  let R = null, TERMS = null;
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const dS = d => d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
+  const num = n => Number(n || 0).toLocaleString('en-US');
+  const pct = (a, b) => b ? Math.round(a * 100 / b) + '%' : '—';
+  async function load(term) {
+    $('rcBody').innerHTML = '<div class="empty">Working out the numbers…</div>';
+    try { const o = await post('recapGet', { term: term || '' }); R = o; TERMS = o.terms; draw(); } catch (e) { $('rcBody').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  }
+  function html(forPdf) {
+    const X = R.recap, T = X.team, P = X.teachers, names = Object.keys(P).filter(t => P[t].taught > 0 || P[t].assessed > 0).sort((a, b) => P[b].taught - P[a].taught);
+    const maxC = Math.max(1, ...names.map(t => P[t].covers));
+    return `<p class="hint" style="margin:0 0 10px">${esc(X.term)} · ${dS(X.from)} – ${dS(X.computedTo || X.to)}${R.live ? ' · live preview (not closed yet)' : ''}</p>
+      <div class="rcM"><div><small>Classes taught</small><b>${num(T.taught)}</b></div><div><small>Covers</small><b>${num(T.covers)}</b></div><div><small>Students assessed</small><b>${num(T.assessed)}</b></div>
+      <div><small>First-try pass</small><b>${pct(T.firstPassed, T.firstTotal)}</b></div><div><small>Factory evaluations</small><b>${num(T.evals)}</b></div><div><small>Class gradings</small><b>${num(T.graded)}</b></div></div>
+      ${T.hardest ? `<p class="hint" style="margin:0 0 10px">Hardest competency: <b>${esc(T.hardest.code)}</b> · ${T.hardest.pct}% passed on the first try (${T.hardest.total} students)</p>` : ''}
+      <div style="overflow:auto"><table class="rcT"><tr><th>Teacher</th><th>Classes</th><th>Covers</th><th>Assessed</th><th>First try</th><th>Evaluations</th><th>Graded</th><th>Absent days</th><th>Style</th><th>Badges</th></tr>
+      ${names.map(t => { const x = P[t]; return `<tr><td>${esc(t)}</td><td>${num(x.taught)}</td><td>${forPdf ? '' : `<span class="rcBarC" style="width:${Math.round(x.covers * 60 / maxC)}px"></span>`}${x.covers}</td><td>${x.assessed}</td><td>${pct(x.firstPassed, x.firstTotal)}</td><td>${x.evals}</td><td>${x.toGrade ? pct(x.graded, x.toGrade) : '—'}</td><td>${x.absentDays}</td><td>${esc((x.style || {}).name || '')}</td><td>${(x.termBadges || []).length}</td></tr>`; }).join('')}</table></div>`;
+  }
+  function draw() {
+    const cur = R.recap.term;
+    const opts = (TERMS || []).slice().reverse().map(t => `<option value="${esc(t)}" ${t === cur && !R.live ? 'selected' : ''}>${esc(t)} · closed</option>`);
+    if (R.live) opts.unshift(`<option value="" selected>${esc(cur)} · live</option>`); else opts.unshift('<option value="">Term in progress · live</option>');
+    $('rcTerm').innerHTML = opts.join('');
+    $('rcBody').innerHTML = html(false);
+  }
+  document.addEventListener('change', e => { if (e.target.id === 'rcTerm') load(e.target.value); });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#rcPdf') || !R) return;
+    if (typeof prPrint === 'function') prPrint({ file: 'Team recap - ' + R.recap.term, pages: [{ title: 'Team recap · ' + R.recap.term, sub: 'OMHG EVA SCHOOL · printed ' + (typeof prToday === 'function' ? prToday() : ''), html: '<style>.rcM{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.rcM div{border:1px solid #ddd;border-radius:8px;padding:8px}.rcM small{display:block;color:#666;font-size:11px}.rcM b{font-size:18px}.rcT{width:100%;border-collapse:collapse;font-size:11px}.rcT th,.rcT td{padding:5px;border-bottom:1px solid #ddd;text-align:right}.rcT th:first-child,.rcT td:first-child{text-align:left}.hint{color:#555;font-size:12px}</style>' + html(true) }] });
+  });
+  const sec = document.querySelector('section[data-ttp="setup"]');
+  if (typeof window.ttTab === 'function') { const _tt = window.ttTab; window.ttTab = function (x) { const r = _tt.apply(this, arguments); if (x === 'setup' && !R) load(''); return r; }; }
+  if (sec && !sec.hidden) setTimeout(() => { if (!R && typeof ADMIN_KEY !== 'undefined' && ADMIN_KEY) load(''); }, 0);
 })();
 </script>
 </body>

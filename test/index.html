@@ -429,6 +429,18 @@
 .hBreak{background:#1d1d1d;color:#fff;border-radius:16px;padding:16px 18px;margin:0 0 14px}.hBreak[hidden]{display:none}.hBreak .k{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.05em}.hBreak .c{font-size:22px;font-weight:700;margin:4px 0 2px;color:#F7C948}.hBreak .s{font-size:13px;opacity:.85}
 .btRow{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}.btRow:last-child{border-bottom:0}.btRow input{width:20px;height:20px;margin:1px 0 0;flex:0 0 auto}.btRow span{flex:1;font-size:14px}.btRow small{display:block;color:var(--muted);font-size:12px}.btRow.done span b{text-decoration:line-through;color:var(--muted);font-weight:400}.btRow.late small{color:#B91C1C}
 #hFb textarea{width:100%;min-height:64px;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin:4px 0 10px;box-sizing:border-box}#hFb label{font-size:13px;font-weight:600}
+.hRecap{display:block;width:100%;text-align:left;background:#1d1d1d;color:#fff;border:0;border-radius:16px;padding:14px 18px;margin:0 0 14px;cursor:pointer;font:inherit}.hRecap[hidden]{display:none}.hRecap b{color:#F7C948;font-size:17px;display:block}.hRecap small{opacity:.75;font-size:12px}
+#rcOv{position:fixed;inset:0;z-index:95;background:#0d0d0d;display:flex;align-items:center;justify-content:center}#rcOv[hidden]{display:none}
+.rcStage{position:relative;width:min(420px,100vw);height:min(760px,100vh);background:#1d1d1d;color:#fff;border-radius:0;display:flex;flex-direction:column;padding:18px 20px 20px;box-sizing:border-box;user-select:none}
+@media (min-width:500px){.rcStage{border-radius:22px}}
+.rcProg{display:flex;gap:4px;margin:0 0 16px}.rcProg i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.25)}.rcProg i.on{background:#F7C948}
+.rcTop{display:flex;justify-content:space-between;align-items:center;font-size:12px;opacity:.75}.rcTop button{background:none;border:0;color:#fff;font-size:26px;cursor:pointer;line-height:1;padding:0 4px}
+.rcBody{flex:1;display:flex;flex-direction:column;justify-content:center}.rcK{font-size:15px;opacity:.85;margin:0}.rcBig{font-size:72px;font-weight:800;color:#F7C948;line-height:1;margin:14px 0 8px}.rcBig.sm{font-size:40px}.rcL{font-size:18px;margin:0}.rcS{font-size:13px;opacity:.7;margin:12px 0 0;line-height:1.5}
+.rcBadges{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.rcBadges span{background:rgba(247,201,72,.15);color:#F7C948;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.rcBtns{display:flex;gap:8px;margin-top:14px}.rcBtns button{flex:1;border-radius:12px;padding:11px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;border:1px solid rgba(255,255,255,.3);background:none;color:#fff}.rcBtns button.y{background:#F7C948;color:#1d1d1d;border-color:#F7C948}
+.rcTapL,.rcTapR{position:absolute;top:70px;bottom:90px;width:35%}.rcTapL{left:0}.rcTapR{right:0}
+#bdOv{position:fixed;inset:0;z-index:96;background:var(--bg);overflow:auto}#bdOv[hidden]{display:none}
+.bdGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:16px 10px;margin-top:12px}.bdIt{text-align:center;font-size:13px}.bdIt .c{width:62px;height:62px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;background:var(--line);color:var(--muted)}.bdIt.got .c{background:#FDF1C8;color:#8a6500}[data-theme="dark"] .bdIt.got .c{background:#3a3320;color:#ffd77a}.bdIt small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.bdIt b{font-size:13px}.bdIt:not(.got) b{color:var(--muted)}
 .tBreakMsg{background:var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:14px}.tBreakMsg[hidden]{display:none}
 .remSw{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:0 0 12px;cursor:pointer}.remSw[hidden]{display:none}.remSw input{width:20px;height:20px;margin:2px 0 0;flex:0 0 auto}.remSw b{display:block;font-size:14px}.remSw small{color:var(--muted);font-size:12px}
 .acTop{display:flex;align-items:center;gap:10px;margin:0 0 12px}.acTop h2{margin:0;font-size:22px}
@@ -940,6 +952,7 @@ table.tGrid td.k.mis,td.k.mis{background:#D5F0EC!important;color:#0F766E}td.k.mi
       <div class="hGrid">
         <div class="hCol">
           <div class="hBreak" id="hBreak" hidden></div>
+          <button type="button" class="hRecap" id="hRecap" hidden></button>
           <div class="hNow" id="hNow"></div>
           <div class="card hList"><div class="hT"><h2>Today</h2><button class="linkBtn" type="button" data-hgo="time">Full week</button></div><div id="hToday"></div></div>
         </div>
@@ -1278,6 +1291,7 @@ async function homeLoad() {
   if (window.asTLoad) window.asTLoad();
   if (window.acHome) window.acHome();
   if (window.termHome) window.termHome();
+  if (window.recapHome) window.recapHome();
   if (!$('hToday').innerHTML) $('hToday').innerHTML = '<div class="hint">Loading…</div>';
   try {
     const today = tIso(now);
@@ -4606,6 +4620,8 @@ loadLists();
 </script>
 <footer class="copyFoot">© 2026 George Ayad · OMHG EVA SCHOOL · All rights reserved<br><button type="button" class="wnFootBtn" data-wn="history">Version <span id="wnVer"></span> · What's new</button></footer>
 <script>if (window.WhatsNew) document.getElementById('wnVer').textContent = WhatsNew.version;</script>
+<div id="rcOv" hidden><div class="rcStage" id="rcStage"></div></div>
+<div id="bdOv" hidden><div class="asTIn"><div class="acTop"><button type="button" class="ghost" data-bdx>‹ Back</button><h2>My badges</h2></div><p class="hint" id="bdSub"></p><div class="bdGrid" id="bdGrid"></div></div></div>
 <div id="asCal" hidden><div class="asTIn">
   <div class="acTop"><button type="button" class="ghost" data-ascalx>‹ Back</button><h2>Assessment dates</h2></div>
   <div class="acChips" id="acChips"></div>
@@ -5051,6 +5067,93 @@ loadLists();
   });
   const card = document.getElementById('tCard');
   if (card) new MutationObserver(() => { if (!card.hidden) breakMsg(); }).observe(card, { attributes: true, attributeFilter: ['hidden'] });
+})();
+</script>
+<script>
+// ---------- term recap (story cards) and badges (Recap.gs, Dec 2026) ----------
+(() => {
+  let RC = null, CARDS = [], IX = 0;
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const dS = d => d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
+  const first = n => String(n || '').split(' ')[0];
+  const num = n => Number(n || 0).toLocaleString('en-US');
+  const BADGE_NAME = {};
+  const MEDAL = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="15" r="6"/><path d="M8.5 10.5 6 3h4l2 4 2-4h4l-2.5 7.5"/><path d="M12 12.5l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/></svg>';
+  function build() {
+    const m = RC.me, T = RC.team, C = [];
+    C.push({ k: RC.term + ' · ' + dS(RC.from) + ' – ' + dS(RC.to), big: first(me), sm: true, l: 'Your term in a few cards', s: 'Tap the right side for the next card.' });
+    if (m.taught) C.push({ k: 'You were in the classroom', big: num(m.taught), l: 'classes taught this term', s: m.busiestWeek ? 'Busiest week: the week of ' + dS(m.busiestWeek.week) + ' (' + m.busiestWeek.n + ' classes)' : '' });
+    if (m.covers) C.push({ k: 'You were there for your team', big: num(m.covers), l: 'classes covered for teammates', s: m.mostCovered ? 'Most for ' + first(m.mostCovered.teacher) + ' (' + m.mostCovered.n + ')' + (Object.keys(m.coveredFor || {}).length > 1 ? ' · ' + Object.keys(m.coveredFor).length + ' teammates in all' : '') : '' });
+    if (m.assessed || m.firstTotal) {
+      const pct = m.firstTotal ? Math.round(m.firstPassed * 100 / m.firstTotal) : 0;
+      if (m.assessed) C.push({ k: 'Assessments', big: num(m.assessed), l: 'students you assessed', s: m.firstTotal >= 5 && pct >= 50 ? pct + '% of the students you taught passed on the first try' : '' });
+      else if (m.firstTotal >= 5 && pct >= 50) C.push({ k: 'Your students', big: pct + '%', l: 'passed on the first try', s: m.firstPassed + ' of ' + m.firstTotal + ' students' });
+    }
+    if (m.evals || m.graded) C.push({ k: 'Following every student', big: num(m.graded || m.evals), l: m.graded ? 'class gradings done' : 'factory evaluations', s: m.graded && m.evals ? 'and ' + num(m.evals) + ' factory evaluations' : '' });
+    C.push({ k: 'Your style this term', big: m.style.name, sm: true, l: m.style.line, s: '' });
+    const nb = (m.termBadges || []).map(id => BADGE_NAME[id] || id);
+    if (nb.length) C.push({ k: 'New badges', big: nb.length + (nb.length > 1 ? ' badges' : ' badge'), sm: true, l: 'earned this term', badges: nb });
+    C.push({ k: 'Together, the team', big: num(T.taught), l: 'classes this term', s: num(T.covers) + ' covers · ' + num(T.assessed) + ' students assessed' + (T.evals ? ' · ' + num(T.evals) + ' factory evaluations' : '') + '<br><br>Thank you for this term.', last: true });
+    return C;
+  }
+  function show() {
+    const c = CARDS[IX];
+    $('rcStage').innerHTML = `<div class="rcProg">${CARDS.map((x, i) => `<i class="${i <= IX ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="rcTop"><span>OMHG EVA SCHOOL · recap</span><button type="button" data-rcx aria-label="Close">×</button></div>
+      <div class="rcBody"><p class="rcK">${esc(c.k)}</p><div class="rcBig${c.sm ? ' sm' : ''}">${esc(c.big)}</div><p class="rcL">${esc(c.l)}</p>${c.s ? `<p class="rcS">${c.s.split('<br>').map(esc).join('<br>')}</p>` : ''}${c.badges ? `<div class="rcBadges">${c.badges.map(b => `<span>${esc(b)}</span>`).join('')}</div>` : ''}</div>
+      <div class="rcBtns"><button type="button" class="y" data-rcshare>Share</button>${c.last ? '<button type="button" data-rcbadges>My badges</button>' : '<button type="button" data-rcnext>Next ›</button>'}</div>
+      <div class="rcTapL" data-rcprev></div><div class="rcTapR" data-rcnext></div>`;
+  }
+  // the card as a picture, to share on WhatsApp
+  async function share() {
+    const c = CARDS[IX], cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#1d1d1d'; g.fillRect(0, 0, 1080, 1350);
+    g.fillStyle = '#F7C948'; g.font = '700 34px sans-serif'; g.fillText('OMHG EVA SCHOOL · ' + RC.term, 80, 120);
+    const wrap = (t, x, y, w, lh, font, col) => { g.font = font; g.fillStyle = col; let line = ''; String(t).split(' ').forEach(wd => { const tt = line ? line + ' ' + wd : wd; if (g.measureText(tt).width > w && line) { g.fillText(line, x, y); y += lh; line = wd; } else line = tt; }); if (line) g.fillText(line, x, y); return y + lh; };
+    let y = wrap(c.k, 80, 420, 920, 56, '500 44px sans-serif', 'rgba(255,255,255,.85)');
+    y = wrap(c.big, 80, y + 120, 920, c.sm ? 110 : 200, c.sm ? '800 96px sans-serif' : '800 200px sans-serif', '#F7C948');
+    y = wrap(c.l, 80, y + 20, 920, 64, '500 52px sans-serif', '#ffffff');
+    if (c.s) wrap(c.s.replace(/<br>/g, ' '), 80, y + 30, 920, 50, '400 38px sans-serif', 'rgba(255,255,255,.7)');
+    g.fillStyle = 'rgba(255,255,255,.5)'; g.font = '400 32px sans-serif'; g.fillText(first(me), 80, 1270);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    const file = new File([blob], 'recap.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'My term recap' }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'recap-' + RC.term.replace(/\s+/g, '-') + '.png'; a.click();
+  }
+  function badges() {
+    const L = RC.badges || [], got = L.filter(b => b.earned).length;
+    $('bdSub').textContent = got + ' of ' + L.length + ' earned · badges stay across terms';
+    $('bdGrid').innerHTML = L.map(b => `<div class="bdIt${b.earned ? ' got' : ''}"><div class="c">${MEDAL}</div><b>${esc(b.name)}</b><small>${b.earned ? (b.times > 1 ? b.times + ' terms · first ' : '') + esc(b.first) : esc(b.how)}</small></div>`).join('');
+    $('bdOv').hidden = false; document.body.style.overflow = 'hidden';
+  }
+  async function load() {
+    try { RC = await post('recapMine', session()); } catch (e) { return; }
+    (RC.badges || []).forEach(b => { BADGE_NAME[b.id] = b.name; });
+    const h = $('hRecap'); if (!h) return;
+    const fresh = RC.me && RC.closedAt && (Date.now() - new Date(String(RC.closedAt).slice(0, 10) + 'T12:00:00Z')) / 86400000 <= 60;
+    h.hidden = !fresh;
+    if (fresh) { CARDS = build(); h.innerHTML = `<b>Your ${esc(RC.term)} recap is ready</b><small>${CARDS.length} cards · about a minute</small>`; }
+    const hub = document.querySelector('#hHub .hT');
+    if (hub && !hub.querySelector('[data-mybadges]')) hub.insertAdjacentHTML('beforeend', '<button class="linkBtn" type="button" data-mybadges style="margin-left:8px">Badges</button>');
+  }
+  window.recapHome = load;
+  document.addEventListener('click', e => {
+    const t = e.target;
+    if (t.closest('#hRecap')) { IX = 0; $('rcOv').hidden = false; document.body.style.overflow = 'hidden'; show(); return; }
+    if (t.closest('[data-mybadges]')) { if (RC) badges(); return; }
+    if (t.closest('[data-bdx]')) { $('bdOv').hidden = true; document.body.style.overflow = ''; return; }
+    if (!t.closest('#rcOv')) return;
+    if (t.closest('[data-rcx]')) { $('rcOv').hidden = true; document.body.style.overflow = ''; return; }
+    if (t.closest('[data-rcshare]')) { share(); return; }
+    if (t.closest('[data-rcbadges]')) { $('rcOv').hidden = true; badges(); return; }
+    if (t.closest('[data-rcnext]')) { if (IX < CARDS.length - 1) { IX++; show(); } return; }
+    if (t.closest('[data-rcprev]')) { if (IX > 0) { IX--; show(); } return; }
+  });
+  document.addEventListener('keydown', e => {
+    if ($('rcOv') && !$('rcOv').hidden) { if (e.key === 'ArrowRight' && IX < CARDS.length - 1) { IX++; show(); } else if (e.key === 'ArrowLeft' && IX > 0) { IX--; show(); } else if (e.key === 'Escape') { $('rcOv').hidden = true; document.body.style.overflow = ''; } }
+    else if (e.key === 'Escape' && $('bdOv') && !$('bdOv').hidden) { $('bdOv').hidden = true; document.body.style.overflow = ''; }
+  });
 })();
 </script>
 </body>
