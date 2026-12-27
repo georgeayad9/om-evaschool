@@ -878,6 +878,24 @@ details.asOutD{border:1px solid var(--line);border-radius:10px;padding:8px 12px;
 
 .ttPopF{display:flex;flex-direction:column;gap:4px;padding:6px 10px;font-size:13px;font-weight:600}.ttPopF select,.ttPopF input{font:inherit;font-weight:400;min-height:38px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box}
 .ttPopC{display:flex;gap:8px;align-items:center;padding:6px 10px;font-size:13px}
+.calToday{font-size:13px;color:var(--muted);margin:0 0 10px}
+.calP{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.calTag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#DBEAFE;color:#1E3A8A}.calTag.ramadan{background:#FDF1C8;color:#5c4500}.calTag.break{background:var(--line);color:var(--muted)}.calTag.course{background:#DCFCE7;color:#14532D}.calTag.day{background:#F3E8FF;color:#581C87}
+[data-theme="dark"] .calTag{background:#172554;color:#93c5fd}[data-theme="dark"] .calTag.ramadan{background:#3a3320;color:#ffd77a}[data-theme="dark"] .calTag.course{background:#14361f;color:#86efac}[data-theme="dark"] .calTag.day{background:#3b1d5c;color:#e9d5ff}[data-theme="dark"] .calTag.break{background:var(--line);color:var(--muted)}
+.calP small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.calBtns{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.calEd{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:var(--bg)}
+.calF{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 10px}.calF label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600}
+.calShapes{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 8px}.calShapes select{width:auto!important;max-width:100%;font:inherit;font-size:12px;padding:6px 8px;border-radius:999px}.calEd .linkBtn{border:0;background:none;color:var(--brand,#B45309);font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:0;text-decoration:underline}.calShapes button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 11px;font:inherit;font-size:12px;cursor:pointer}.calShapes button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.calR{display:grid;grid-template-columns:118px 132px 12px 132px minmax(0,1fr) 30px;gap:6px;align-items:center;padding:5px 0;border-top:1px solid var(--line);font-size:13px}
+.calR input[type=time]{font:inherit;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%}
+.calR .k{font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;text-align:center;background:#DBEAFE;color:#1E3A8A}.calR .k.b{background:#FDF1C8;color:#5c4500;padding:0}
+[data-theme="dark"] .calR .k{background:#172554;color:#93c5fd}[data-theme="dark"] .calR .k.b{background:#3a3320;color:#ffd77a}
+.calR .k.b input{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;width:100%;text-align:center;padding:4px 6px}
+.calR .len{color:var(--muted);font-size:12px}.calR button{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer}
+.calTL{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:10px 0 4px;border:1px solid var(--line)}.calTL span{display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;background:#DBEAFE;color:#1E3A8A;border-right:1px solid var(--card)}.calTL span.b{background:#FDF1C8;color:#5c4500}
+[data-theme="dark"] .calTL span{background:#172554;color:#93c5fd}[data-theme="dark"] .calTL span.b{background:#3a3320;color:#ffd77a}
+@media (max-width:600px){.calR{grid-template-columns:96px 1fr 10px 1fr 26px}.calR .len{display:none}}
 #ttPop .mvDays{display:flex;gap:6px;flex-wrap:wrap;padding:4px 10px 8px}#ttPop .mvDays button{display:inline-block;width:auto;margin:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer}#ttPop .mvDays button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 #ttPop .mvList{display:flex;flex-direction:column;gap:5px;padding:0 10px 6px}#ttPop .mvR{display:flex!important;margin:0;min-height:0;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 10px;font:inherit;font-size:13px;cursor:pointer}
 #ttPop .mvR b{min-width:24px;font-weight:700}#ttPop .mvR span{flex:1;color:var(--muted);min-width:0}#ttPop .mvR.cur{border:1.5px solid var(--ink);cursor:default}#ttPop .mvR[disabled]{cursor:default;opacity:.65}#ttPop .mvR.free:hover,#ttPop .mvR.swap:hover{border-color:var(--ink)}
@@ -1876,6 +1894,14 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
     </section>
 
     <section data-ttp="setup" hidden>
+      <div class="card" id="calCard">
+        <h2>School calendar · session times</h2>
+        <p class="hint" style="margin-top:-6px">Periods (a term, Ramadan, a break, a summer course) with their own session and break times. Every page uses the times of each date. A break period has no classes.</p>
+        <div id="calToday" class="calToday"></div>
+        <div id="calList"><div class="empty">Loading…</div></div>
+        <div id="calEdit" hidden></div>
+        <div id="calMsg"></div>
+      </div>
       <div class="card">
         <h2>A teacher is leaving</h2>
         <p class="hint" style="margin-top:-6px">Choose the teacher and their last day. Their classes after that day go to the day board as "no teacher", so you can give them out.</p>
@@ -2535,6 +2561,7 @@ async function loadWeek(date) {
   try {
     const out = await post('ttWeek', { date: want });
     W.daysOff = out.daysOff || [];
+    W.times = out.times || null;      // Calendar.gs: each date's sessions and breaks
     Object.assign(W, { dayMenu: null, loaded: true, weekStart: out.weekStart, teachers: out.teachers, plannedAll: out.planned,
       cover: out.cover, limits: out.limits || {}, versions: out.versions, dirty: false, adding: null, cellMenu: null, requests: out.requests || [],
       extraClasses: out.extraClasses || W.extraClasses, perDay: out.perDay || 5, dayWarning: out.dayWarning || 6, ended: out.ended || [] });
@@ -3362,7 +3389,7 @@ function covDetail() {
   const xs = o.list.filter(x => x.by === p.t && inP(x.date) && (x.kind === 'covered' || x.kind === 'merged'));
   box.hidden = false;
   box.innerHTML = `<div class="feT"><h2>${esc(p.t)} · ${p.period ? esc(covLabel(p.period)) : 'all dates'} · ${xs.length} covered</h2><button class="btn alt small" type="button" id="covClose">Close</button></div>`
-    + (xs.length ? xs.map(x => `<div class="gdMissT"><b>${TT_DAYS[new Date(x.date + 'T12:00').getDay()].slice(0, 3)} ${shortDate(x.date)} · ${DB_TIMES[x.session - 1] || 'S' + x.session}</b><span>${esc(x.cls)} for ${esc(x.for)}${x.kind === 'merged' ? ' · both halves' : ''}</span></div>`).join('') : '<div class="empty">None.</div>');
+    + (xs.length ? xs.map(x => `<div class="gdMissT"><b>${TT_DAYS[new Date(x.date + 'T12:00').getDay()].slice(0, 3)} ${shortDate(x.date)} · ${dbTimesOf(x.date)[x.session - 1] || 'S' + x.session}</b><span>${esc(x.cls)} for ${esc(x.for)}${x.kind === 'merged' ? ' · both halves' : ''}</span></div>`).join('') : '<div class="empty">None.</div>');
   $('covClose').onclick = () => { COVS.pick = null; covDetail(); };
   box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
@@ -3662,7 +3689,7 @@ function tmDefaultDay(weekStart) {
 }
 // ---------- shared by every week grid: factory day as one bar, today's row, the session running now ----------
 const K_STARTS = [450, 505, 560, 645, 700, 755, 840, 895];   // 7:30 8:25 9:20 10:45 11:40 12:35 2:00 2:55 (minutes)
-function kNowSession() { const d = new Date(), m = d.getHours() * 60 + d.getMinutes(); for (let i = 0; i < 8; i++) if (m >= K_STARTS[i] && m < K_STARTS[i] + 50) return i + 1; return 0; }
+function kNowSession() { const d = new Date(); return sessAt(isoDay(d), d.getHours() * 60 + d.getMinutes()).now; }
 function kIso(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function kAdd(ymd, n) { const [y, m, d] = ymd.split('-').map(Number); return kIso(new Date(y, m - 1, d + n)); }
 function kPolish(table, weekStart) {
@@ -3715,7 +3742,7 @@ document.addEventListener('click', e => {
   const td = e.target.closest('.tmGrid td.tmE'); if (!td || !window.K_TEAM) return;
   const s = [...td.parentElement.cells].indexOf(td);   // first cell is the name
   const f = kFree(window.K_TEAM, s), box = document.querySelector('[data-tmpick]'); if (!box) return;
-  box.hidden = false; box.innerHTML = `<b>Free in session ${s} (${['7:30', '8:25', '9:20', '10:45', '11:40', '12:35', '2:00', '2:55'][s - 1]}):</b> ${f.length ? f.map(t => t.split(' ')[0]).join(', ') : 'nobody'}`;
+  box.hidden = false; box.innerHTML = `<b>Free in session ${s} (${dbTimesOf(tmAdd(window.K_TEAM.weekStart, window.K_TEAM.day))[s - 1]}):</b> ${f.length ? f.map(t => t.split(' ')[0]).join(', ') : 'nobody'}`;
 });
 
 function teamHTML(o) {
@@ -3728,7 +3755,7 @@ function teamHTML(o) {
     const lbl = new Date(dt + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
     return `<button type="button" class="tmDay${d === o.day ? ' on' : ''}" data-tm-day="${d}">${dn}<small>${dt === today ? 'today' : lbl}</small></button>`;
   }).join('') + '</div>';
-  const times = ['7:30', '8:25', '9:20', '10:45', '11:40', '12:35', '2:00', '2:55'];
+  const times = dbTimesOf(date);
   html += '<div class="tmWrap"><table class="tmGrid"><tr><th class="tmN"></th>' +
     times.map((t, i) => `<th title="${t}">${i + 1}<small>${t}</small></th>`).join('') + '</tr>';
   const free = [0, 0, 0, 0, 0, 0, 0, 0];
@@ -4086,6 +4113,17 @@ document.addEventListener('click', async e => {
 // day is a list of gaps; a choice there is saved at once.
 const CVB = { day: null, week: '', sel: null, sheet: null };
 const DB_TIMES = ['7:30', '8:25', '9:20', '10:45', '11:40', '12:35', '2:00', '2:55'];
+// School calendar (Calendar.gs, Dec 2026): each date's sessions from ttWeek (W.times); the list above when unknown.
+const hmMin = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
+const hmLbl = t => { const [h, m] = String(t).split(':').map(Number); return ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0'); };
+function daySessions(date) { const d = typeof W !== 'undefined' && W && W.times && W.times[date]; return d && d.sessions ? d.sessions : null; }
+function dbTimesOf(date) { const ss = daySessions(date); return ss ? [1, 2, 3, 4, 5, 6, 7, 8].map(i => ss[i - 1] ? hmLbl(ss[i - 1].start) : '—') : DB_TIMES; }
+// the session going on at minute m of that date (0 = none) and the next one
+function sessAt(date, m) {
+  const ss = daySessions(date) || DB_TIMES.map((t, i) => ({ n: i + 1, start: String(TT_START[i] / 60 | 0).padStart(2, '0') + ':' + String(TT_START[i] % 60).padStart(2, '0'), end: String((TT_START[i] + 50) / 60 | 0).padStart(2, '0') + ':' + String((TT_START[i] + 50) % 60).padStart(2, '0') }));
+  const now = ss.find(x => m >= hmMin(x.start) && m < hmMin(x.end)), next = ss.find(x => hmMin(x.start) > m);
+  return { now: now ? now.n : 0, next: next ? next.n : 0, start: n => { const x = ss[n - 1]; return x ? hmMin(x.start) : 0; } };
+}
 const dbPhone = () => window.matchMedia('(max-width: 700px)').matches;
 // the other half of a split class, taught at the same time by another teacher who is in class then
 // Any time one half is handed over (absent, given, swap, assessment duty), not only for an absence.
@@ -4158,9 +4196,7 @@ function dbCell(t, date, s) {
 // Daily changes (C): the session happening now (today only), and classes this week under each name
 function dbNowS(date) {
   const now = new Date(); if (isoDay(now) !== date) return 0;
-  const m = now.getHours() * 60 + now.getMinutes();
-  for (let i = 0; i < TT_START.length; i++) if (m >= TT_START[i] && m < TT_START[i] + 50) return i + 1;
-  return 0;
+  return sessAt(date, now.getHours() * 60 + now.getMinutes()).now;
 }
 function dbLoadTag(t, date, counts) {
   if (onMission(t, date)) return '<small class="dbLd mis">on a mission</small>';
@@ -4410,7 +4446,7 @@ function renderBoard(counts) {
   $('dbPhone').hidden = true; $('dbDesk').hidden = false;
   const names = W.teachers.filter(t => W.planned.some(p => p.teacher === t) || W.cover.some(c => c.teacher === t || c.substitute === t));
   const nowS = dbNowS(date);
-  let h = '<table class="dbGrid"><thead><tr><th></th>' + DB_TIMES.map((tm, i) => `<th${i + 1 === nowS ? ' class="dbNowH"' : ''}>S${i + 1}<small>${i + 1 === nowS ? 'now · ' : ''}${tm}</small></th>`).join('') + '</tr></thead><tbody>';
+  let h = '<table class="dbGrid"><thead><tr><th></th>' + dbTimesOf(date).map((tm, i) => `<th${i + 1 === nowS ? ' class="dbNowH"' : ''}>S${i + 1}<small>${i + 1 === nowS ? 'now · ' : ''}${tm}</small></th>`).join('') + '</tr></thead><tbody>';
   names.forEach(t => {
     h += `<tr><th scope="row" title="${esc(t)} · tap for assessment duty"><button type="button" class="dbName" data-tsheet="${esc(t)}">${ttFace(t, 34)}<span><b>${esc(firstName(t))}</b>${dbLoadTag(t, date, counts)}</span></button></th>`;
     const facCls = atFactory(t, date) && W.planned.some(p => p.teacher === t && p.date === date && !p.factory);
@@ -4458,7 +4494,7 @@ function dbSide(date, counts) {
       'Click a red cell to choose who covers, a green cell to give that teacher a cover or an extra class, or a class to change it.';
     return;
   }
-  const c = dbCell(sel.t, date, sel.s), when = `${dn.slice(0, 3)} ${shortDate(date)} · S${sel.s} · ${DB_TIMES[sel.s - 1]}`;
+  const c = dbCell(sel.t, date, sel.s), when = `${dn.slice(0, 3)} ${shortDate(date)} · S${sel.s} · ${dbTimesOf(date)[sel.s - 1]}`;
   if (c.k === 'duty' && !c.row) {
     side.innerHTML = `<div class="dbWhen">${esc(when)}</div><h3>${esc(firstName(sel.t))} is on assessment duty</h3><p class="hint">${esc(c.duty.subject || '')}</p>` +
       `<div class="dbRow2"><button type="button" class="btn alt small" data-duty="${esc(sel.t)}">Change assessment duty…</button></div>`;
@@ -4574,7 +4610,7 @@ function dbPhoneList(date, counts) {
   const open = allRows.filter(isOpenCover), rows = CVB.allRows ? allRows : open;
   const head = allRows.length ? `<div class="dbListH"><b class="${open.length ? 'red' : ''}">${open.length ? 'Still needs cover · ' + open.length : 'Every class is covered'}</b>${allRows.length > open.length ? `<button type="button" data-dball>${CVB.allRows ? 'Only what needs cover' : 'Show all changes (' + allRows.length + ')'}</button>` : ''}</div>` : '';
   $('dbPhone').innerHTML = dbPhoneGrid(date, counts) + head + (rows.length ? rows.map(r => `<button type="button" class="dbCard${isOpenCover(r) ? ' gap' : ''}" data-dbrow="${W.cover.indexOf(r)}">
-      <span class="t"><b>S${r.session}</b><small>${DB_TIMES[r.session - 1]}</small></span>
+      <span class="t"><b>S${r.session}</b><small>${dbTimesOf(date)[r.session - 1]}</small></span>
       <span class="c"><b>${esc(r.cls)} · ${esc(firstName(r.teacher))} ${r.how === 'duty' || r.reason === 'Assessment duty' ? '(assessment duty)' : r.type === 'Sub' ? '(not absent)' : rowMission(r) ? '(mission)' : 'absent'}</b><small>${isOpenCover(r) ? 'Needs cover · tap to choose' : esc(coverNote(r))}</small></span></button>`).join('')
     : allRows.length ? '' : '<p class="hint">No absences or substitutions this day.</p>');
   if (CVB.sheet !== null && W.cover[CVB.sheet]) dbOpenSheet(CVB.sheet, counts);
@@ -4583,7 +4619,7 @@ function dbOpenSheet(i, counts) {
   const r = W.cover[i]; CVB.sheet = i;
   const sh = $('dbSheet'); sh.classList.remove('tsSheet', 'fillSheet');
   sh.dataset.row = String(i);
-  sh.innerHTML = `<div class="grip"></div><div class="dbWhen">S${r.session} · ${DB_TIMES[r.session - 1]} · ${esc(firstName(r.teacher))}'s ${esc(r.cls)}</div><h3>${isOpenCover(r) ? 'Who takes it?' : esc(coverNote(r))}</h3>` +
+  sh.innerHTML = `<div class="grip"></div><div class="dbWhen">S${r.session} · ${dbTimesOf(r.date)[r.session - 1]} · ${esc(firstName(r.teacher))}'s ${esc(r.cls)}</div><h3>${isOpenCover(r) ? 'Who takes it?' : esc(coverNote(r))}</h3>` +
     (r.type === 'Sub' && r.how && r.how !== 'duty' ? '<p class="hint">Moved or taken by an academic teacher: change it on a laptop.</p>' : dbChoices(r, counts)) +
     '<button type="button" class="btn alt" data-dbgo="close" style="width:100%;margin-top:8px">Close</button>';
   sh.hidden = false;
@@ -4627,8 +4663,8 @@ function ttNowDraw() {
   const now = new Date(), date = isoDay(now), m = now.getHours() * 60 + now.getMinutes();
   const inWeek = W.loaded && date >= W.weekStart && date <= addDays(W.weekStart, 4) && !(W.daysOff || []).some(d => (d.date || d) === date);
   let s = 0, next = false;
-  for (let i = 0; i < TT_START.length; i++) if (m >= TT_START[i] && m < TT_START[i] + 50) s = i + 1;
-  if (!s) { const n = TT_START.findIndex(x => x > m); if (n >= 0) { s = n + 1; next = true; } }
+  const SA = sessAt(date, m);
+  s = SA.now; if (!s && SA.next) { s = SA.next; next = true; }
   if (!inWeek || !s) { box.hidden = true; return; }
   const shown = W.teachers.filter(t => !goneOn(t, date));
   const at = t => {
@@ -4644,7 +4680,7 @@ function ttNowDraw() {
   };
   const hh = x => { const h = Math.floor(x / 60), mm = String(x % 60).padStart(2, '0'); return (h > 12 ? h - 12 : h) + ':' + mm; };
   box.hidden = false;
-  box.innerHTML = `<div class="ttNowH"><b>${next ? 'Next' : 'Now'} · Session ${s} · ${hh(TT_START[s - 1])}</b><span>Tap a face to open the week</span></div>` +
+  box.innerHTML = `<div class="ttNowH"><b>${next ? 'Next' : 'Now'} · Session ${s} · ${hh(SA.start(s))}</b><span>Tap a face to open the week</span></div>` +
     `<div class="ttNowRow">${shown.map(t => { const [w, k] = at(t); return `<button type="button" class="ttNowT ${k}" data-ld="${esc(t)}" title="${esc(t)}">${ttFace(t, 46)}<b>${esc(firstName(t))}</b><small>${esc(w)}</small></button>`; }).join('')}</div>`;
 }
 document.addEventListener('click', e => {
@@ -10543,6 +10579,184 @@ window.pinRun = (action, body, what) => new Promise(done => {
     b.querySelector("button").onclick = function () { location.reload(); };
     document.body.appendChild(b);
   });
+})();
+</script>
+<script>
+// ---------- School calendar: periods, day shapes, weekday shapes, one-day changes (Dec 2026, Calendar.gs) ----------
+(() => {
+  let CAL = null, ED = null;
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const KIND = { term: 'Term', ramadan: 'Ramadan', break: 'Break', course: 'Course' };
+  const m = t => { const [a, b] = String(t || '0:0').split(':').map(Number); return a * 60 + b; };
+  const hm = x => String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0');
+  const t12 = t => { const [a, b] = t.split(':').map(Number); return (a % 12 || 12) + ':' + String(b).padStart(2, '0'); };
+  const dShort = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const today = () => new Date().toISOString().slice(0, 10);
+  const sum = rows => { const s = rows.filter(r => r.k === 's'); return s.length ? `${s.length} sessions · ${t12(s[0].start)}–${t12(rows[rows.length - 1].end)}` + (rows.some(r => r.k === 'b') ? ` · ${rows.filter(r => r.k === 'b').length} break${rows.filter(r => r.k === 'b').length > 1 ? 's' : ''}` : '') : 'no sessions'; };
+  const msg = (t, ok) => { const b = $('calMsg'); if (b) b.innerHTML = t ? `<p class="${ok ? 'ok' : 'err'}" style="margin:8px 0 0">${esc(t)}</p>` : ''; };
+  const sen = () => localStorage.getItem('hubSenior') || '';
+  async function load() {
+    try { CAL = await post('calGet', {}); draw(); } catch (e) { $('calList').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  }
+  // the times of a date, the same rule as the server (Calendar.gs calDay)
+  function dayOf(d) {
+    const C = CAL.calendar, p = C.periods.filter(x => x.from <= d && d <= x.to).sort((a, b) => a.from < b.from ? 1 : -1)[0];
+    if (C.days[d]) return { rows: C.days[d].rows, why: 'one-day change' + (C.days[d].note ? ' · ' + C.days[d].note : ''), p };
+    if (p && p.kind === 'break') return { rows: [], why: 'break · no classes', p };
+    const w = String(new Date(d + 'T12:00:00Z').getUTCDay());
+    if (p && p.week && p.week[w]) return { rows: p.week[w], why: WD[w] + ' times', p };
+    if (p) return { rows: p.normal, why: 'normal day', p };
+    return { rows: CAL.defaultDay, why: 'default times (no period yet)', p: null };
+  }
+  function draw() {
+    const C = CAL.calendar, t = today(), d = dayOf(t);
+    $('calToday').innerHTML = `Today: <b>${d.p ? esc(d.p.name) : 'No period'}</b> · ${esc(d.why)} · ${esc(sum(d.rows))}`;
+    const days = Object.keys(C.days).sort();
+    $('calList').innerHTML = (C.periods.length ? C.periods.map((p, i) => `<div class="calP"><span class="calTag ${p.kind}">${KIND[p.kind]}</span>
+      <div><b>${esc(p.name)}</b> · ${dShort(p.from)} – ${dShort(p.to)}<small>${p.kind === 'break' ? 'No classes' : esc(sum(p.normal))}${Object.keys(p.week || {}).map(w => ' · ' + WD[w] + ' own times').join('')}</small></div>
+      <div style="display:flex;gap:6px"><button class="btn alt sm" type="button" data-calp="${i}">Edit</button><button class="btn alt sm" type="button" data-caldelp="${i}" aria-label="Remove">×</button></div></div>`).join('')
+      : `<p class="hint">No periods yet: every day uses the default times (${esc(sum(CAL.defaultDay))}).</p>`) +
+      (days.length ? `<h3 style="margin:14px 0 4px;font-size:14px">One-day changes</h3>` + days.map(dd => `<div class="calP"><span class="calTag day">Day</span><div><b>${dShort(dd)}</b>${C.days[dd].note ? ' · ' + esc(C.days[dd].note) : ''}<small>${esc(sum(C.days[dd].rows))}</small></div>
+      <div style="display:flex;gap:6px"><button class="btn alt sm" type="button" data-cald="${dd}">Edit</button><button class="btn alt sm" type="button" data-caldeld="${dd}" aria-label="Remove">×</button></div></div>`).join('') : '') +
+      `<div class="calBtns"><button class="btn" type="button" id="calAddP">+ Add period</button><button class="btn alt" type="button" id="calAddD">+ Change one day</button></div>`;
+    $('calEdit').hidden = !ED;
+    if (ED) drawEdit();
+  }
+  const clone = x => JSON.parse(JSON.stringify(x));
+  function startP(i) {
+    const C = CAL.calendar;
+    if (i === -1) {
+      const last = C.periods[C.periods.length - 1];
+      ED = { type: 'p', i: -1, shape: 'normal', p: { id: '', name: '', kind: 'term', from: today(), to: today(), normal: clone(last ? (last.normal.length ? last.normal : CAL.defaultDay) : CAL.defaultDay), week: last ? clone(last.week || {}) : {} } };
+    } else ED = { type: 'p', i, shape: 'normal', p: clone(C.periods[i]) };
+    ED.p.week = ED.p.week || {};
+    draw(); $('calEdit').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  function startD(dd) {
+    const C = CAL.calendar;
+    ED = dd ? { type: 'd', date: dd, old: dd, d: clone(C.days[dd]) } : { type: 'd', date: today(), old: null, d: { rows: clone(dayOf(today()).rows), note: '' } };
+    draw(); $('calEdit').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  const curRows = () => ED.type === 'd' ? ED.d.rows : ED.shape === 'normal' ? ED.p.normal : ED.p.week[ED.shape];
+  const setRows = r => { if (ED.type === 'd') ED.d.rows = r; else if (ED.shape === 'normal') ED.p.normal = r; else ED.p.week[ED.shape] = r; };
+  function rowsHTML(rows) {
+    let n = 0;
+    const tot = rows.length ? m(rows[rows.length - 1].end) - m(rows[0].start) : 0;
+    return rows.map((r, i) => `<div class="calR" data-r="${i}">${r.k === 'b' ? `<span class="k b"><input value="${esc(r.name || 'Break')}" data-rf="name" aria-label="Break name" maxlength="30"></span>` : `<span class="k">Session ${++n}</span>`}
+      <input type="time" value="${r.start}" data-rf="start" aria-label="Start"><span>–</span><input type="time" value="${r.end}" data-rf="end" aria-label="End">
+      <span class="len">${m(r.end) - m(r.start) > 0 ? m(r.end) - m(r.start) + ' min' : '—'}${i && r.start !== rows[i - 1].end ? (m(r.start) > m(rows[i - 1].end) ? ' · gap ' + (m(r.start) - m(rows[i - 1].end)) + ' min' : ' · overlaps') : ''}</span>
+      <button type="button" data-rdel aria-label="Remove">×</button></div>`).join('') +
+      (rows.length ? `<div class="calTL">${rows.map(r => `<span class="${r.k === 'b' ? 'b' : ''}" style="flex:${Math.max(1, m(r.end) - m(r.start))}">${r.k === 'b' ? '' : 'S' + rows.filter((x, j) => x.k === 's' && j <= rows.indexOf(r)).length}</span>`).join('')}</div>
+        <p class="hint" style="margin:0 0 8px">${t12(rows[0].start)} → ${t12(rows[rows.length - 1].end)} · ${rows.filter(r => r.k === 's').length} sessions · ${rows.filter(r => r.k === 'b').length} breaks · ${Math.floor(tot / 60)}h ${tot % 60}m</p>` : '<p class="hint">No sessions on this day.</p>') +
+      `<div class="calBtns" style="margin-top:4px"><button class="btn alt sm" type="button" data-radd="s">+ Session</button><button class="btn alt sm" type="button" data-radd="b">+ Break</button></div>`;
+  }
+  function grab() {
+    if (!ED) return;
+    if (ED.type === 'p' && $('calPN')) { ED.p.name = $('calPN').value; ED.p.from = $('calPF').value; ED.p.to = $('calPT').value; }
+    if (ED.type === 'd' && $('calDN')) ED.d.note = $('calDN').value;
+  }
+  function drawEdit() {
+    grab();
+    const box = $('calEdit');
+    if (ED.type === 'p') {
+      const p = ED.p, others = CAL.calendar.periods.filter((x, i) => i !== ED.i && x.kind !== 'break');
+      box.innerHTML = `<div class="calEd"><h3 style="margin:0 0 10px;font-size:15px">${ED.i === -1 ? 'New period' : 'Edit ' + esc(p.name)}</h3>
+        <div class="calF"><label>Name<input id="calPN" value="${esc(p.name)}" maxlength="40" placeholder="e.g. Term 2, Ramadan"></label>
+        <label>Kind<select id="calPK">${Object.keys(KIND).map(k => `<option value="${k}" ${p.kind === k ? 'selected' : ''}>${KIND[k]}</option>`).join('')}</select></label>
+        <label>First day<input type="date" id="calPF" value="${p.from}"></label><label>Last day<input type="date" id="calPT" value="${p.to}"></label></div>
+        ${p.kind === 'break' ? '<p class="hint">A break has no classes: the timetable is empty on these dates.</p>' : `
+        <div class="calShapes"><button type="button" data-shape="normal" class="${ED.shape === 'normal' ? 'on' : ''}">Normal day</button>${Object.keys(p.week).sort().map(w => `<button type="button" data-shape="${w}" class="${ED.shape === w ? 'on' : ''}">${WD[w]}</button>`).join('')}
+          <select id="calAddW" aria-label="Add a day with its own times"><option value="">+ A day with its own times…</option>${[0, 1, 2, 3, 4].filter(w => !p.week[w]).map(w => `<option value="${w}">${WD[w]}</option>`).join('')}</select>
+          ${others.length ? `<select id="calCopy" aria-label="Copy times from"><option value="">Copy times from…</option>${others.map((o, j) => `<option value="${CAL.calendar.periods.indexOf(o)}">${esc(o.name)}</option>`).join('')}</select>` : ''}</div>
+        <p class="hint" style="margin:0 0 6px">${ED.shape === 'normal' ? 'Every day of this period, unless a day below has its own times.' : 'Every ' + WD[ED.shape] + ' of this period. <button class="linkBtn" type="button" id="calDelW">Remove ' + WD[ED.shape] + ' times</button>'}</p>
+        <div id="calRows">${rowsHTML(curRows())}</div>`}
+        <div class="calBtns"><button class="btn save" type="button" id="calSaveB">Save calendar</button><button class="btn alt" type="button" id="calCancel">Cancel</button></div></div>`;
+    } else {
+      box.innerHTML = `<div class="calEd"><h3 style="margin:0 0 10px;font-size:15px">Change one day</h3>
+        <div class="calF"><label>Date<input type="date" id="calDD" value="${ED.date}"></label><label>Note<input id="calDN" value="${esc(ED.d.note || '')}" maxlength="60" placeholder="e.g. Short day · event"></label></div>
+        <div id="calRows">${rowsHTML(curRows())}</div>
+        <div class="calBtns"><button class="btn save" type="button" id="calSaveB">Save calendar</button><button class="btn alt" type="button" id="calCancel">Cancel</button></div></div>`;
+    }
+  }
+  const redrawRows = () => { const b = $('calRows'); if (b) b.innerHTML = rowsHTML(curRows()); };
+  // changing an end time moves every following row that started right after it (lengths are kept)
+  function setTime(i, f, v) {
+    const rows = curRows(); if (!/^\d\d:\d\d$/.test(v)) return;
+    if (f === 'end') {
+      const old = rows[i].end, d = m(v) - m(old);
+      rows[i].end = v;
+      if (d && rows[i + 1] && rows[i + 1].start === old) for (let j = i + 1; j < rows.length; j++) { if (j > i + 1 && rows[j].start !== rows[j - 1].end && rows[j].start !== hm(m(rows[j - 1].end) - d)) break; rows[j].start = hm(m(rows[j].start) + d); rows[j].end = hm(m(rows[j].end) + d); }
+    } else {
+      const len = m(rows[i].end) - m(rows[i].start);
+      if (i === 0 && rows.length) { const d = m(v) - m(rows[0].start); rows.forEach(r => { r.start = hm(m(r.start) + d); r.end = hm(m(r.end) + d); }); return; }
+      rows[i].start = v; if (m(rows[i].end) <= m(v)) rows[i].end = hm(m(v) + Math.max(5, len));
+    }
+  }
+  function collect() {
+    const C = clone(CAL.calendar);
+    if (ED.type === 'p') {
+      ED.p.name = $('calPN').value.trim(); ED.p.kind = $('calPK').value; ED.p.from = $('calPF').value; ED.p.to = $('calPT').value;
+      if (ED.p.kind === 'break') { ED.p.normal = []; ED.p.week = {}; }
+      if (ED.i === -1) C.periods.push(ED.p); else C.periods[ED.i] = ED.p;
+    } else {
+      const d = $('calDD').value; ED.d.note = $('calDN').value.trim();
+      if (ED.old && ED.old !== d) delete C.days[ED.old];
+      C.days[d] = ED.d;
+    }
+    return C;
+  }
+  async function save(C, okText) {
+    const s = sen(); if (!s) { msg('First choose who you are (George or Ramy) in Team hub.'); return; }
+    try { const r = await post('calSave', { calendar: C, senior: s }); CAL.calendar = r.calendar; ED = null; draw(); msg(okText || 'Calendar saved. Every page uses the new times.', true); }
+    catch (e) { msg(e.message); }
+  }
+  document.addEventListener('click', async e => {
+    if (!e.target.closest('#calCard')) return;
+    const t = e.target;
+    if (t.closest('#calAddP')) return startP(-1);
+    if (t.closest('#calAddD')) return startD(null);
+    if (t.closest('[data-calp]')) return startP(Number(t.closest('[data-calp]').dataset.calp));
+    if (t.closest('[data-cald]')) return startD(t.closest('[data-cald]').dataset.cald);
+    if (t.closest('[data-caldelp]')) { const i = Number(t.closest('[data-caldelp]').dataset.caldelp), p = CAL.calendar.periods[i]; if (!confirm(`Remove ${p.name} (${dShort(p.from)} – ${dShort(p.to)})? Those dates go back to the times around them.`)) return; const C = clone(CAL.calendar); C.periods.splice(i, 1); return save(C, p.name + ' removed.'); }
+    if (t.closest('[data-caldeld]')) { const d = t.closest('[data-caldeld]').dataset.caldeld; if (!confirm(`Remove the change on ${dShort(d)}?`)) return; const C = clone(CAL.calendar); delete C.days[d]; return save(C, 'Change removed.'); }
+    if (!ED) return;
+    if (t.closest('#calCancel')) { ED = null; msg(''); return draw(); }
+    if (t.closest('#calSaveB')) return save(collect());
+    if (t.closest('[data-shape]')) { ED.shape = t.closest('[data-shape]').dataset.shape; return drawEdit(); }
+    if (t.closest('#calDelW')) { delete ED.p.week[ED.shape]; ED.shape = 'normal'; return drawEdit(); }
+    if (t.closest('[data-rdel]')) { ED.touched = true; const rows = curRows(); rows.splice(Number(t.closest('[data-r]').dataset.r), 1); return redrawRows(); }
+    if (t.closest('[data-radd]')) {
+      ED.touched = true;
+      const rows = curRows(), k = t.closest('[data-radd]').dataset.radd, last = rows[rows.length - 1], lastS = [...rows].reverse().find(r => r.k === 's');
+      const st = last ? last.end : '07:30', len = k === 'b' ? 15 : lastS ? m(lastS.end) - m(lastS.start) : 45;
+      if (k === 's' && rows.filter(r => r.k === 's').length >= 8) { msg('A day has at most 8 sessions.'); return; }
+      rows.push(k === 'b' ? { k: 'b', name: 'Break', start: st, end: hm(m(st) + len) } : { k: 's', start: st, end: hm(m(st) + len) });
+      return redrawRows();
+    }
+  });
+  document.addEventListener('change', e => {
+    if (!ED || !e.target.closest('#calCard')) return;
+    const t = e.target;
+    if (t.id === 'calPK') { ED.p.kind = t.value; if (ED.i === -1 && t.value !== 'term') { ED.p.week = {}; ED.shape = 'normal'; } if (t.value !== 'break' && !ED.p.normal.length) ED.p.normal = clone(CAL.defaultDay); return drawEdit(); }
+    if (t.id === 'calAddW' && t.value !== '') { ED.p.week[t.value] = clone(ED.p.normal); ED.shape = t.value; return drawEdit(); }
+    if (t.id === 'calCopy' && t.value !== '') { const o = CAL.calendar.periods[Number(t.value)]; ED.p.normal = clone(o.normal); ED.p.week = clone(o.week || {}); ED.shape = 'normal'; msg('Times copied from ' + o.name + '. Save to keep them.', true); return drawEdit(); }
+    if (t.id === 'calDD') { ED.date = t.value; if (!ED.touched && t.value) { ED.d.rows = clone(dayOf(t.value).rows); redrawRows(); } return; }
+    const r = t.closest('[data-r]');
+    if (r && t.dataset.rf) {
+      ED.touched = true;
+      const i = Number(r.dataset.r), rows = curRows();
+      if (t.dataset.rf === 'name') rows[i].name = t.value.trim() || 'Break'; else setTime(i, t.dataset.rf, t.value);
+      setRows(rows.slice().sort((a, b) => m(a.start) - m(b.start)));
+      return redrawRows();
+    }
+  });
+  // load when the Setup tab of the timetable is first shown
+  const sec = document.querySelector('section[data-ttp="setup"]');
+  if (sec) new MutationObserver(() => { if (!sec.hidden && !CAL && typeof ADMIN_KEY !== 'undefined' && ADMIN_KEY) load(); }).observe(sec, { attributes: true, attributeFilter: ['hidden'] });
+  if (typeof window.ttTab === 'function') { const _tt = window.ttTab; window.ttTab = function (t) { const r = _tt.apply(this, arguments); if (t === 'setup' && !CAL) load(); return r; }; }
+  if (sec && !sec.hidden) setTimeout(() => { if (!CAL && typeof ADMIN_KEY !== 'undefined' && ADMIN_KEY) load(); }, 0);
+  window.calAdminLoad = load;
 })();
 </script>
 </body>

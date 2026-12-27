@@ -2,6 +2,10 @@
 // To release a new version, add an entry at the TOP of WN_VERSIONS. Only teachers see this (not admin).
 // Each item: t = title, d = one short line, ic = an icon name from WN_IC below.
 window.WN_VERSIONS = [
+  { v: '3.9', date: '2026-12-27', items: [
+    { ic: 'bell', t: 'Reminder 5 minutes before each session', d: 'Your phone or laptop tells you before every class you teach. Switch it off in Timetable.' },
+    { ic: 'list', t: 'Times that follow the school calendar', d: 'Ramadan, short Thursdays and special days now show their own session times.' }
+  ] },
   { v: '3.8', date: '2026-12-27', items: [
     { ic: 'list', t: 'Team assessment dates', d: 'See every assessment this week on Today, and all coming dates under All dates. Yours are in yellow.' }
   ] },

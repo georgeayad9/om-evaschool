@@ -426,6 +426,7 @@
 .asTRow small{color:var(--muted)}
 #asTOvl{position:fixed;inset:0;z-index:90;background:var(--bg);overflow:auto}#asTOvl[hidden]{display:none}
 #asCal{position:fixed;inset:0;z-index:89;background:var(--bg);overflow:auto}#asCal[hidden]{display:none}
+.remSw{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:0 0 12px;cursor:pointer}.remSw[hidden]{display:none}.remSw input{width:20px;height:20px;margin:2px 0 0;flex:0 0 auto}.remSw b{display:block;font-size:14px}.remSw small{color:var(--muted);font-size:12px}
 .acTop{display:flex;align-items:center;gap:10px;margin:0 0 12px}.acTop h2{margin:0;font-size:22px}
 .acChips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}.acChips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;width:auto;margin:0}.acChips button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .acWk{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:16px 0 4px}
@@ -948,6 +949,7 @@ table.tGrid td.k.mis,td.k.mis{background:#D5F0EC!important;color:#0F766E}td.k.mi
 
     <!-- TIMETABLE: the teacher's week -->
     <div class="card" id="tCard" hidden>
+      <label class="remSw" id="remSw" hidden><input type="checkbox" id="remOn"><span><b>Remind me 5 minutes before each session</b><small>On your phone or laptop, when notifications are on there</small></span></label>
       <div class="tWeekBar">
         <button class="small" id="tPrev" type="button" aria-label="Previous week">◀</button>
         <input type="date" id="tDate" aria-label="Week of">
@@ -1185,6 +1187,7 @@ async function post(action, data) {
   try { out = await res.json(); } catch (e) { throw offline('the answer was cut off'); }
   console.info(`[timing] ${action}: ${Math.round(performance.now() - t0)} ms`);
   if (out.error) throw new Error(out.error);
+  if (out.times && (action === 'myTimetable') && typeof DAY_TIMES !== 'undefined') Object.assign(DAY_TIMES, out.times);   // each date's session times
   return out;
 }
 
@@ -1211,7 +1214,7 @@ async function rqLoadDay() {
     const day = Math.round((new Date(date) - new Date(w.weekStart)) / 86400000);
     const list = w.classes.filter(c => c.day === day && !c.factory && !c.absent && !c.given && !c.cancelled).sort((a, b) => a.session - b.session);
     $('rqSessions').innerHTML = list.length ? `<label>Which classes need someone else?</label><div class="rqSess">${list.map(c =>
-        `<label><input type="checkbox" value="${c.session}"><span><b>Session ${c.session}</b> · ${hEsc(c.cls)} <small>${fmtTime(SESSION_TIMES[c.session - 1][0])}</small></span></label>`).join('')}</div>
+        `<label><input type="checkbox" value="${c.session}"><span><b>Session ${c.session}</b> · ${hEsc(c.cls)} <small>${fmtTime(sessT(date, c.session)[0])}</small></span></label>`).join('')}</div>
         <div class="rqQuick"><button class="ghost" type="button" data-rqq="all">All</button><button class="ghost" type="button" data-rqq="last">From the last…</button></div>`
       : '<div class="hint">You have no classes to give on that day.</div>';
   } catch (err) { if (isAuthError(err)) return signOut(err.message); $('rqSessions').innerHTML = `<div class="hint">${hEsc(err.message)}</div>`; }
@@ -1296,14 +1299,15 @@ function homeDraw(w, today) {
   }
   items.sort((a, b) => a.s - b.s);
   const nowM = new Date().getHours() * 60 + new Date().getMinutes();
-  const T = s => SESSION_TIMES[s - 1] || ['', ''];
+  const T = s => sessT(today, s);
+  const brk = ((DAY_TIMES[today] || {}).breaks || []).find(b => nowM >= hMins(b.start) && nowM < hMins(b.end));
   const cur = items.find(i => i.s && nowM >= hMins(T(i.s)[0]) && nowM < hMins(T(i.s)[1]));
   const next = items.find(i => i.s && hMins(T(i.s)[0]) > nowM);
   const pick = cur || next;
   // the big card
   if (pick) {
     const t = T(pick.s);
-    $('hNow').innerHTML = `<div class="k">${cur ? 'Now' : 'Next'} · Session ${pick.s} · ${cur ? 'until ' + fmtTime(t[1]) : fmtTime(t[0])}</div>
+    $('hNow').innerHTML = `<div class="k">${brk && !cur ? (brk.name || 'Break') + ' until ' + fmtTime(brk.end) + ' · ' : ''}${cur ? 'Now' : 'Next'} · Session ${pick.s} · ${cur ? 'until ' + fmtTime(t[1]) : fmtTime(t[0])}</div>
       <div class="c">${hEsc(pick.cls)}${pick.note ? ' <span>· ' + hEsc(pick.note) + '</span>' : ''}</div>
       ${pick.visit ? `<div class="v">Class visit · ${hEsc(pick.visit)}</div>` : ''}
       ${pick.capOpen ? `<button type="button" class="hEval" data-capgo="${hEsc(pick.cls)}">Open capstone</button>` : ''}
@@ -2544,6 +2548,16 @@ const SESSION_TIMES = (CFG.sessions && CFG.sessions.length === 8) ? CFG.sessions
   ['07:30', '08:25'], ['08:25', '09:20'], ['09:20', '10:15'], ['10:45', '11:40'],
   ['11:40', '12:35'], ['12:35', '13:30'], ['14:00', '14:55'], ['14:55', '16:00']
 ];
+// School calendar (Calendar.gs, Dec 2026): each date's own sessions and breaks, sent with myTimetable.
+// sessT(date, s) = [start, end] of session s that day; ['', ''] when that day has no such session.
+var DAY_TIMES = {};      // var: post() may run before this line
+function sessT(date, s) {
+  const d = DAY_TIMES[date];
+  if (!d || !d.sessions) return SESSION_TIMES[s - 1] || ['', ''];
+  const x = d.sessions[s - 1];
+  return x ? [x.start, x.end] : ['', ''];
+}
+var todayIso = () => new Date().toLocaleDateString('en-CA');
 const ATT = {
   P: { label: 'Present', pts: 10, cls: '' },
   L: { label: 'Late', pts: 5, cls: 'late' },
@@ -2566,11 +2580,13 @@ let dPrev = { grp: '', date: '' };   // to undo a class or date change the teach
 function currentSession(now = new Date()) {
   const m = now.getHours() * 60 + now.getMinutes();
   const mins = t => { const [h, mm] = t.split(':').map(Number); return h * 60 + mm; };
-  for (let i = 0; i < 8; i++) if (m < mins(SESSION_TIMES[i][1])) return i + 1;
+  const iso = now.toLocaleDateString('en-CA');
+  for (let i = 1; i <= 8; i++) { const t = sessT(iso, i); if (t[1] && m < mins(t[1])) return i; }
   return 8;
 }
 
 function fmtTime(t) {
+  if (!t) return '';
   const [h, m] = t.split(':').map(Number);
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')}`;
 }
@@ -2686,8 +2702,9 @@ function renderDaily() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'sesBtn' + (i === D.session ? ' on' : '') + (mine.has(i) ? ' done' : '');
-    b.innerHTML = `<b>${i}</b><small>${fmtTime(SESSION_TIMES[i - 1][0])}</small>`;
-    b.title = `Session ${i}: ${SESSION_TIMES[i - 1][0]}–${SESSION_TIMES[i - 1][1]}` + (mine.has(i) ? ' · graded' : '');
+    const st = sessT($('dDate').value || todayIso(), i);
+    b.innerHTML = `<b>${i}</b><small>${fmtTime(st[0])}</small>`;
+    b.title = `Session ${i}: ${st[0]}–${st[1]}` + (mine.has(i) ? ' · graded' : '');
     b.onclick = () => {
       if (i === D.session) return;
       if (!D.data) { D.session = i; renderDaily(); return; }
@@ -3832,7 +3849,7 @@ function tRender(w) {
   const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const today = tIso(new Date());
   let html = '<tr><th class="d">Day</th>' + [1, 2, 3, 4, 5, 6, 7, 8].map(s =>
-    `<th>${s}<small>${fmtTime(SESSION_TIMES[s - 1][0])}</small></th>`).join('') + '</tr>';
+    `<th>${s}<small>${fmtTime(sessT(w.weekStart, s)[0])}</small></th>`).join('') + '</tr>';
   T_DAYS.forEach((dn, day) => {
     const date = tAdd(w.weekStart, day);
     html += `<tr class="${date === today ? 'today' : ''}"><th class="d">${dn}<small>${tShort(date)}</small></th>`;
@@ -3905,7 +3922,7 @@ function tAgendaDraw() {
     if (mine) { k = mine.given ? 'given' : mine.cancelled ? 'cancelled' : mine.absent ? (/mission/i.test(mine.reason || '') ? 'mis' : 'abs') : ''; t = mine.cls; n = mine.note ? mine.note : mine.cancelled ? 'cancelled' + (mine.reason ? ' · ' + mine.reason : '') : mine.given ? 'given to ' + String(mine.coveredBy).split(' ')[0] : mine.absent ? (/Class outing/.test(mine.reason || '') ? 'outing' : /mission/i.test(mine.reason || '') ? 'mission' : 'absent') + (mine.coveredBy ? ' · ' + mine.coveredBy + ' covers' : '') : mine.factoryDay ? 'factory · ' + (mine.coveredBy || '') + ' covers' : mine.subject; }
     else if (sub) { k = 'sub'; t = sub.cls; n = sub.note ? sub.note : sub.type === 'Extra' ? 'extra class' : 'for ' + sub.forTeacher; }
     else continue;
-    rows.push(`<button type="button" class="agRow ${k}${s === now ? ' isNow' : ''}" data-k="${day}|${s}"><span class="agT"><b>S${s}</b><small>${fmtTime(SESSION_TIMES[s - 1][0])}</small></span><span class="agC"><b>${esc(t)}</b><small>${esc(n || '')}</small></span>${s === now ? '<span class="nowTag" style="position:static">NOW</span>' : ''}</button>`);
+    rows.push(`<button type="button" class="agRow ${k}${s === now ? ' isNow' : ''}" data-k="${day}|${s}"><span class="agT"><b>S${s}</b><small>${fmtTime(sessT(date, s)[0])}</small></span><span class="agC"><b>${esc(t)}</b><small>${esc(n || '')}</small></span>${s === now ? '<span class="nowTag" style="position:static">NOW</span>' : ''}</button>`);
   }
   const misAll = ((w.team && w.team.missions) || []).some(m => m.date === tAdd(w.weekStart, day) && m.teacher === (session().teacher || '') && m.status === 'absent');
   h += (misAll ? '<div class="agFac agMis"><b>Mission · all day</b><small>your classes are covered by others · not counted as absent</small></div>' : '') + (fac ? '<div class="agFac"><b>Factory day</b><small>field training all day · not counted as classes</small></div>' : '') + (rows.length ? rows.join('') : fac ? '' : '<div class="hbEmpty">No classes this day.</div>');
@@ -3924,7 +3941,7 @@ function tCellOpen(day, s) {
     : mine ? (mine.factory ? 'Factory day' : mine.cancelled ? 'Cancelled' + (mine.reason ? ': ' + mine.reason : '') : mine.given ? 'Given to ' + mine.coveredBy + (mine.reason ? ' (' + mine.reason + ')' : '') + '. You are not marked absent.' : mine.absent ? 'Absent' + (mine.coveredBy ? ' · ' + mine.coveredBy + ' covers' : ' · no cover yet') : 'Your class')
     : sub.type === 'Extra' ? 'Extra class for you' : 'You cover ' + sub.forTeacher;
   const can = mine && !mine.factory && !mine.absent && !mine.given && !mine.cancelled && date >= tIso(new Date());
-  $('tCellBox').innerHTML = `<div class="hint" style="margin:0">${T_DAYS[day]} ${tShort(date)} · session ${s} · ${fmtTime(SESSION_TIMES[s - 1][0])}</div>
+  $('tCellBox').innerHTML = `<div class="hint" style="margin:0">${T_DAYS[day]} ${tShort(date)} · session ${s} · ${fmtTime(sessT(date, s)[0])}</div>
     <h3 style="margin:4px 0">${esc((mine || sub).cls)}${mine && mine.subject ? ' · ' + esc(mine.subject) : ''}</h3><p style="margin:0 0 10px">${esc(status)}</p>
     ${can ? `<button class="primary" type="button" id="tCellReq" data-date="${date}" data-s="${s}">Request a substitution for this session</button>` : ''}
     <button class="ghost" type="button" id="tCellX" style="margin-left:6px">Close</button>`;
@@ -3957,7 +3974,7 @@ function tmDefaultDay(weekStart) {
 }
 // ---------- shared by every week grid: factory day as one bar, today's row, the session running now ----------
 const K_STARTS = [450, 505, 560, 645, 700, 755, 840, 895];   // 7:30 8:25 9:20 10:45 11:40 12:35 2:00 2:55 (minutes)
-function kNowSession() { const d = new Date(), m = d.getHours() * 60 + d.getMinutes(); for (let i = 0; i < 8; i++) if (m >= K_STARTS[i] && m < K_STARTS[i] + 50) return i + 1; return 0; }
+function kNowSession() { const d = new Date(), m = d.getHours() * 60 + d.getMinutes(), iso = d.toLocaleDateString('en-CA'); const mm = t => { const [a, b] = t.split(':').map(Number); return a * 60 + b; }; for (let i = 1; i <= 8; i++) { const t = sessT(iso, i); if (t[0] && m >= mm(t[0]) && m < mm(t[1])) return i; } return 0; }
 function kIso(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function kAdd(ymd, n) { const [y, m, d] = ymd.split('-').map(Number); return kIso(new Date(y, m - 1, d + n)); }
 function kPolish(table, weekStart) {
@@ -4948,6 +4965,24 @@ loadLists();
     const f = e.target.closest('[data-acf]'); if (f) { ACF = f.dataset.acf; draw(); }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('asCal') && !$('asCal').hidden) close(); });
+})();
+</script>
+<script>
+// ---------- 5-minute session reminders: each teacher can switch them off (Calendar.gs) ----------
+(() => {
+  let asked = false;
+  async function show() {
+    const box = $('remSw'); if (!box || asked) return; asked = true;
+    try { const r = await post('remindGet', session()); $('remOn').checked = !!r.on; box.hidden = false; } catch (e) { asked = false; }
+  }
+  document.addEventListener('change', async e => {
+    if (e.target.id !== 'remOn') return;
+    const on = e.target.checked;
+    try { await post('remindSet', { ...session(), on }); if (typeof toast === 'function') toast(on ? 'Session reminders on' : 'Session reminders off'); }
+    catch (err) { e.target.checked = !on; alert(err.message); }
+  });
+  const card = document.getElementById('tCard');
+  if (card) new MutationObserver(() => { if (!card.hidden) show(); }).observe(card, { attributes: true, attributeFilter: ['hidden'] });
 })();
 </script>
 </body>

@@ -916,6 +916,13 @@ async function ensureData() {
 
 // ---------- cover (read only): one day, every teacher, every session ----------
 const CV_TIMES = ["7:30", "8:25", "9:20", "10:45", "11:40", "12:35", "2:00", "2:55"];
+// School calendar (Calendar.gs, Dec 2026): the day's own session times, sent with boardCover
+function cvTime(W, d, n) {
+  const day = W && W.times && W.times[d];
+  if (!day || !day.sessions) return CV_TIMES[n - 1] || "";
+  const x = day.sessions[n - 1]; if (!x) return "—";
+  const [h, m] = x.start.split(":").map(Number); return ((h + 11) % 12 + 1) + ":" + String(m).padStart(2, "0");
+}
 const COV = {};          // week start → the week from the server
 let CV_DAY = "";
 const cvAdd = (d, n) => { const x = new Date(d + "T12:00"); x.setDate(x.getDate() + n); return ymd(x); };
@@ -1009,7 +1016,7 @@ function coverDraw() {
       return `<td>${v ? `<div class="cvx ${v.k}${v.mis ? " mis" : ""}"><b>${hEsc(hCls(v.c))}</b>${v.n ? `<i>${hEsc(v.n)}</i>` : ""}</div>` : ""}</td>`;
     }).join("")}</tr>`;
   }).join("");
-  $("cvGrid").innerHTML = `<table class="cvG"><thead><tr><th></th>${sess.map(n => `<th>${cvSess(n)}<small>${CV_TIMES[n - 1] || ""}</small></th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+  $("cvGrid").innerHTML = `<table class="cvG"><thead><tr><th></th>${sess.map(n => `<th>${cvSess(n)}<small>${cvTime(W, d, n)}</small></th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
   // the day's changes in words (first on a phone)
   const who = n => n ? hName(n) : "";
   const line = c => {
