@@ -425,6 +425,16 @@
 .asTRow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}.asTRow:first-of-type{border-top:0}
 .asTRow small{color:var(--muted)}
 #asTOvl{position:fixed;inset:0;z-index:90;background:var(--bg);overflow:auto}#asTOvl[hidden]{display:none}
+#asCal{position:fixed;inset:0;z-index:89;background:var(--bg);overflow:auto}#asCal[hidden]{display:none}
+.acTop{display:flex;align-items:center;gap:10px;margin:0 0 12px}.acTop h2{margin:0;font-size:22px}
+.acChips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}.acChips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;width:auto;margin:0}.acChips button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.acWk{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:16px 0 4px}
+.acR{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.acR:last-child{border-bottom:0}
+.acD{min-width:44px;text-align:center;border-radius:8px;padding:4px 0;font-size:11px;line-height:1.25;background:var(--line);color:var(--muted)}.acD b{display:block;font-size:16px;color:var(--ink)}
+.acD.me{background:#FDF1C8;color:#5c4500}.acD.me b{color:#5c4500}[data-theme="dark"] .acD.me{background:#3a3320;color:#ffd77a}[data-theme="dark"] .acD.me b{color:#ffd77a}
+.acD.past{opacity:.55}.acD.today{outline:2px solid var(--ink)}
+.acT{flex:1;min-width:0;font-size:14px}.acT small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.acSub{font-size:12px;color:var(--muted);margin:12px 0 0}
 .asTIn{max-width:760px;margin:0 auto;padding:16px 14px 110px}
 .asTHead{display:flex;gap:10px;align-items:flex-start}.asTHead h2{margin:2px 0}.asTHead .x{margin-left:auto}
 .asTSum{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px;align-items:center}.asTSum .asTBarP{flex-basis:100%;height:8px;border-radius:99px;background:var(--line);overflow:hidden;padding:0}.asTSum .asTBarP i{display:block;height:100%;background:#16A34A;transition:width .2s}.asTSum span{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--line)}
@@ -928,6 +938,7 @@ table.tGrid td.k.mis,td.k.mis{background:#D5F0EC!important;color:#0F766E}td.k.mi
           <div class="card hList"><div class="hT"><h2>Today</h2><button class="linkBtn" type="button" data-hgo="time">Full week</button></div><div id="hToday"></div></div>
         </div>
         <div class="hCol">
+          <div class="card" id="hAsTeam" hidden><div class="hT"><h2>Assessments this week</h2><button class="linkBtn" type="button" data-ascal>All dates ›</button></div><div id="hAsTeamBody"></div></div>
           <div class="card" id="hAssess" hidden><div class="hT"><h2>Assessments to mark</h2></div><div id="hAssessBody"></div></div>
           <div class="card" id="hHub" hidden><div class="hT"><h2>Team hub</h2><button class="linkBtn" type="button" data-hgo="team">Open</button></div><div id="hHubBody"></div></div>
         </div>
@@ -1045,7 +1056,7 @@ table.tGrid td.k.mis,td.k.mis{background:#D5F0EC!important;color:#0F766E}td.k.mi
     <!-- MY ASSESSMENTS (to mark, planned, done) -->
     <div class="card" id="wsTCard" hidden><div id="wsTMount"></div></div>
     <div class="card" id="asTCard" hidden>
-      <div class="hT"><h2>My assessments</h2></div>
+      <div class="hT"><h2>My assessments</h2><button class="linkBtn" type="button" data-ascal>Team assessment dates ›</button></div>
       <div class="asTTabs" id="asTTabs"><button type="button" data-ttab="mark" class="on">Today</button><button type="button" data-ttab="plan">Coming</button><button type="button" data-ttab="done">Done</button></div>
       <div id="asTBody"><div class="hint">Loading…</div></div>
     </div>
@@ -1254,6 +1265,7 @@ async function homeLoad() {
   $('hDate').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   homeHub();
   if (window.asTLoad) window.asTLoad();
+  if (window.acHome) window.acHome();
   if (!$('hToday').innerHTML) $('hToday').innerHTML = '<div class="hint">Loading…</div>';
   try {
     const today = tIso(now);
@@ -4568,6 +4580,11 @@ loadLists();
 </script>
 <footer class="copyFoot">© 2026 George Ayad · OMHG EVA SCHOOL · All rights reserved<br><button type="button" class="wnFootBtn" data-wn="history">Version <span id="wnVer"></span> · What's new</button></footer>
 <script>if (window.WhatsNew) document.getElementById('wnVer').textContent = WhatsNew.version;</script>
+<div id="asCal" hidden><div class="asTIn">
+  <div class="acTop"><button type="button" class="ghost" data-ascalx>‹ Back</button><h2>Assessment dates</h2></div>
+  <div class="acChips" id="acChips"></div>
+  <div id="acBody"><div class="hint">Loading…</div></div>
+</div></div>
 <div id="asTOvl" hidden><div class="asTIn">
   <div class="asTHead"><div><div class="hint" id="asTKind" style="margin:0"></div><h2 id="asTTitle"></h2><div class="hint" id="asTSub" style="margin:0"></div></div><button class="ghost x" type="button" id="asTClose">✕ Close</button></div>
   <div class="asTSum" id="asTSum"></div>
@@ -4876,6 +4893,61 @@ loadLists();
     b.querySelector("button").onclick = function () { location.reload(); };
     document.body.appendChild(b);
   });
+})();
+</script>
+<script>
+// ---------- every teacher: all the team's assessment dates (home card + calendar page), Dec 2026 ----------
+(() => {
+  let AC = null, ACF = 'all';
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const D = s => new Date(s + 'T12:00:00Z');
+  const add = (s, n) => { const d = D(s); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const wd = s => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][D(s).getUTCDay()];
+  const dm = s => D(s).getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][D(s).getUTCMonth()];
+  const first = n => String(n || '').split(' ')[0];
+  const isMe = a => String(a.assessor).toLowerCase() === String(me).toLowerCase();
+  const sess = a => a.sessions && a.sessions.length ? ' · S' + (a.sessions.length > 1 && a.sessions[a.sessions.length - 1] - a.sessions[0] === a.sessions.length - 1 ? a.sessions[0] + '–S' + a.sessions[a.sessions.length - 1] : a.sessions.join(', S')) : '';
+  const row = (a, today) => `<div class="acR"><div class="acD${isMe(a) ? ' me' : ''}${a.date < today ? ' past' : ''}${a.date === today ? ' today' : ''}">${wd(a.date)}<b>${D(a.date).getUTCDate()}</b></div>
+    <div class="acT"><b>${esc(a.code)}</b> ${esc(a.name)} · ${esc(a.cls)}<small>${isMe(a) ? 'You assess' : esc(first(a.assessor))}${sess(a)}${a.attempt > 1 ? ' · retake' : ''}${a.status === 'Marked' ? ' · marked' : ''}</small></div></div>`;
+  async function load(force) {
+    if (AC && !force) return AC;
+    AC = await post('asTeam', session());
+    return AC;
+  }
+  // home: this week's (from today), then next week's
+  window.acHome = async () => {
+    const card = $('hAsTeam'); if (!card) return;
+    try { await load(true); } catch (err) { card.hidden = true; return; }
+    const t = AC.today, nxt = add(AC.weekStart, 7), after = add(AC.weekStart, 14);
+    const wk = AC.list.filter(a => a.date >= t && a.date < nxt), nw = AC.list.filter(a => a.date >= nxt && a.date < after);
+    card.hidden = !wk.length && !nw.length && !AC.plan.length;
+    $('hAsTeamBody').innerHTML = (wk.length ? wk.slice(0, 6).map(a => row(a, t)).join('') + (wk.length > 6 ? `<p class="acSub">+ ${wk.length - 6} more this week</p>` : '') : '<p class="hint">No assessments left this week.</p>') +
+      (nw.length ? `<p class="acSub">Next week</p>` + nw.slice(0, 3).map(a => row(a, t)).join('') + (nw.length > 3 ? `<p class="acSub">+ ${nw.length - 3} more next week</p>` : '') : '');
+  };
+  function draw() {
+    const t = AC.today, mine = AC.list.filter(isMe);
+    const classes = [...new Set(AC.list.map(a => a.cls).concat(...AC.plan.map(p => p.classes)))].sort();
+    $('acChips').innerHTML = [['all', 'All'], ['mine', 'Mine' + (mine.length ? ' · ' + mine.length : '')]].concat(classes.map(c => [c, c])).map(([k, l]) => `<button type="button" data-acf="${esc(k)}" class="${ACF === k ? 'on' : ''}">${esc(l)}</button>`).join('');
+    const keep = a => ACF === 'all' || (ACF === 'mine' ? isMe(a) : a.cls === ACF);
+    const L = AC.list.filter(keep), weeks = {};
+    L.forEach(a => { const w = add(a.date, -D(a.date).getUTCDay()); (weeks[w] = weeks[w] || []).push(a); });
+    const title = w => w === AC.weekStart ? 'This week · ' + dm(w) + ' – ' + dm(add(w, 4)) : w === add(AC.weekStart, 7) ? 'Next week · ' + dm(w) + ' – ' + dm(add(w, 4)) : 'Week of ' + dm(w);
+    const P = AC.plan.map(p => ({ ...p, classes: p.classes.filter(c => ACF === 'all' || ACF === c) })).filter(p => p.classes.length && ACF !== 'mine');
+    $('acBody').innerHTML = (Object.keys(weeks).sort().map(w => `<div class="acWk">${title(w)}</div>` + weeks[w].map(a => row(a, t)).join('')).join('') ||
+      `<p class="hint" style="margin-top:12px">${ACF === 'mine' ? 'You have no assessments coming.' : 'No assessment dates yet.'}</p>`) +
+      (P.length ? `<div class="acWk">From the teaching plan · no date yet</div>` + P.map(p => `<div class="acR"><div class="acD">wk<b>${p.n}</b></div><div class="acT"><b>${esc(p.code)}</b> ${esc(p.name)} · ${esc(p.classes.join(', '))}<small>Term ${p.t} · week ${p.n} · ${dm(p.from)} – ${dm(p.to)}</small></div></div>`).join('') : '');
+  }
+  async function open() {
+    $('asCal').hidden = false; document.body.style.overflow = 'hidden';
+    try { await load(); draw(); } catch (err) { $('acBody').innerHTML = `<p class="hint">${esc(err.message)}</p>`; }
+  }
+  function close() { $('asCal').hidden = true; document.body.style.overflow = ''; }
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-ascal]')) { e.preventDefault(); open(); return; }
+    if (e.target.closest('[data-ascalx]')) { close(); return; }
+    const f = e.target.closest('[data-acf]'); if (f) { ACF = f.dataset.acf; draw(); }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('asCal') && !$('asCal').hidden) close(); });
 })();
 </script>
 </body>
