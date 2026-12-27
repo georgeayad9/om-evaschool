@@ -879,6 +879,17 @@ details.asOutD{border:1px solid var(--line);border-radius:10px;padding:8px 12px;
 .ttPopF{display:flex;flex-direction:column;gap:4px;padding:6px 10px;font-size:13px;font-weight:600}.ttPopF select,.ttPopF input{font:inherit;font-weight:400;min-height:38px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box}
 .ttPopC{display:flex;gap:8px;align-items:center;padding:6px 10px;font-size:13px}
 .calToday{font-size:13px;color:var(--muted);margin:0 0 10px}
+.trS{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}.trS h3{margin:0 0 6px;font-size:15px}
+.trItem{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}.trItem:last-child{border-bottom:0}.trItem small{color:var(--muted)}
+.trN{font-weight:700;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--line);color:var(--muted)}.trN.red{background:#FEE2E2;color:#991B1B}.trN.ok{background:#DCFCE7;color:#14532D}
+[data-theme="dark"] .trN.red{background:#4c1414;color:#fca5a5}[data-theme="dark"] .trN.ok{background:#14361f;color:#86efac}
+.trBar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px;width:120px}.trBar i{display:block;height:100%;background:#16A34A}
+.trForm{display:grid;grid-template-columns:minmax(0,2fr) 150px auto;gap:8px;margin:8px 0}.trForm input{font:inherit}
+.trQ{display:flex;flex-direction:column;gap:6px;margin:6px 0}.trQ input{font:inherit}
+.trAns{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px}.trAns b{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+#termCard .trChk{display:flex!important;flex-direction:row!important;gap:8px;align-items:center;justify-content:flex-start;font-size:13px;font-weight:400;margin:4px 0 8px}#termCard .trChk input{width:auto!important;margin:0}
+details.trD summary{cursor:pointer;font-size:13px;font-weight:600;padding:6px 0}
+@media (max-width:600px){.trForm{grid-template-columns:1fr}}
 .calP{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .calTag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#DBEAFE;color:#1E3A8A}.calTag.ramadan{background:#FDF1C8;color:#5c4500}.calTag.break{background:var(--line);color:var(--muted)}.calTag.course{background:#DCFCE7;color:#14532D}.calTag.day{background:#F3E8FF;color:#581C87}
 [data-theme="dark"] .calTag{background:#172554;color:#93c5fd}[data-theme="dark"] .calTag.ramadan{background:#3a3320;color:#ffd77a}[data-theme="dark"] .calTag.course{background:#14361f;color:#86efac}[data-theme="dark"] .calTag.day{background:#3b1d5c;color:#e9d5ff}[data-theme="dark"] .calTag.break{background:var(--line);color:var(--muted)}
@@ -1894,6 +1905,12 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
     </section>
 
     <section data-ttp="setup" hidden>
+      <div class="card" id="termCard">
+        <h2>End of term · the break</h2>
+        <div id="termNow" class="calToday"></div>
+        <div id="termBody"><div class="empty">Loading…</div></div>
+        <div id="termMsg"></div>
+      </div>
       <div class="card" id="calCard">
         <h2>School calendar · session times</h2>
         <p class="hint" style="margin-top:-6px">Periods (a term, Ramadan, a break, a summer course) with their own session and break times. Every page uses the times of each date. A break period has no classes.</p>
@@ -10757,6 +10774,72 @@ window.pinRun = (action, body, what) => new Promise(done => {
   if (typeof window.ttTab === 'function') { const _tt = window.ttTab; window.ttTab = function (t) { const r = _tt.apply(this, arguments); if (t === 'setup' && !CAL) load(); return r; }; }
   if (sec && !sec.hidden) setTimeout(() => { if (!CAL && typeof ADMIN_KEY !== 'undefined' && ADMIN_KEY) load(); }, 0);
   window.calAdminLoad = load;
+})();
+</script>
+<script>
+// ---------- End of term and the break (Term.gs, Dec 2026) ----------
+(() => {
+  let TR = null;
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const dS = d => d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
+  const first = n => String(n || '').split(' ')[0];
+  const sen = () => localStorage.getItem('hubSenior') || '';
+  const msg = (t, ok) => { const b = $('termMsg'); if (b) b.innerHTML = t ? `<p class="${ok ? 'ok' : 'err'}" style="margin:8px 0 0">${esc(t)}</p>` : ''; };
+  const n = (x, red) => `<span class="trN ${x ? (red ? 'red' : '') : 'ok'}">${x || '✓'}</span>`;
+  async function load() {
+    try { TR = await post('termGet', {}); draw(); } catch (e) { $('termBody').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  }
+  function draw() {
+    const N = TR.now, U = TR.unfinished, F = TR.feedback;
+    $('termNow').innerHTML = N.period ? `Now: <b>${esc(N.period.name)}</b> (until ${dS(N.period.to)})${N.next ? ` · next: <b>${esc(N.next.name)}</b> from ${dS(N.next.from)}${N.daysToNext != null ? ' · ' + N.daysToNext + ' days' : ''}` : ''}`
+      : 'No period today. Add the terms and the break in the School calendar below, so the app knows when the term ends.';
+    const retN = U.retakes.reduce((a, r) => a + r.n, 0);
+    const termName = (N.term && N.term.name) || '';
+    const closed = TR.closed.find(c => c.term === termName);
+    $('termBody').innerHTML = `
+      <div class="trS" style="border-top:0;margin-top:0;padding-top:0"><h3>Unfinished business${termName ? ' · ' + esc(termName) : ''}</h3>
+        <details class="trD"><summary>Assessments not marked ${n(U.notMarked.length, 1)}</summary>${U.notMarked.map(a => `<div class="trItem"><span>${esc(a.code)} · ${esc(a.cls)}<br><small>${esc(first(a.assessor))} · ${dS(a.date)} · ${a.students} students</small></span></div>`).join('') || '<p class="hint">Nothing left.</p>'}</details>
+        <details class="trD"><summary>Results waiting for your approval ${n(U.waiting.length, 1)}</summary>${U.waiting.map(a => `<div class="trItem"><span>${esc(a.code)} · ${esc(a.cls)}<br><small>${esc(first(a.assessor))} · ${dS(a.date)}</small></span></div>`).join('') || '<p class="hint">Nothing left.</p>'}</details>
+        <details class="trD"><summary>Students waiting for a retake ${n(retN)}</summary>${U.retakes.map(r => `<div class="trItem"><span>${esc(r.code)}<br><small>${esc(r.classes.join(', '))}</small></span><span class="trN">${r.n}</span></div>`).join('') || '<p class="hint">Nobody.</p>'}<p class="hint" style="margin:6px 0 0">They stay waiting into the next term: nobody is forgotten.</p></details>
+        <details class="trD"><summary>Class gradings missing ${n(U.grades.missing, 1)}</summary>${U.grades.byTeacher.map(t => `<div class="trItem"><span>${esc(t.teacher)}</span><span class="trN red">${t.n}</span></div>`).join('') || '<p class="hint">Every class is graded.</p>'}${U.grades.from ? `<p class="hint" style="margin:6px 0 0">${dS(U.grades.from)} – ${dS(U.grades.to)}</p>` : ''}</details>
+      </div>
+      <div class="trS"><h3>Break tasks for everyone</h3>
+        <p class="hint" style="margin:-2px 0 6px">They show on every teacher's Today page with a tick box, and in Team hub.</p>
+        ${TR.tasks.map(t => `<div class="trItem"><span><b>${esc(t.title)}</b><br><small>due ${dS(t.due)}${t.notDone.length && t.notDone.length <= 4 ? ' · waiting: ' + t.notDone.map(first).map(esc).join(', ') : ''}</small><div class="trBar"><i style="width:${t.people ? Math.round(t.done.length * 100 / t.people) : 0}%"></i></div></span><span style="display:flex;gap:6px;align-items:center"><span class="trN ${t.done.length === t.people ? 'ok' : ''}">${t.done.length}/${t.people}</span><button class="btn alt sm" type="button" data-trdel="${esc(t.id)}" aria-label="Remove task">×</button></span></div>`).join('') || '<p class="hint">No break tasks yet.</p>'}
+        <div class="trForm"><input id="trT" maxlength="120" placeholder="e.g. Finish all term-1 grades"><input type="date" id="trDue" value="${N.next ? N.next.from : ''}"><button class="btn" type="button" id="trAdd">Add task</button></div>
+      </div>
+      <div class="trS"><h3>Term feedback</h3>
+        ${F && F.open ? `<p class="hint" style="margin:0 0 6px">Open for <b>${esc(F.term)}</b> · ${F.answered} of ${F.team} teachers answered · ${F.names ? 'names shown' : 'names hidden'}</p>
+          <button class="btn alt" type="button" id="trFbClose">Close the feedback</button>` :
+          `<div class="trQ">${(F && !F.open ? F.questions : TR.defaultQuestions).map((q, i) => `<input id="trQ${i}" maxlength="140" value="${esc(q)}" aria-label="Question ${i + 1}">`).join('')}</div>
+          <label class="trChk"><input type="checkbox" id="trNames"><span>Show who wrote each answer</span></label>
+          <button class="btn" type="button" id="trFbOpen">Open feedback for ${esc(termName || 'this term')}</button>`}
+        ${F && F.answers.length ? `<details class="trD" ${F.open ? '' : 'open'}><summary>Answers (${F.answers.length})${F.open ? '' : ' · ' + esc(F.term) + ' · closed'}</summary>${F.answers.map(a => `<div class="trAns">${a.teacher ? `<b style="margin:0 0 2px;color:var(--ink)">${esc(a.teacher)}</b>` : ''}${a.q.map((x, i) => x ? `<b>${esc(F.questions[i])}</b>${esc(x)}` : '').join('')}</div>`).join('')}</details>` : ''}
+      </div>
+      <div class="trS"><h3>Close the term</h3>
+        <p class="hint" style="margin:-2px 0 6px">Saves a short record of the term for the recap (what was left unfinished). Nothing is locked or deleted, and retakes stay waiting.</p>
+        ${closed ? `<p class="hint">${esc(termName)} was closed on ${esc(String(closed.closedAt).slice(0, 10))} by ${esc(closed.by)}.</p>` : ''}
+        <button class="btn ${closed ? 'alt' : 'save'}" type="button" id="trClose" ${termName ? '' : 'disabled'}>${closed ? 'Close again (update the record)' : 'Close ' + esc(termName || 'the term')}</button>
+      </div>`;
+  }
+  document.addEventListener('click', async e => {
+    if (!e.target.closest('#termCard') || !TR) return;
+    const t = e.target, s = sen();
+    const need = () => { if (!s) { msg('First choose who you are (George or Ramy) in Team hub.'); return false; } return true; };
+    try {
+      if (t.closest('#trAdd')) { if (!need()) return; const title = $('trT').value.trim(), due = $('trDue').value; if (!title) return msg('Write the task.'); if (!due) return msg('Choose a due date.');
+        await post('termTaskSave', { task: { title, due }, senior: s }); msg('Task added for everyone.', true); return load(); }
+      if (t.closest('[data-trdel]')) { if (!confirm('Remove this break task for everyone?')) return; await post('hubTaskCancel', { id: t.closest('[data-trdel]').dataset.trdel }); return load(); }
+      if (t.closest('#trFbOpen')) { if (!need()) return; const q = [0, 1, 2].map(i => $('trQ' + i).value.trim());
+        await post('termFeedbackOpen', { term: (TR.now.term && TR.now.term.name) || 'This term', questions: q, names: $('trNames').checked, senior: s }); msg('Feedback is open. Teachers were told in Team hub.', true); return load(); }
+      if (t.closest('#trFbClose')) { if (!need()) return; if (!confirm('Close the feedback? Teachers can no longer answer.')) return; await post('termFeedbackClose', { senior: s }); return load(); }
+      if (t.closest('#trClose')) { if (!need()) return; const nm = TR.now.term.name; if (!confirm(`Close ${nm}? A short record is saved for the recap. Nothing is locked or deleted.`)) return;
+        await post('termClose', { term: nm, senior: s }); msg(nm + ' closed.', true); return load(); }
+    } catch (err) { msg(err.message); }
+  });
+  const sec = document.querySelector('section[data-ttp="setup"]');
+  if (typeof window.ttTab === 'function') { const _tt = window.ttTab; window.ttTab = function (x) { const r = _tt.apply(this, arguments); if (x === 'setup' && !TR) load(); return r; }; }
+  if (sec && !sec.hidden) setTimeout(() => { if (!TR && typeof ADMIN_KEY !== 'undefined' && ADMIN_KEY) load(); }, 0);
 })();
 </script>
 </body>

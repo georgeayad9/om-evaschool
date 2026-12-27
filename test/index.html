@@ -426,6 +426,10 @@
 .asTRow small{color:var(--muted)}
 #asTOvl{position:fixed;inset:0;z-index:90;background:var(--bg);overflow:auto}#asTOvl[hidden]{display:none}
 #asCal{position:fixed;inset:0;z-index:89;background:var(--bg);overflow:auto}#asCal[hidden]{display:none}
+.hBreak{background:#1d1d1d;color:#fff;border-radius:16px;padding:16px 18px;margin:0 0 14px}.hBreak[hidden]{display:none}.hBreak .k{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.05em}.hBreak .c{font-size:22px;font-weight:700;margin:4px 0 2px;color:#F7C948}.hBreak .s{font-size:13px;opacity:.85}
+.btRow{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}.btRow:last-child{border-bottom:0}.btRow input{width:20px;height:20px;margin:1px 0 0;flex:0 0 auto}.btRow span{flex:1;font-size:14px}.btRow small{display:block;color:var(--muted);font-size:12px}.btRow.done span b{text-decoration:line-through;color:var(--muted);font-weight:400}.btRow.late small{color:#B91C1C}
+#hFb textarea{width:100%;min-height:64px;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin:4px 0 10px;box-sizing:border-box}#hFb label{font-size:13px;font-weight:600}
+.tBreakMsg{background:var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:14px}.tBreakMsg[hidden]{display:none}
 .remSw{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:0 0 12px;cursor:pointer}.remSw[hidden]{display:none}.remSw input{width:20px;height:20px;margin:2px 0 0;flex:0 0 auto}.remSw b{display:block;font-size:14px}.remSw small{color:var(--muted);font-size:12px}
 .acTop{display:flex;align-items:center;gap:10px;margin:0 0 12px}.acTop h2{margin:0;font-size:22px}
 .acChips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}.acChips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;width:auto;margin:0}.acChips button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
@@ -935,10 +939,13 @@ table.tGrid td.k.mis,td.k.mis{background:#D5F0EC!important;color:#0F766E}td.k.mi
         <div class="hQuick"><button class="ghost" type="button" data-hgo="eval">Factory evaluation</button><button class="primary" type="button" data-hgo="grade">+ Class grading</button></div></div>
       <div class="hGrid">
         <div class="hCol">
+          <div class="hBreak" id="hBreak" hidden></div>
           <div class="hNow" id="hNow"></div>
           <div class="card hList"><div class="hT"><h2>Today</h2><button class="linkBtn" type="button" data-hgo="time">Full week</button></div><div id="hToday"></div></div>
         </div>
         <div class="hCol">
+          <div class="card" id="hBTasks" hidden><div class="hT"><h2>Break tasks</h2><span class="hint" id="hBTasksN" style="margin:0"></span></div><div id="hBTasksBody"></div></div>
+          <div class="card" id="hFb" hidden></div>
           <div class="card" id="hAsTeam" hidden><div class="hT"><h2>Assessments this week</h2><button class="linkBtn" type="button" data-ascal>All dates ›</button></div><div id="hAsTeamBody"></div></div>
           <div class="card" id="hAssess" hidden><div class="hT"><h2>Assessments to mark</h2></div><div id="hAssessBody"></div></div>
           <div class="card" id="hHub" hidden><div class="hT"><h2>Team hub</h2><button class="linkBtn" type="button" data-hgo="team">Open</button></div><div id="hHubBody"></div></div>
@@ -956,6 +963,7 @@ table.tGrid td.k.mis,td.k.mis{background:#D5F0EC!important;color:#0F766E}td.k.mi
         <button class="small" id="tNext" type="button" aria-label="Next week">▶</button>
         <button class="small" id="tToday" type="button">This week</button>
       </div>
+      <div class="tBreakMsg" id="tBreakMsg" hidden></div>
       <div class="kStats" id="tStats"></div>
       <div class="tablewrap" id="tGridWrap"><table class="tGrid" id="tGrid"></table></div><div id="tAgenda" hidden></div>
       <div id="tSubs"></div>
@@ -1269,6 +1277,7 @@ async function homeLoad() {
   homeHub();
   if (window.asTLoad) window.asTLoad();
   if (window.acHome) window.acHome();
+  if (window.termHome) window.termHome();
   if (!$('hToday').innerHTML) $('hToday').innerHTML = '<div class="hint">Loading…</div>';
   try {
     const today = tIso(now);
@@ -4983,6 +4992,65 @@ loadLists();
   });
   const card = document.getElementById('tCard');
   if (card) new MutationObserver(() => { if (!card.hidden) show(); }).observe(card, { attributes: true, attributeFilter: ['hidden'] });
+})();
+</script>
+<script>
+// ---------- the break: banner, break tasks, term feedback (Term.gs, Dec 2026) ----------
+(() => {
+  let TM = null;
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const dS = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  function draw() {
+    const N = TM.now, today = N.today;
+    // banner: during a break, or in the last week of a term
+    const b = $('hBreak');
+    if (N.inBreak) { b.hidden = false; b.innerHTML = `<div class="k">${esc(N.period.name)}</div><div class="c">${N.next ? esc(N.next.name) + ' starts ' + dS(N.next.from) : 'Enjoy the break'}</div><div class="s">${N.daysToNext != null ? N.daysToNext + ' day' + (N.daysToNext === 1 ? '' : 's') + ' to go · ' : ''}no classes until then</div>`; }
+    else if (N.period && N.period.kind === 'term' && N.period.to >= today && (new Date(N.period.to) - new Date(today)) / 86400000 <= 6) { b.hidden = false; b.innerHTML = `<div class="k">${esc(N.period.name)}</div><div class="c">Last day: ${dS(N.period.to)}</div><div class="s">Finish your grades and assessments before the break.</div>`; }
+    else b.hidden = true;
+    // in the break, the break home replaces the day's classes (nothing to teach)
+    const todayCard = $('hToday') && $('hToday').closest('.card');
+    if ($('hNow')) $('hNow').style.display = N.inBreak ? 'none' : '';
+    if (todayCard) todayCard.style.display = N.inBreak ? 'none' : '';
+    // break tasks
+    const T = TM.tasks || [], left = T.filter(t => !t.done).length;
+    $('hBTasks').hidden = !T.length;
+    $('hBTasksN').textContent = T.length ? (T.length - left) + ' of ' + T.length + ' done' : '';
+    $('hBTasksBody').innerHTML = T.map(t => `<label class="btRow${t.done ? ' done' : t.due < today ? ' late' : ''}"><input type="checkbox" data-bt="${esc(t.id)}" data-occ="${esc(t.due)}" ${t.done ? 'checked' : ''}><span><b>${esc(t.title)}</b><small>${t.done ? 'done' : 'due ' + dS(t.due)}${t.details ? ' · ' + esc(t.details) : ''}</small></span></label>`).join('');
+    // feedback
+    const F = TM.feedback, box = $('hFb');
+    if (!F) { box.hidden = true; return; }
+    box.hidden = false;
+    if (F.mine && !box.dataset.edit) { box.innerHTML = `<div class="hT"><h2>Term feedback</h2></div><p class="hint" style="margin:0 0 8px">Thank you! Your answers for ${esc(F.term)} were sent.</p><button class="ghost" type="button" data-fbedit>Change my answers</button>`; return; }
+    box.innerHTML = `<div class="hT"><h2>Term feedback · ${esc(F.term)}</h2></div><p class="hint" style="margin:0 0 8px">${F.names ? 'The seniors see your name with your answers.' : 'Your name is hidden from the seniors.'} Short answers are fine.</p>` +
+      F.questions.map((q, i) => `<label for="fbA${i}">${esc(q)}</label><textarea id="fbA${i}" maxlength="1000">${esc(F.mine ? F.mine[i] : '')}</textarea>`).join('') +
+      `<button class="primary" type="button" data-fbsend>Send</button> <span id="fbMsg" class="hint"></span>`;
+  }
+  async function load() {
+    try { TM = await post('termMine', session()); window.TERM_NOW = TM.now; draw(); breakMsg(); } catch (e) { /* older server: nothing to show */ }
+  }
+  // timetable: a week inside the break
+  function breakMsg() {
+    const m = $('tBreakMsg'); if (!m || !TM) return;
+    const N = TM.now;
+    m.hidden = !N.inBreak; if (N.inBreak) m.innerHTML = `<b>${esc(N.period.name)}</b> · no classes${N.next ? ' · ' + esc(N.next.name) + ' starts ' + dS(N.next.from) : ''}. Past weeks are still here (use ◀).`;
+  }
+  window.termHome = load;
+  document.addEventListener('change', async e => {
+    const c = e.target.closest('[data-bt]'); if (!c) return;
+    const on = c.checked;
+    try { await post('hubTaskDone', { ...session(), task: c.dataset.bt, occurrence: c.dataset.occ, undo: !on }); const t = TM.tasks.find(x => x.id === c.dataset.bt); if (t) t.done = on ? 'now' : ''; draw(); }
+    catch (err) { c.checked = !on; alert(err.message); }
+  });
+  document.addEventListener('click', async e => {
+    if (e.target.closest('[data-fbedit]')) { $('hFb').dataset.edit = '1'; draw(); return; }
+    if (!e.target.closest('[data-fbsend]')) return;
+    const a = [0, 1, 2].map(i => ($('fbA' + i) || {}).value || '');
+    if (a.every(x => !x.trim())) { $('fbMsg').textContent = 'Write at least one answer.'; return; }
+    try { await post('termFeedbackSend', { ...session(), answers: a }); TM.feedback.mine = a; delete $('hFb').dataset.edit; draw(); }
+    catch (err) { $('fbMsg').textContent = err.message; }
+  });
+  const card = document.getElementById('tCard');
+  if (card) new MutationObserver(() => { if (!card.hidden) breakMsg(); }).observe(card, { attributes: true, attributeFilter: ['hidden'] });
 })();
 </script>
 </body>
