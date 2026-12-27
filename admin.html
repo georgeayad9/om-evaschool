@@ -877,7 +877,12 @@ details.asOutD{border:1px solid var(--line);border-radius:10px;padding:8px 12px;
 .dbSheet .grip{width:40px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 10px}
 
 .ttPopF{display:flex;flex-direction:column;gap:4px;padding:6px 10px;font-size:13px;font-weight:600}.ttPopF select,.ttPopF input{font:inherit;font-weight:400;min-height:38px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box}
-.ttPopC{display:flex;gap:8px;align-items:center;padding:6px 10px;font-size:13px}.ttPopN{display:block;padding:4px 10px 6px;color:var(--muted);font-size:12px;margin:0}
+.ttPopC{display:flex;gap:8px;align-items:center;padding:6px 10px;font-size:13px}
+#ttPop .mvDays{display:flex;gap:6px;flex-wrap:wrap;padding:4px 10px 8px}#ttPop .mvDays button{display:inline-block;width:auto;margin:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer}#ttPop .mvDays button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+#ttPop .mvList{display:flex;flex-direction:column;gap:5px;padding:0 10px 6px}#ttPop .mvR{display:flex!important;margin:0;min-height:0;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 10px;font:inherit;font-size:13px;cursor:pointer}
+#ttPop .mvR b{min-width:24px;font-weight:700}#ttPop .mvR span{flex:1;color:var(--muted);min-width:0}#ttPop .mvR.cur{border:1.5px solid var(--ink);cursor:default}#ttPop .mvR[disabled]{cursor:default;opacity:.65}#ttPop .mvR.free:hover,#ttPop .mvR.swap:hover{border-color:var(--ink)}
+#ttPop .mvT{flex:0 0 auto!important;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}#ttPop .mvT.free{background:#DCFCE7;color:#14532D}#ttPop .mvT.swap{background:#DBEAFE;color:#1E3A8A}#ttPop .mvT.no{background:var(--line);color:var(--muted)}
+[data-theme="dark"] #ttPop .mvT.free{background:#14361f;color:#86efac}[data-theme="dark"] #ttPop .mvT.swap{background:#172554;color:#93c5fd}.ttPopN{display:block;padding:4px 10px 6px;color:var(--muted);font-size:12px;margin:0}
 #ttPop .btn.small{margin:4px 10px 8px;width:calc(100% - 20px);background:var(--brand,#F7C948);color:#18181B;text-align:center;font-weight:600}.ttPop.wide{width:290px}
 .needRow .needHow{grid-column:2;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.needRow input.outName{grid-column:2;min-height:36px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--card);color:var(--ink)}
 
@@ -2621,6 +2626,34 @@ function freeAt(t, date, s, ignore) {
   const mv = movedInto(t, date, s);
   return !mv || mv === ignore;
 }
+// ----- move a class to another time (Dec 2026) -----
+let TT_POP_MOVE_DAY = null;
+// another class of the same group in that session (another teacher, an extra class or a class moved there): the students are busy
+function mvClsBusy(cls, date, s, skip) {
+  const q = W.planned.find(x => !skip.includes(x) && x.cls === cls && x.date === date && x.session === s && !x.factory && !offAt(x.teacher, date, s) && !((subAt(x.teacher, date, s) || {}).how === 'moved'));
+  if (q) return q.teacher;
+  const m = W.cover.find(c => c.type === 'Sub' && c.how === 'moved' && c.cls === cls && c.toDate === date && c.toSession === s && !skip.includes(c));
+  if (m) return m.teacher;
+  const x = W.cover.find(c => c.type === 'Extra' && c.cls === cls && c.date === date && c.session === s);
+  return x ? x.substitute : '';
+}
+function mvSlot(p, date, s) {
+  const t = p.teacher, f = firstName(t);
+  if (date === p.date && s === p.session) return { k: 'cur', why: p.cls + ' is here now' };
+  if (absentThatDay(t, date) || atFactory(t, date) || goneOn(t, date)) return { k: 'no', why: f + ' is away' };
+  if (dutyAt(t, date, s)) return { k: 'no', why: f + ' is assessing' };
+  const q = W.planned.find(x => x.teacher === t && x.date === date && x.session === s && !x.factory);
+  if (q) {
+    if (!unchanged(q)) return { k: 'no', why: f + ' has ' + q.cls + ' (already changed)' };
+    if (q.cls === p.cls) return { k: 'no', why: f + ' has ' + q.cls + ' then too' };
+    const b1 = mvClsBusy(p.cls, date, s, [p, q]); if (b1) return { k: 'no', why: p.cls + ' is with ' + firstName(b1) };
+    const b2 = mvClsBusy(q.cls, p.date, p.session, [p, q]); if (b2) return { k: 'no', why: q.cls + ' is busy at S' + p.session };
+    return { k: 'swap', q, why: f + ' has ' + q.cls };
+  }
+  if (!freeAt(t, date, s)) return { k: 'no', why: f + ' covers a class' };
+  const b = mvClsBusy(p.cls, date, s, [p]); if (b) return { k: 'no', why: p.cls + ' is with ' + firstName(b) };
+  return { k: 'free', why: 'Both free' };
+}
 // A class of the timetable that has no change yet (can be swapped, moved or given)
 const unchanged = p => !p.factory && !coverAt(p.teacher, p.date, p.session) && !subAt(p.teacher, p.date, p.session) && !offAt(p.teacher, p.date, p.session);
 // a factory day the admin gave this teacher (saved as a "Factory" row; their classes that day are absences to cover)
@@ -2766,7 +2799,7 @@ function ttPopOpen(cell, p, dn) {
     absent: { pop: 'absent', label: 'Mark absent', tile: 'Absent', tip: 'Then choose who covers under Cover', red: true },
     sub: { pop: 'sub', label: 'Give to a teacher', tile: 'Give', tip: 'Substitution · not absent' },
     swap: { pop: 'swap', label: 'Swap', tile: 'Swap', tip: 'With a team teacher · both keep their number of classes' },
-    move: { pop: 'move', label: 'Move to another session', tip: 'Swap with an academic teacher · not absent' },
+    move: { pop: 'move', label: 'Move to another time', tip: 'A free session or a swap · not absent' },
     acad: { pop: 'acad', label: 'Academic teacher takes it', tip: 'Off by school · not absent' },
     cancelS: { pop: 'cancelS', label: 'Cancel this session', tip: 'Stays crossed out · not counted · PIN' },
     deleteS: { pop: 'deleteS', label: 'Delete this session', tip: 'Removed from this week · PIN', danger: true }
@@ -2867,6 +2900,25 @@ function ttPopForm(kind, p, dn) {
       ttMsg(`Swapped: ${firstName(q.teacher)} takes ${p.cls} (${dn} S${p.session}) and ${firstName(t)} takes ${q.cls} (${slot(q.date, q.session)}). Nobody is marked absent. Save the week to keep it.`, true);
     };
   } else if (kind === 'move') {
+    // Dec 2026: move to any session of the day (or another day): a free slot, or swap with another class of the same teacher
+    const dayOf = TT_POP_MOVE_DAY && TT_POP_MOVE_DAY.p === p ? TT_POP_MOVE_DAY.date : p.date;
+    const rows = []; for (let s = 1; s <= 8; s++) rows.push({ s, st: mvSlot(p, dayOf, s) });
+    const tagOf = st => st.k === 'free' ? '<span class="mvT free">Free</span>' : st.k === 'swap' ? '<span class="mvT swap">Swap</span>' : st.k === 'cur' ? '' : '<span class="mvT no">Busy</span>';
+    const days = TT_DAYS.map((nm, d) => addDays(W.weekStart, d)).filter(d => d >= isoDay(new Date()) || d === p.date);
+    body = `<div class="mvDays">${days.map(d => `<button type="button" data-mvday="${d}" class="${d === dayOf ? 'on' : ''}">${esc(dayShort(d))} ${esc(shortDate(d))}</button>`).join('')}</div>
+      <div class="mvList">${rows.map(r => `<button type="button" class="mvR ${r.st.k}" data-mvs="${r.s}" ${r.st.k === 'free' || r.st.k === 'swap' ? '' : 'disabled'}><b>S${r.s}</b><span>${esc(r.st.why)}</span>${tagOf(r.st)}</button>`).join('')}</div>
+      <small class="ttPopN">Free: ${esc(firstName(t))} and ${esc(p.cls)} are both free. Swap: ${esc(firstName(t))}'s other class takes S${p.session}${dayOf !== p.date ? ' on ' + esc(dayShort(p.date)) : ''} instead. ${esc(firstName(t))} is told in Team hub.</small>`;
+    pop.innerHTML = head + body + '<button type="button" class="mute" id="ttpfX">Back</button>';
+    pop.querySelectorAll('[data-mvday]').forEach(b => b.onclick = () => { TT_POP_MOVE_DAY = { p, date: b.dataset.mvday }; ttPopForm('move', p, dn); });
+    pop.querySelectorAll('.mvR:not([disabled])').forEach(b => b.onclick = async () => {
+      const s = Number(b.dataset.mvs), st = mvSlot(p, dayOf, s), before = ttSnap();
+      if (st.k !== 'free' && st.k !== 'swap') return;
+      W.cover.push({ type: 'Sub', how: 'moved', teacher: t, date: p.date, session: p.session, cls: p.cls, subject: p.subject, substitute: '', toDate: dayOf, toSession: s, reason: 'Moved' });
+      if (st.k === 'swap') W.cover.push({ type: 'Sub', how: 'moved', teacher: t, date: st.q.date, session: st.q.session, cls: st.q.cls, subject: st.q.subject, substitute: '', toDate: p.date, toSession: p.session, reason: 'Moved' });
+      TT_POP_MOVE_DAY = null; ttPopClose();
+      await dbSaveNow(st.k === 'swap' ? `${p.cls} and ${st.q.cls} swapped (S${p.session} ↔ S${s})` : `${p.cls} moved to ${slot(dayOf, s)}`, before);
+    });
+  } else if (kind === 'moveOld') {
     const opts = [];
     TT_DAYS.forEach((_, d) => { const date = addDays(W.weekStart, d); for (let s = 1; s <= 8; s++) if (!(date === p.date && s === p.session) && freeAt(t, date, s)) opts.push({ date, s }); });
     body = opts.length ? `<label class="ttPopF">Move to<select id="ttpfSel">${opts.map((o, i) => `<option value="${i}">${esc(slot(o.date, o.s))}</option>`).join('')}</select></label>
@@ -4088,6 +4140,8 @@ function dbCell(t, date, s) {
       if (isOpenCover(g)) return { k: 'gap', cls: p.cls, note: 'to give · choose who', row: g, p };
       if (g.how === 'merged') return { k: 'mrg', cls: p.cls, note: coverNote(g), row: g, p };
       if (covering) return asCover(covering);
+      const mvIn = g.how === 'moved' && movedInto(t, date, s);
+      if (mvIn) return { k: 'cls', cls: mvIn.cls, note: 'moved here', row: mvIn };
       if (g.how) return { k: 'freed', cls: p.cls, note: (g.how === 'moved' ? 'moved' : 'academic') + ' · free', row: g, p };
       return { k: 'giv', cls: p.cls, note: coverNote(g), row: g, p };
     }

@@ -980,6 +980,7 @@ function coverDraw() {
       if (g) {
         if (cvOpen(g)) return { k: "gap", c: p.cls, n: t("cvToGive") };
         if (covering) return { k: "cov", c: covering.cls, n: note(covering) };
+        if (g.how === "moved" && movedIn) return { k: "cov", c: movedIn.cls, n: t("cvMovedHere") };
         return { k: "away", c: p.cls, n: g.how === "moved" ? t("cvMovedTo", { d: cvDayShort(g.toDate), s: cvSess(g.toSession) })
           : g.how === "merged" ? t("cvMergedTo", { x: cvFirst(g.substitute) })
           : g.how === "academic" ? t("cvAcademic") : (g.swap ? t("cvSwap") + " · " : "") + cvTo() + cvFirst(g.substitute) };

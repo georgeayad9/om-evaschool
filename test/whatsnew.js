@@ -2,6 +2,9 @@
 // To release a new version, add an entry at the TOP of WN_VERSIONS. Only teachers see this (not admin).
 // Each item: t = title, d = one short line, ic = an icon name from WN_IC below.
 window.WN_VERSIONS = [
+  { v: '3.7', date: '2026-12-27', items: [
+    { ic: 'list', t: 'Classes can move to another time', d: 'A class can move to a free session, or swap with your other class. You get a message when it happens.' }
+  ] },
   { v: '3.6', date: '2026-12-24', items: [
     { ic: 'list', t: 'Every cover shown to the team', d: 'Covers for an absence, a mission or an assessment duty show in the team timetable, with who it is for.' },
     { ic: 'box', t: 'Cover back to open if you are away', d: 'If the teacher covering a class is absent or away, that class needs cover again.' }
