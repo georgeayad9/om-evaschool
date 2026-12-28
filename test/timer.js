@@ -109,7 +109,7 @@
       <div class="tzBar">${REMOTE ? "" : `<button type="button" data-tm="tv">Show on TV</button>`}
         <button type="button" data-tm="show" class="${S.show === "board" ? "on" : ""}">${S.show === "board" ? "Leaderboard on TV ✓" : "Leaderboard"}</button>
         <select data-tm="limit" aria-label="Time limit"><option value="0">No time limit</option>${[15, 20, 30, 45, 60, 90].map(m => `<option value="${m * 60000}" ${S.limit === m * 60000 ? "selected" : ""}>${m} min limit</option>`).join("")}</select>
-        ${REMOTE ? `<span class="tzCode">Linked · code <b>${esc(REMOTE.code)}</b></span>` : S.link ? `<span class="tzCode">Phone remote code <b>${esc(S.link)}</b></span>` : S.demo ? "" : `<button type="button" data-tm="link">Use my phone as remote</button>`}</div>
+        ${REMOTE ? `<span class="tzCode">Linked · code <b>${esc(REMOTE.code)}</b></span>` : S.link ? `<span class="tzCode">Phone remote code <b>${esc(S.link)}</b> · on the phone: Assess → ⏱ Timer remote</span>` : `<button type="button" data-tm="link">Use my phone as remote</button>`}</div>
       <div class="tzMsg" aria-live="polite">${esc(S.msg || "")}</div>
       ${S.benches.map(B => { const c = B.cur || {}; const over = S.limit && elapsed(c) > S.limit && (c.st === "run" || c.st === "check");
         return `<div class="tzB ${esc(c.st || "dnf")}"><div class="tzH"><b>${esc(B.b)}</b><span class="nm">${esc(c.name || "—")}<small>${esc(label[c.st] || "finished")} · student ${Math.min(B.i + 1, B.queue.length)} of ${B.queue.length}</small></span>
@@ -201,7 +201,9 @@
   function demo(opts) {
     const names = ["أحمد وليد أحمد", "آدم سامح محمد", "عمر حسن علي", "كريم علي سعيد", "يوسف نبيل فؤاد", "مينا عادل نصيف", "زياد محمد كمال", "مارك فادي صبحي", "علي سعيد حسن", "سيف ربيع محمد", "بيتر سمير عزت", "حسن عمرو نبيل"];
     try { localStorage.removeItem("timer:demo"); } catch (e) {}
-    return open({ call: async a => { if (a === "benchGet") throw new Error("demo"); return {}; }, demo: true,
+    // the practice run uses the real server only for the phone remote (no school data is read or saved)
+    const real = opts && opts.call;
+    return open({ call: async (a, d) => { if (real && /^timer(Link|Sync)$/.test(a)) return real(a, d); if (a === "benchGet") throw new Error("demo"); return {}; }, demo: true,
       assessment: { id: "demo", code: "5-02", name: "Motor circuits", cls: "Demo class", attempt: 1, students: names } });
   }
   window.TIMER = { open, remote, demo, _apply: (op, b, v) => apply(op, b, v), _state: () => S };
