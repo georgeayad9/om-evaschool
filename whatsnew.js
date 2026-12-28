@@ -2,6 +2,9 @@
 // To release a new version, add an entry at the TOP of WN_VERSIONS. Only teachers see this (not admin).
 // Each item: t = title, d = one short line, ic = an icon name from WN_IC below.
 window.WN_VERSIONS = [
+  { v: '4.9', date: '2026-12-28', items: [
+    { ic: 'star', t: 'Timer & leaderboard for electrical assessments', d: 'In an electrical assessment (2-xx, 5-xx), tap "⏱ Timer & TV": each bench gets its own clock on the workshop TV. Start each student, tap Check (the clock stops while you check), then Correct or Not yet. The fastest first attempts of the whole grade go on the leaderboard. Use "⏱ Timer remote" on your phone to control it, or "Try the timer" to practise.' }
+  ] },
   { v: '4.8', date: '2026-12-28', items: [
     { ic: 'list', t: 'Class cards, door sheet and TV', d: 'In Bench plan: print big class cards (8 per page) for the bench sleeves, a door sheet for your class, or tap "Show on TV" to put your class\'s benches on the workshop TV.' }
   ] },

@@ -1101,7 +1101,7 @@ table.tGrid td.k.mis,td.k.mis{background:#D5F0EC!important;color:#0F766E}td.k.mi
     <!-- MY ASSESSMENTS (to mark, planned, done) -->
     <div class="card" id="wsTCard" hidden><div id="wsTMount"></div></div>
     <div class="card" id="asTCard" hidden>
-      <div class="hT"><h2>Assessments</h2></div>
+      <div class="hT"><h2>Assessments</h2><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="linkBtn" type="button" id="asTRemote">⏱ Timer remote</button><button class="linkBtn" type="button" id="asTDemo">Try the timer</button></span></div>
       <div class="asTTabs" id="asTTabs"><button type="button" data-ttab="mark" class="on">Today</button><button type="button" data-ttab="plan">Coming</button><button type="button" data-ttab="done">Done</button><button type="button" data-ttab="team">Team</button></div>
       <div id="asTBody"><div class="hint">Loading…</div></div>
     </div>
@@ -1117,6 +1117,7 @@ table.tGrid td.k.mis,td.k.mis{background:#D5F0EC!important;color:#0F766E}td.k.mi
 <script src="help.js"></script>
 <script src="workshop.js"></script>
 <script src="bench.js"></script>
+<script src="timer.js"></script>
 <script src="faces.js"></script>
 <script src="whatsnew.js"></script>
 <script src="push.js"></script>
@@ -4690,7 +4691,7 @@ loadLists();
   <div class="asTHead"><div><div class="hint" id="asTKind" style="margin:0"></div><h2 id="asTTitle"></h2><div class="hint" id="asTSub" style="margin:0"></div></div><button class="ghost x" type="button" id="asTClose">✕ Close</button></div>
   <div class="asTSum" id="asTSum"></div>
   <div id="asTAppr" class="asAppr" hidden></div>
-  <button type="button" class="ghost" id="asTAll" style="margin:0 0 10px">✓ All passed for the rest</button><div class="hint" style="margin:-4px 0 10px">Mark who failed or was absent first, then tap it: every student not marked yet passes all outcomes. You can still change any mark.</div>
+  <button type="button" class="ghost" id="asTTimer" style="margin:0 8px 10px 0">⏱ Timer &amp; TV</button><button type="button" class="ghost" id="asTAll" style="margin:0 0 10px">✓ All passed for the rest</button><div class="hint" style="margin:-4px 0 10px">Mark who failed or was absent first, then tap it: every student not marked yet passes all outcomes. You can still change any mark.</div>
   <div id="asTList"></div>
 </div><div class="asTBar"><span class="hint" id="asTMsg"></span><button class="primary" type="button" id="asTSave">Finish · send for approval</button></div></div>
 <script>
@@ -4734,6 +4735,15 @@ loadLists();
       (a.date <= TODAY ? `<button class="primary" type="button" data-asm="${e(a.id)}">Mark</button>` : `<small>from ${day(a.date)}</small>`) + '</div>').join('') +
       done.slice(-3).map(a => `<div class="asTRow"><span>${e(a.code)} ${e(a.short || a.name)} · ${e(a.cls)}<br><small>marked · ${day(a.date)}</small></span><button class="ghost" type="button" data-asm="${e(a.id)}">View / fix</button></div>`).join('');
   };
+  // Dec 2026: the assessment timer (timer.js): each bench's clock on the workshop TV; the phone can be a remote
+  document.addEventListener('click', e => {
+    if (!window.TIMER) return;
+    const call = (a, d) => post(a, { ...session(), ...(d || {}) });
+    if (e.target.closest('#asTTimer') && MK) window.TIMER.open({ call, assessment: { id: MK.id, code: MK.code, name: MK.name, cls: MK.cls, attempt: MK.attempt,
+      students: MK.students.filter(s => !(MARKS[s.name] || {}).absent).map(s => s.name) } });
+    if (e.target.closest('#asTRemote')) window.TIMER.remote({ call });
+    if (e.target.closest('#asTDemo')) window.TIMER.demo({ call });
+  });
   function open(id) {
     MK = LIST.find(a => a.id === id); if (!MK) return;
     MARKS = {}; MK.students.forEach(s => { MARKS[s.name] = { absent: s.absent, marks: Object.assign({}, s.marks), notes: Object.assign({}, s.notes || {}) }; });
@@ -4747,6 +4757,7 @@ loadLists();
     NEEDWHY = false; $('asTMsg').textContent = ''; $('asTOvl').hidden = false; window.scrollTo(0, 0);
     $('asTAppr').hidden = !MK.approved; $('asTAppr').textContent = MK.approved ? `Approved (اعتماد) by ${MK.approvedBy}: view only. Ask George or Ramy to change anything.` : '';
     $('asTAll').hidden = !!MK.approved; $('asTSave').hidden = !!MK.approved;
+    $('asTTimer').hidden = !/^[25]-/.test(String(MK.code || ''));   // timer: electrical competencies (2-xx, 5-xx) at the benches
     draw();
   }
   function draw() {
