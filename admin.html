@@ -916,6 +916,7 @@ details.trD summary{cursor:pointer;font-size:13px;font-weight:600;padding:6px 0}
 .foP b{display:block;font-size:13px}.foP small{display:block;font-size:11px;color:var(--muted)}
 [data-theme="dark"] .facOut{background:#3b1414;border-color:#f87171}[data-theme="dark"] .facOut.ok{background:#12301d;border-color:#4ade80}
 @media (max-width:600px){.foP{flex:1 1 100%}}
+.asSortH{border:0;background:none;color:inherit;font:inherit;font-weight:700;padding:0;cursor:pointer;white-space:nowrap}.asSortH.on{color:#B45309}[data-theme="dark"] .asSortH.on{color:#FBBF24}
 .calStartRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 8px;font-size:13px;font-weight:600}.calStartRow input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:auto}
 .calTLh{display:flex;height:64px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
 .calB{border:0;border-right:1px solid var(--card);background:#DBEAFE;color:#1E3A8A;font:inherit;cursor:pointer;min-width:0;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden}
@@ -8807,15 +8808,23 @@ else adminGateShow(gateNote);
     }
     $('asGrid').innerHTML = note + h;
   }
+  // Dec 2026: tap any column title to sort (tap again to reverse); newest first by default
+  let LSORT = { k: 'date', d: -1 };
+  const lsVal = {
+    date: a => a.date || '', code: a => a.code + ' ' + (comp(a.code).short || comp(a.code).name || ''), cls: a => a.cls || '', attempt: a => Number(a.attempt) || 1,
+    assessor: a => String(a.assessor || '').toLowerCase(), taught: a => String(a.taughtBy || '').toLowerCase(),
+    result: a => a.status === 'Open' ? (a.date < AS.today ? 0 : 1) * 1000 : 2000 + (a.marked ? Math.round(100 * (a.passed || 0) / a.marked) : 0)
+  };
   function drawList() {
-    const F = filtered().slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+    const V = lsVal[LSORT.k] || lsVal.date;
+    const F = filtered().slice().sort((a, b) => { const x = V(a), y = V(b); return (x < y ? -1 : x > y ? 1 : (a.date < b.date ? 1 : a.date > b.date ? -1 : 0) * -LSORT.d) * LSORT.d; });
     if (!F.length) { $('asList').innerHTML = '<div class="card"><p class="hint">No assessments match these filters.</p></div>'; return; }
     const today = AS.today;
     const toAppr = F.filter(a => a.status === 'Marked' && !a.approved && a.source !== 'import');
     const bar = toAppr.length ? `<div class="asRowB" style="justify-content:flex-end"><span class="hint">${toAppr.length} marked result(s) in this list are not approved yet.</span><button class="btn save" type="button" id="asApprAll" data-ids="${e(toAppr.map(a => a.id).join(','))}">Approve all ${toAppr.length} (اعتماد)</button></div>` : '';
     const bulk = `<div class="asRowB" style="justify-content:flex-end;flex-wrap:wrap"><span class="hint">Taught by decides whose KPI the first-attempt result counts for. Change it for all ${F.length} in this list:</span><select id="asTBBulk"><option value="">Choose…</option>${AS.teachers.map(t => `<option>${e(t)}</option>`).join('')}<option value="__reset">↺ Back to the competency's teacher</option></select><button class="btn alt" type="button" id="asTBGo" data-ids="${e(F.map(a => a.id).join(','))}">Apply</button></div>`;
     if (!$('asList').dataset.tb) { $('asList').dataset.tb = '1'; $('asList').addEventListener('change', taughtChange); $('asList').addEventListener('click', ev => { if (ev.target.closest('#asTBGo')) taughtBulk(ev.target.closest('#asTBGo')); }); }
-    $('asList').innerHTML = bar + bulk + '<div class="card"><div class="tw"><table class="actT asListT"><tr><th>Date</th><th>Competency</th><th>Class</th><th>Attempt</th><th>Assessed by</th><th>Taught by</th><th>Result</th><th></th></tr>' +
+    $('asList').innerHTML = bar + bulk + '<div class="card"><div class="tw"><table class="actT asListT"><tr>' + [['date', 'Date'], ['code', 'Competency'], ['cls', 'Class'], ['attempt', 'Attempt'], ['assessor', 'Assessed by'], ['taught', 'Taught by'], ['result', 'Result']].map(([k, l]) => `<th><button type="button" class="asSortH${LSORT.k === k ? ' on' : ''}" data-lsort="${k}" aria-label="Sort by ${l}">${l}${LSORT.k === k ? (LSORT.d > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('') + '<th></th></tr>' +
       F.map(a => {
         const k = comp(a.code);
         const res = a.status === 'Open' ? `<span class="pill q">${a.date < today ? 'not marked yet' : 'planned'}</span> <small>${a.students.length} students</small>`
@@ -9461,6 +9470,7 @@ else adminGateShow(gateNote);
     if (t.closest('#asFMore')) { const on = $('asFBox').classList.toggle('more'); t.closest('#asFMore').textContent = on ? 'Fewer filters ▴' : 'More filters ▾'; return; }
     if (t.closest('#asNewOvl') && window.asNPick(t)) return;
     if (t.closest('#asTabs [data-ast]')) { TAB = t.closest('[data-ast]').dataset.ast; draw(); return; }
+    const ls = t.closest('[data-lsort]'); if (ls) { const k = ls.dataset.lsort; LSORT = LSORT.k === k ? { k, d: -LSORT.d } : { k, d: k === 'date' ? -1 : 1 }; drawList(); return; }
     if (t.closest('#asNewBtn')) { if (!AS) return; nOpen(); return; }
     if (t.closest('#asImportBtn')) { if (!AS) return; $('asImpFile').value = ''; $('asImpBox').innerHTML = ''; $('asImpGo').disabled = true; $('asImpOvl').hidden = false; return; }
     if (t.closest('#asExportBtn')) { if (AS) { if (!GRIDV) { const k = TAB; TAB = 'grid'; draw(); TAB = k; draw(); } pdfOpen('xlsx'); } return; }
