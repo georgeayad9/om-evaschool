@@ -77,11 +77,10 @@
       <div class="bpG">${B.map(b => { const L = ST.plan[b] || [];
         return `<div class="bpB${state[b] ? " bad" : ""}${L.length >= 3 ? " n3" : ""}${ST.sel && can ? " drop" : ""}" data-bpb="${esc(b)}" role="button" tabindex="0" aria-label="Bench ${esc(b)}">
           <b>${esc(b)}${state[b] ? `<small>${esc(BAD[state[b]] || state[b])}</small>` : L.length ? `<small>${L.length}</small>` : ""}</b>
-          ${(() => { const t = benchRowsOf(w, b).length; return t > MAXN ? `<small style="color:#B91C1C;font-weight:700">${t} names this year (label fits ${MAXN})</small>` : ""; })()}
           ${L.map(n => `<button type="button" class="bpS${ST.sel === n ? " sel" : ""}" data-bps="${esc(n)}">${esc(n)}</button>`).join("")}</div>`; }).join("")}</div>
       <div class="bpUn" data-bpb="" role="button" tabindex="0"><b>Not seated · ${un.length}</b>${un.map(n => `<button type="button" class="bpS${ST.sel === n ? " sel" : ""}" data-bps="${esc(n)}">${esc(n)}</button>`).join("") || '<span class="bpInfo">Everyone has a bench.</span>'}</div>
       <div class="bpBt">${can ? `<button type="button" data-bp="split">Suggest even split</button><button type="button" data-bp="az">A–Z</button><button type="button" data-bp="clear">Clear</button>` : ""}
-        <span class="sp"></span><button type="button" data-bp="print">Print…</button>${can ? `<button type="button" class="p" data-bp="save">${ST.dirty ? "Save plan" : "Saved ✓"}</button>` : ""}</div>
+        <span class="sp"></span><button type="button" data-bp="tv">Show on TV</button><button type="button" data-bp="print">Print…</button>${can ? `<button type="button" class="p" data-bp="save">${ST.dirty ? "Save plan" : "Saved ✓"}</button>` : ""}</div>
       <div class="bpMsg${ST.msgOk ? " ok" : ST.msg ? " err" : ""}" aria-live="polite">${esc(ST.msg)}</div>
       <div id="bpPrBox"></div>`}`;
   }
@@ -97,6 +96,7 @@
       const i = D.plans.findIndex(p => p.workshop === w.id && p.cls === c.name), rec = { workshop: w.id, cls: c.name, plan: clone(ST.plan), updated: r.updated, by: r.by };
       if (i === -1) D.plans.push(rec); else D.plans[i] = rec;
       ST.dirty = false; ST.msg = `Saved · ${r.seated} of ${r.of} students seated.`; ST.msgOk = true;
+      try { const tv = JSON.parse(localStorage.getItem("benchTV") || "null"); if (tv && tv.cls === c.name) { tv.plan = ST.plan; tv.at = Date.now(); localStorage.setItem("benchTV", JSON.stringify(tv)); } } catch (e) {}
     } catch (e) { ST.msg = e.message; }
     draw();
   }
@@ -106,7 +106,8 @@
     const box = ov.querySelector("#bpPrBox"); if (!box) return;
     const today = new Date().toISOString().slice(0, 10);
     box.innerHTML = `<div class="bpPr"><b>Print</b>
-      <div class="bpBt" style="margin:0"><button type="button" data-bpp="sheet">Class sheet · ${esc(ST.cls)}</button><button type="button" data-bpp="labels">Bench labels · every class</button></div>
+      <div class="bpBt" style="margin:0"><button type="button" class="p" data-bpp="ccards">Class cards · ${esc(ST.cls)} (8 per page)</button><button type="button" data-bpp="sheet">Door sheet · ${esc(ST.cls)}</button></div>
+      <div class="bpBt" style="margin:0"><button type="button" data-bpp="labels">Bench labels (no names) · stick once</button></div>
       <b style="margin-top:4px">Assessment round cards</b>
       <label>Competency<input id="bpPrT" placeholder="e.g. 5-02 Motor circuits"></label>
       <label>Day<input type="date" id="bpPrD" value="${today}"></label>
@@ -116,14 +117,19 @@
   }
   // the site's print helper is defined after this file loads: look it up when printing
   const P = o => window.prPrint ? window.prPrint(o) : (() => { const w = window.open("", "_blank"); w.document.write(o.pages.map(p => `<h2>${p.title}</h2>${p.html}`).join("")); w.print(); })();
+  // C · one A4 for the door: the class big, the benches in pairs as in the workshop, names big
   function printSheet() {
     const w = W(), c = C(), B = w.benches, have = seated(), un = c.students.filter(n => !have.has(n));
     const rows = []; for (let i = 0; i < B.length; i += 2) rows.push(B.slice(i, i + 2));
-    const cell = b => b ? `<td style="border:1px solid #999;padding:7px 9px;font:700 18px Arial;width:13%">${esc(b)}</td><td style="border:1px solid #999;padding:7px 9px;font-size:14px">${esc((ST.plan[b] || []).join(" · ")) || "—"}</td>` : "<td></td><td></td>";
-    P({ file: `Bench plan - ${w.name} - ${c.name}`, pages: [{ title: `${w.name} workshop · ${c.name} · ${c.students.length} students · ${D.year}`,
-      html: `<table style="width:100%;border-collapse:collapse">${rows.map(r => `<tr>${cell(r[0])}${cell(r[1])}</tr>`).join("")}</table>` +
-        (un.length ? `<p style="margin-top:10px;font-size:13px"><b>Not seated:</b> ${esc(un.join(" · "))}</p>` : "") }] });
+    const cell = b => !b ? "<td></td>" : `<td style="width:50%;border:.4mm solid #111;border-radius:2mm;padding:2.5mm 3mm;vertical-align:top">
+      <div style="font:700 26px Arial;line-height:1">${esc(b)}</div>
+      <div dir="rtl" style="text-align:right;font:700 19px Arial;line-height:1.45;margin-top:1.5mm">${(ST.plan[b] || []).map(esc).join("<br>") || '<span style="color:#999;font-weight:400;font-size:13px">—</span>'}</div></td>`;
+    P({ file: `Door sheet - ${c.name} - ${w.name}`, pages: [{ title: "",
+      html: `<div style="display:flex;justify-content:space-between;align-items:flex-end;margin:0 0 4mm"><div><div style="font:700 34px Arial;line-height:1.1">${esc(c.name)}</div><div style="font-size:13px;color:#444">${esc(wsTitle(w))} · ${esc(D.year)} · ${c.students.length} students · find your bench</div></div><div style="font:700 15px Arial;color:#fff;background:#111;border-radius:2mm;padding:1mm 4mm">${esc(shortCls(c.name))}</div></div>
+        <table style="width:100%;border-collapse:separate;border-spacing:3mm">${rows.map(r => `<tr>${cell(r[0])}${cell(r[1])}</tr>`).join("")}</table>` +
+        (un.length ? `<p style="margin-top:3mm;font-size:13px"><b>Not seated yet:</b> ${esc(un.join(" · "))}</p>` : "") }] });
   }
+
   // Dec 2026: 4 cut-out cards per A4 (2 × 2), dashed cut lines, the school logo on each, big names
   const wsTitle = w => /workshop$/i.test(String(w.name).trim()) ? w.name : w.name + " workshop";
   const natural = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true });
@@ -150,13 +156,16 @@
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:3mm;flex:none;height:22mm">
         <div style="min-width:0;overflow:hidden">${logo || '<b style="font-size:12px">OMHG EVA SCHOOL</b>'}</div>
         <div style="width:22mm;height:22mm;flex:none">${qr}</div></div>
-      <div style="flex:none;text-align:center;font:700 60px Arial;line-height:1;margin:1.5mm 0 2mm">${esc(b)}</div>
+      <div style="flex:none;text-align:center;font:700 ${rows === null ? 104 : 60}px Arial;line-height:1;margin:${rows === null ? "6mm 0 6mm" : "1.5mm 0 2mm"}">${esc(b)}</div>
+      ${rows === null ? `<div style="flex:1;border-top:.6mm solid #111;padding-top:3mm;display:flex;flex-direction:column;gap:2mm;font-size:12px;color:#333">
+          ${((w.devices || {})[b] || []).length ? "<b>On this bench</b>" + ((w.devices || {})[b] || []).slice(0, 8).map(d => `<div>${esc(d.name)} <span style="color:#777">· ${esc(d.id)}</span></div>`).join("") : '<span style="color:#777">No devices registered on this bench yet.</span>'}
+          <div style="margin-top:auto;font-size:11px;color:#555">Scan the QR code to report a broken or missing device.</div></div>` : `
       <div class="blN" style="flex:1;min-height:0;overflow:hidden;border-top:.6mm solid #111;padding-top:1.5mm;display:flex;flex-direction:column;justify-content:space-evenly;font-size:17px">
         ${rows.length ? rows.map(r => `<div style="display:flex;flex-direction:row-reverse;align-items:center;gap:2.5mm;min-width:0">
           <span style="flex:none;font:700 .62em Arial;color:#fff;background:#111;border-radius:1mm;padding:.4mm 1.4mm">${esc(r.c)}</span>
           <span class="blT" dir="rtl" style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;font-weight:700;text-align:right">${esc(r.n)}</span></div>`).join("")
-          : '<div style="font-size:13px;color:#777">No class seated here yet.</div>'}</div>
-      <div style="flex:none;height:5mm;margin-top:1.5mm;font-size:8.5px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:.2mm solid #ccc;padding-top:1mm">${esc(wsTitle(w))} · ${esc(D.year)}${dev.length ? " · " + esc(dev.join(" · ")) : ""}</div></div>`;
+          : '<div style="font-size:13px;color:#777">No class seated here yet.</div>'}</div>`}
+      <div style="flex:none;height:5mm;margin-top:1.5mm;font-size:8.5px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:.2mm solid #ccc;padding-top:1mm">${esc(wsTitle(w))} · ${esc(D.year)}${rows !== null && dev.length ? " · " + esc(dev.join(" · ")) : ""}</div></div>`;
   }
   // names start at 17px and get smaller (to 9px) until every name fits on its line and the list fits its box
   function fit(root) {
@@ -173,24 +182,64 @@
     classes.forEach(c => { const p = c.name === ST.cls && w.id === (W() || {}).id ? ST.plan : saved(w.id, c.name); (p[b] || []).forEach(n => out.push({ c: shortCls(c.name), n })); });
     return out;
   }
+  // A · one card per bench for one class: bench code, class tag, its 1–3 names very big (8 per A4, for card sleeves)
+  async function printClassCards() {
+    const w = W(), c = C(), logo = await logoImg(), tag = shortCls(c.name);
+    const used = w.benches.filter(b => (ST.plan[b] || []).length);
+    if (!used.length) { ST.msg = "No student is seated in " + c.name + " yet."; draw(); return; }
+    const mark = pos => `<div style="position:absolute;width:4mm;height:4mm;border:0 solid #111;${pos}"></div>`;
+    const tmp = document.createElement("div"); tmp.style.cssText = "position:absolute;left:-30000px;top:0;width:92mm";
+    tmp.innerHTML = used.map(b => `<div class="bl" style="position:relative;height:66mm;box-sizing:border-box;padding:4mm 4.5mm 3mm;display:flex;flex-direction:column;background:#fff;color:#111;font-family:Arial,sans-serif;overflow:hidden;border:.25mm dashed #bbb">
+      ${mark("top:0;left:0;border-top-width:.6mm;border-left-width:.6mm")}${mark("top:0;right:0;border-top-width:.6mm;border-right-width:.6mm")}${mark("bottom:0;left:0;border-bottom-width:.6mm;border-left-width:.6mm")}${mark("bottom:0;right:0;border-bottom-width:.6mm;border-right-width:.6mm")}
+      <div style="display:flex;justify-content:space-between;align-items:center;flex:none">
+        <span style="font:700 40px Arial;line-height:1">${esc(b)}</span>
+        <span style="font:700 20px Arial;color:#fff;background:#111;border-radius:1.5mm;padding:.8mm 3mm">${esc(tag)}</span></div>
+      <div class="blN" style="flex:1;min-height:0;overflow:hidden;border-top:.5mm solid #111;margin-top:2mm;padding-top:1mm;display:flex;flex-direction:column;justify-content:space-evenly;font-size:22px">
+        ${(ST.plan[b] || []).map(n => `<div class="blT" dir="rtl" style="white-space:nowrap;overflow:hidden;font-weight:700;text-align:right">${esc(n)}</div>`).join("")}</div>
+      <div style="flex:none;display:flex;justify-content:space-between;align-items:center;gap:2mm;border-top:.2mm solid #ccc;padding-top:1mm;font-size:8px;color:#444">
+        <span>${esc(c.name)} · ${esc(wsTitle(w))} · ${esc(D.year)}</span>${logo ? logo.replace(/width="\d+" height="\d+"/, "").replace(/style="[^"]*"/, 'style="height:5mm;width:auto;display:block"') : ""}</div></div>`).join("");
+    document.body.appendChild(tmp);
+    tmp.querySelectorAll(".blN").forEach(box => { let fs = 22; const bad = () => box.scrollHeight > box.clientHeight + 1 || [...box.querySelectorAll(".blT")].some(t => t.scrollWidth > t.clientWidth + 1); while (bad() && fs > 10) { fs -= 0.5; box.style.fontSize = fs + "px"; } });
+    const cards = [...tmp.children].map(x => x.outerHTML); tmp.remove();
+    preview(w, cards, { per: 8, cw: "92mm", gap: "2mm", title: "Class cards · " + c.name, file: `Class cards - ${c.name} - ${w.name}` });
+  }
+  // B · the workshop TV: a second window (dragged to the TV, or opened there when the browser can) shows one class
+  async function showOnTv() {
+    const w = W(), c = C(); if (!c) return;
+    const logo = await (async () => { try { return window.prLogo ? await window.prLogo() : ""; } catch (e) { return ""; } })();
+    const data = { ws: wsTitle(w), year: D.year, cls: c.name, tag: shortCls(c.name), benches: w.benches, plan: ST.plan, state: w.state || {}, at: Date.now() };
+    try { localStorage.setItem("benchTV", JSON.stringify(data)); if (logo) localStorage.setItem("benchTVlogo", logo); } catch (e) {}
+    const url = new URL("bench-tv.html", location.href).href;
+    let feat = "popup,width=1280,height=720";
+    try {   // Chrome/Edge on a laptop: open it straight on the TV (the extended screen) when allowed
+      if ("getScreenDetails" in window) { const sd = await window.getScreenDetails(), tv = sd.screens.find(x => !x.isPrimary);
+        if (tv) feat = `popup,left=${tv.availLeft},top=${tv.availTop},width=${tv.availWidth},height=${tv.availHeight}`; }
+    } catch (e) {}
+    const win = window.open(url, "benchTV", feat);
+    ST.msg = win ? `${c.name} is on the TV window. Move it to the TV and press "Full screen" there. Changing the plan updates it.` : "The browser blocked the TV window. Allow pop-ups for this site and try again.";
+    ST.msgOk = !!win; draw();
+  }
   async function printLabels() {
     const w = W(), logo = await logoImg();
     // build the cards off screen at their printed size, shrink the names, then preview
     const tmp = document.createElement("div");
     tmp.style.cssText = "position:absolute;left:-30000px;top:0;width:94.5mm";
-    tmp.innerHTML = w.benches.map(b => cardHtml(w, b, benchRowsOf(w, b), logo)).join("");
+    tmp.innerHTML = w.benches.map(b => cardHtml(w, b, null, logo)).join("");
     document.body.appendChild(tmp); fit(tmp);
     const cards = [...tmp.children].map(x => x.outerHTML); tmp.remove();
     preview(w, cards);
   }
-  function preview(w, cards) {
+  let pvTitle = "";
+  function preview(w, cards, opt) {
+    opt = opt || {}; pvTitle = opt.title || "Bench labels";
+    const per = opt.per || 4, cw = opt.cw || "94.5mm";
     const pv = document.createElement("div"); pv.id = "bpPrev";
     pv.style.cssText = "position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.6);overflow:auto;padding:12px 10px 90px";
-    const over = w.benches.filter(b => benchRowsOf(w, b).length > MAXN);
+    const over = opt.per ? [] : [];
     pv.innerHTML = `<div style="max-width:780px;margin:0 auto">
       <div style="background:var(--card,#fff);color:var(--ink,#111);border-radius:14px;padding:10px 12px;margin:0 0 10px;font-size:14px">
-        <b>Preview · ${cards.length} cards · ${Math.ceil(cards.length / 4)} page${Math.ceil(cards.length / 4) > 1 ? "s" : ""}</b>${over.length ? `<div style="color:#B91C1C;margin-top:4px">More than ${MAXN} names on ${over.join(", ")}: move some students to another bench so every name stays big.</div>` : ""}</div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(94.5mm,1fr));gap:10px;justify-items:center">${cards.map(c => `<div style="width:94.5mm">${c}</div>`).join("")}</div></div>
+        <b>Preview · ${esc(pvTitle || "")}${pvTitle ? " · " : ""}${cards.length} cards · ${Math.ceil(cards.length / per)} page${Math.ceil(cards.length / per) > 1 ? "s" : ""}</b></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${cw},1fr));gap:10px;justify-items:center">${cards.map(c => `<div style="width:${cw}">${c}</div>`).join("")}</div></div>
       <div style="position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:rgba(0,0,0,.75)">
         <button type="button" data-pv="back" style="border:0;border-radius:10px;padding:12px 18px;font:600 15px system-ui;background:#fff;color:#111">Back</button>
         <button type="button" data-pv="print" style="border:0;border-radius:10px;padding:12px 18px;font:700 15px system-ui;background:#FACC15;color:#111">Print / Save PDF</button></div>`;
@@ -198,8 +247,8 @@
     pv.addEventListener("click", e => {
       const a = e.target.closest("[data-pv]"); if (!a) return;
       if (a.dataset.pv === "back") { pv.remove(); return; }
-      const pages = []; for (let i = 0; i < cards.length; i += 4) pages.push({ title: "", html: `<div style="display:grid;grid-template-columns:1fr 1fr;gap:3mm">${cards.slice(i, i + 4).join("")}</div>` });
-      pv.remove(); P({ bare: true, file: `Bench labels - ${w.name} - ${D.year}`, pages });
+      const pages = []; for (let i = 0; i < cards.length; i += per) pages.push({ title: "", html: `<div style="display:grid;grid-template-columns:1fr 1fr;gap:${opt.gap || "3mm"}">${cards.slice(i, i + per).join("")}</div>` });
+      pv.remove(); P({ bare: true, file: opt.file || `Bench labels - ${w.name} - ${D.year}`, pages });
     });
   }
   function printCards() {
@@ -235,13 +284,14 @@
       ST.sel = null; ST.dirty = true; ST.msg = ""; draw(); return;
     }
     const pp = t.closest("[data-bpp]");
-    if (pp) { if (pp.dataset.bpp === "sheet") printSheet(); else if (pp.dataset.bpp === "labels") printLabels(); else printCards(); return; }
+    if (pp) { const k = pp.dataset.bpp; if (k === "sheet") printSheet(); else if (k === "labels") printLabels(); else if (k === "ccards") printClassCards(); else printCards(); return; }
     if (!b) return;
     const w = W(), cl = C();
     if (b.dataset.bp === "split") { ST.plan = split(cl.students, w.benches, w.state || {}); ST.dirty = true; ST.msg = ""; draw(); }
     else if (b.dataset.bp === "az") { ST.plan = split([...cl.students].sort((x, y) => x.localeCompare(y)), w.benches, w.state || {}); ST.dirty = true; ST.msg = ""; draw(); }
     else if (b.dataset.bp === "clear") { if (window.confirm("Take every student off the benches?")) { ST.plan = {}; ST.dirty = true; draw(); } }
     else if (b.dataset.bp === "save") { if (ST.dirty) save(); }
+    else if (b.dataset.bp === "tv") { showOnTv(); }
     else if (b.dataset.bp === "print") { if (ST.dirty) { ST.msg = "Save the plan first, then print."; draw(); return; } printBox(); }
   }
   function close() { if (ov) ov.remove(); ov = null; document.body.style.overflow = ""; }

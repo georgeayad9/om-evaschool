@@ -2,6 +2,9 @@
 // To release a new version, add an entry at the TOP of WN_VERSIONS. Only teachers see this (not admin).
 // Each item: t = title, d = one short line, ic = an icon name from WN_IC below.
 window.WN_VERSIONS = [
+  { v: '4.8', date: '2026-12-28', items: [
+    { ic: 'list', t: 'Class cards, door sheet and TV', d: 'In Bench plan: print big class cards (8 per page) for the bench sleeves, a door sheet for your class, or tap "Show on TV" to put your class\'s benches on the workshop TV.' }
+  ] },
   { v: '4.7', date: '2026-12-28', items: [
     { ic: 'list', t: 'Bench plans', d: 'Choose where each student of your class sits in the workshop (usually 2 per bench). Open it from class grading → Bench plan, or Workshop → Benches. Print the class sheet, the bench labels and the assessment round cards.' },
     { ic: 'check', t: 'Assessments this week stay on the card', d: 'Assessments being marked, or not marked yet, stay on the card, with every duty day.' }
