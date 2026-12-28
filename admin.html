@@ -9,6 +9,7 @@
 <script src="kpi.js"></script>
 <script src="faces.js"></script>
 <script src="workshop.js"></script>
+<script src="bench.js"></script>
 <script src="visits.js"></script>
 <script src="meetings.js"></script>
 <!-- Home-screen icon and name for the admin page -->
@@ -768,6 +769,15 @@ table.dbGrid thead th:first-child,table.dbGrid tbody th{width:150px}
 .asMore button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}.asMore button:hover{background:var(--line)}.asMore button.btn{border:0!important;box-shadow:none!important;background:none!important;font-weight:400;height:auto;justify-content:flex-start}.asMore button.btn:hover{background:var(--line)!important}.asMore hr{border:0;border-top:1px solid var(--line);margin:4px 0}
 #asFBox .asFx{display:none}#asFBox.more .asFx{display:flex}
 .asMoreF{border:0;background:none;color:var(--brand);font:inherit;font-size:13px;font-weight:600;cursor:pointer;align-self:end;padding:8px 4px}
+.nStep{display:flex;gap:6px;margin:0 0 6px}.nStep span{flex:1;height:4px;border-radius:2px;background:var(--line)}.nStep span.on{background:var(--ink)}
+.nDuty{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}.nDutyH{font-size:14px;margin:0 0 8px}
+.nSls{display:grid;gap:4px}.nSls.off{opacity:.45}
+.nSl{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:8px;padding:6px 0;font:inherit;font-size:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;min-height:48px}
+.nSl b{font-size:14px;color:var(--ink)}.nSl small{font-size:10.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.nSl.in{background:#18181B;color:#fff;border-color:#18181B}.nSl.in b{color:#fff}
+.nSl.cv{background:#FDECEC;color:#991B1B;border:2px solid #18181B}.nSl.cv b{color:#991B1B}.nSl.own{background:#E3F4E8;color:#166534;border:2px solid #18181B}.nSl.own b{color:#166534}
+[data-theme="dark"] .nSl.in{background:#fafafa;color:#18181b}[data-theme="dark"] .nSl.in b{color:#18181b}[data-theme="dark"] .nSl.cv{background:#3A1E1E;color:#FCA5A5;border-color:#fafafa}[data-theme="dark"] .nSl.cv b{color:#FCA5A5}[data-theme="dark"] .nSl.own{background:#16301F;color:#86EFAC;border-color:#fafafa}[data-theme="dark"] .nSl.own b{color:#86EFAC}
+.nSkip{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:8px;font-size:13px;font-weight:500;margin:8px 0 0;text-align:start}.nSkip input{width:18px!important;height:18px;flex:0 0 auto;margin:0}
 .asChips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}.asChips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}.asChips button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}.asChips button:disabled{opacity:.4;cursor:default}
 .asChips button small{opacity:.7;margin-left:4px}.asChips button.on,.asChips button.on:disabled{color:var(--card)!important;opacity:1}.asChips button small{color:inherit!important}
 details.asOutD{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0 10px}details.asOutD summary{cursor:pointer;font-weight:600;font-size:14px}details.asOutD[open] summary{margin-bottom:8px}
@@ -8460,7 +8470,10 @@ else adminGateShow(gateNote);
 <div class="ovl" id="asNewOvl" hidden data-keep="1">
   <div class="ovlCard" role="dialog" aria-labelledby="asNewTitle">
     <div class="ovlHead"><h2 id="asNewTitle">New assessment</h2><button class="btn alt" type="button" data-close aria-label="Close">✕</button></div>
-    <label>Assessed by<select id="asNAssessor"></select></label>
+    <div class="nStep" id="asNStep" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+    <div class="hint" id="asNStepT" style="margin:0 0 8px">Step 1 of 3 · what, which classes, when</div>
+    <div id="asNS1">
+    <label hidden>Assessed by<select id="asNAssessor"></select></label>
     <label>First class<select id="asNCls"></select></label>
     <label>Competency (only the ones this class still needs)<select id="asNComp"></select></label>
     <div class="hint" style="margin:6px 0 0">Classes <small>(tap more classes: the same teacher assesses them all)</small></div>
@@ -8473,8 +8486,11 @@ else adminGateShow(gateNote);
     <div id="asNOut"></div>
     <button class="btn alt" type="button" id="asNAddOut">+ Add a learning outcome</button></details>
     <details class="asOutD"><summary>Taught by <small id="asNTaughtS">(set for each class from Setup)</small></summary><label>Taught by (for the KPI), when the class has no teacher set<select id="asNTaught"></select></label></details>
+    </div>
+    <div id="asNS2" hidden></div>
+    <div id="asNS3" hidden></div>
     <div id="asNMsg"></div>
-    <div class="asFoot"><button class="btn alt" type="button" data-close>Cancel</button><button class="btn save" type="button" id="asNSave">Plan assessment</button></div>
+    <div class="asFoot"><button class="btn alt" type="button" data-close>Cancel</button><button class="btn alt" type="button" id="asNBack" hidden>Back</button><button class="btn save" type="button" id="asNNext">Next · assessors</button><button class="btn save" type="button" id="asNSave" hidden>Plan assessment</button></div>
   </div>
 </div>
 <div class="ovl feDrawer" id="asMarkOvl" hidden>
@@ -8909,7 +8925,7 @@ else adminGateShow(gateNote);
     $('asNTaught').innerHTML = '<option value="">Choose…</option>' + tOpt;
     $('asNDate').value = nextDay(AS.today); $('asNDate').hidden = true;
     msg('asNMsg', '');
-    nComps(); nDays();
+    nComps(); nDays(); if (window.asNReset) window.asNReset();
     $('asNewOvl').hidden = false;
   }
   // the next school day: not Friday or Saturday, not a team day off (Thursday → Sunday)
@@ -8979,26 +8995,115 @@ else adminGateShow(gateNote);
     $('asNTaughtS').textContent = '(' + (AS.teachers.includes(kt) ? kt : 'not set') + ' for ' + cls + ')';
     nMore(); nPlanNote();
   }
+  // ---- Dec 2026: 3 steps. 1 what/classes/day · 2 an assessor for each class (suggested) · 3 their duty sessions that day
+  let NSTEP = 1, NA = {}, NDAY = null, NSES = {};
+  const nClasses = () => [$('asNCls').value].concat(AS.classes.map(c => c.name).filter(n => NMORE.has(n) && n !== $('asNCls').value));
+  const nK = () => AS.comps.find(x => x.code === $('asNComp').value);
+  const nTaught = (k, cls) => { const kt = (k.byClass || {})[cls] || k.taughtBy; return AS.teachers.includes(kt) ? kt : $('asNTaught').value; };
+  function nGo(n) {
+    NSTEP = n; ['asNS1', 'asNS2', 'asNS3'].forEach((id, i) => { $(id).hidden = i !== n - 1; });
+    [...$('asNStep').children].forEach((b, i) => b.classList.toggle('on', i < n));
+    $('asNStepT').textContent = ['Step 1 of 3 · what, which classes, when', 'Step 2 of 3 · who assesses each class', 'Step 3 of 3 · their sessions that day (assessment duty)'][n - 1];
+    $('asNBack').hidden = n === 1; $('asNNext').hidden = n === 3; $('asNSave').hidden = n !== 3;
+    $('asNNext').textContent = n === 1 ? 'Next · assessors' : 'Next · sessions'; msg('asNMsg', '');
+  }
+  window.asNReset = () => { NA = {}; NSES = {}; nGo(1); };
+  // who is free that day: own classes + covers + duty; away all day goes last
+  function nRank(cls, k) {
+    const taught = nTaught(k, cls), T = (NDAY && NDAY.teachers) || AS.teachers.map(t => ({ teacher: t, classes: [], covers: [], duty: [], away: '', term: 0 }));
+    return T.map(x => ({ ...x, busy: x.classes.length + x.covers.length + x.duty.length, taughtIt: key(x.teacher) === key(taught) }))
+      .sort((a, b) => (!!a.away - !!b.away) || (a.taughtIt - b.taughtIt) || (a.busy - b.busy) || (a.term - b.term) || a.teacher.localeCompare(b.teacher));
+  }
+  const nLbl = x => x.away ? `${x.teacher} · ${x.away}` : `${x.teacher} · ${x.busy ? x.busy + ' session' + (x.busy > 1 ? 's' : '') + ' busy' : 'free all day'}${x.taughtIt ? ' · taught it' : ''}`;
+  function nDraw2() {
+    const k = nK(), L = nClasses(), d = $('asNDate').value;
+    L.forEach(c => { if (!NA[c]) { const r = nRank(c, k).find(x => !x.away && !x.taughtIt) || nRank(c, k)[0]; NA[c] = r ? r.teacher : ''; } });
+    $('asNS2').innerHTML = `<p class="hint" style="margin:0 0 8px">${e(k.code)} ${e(k.short || k.name)} · ${e(day(d))}. Suggested first: free that day and did not teach the class.</p>` +
+      L.map(c => `<label>${e(c)} <small style="font-weight:400;color:var(--muted)">· taught by ${e(nTaught(k, c) || 'not set')} · ${leftOf(c, k).length} students</small>
+        <select data-nass="${e(c)}">${nRank(c, k).map(x => `<option value="${e(x.teacher)}" ${x.teacher === NA[c] ? 'selected' : ''}>${e(nLbl(x))}</option>`).join('')}</select></label>`).join('') +
+      (L.length > 1 ? `<button type="button" class="btn alt" id="asNSame" style="margin-top:4px">Same assessor for all: ${e(NA[L[0]] || '')}</button>` : '');
+  }
+  const nDayOf = t => ((NDAY && NDAY.teachers) || []).find(x => key(x.teacher) === key(t)) || { classes: [], covers: [], duty: [] };
+  const nCount = () => Math.max(8, ...(((NDAY && NDAY.times) || []).map(x => x.n || 0)));
+  function nDefault(t, cls) {
+    const D = nDayOf(t), own = D.classes.filter(p => cls.some(c => key(c) === key(p.cls))).map(p => p.s).sort((a, b) => a - b);
+    if (own.length) return { a: own[0], b: own[own.length - 1] };
+    const busy = s => D.classes.some(p => p.s === s) || D.covers.some(p => p.s === s) || D.duty.includes(s);
+    for (let s = 1; s < nCount(); s++) if (!busy(s) && !busy(s + 1)) return { a: s, b: s + 1 };
+    return { a: 1, b: 2 };
+  }
+  function nGroups() { const g = {}; nClasses().forEach(c => { const t = NA[c]; if (t) (g[t] = g[t] || []).push(c); }); return g; }
+  function nDraw3() {
+    const G = nGroups(), d = $('asNDate').value, N = nCount(), tm = (NDAY && NDAY.times) || [];
+    Object.keys(G).forEach(t => { if (!NSES[t]) NSES[t] = Object.assign({ skip: false, pick: 0 }, nDefault(t, G[t])); });
+    $('asNS3').innerHTML = Object.keys(G).map(t => {
+      const D = nDayOf(t), R = NSES[t], cls = G[t], lo = Math.min(R.a, R.b), hi = Math.max(R.a, R.b);
+      let need = 0, give = 0;
+      const cells = Array.from({ length: N }, (_, i) => i + 1).map(s => {
+        const own = D.classes.find(p => p.s === s), cv = D.covers.find(p => p.s === s), inR = !R.skip && s >= lo && s <= hi;
+        const mine = own && cls.some(c => key(c) === key(own.cls));
+        let k = '', txt = own ? own.cls : cv ? 'cover ' + cv.cls : '';
+        if (inR) { k = 'in'; if (own && !mine) { k = 'cv'; need++; } else if (mine) k = 'own'; else if (cv) { k = 'cv'; give++; } }
+        const st = tm.find(x => x.n === s);
+        return `<button type="button" class="nSl ${k}" data-nses="${e(t)}|${s}" aria-pressed="${inR}" title="Session ${s}${st ? ' · ' + st.start : ''}"><b>${s}</b><small>${e(txt)}</small></button>`;
+      }).join('');
+      return `<div class="nDuty"><div class="nDutyH"><b>${e(t)}</b> · ${e(day(d))} · ${e(cls.join(' + '))}</div>
+        <div class="nSls${R.skip ? ' off' : ''}" style="grid-template-columns:repeat(${N},1fr)">${cells}</div>
+        <div class="hint" style="margin:4px 0 0">${R.skip ? 'No duty: assessed during their own lessons with the class.' : `S${lo}${hi > lo ? '–S' + hi : ''} · tap the first and the last session.` + (need ? ` <b style="color:#B91C1C">${need} class${need > 1 ? 'es' : ''} of theirs will need cover.</b>` : '') + (give ? ` ${give} cover${give > 1 ? 's' : ''} they were taking go back to Needs cover.` : '') + (D.classes.some(p => cls.some(c => key(c) === key(p.cls)) && p.s >= lo && p.s <= hi) ? ' Green: they teach that class then, so no cover needed.' : '')}</div>
+        <label class="nSkip"><input type="checkbox" data-nskip="${e(t)}" ${R.skip ? 'checked' : ''}> No duty sessions (assessed in their own lessons)</label></div>`;
+    }).join('') + `<p class="hint">Red: a class of theirs that needs cover. The covers appear on Daily changes, and everyone is told.</p>`;
+  }
+  async function nNext() {
+    if (NSTEP === 1) {
+      const k = nK(); if (!k) { msg('asNMsg', 'Choose the competency.'); return; }
+      if (!$('asNDate').value) { msg('asNMsg', 'Choose the day.'); return; }
+      $('asNNext').disabled = true;
+      try { if (!NDAY || NDAY.date !== $('asNDate').value) NDAY = await post('asDayInfo', { date: $('asNDate').value }); } catch (err) { NDAY = null; }
+      $('asNNext').disabled = false;
+      nDraw2(); nGo(2); return;
+    }
+    if (NSTEP === 2) { if (nClasses().some(c => !NA[c])) { msg('asNMsg', 'Choose who assesses each class.'); return; } NSES = {}; nDraw3(); nGo(3); }
+  }
+  window.asNStepClick = t => {
+    if (t.closest('#asNNext')) { nNext(); return true; }
+    if (t.closest('#asNBack')) { nGo(NSTEP - 1); return true; }
+    if (t.closest('#asNSame')) { const L = nClasses(), v = NA[L[0]]; L.forEach(c => { NA[c] = v; }); nDraw2(); return true; }
+    const sl = t.closest('[data-nses]'); if (sl) { const [tt, ss] = sl.dataset.nses.split('|'), s = Number(ss), R = NSES[tt]; if (R.skip) R.skip = false;
+      if (R.pick === 0) { R.a = s; R.b = s; R.pick = 1; } else { R.b = s; R.pick = 0; } nDraw3(); return true; }
+    return false;
+  };
+  window.asNChange = t => {
+    if (t.matches('[data-nass]')) { NA[t.dataset.nass] = t.value; nDraw2(); return true; }
+    if (t.matches('[data-nskip]')) { NSES[t.dataset.nskip].skip = t.checked; nDraw3(); return true; }
+    return false;
+  };
   async function nSave() {
     const sen = senior(); if (!sen) return;
     const k = AS.comps.find(x => x.code === $('asNComp').value);
-    if (!$('asNAssessor').value) { msg('asNMsg', 'Choose who assesses.'); return; }
     if (!k) { msg('asNMsg', 'Choose the competency.'); return; }
     const outcomes = [...$('asNOut').querySelectorAll('input')].map(i => i.value.trim()).filter(Boolean);
-    const list = [$('asNCls').value].concat(AS.classes.map(c => c.name).filter(n => NMORE.has(n) && n !== $('asNCls').value));
-    const taughtOf = cls => { const kt = (k.byClass || {})[cls] || k.taughtBy; return AS.teachers.includes(kt) ? kt : $('asNTaught').value; };
+    const list = nClasses(), date = $('asNDate').value;
     $('asNSave').disabled = true;
-    const done = [], bad = [];
+    const done = [], bad = [], ids = {}, duty = [];
     for (const cls of list) {
-      const assessment = { cls, code: k.code, assessor: $('asNAssessor').value, taughtBy: taughtOf(cls), date: $('asNDate').value, outcomes };
-      try { const r = await post('asNew', { assessment, senior: sen }); done.push(`${cls} · ${r.students}${r.attempt > 1 ? ' (retake)' : ''}`); }
+      const assessment = { cls, code: k.code, assessor: NA[cls], taughtBy: nTaught(k, cls), date, outcomes };
+      try { const r = await post('asNew', { assessment, senior: sen }); done.push(`${cls} · ${r.students}${r.attempt > 1 ? ' (retake)' : ''}`); (ids[NA[cls]] = ids[NA[cls]] || []).push(r.id); }
       catch (err) { bad.push(cls + ': ' + err.message); }
+    }
+    // then each assessor's duty sessions (one duty for all their classes); their other classes need cover
+    for (const t of Object.keys(ids)) {
+      const R = NSES[t]; if (!R || R.skip) continue;
+      const lo = Math.min(R.a, R.b), hi = Math.max(R.a, R.b), ses = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+      try { const o = await post('dutySave', { senior: sen, teacher: t, days: { [date]: ses }, assessmentIds: ids[t] }); duty.push(`${t.split(' ')[0]} S${lo}${hi > lo ? '–S' + hi : ''}${o.toCover ? ' (' + o.toCover + ' to cover)' : ''}`); }
+      catch (err) { bad.push(t + ' duty: ' + err.message); }
     }
     $('asNSave').disabled = false;
     if (bad.length && !done.length) { msg('asNMsg', bad.join(' · ')); return; }
-    $('asNewOvl').hidden = true; NMORE = new Set();
+    $('asNewOvl').hidden = true; NMORE = new Set(); NA = {}; NSES = {};
+    if (duty.length && typeof ATT !== 'undefined') ATT.week = '';
+    if (duty.length && typeof W !== 'undefined' && W.loaded && !W.dirty && typeof loadWeek === 'function') { try { loadWeek(W.weekStart); } catch (err) {} }
     await load(); fillFilters(); TAB = 'list'; draw();
-    msg('asMsg', `${k.code} planned on ${day($('asNDate').value)} for ${done.join(', ')}. ${$('asNAssessor').value} was told in Team hub.` + (bad.length ? ' Not planned: ' + bad.join(' · ') : ''), !bad.length);
+    msg('asMsg', `${k.code} planned on ${day(date)} for ${done.join(', ')}.` + (duty.length ? ' Assessment duty: ' + duty.join(', ') + '.' : '') + ' The assessors were told in Team hub.' + (bad.length ? ' Not done: ' + bad.join(' · ') : ''), !bad.length);
   }
   window.asNPick = (t) => {
     const c = t.closest('[data-ncls]'); if (c && !c.disabled) { const n = c.dataset.ncls; NMORE.has(n) ? NMORE.delete(n) : NMORE.add(n); nMore(); return true; }
@@ -9468,7 +9573,7 @@ else adminGateShow(gateNote);
     if (!t.closest('#asMoreBox')) $('asMoreBox').hidden = true;
     if (t.closest('[data-ast-go]')) { TAB = t.closest('[data-ast-go]').dataset.astGo; $('asMoreBox').hidden = true; draw(); return; }
     if (t.closest('#asFMore')) { const on = $('asFBox').classList.toggle('more'); t.closest('#asFMore').textContent = on ? 'Fewer filters ▴' : 'More filters ▾'; return; }
-    if (t.closest('#asNewOvl') && window.asNPick(t)) return;
+    if (t.closest('#asNewOvl') && (window.asNStepClick(t) || window.asNPick(t))) return;
     if (t.closest('#asTabs [data-ast]')) { TAB = t.closest('[data-ast]').dataset.ast; draw(); return; }
     const ls = t.closest('[data-lsort]'); if (ls) { const k = ls.dataset.lsort; LSORT = LSORT.k === k ? { k, d: -LSORT.d } : { k, d: k === 'date' ? -1 : 1 }; drawList(); return; }
     if (t.closest('#asNewBtn')) { if (!AS) return; nOpen(); return; }
@@ -9507,6 +9612,7 @@ else adminGateShow(gateNote);
   document.addEventListener('change', ev => {
     const t = ev.target;
     if (t.closest('.asFilters') || t.id === 'asFOnly') { draw(); return; }
+    if (t.closest && t.closest('#asNewOvl') && window.asNChange && window.asNChange(t)) return;
     if (t.id === 'asNCls') { nComps(); return; }
     if (t.id === 'asNComp') { nComp(); return; }
     if (t.id === 'asNDate') { nDays(); return; }

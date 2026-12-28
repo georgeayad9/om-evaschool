@@ -870,6 +870,7 @@ table.tGrid td.k.mis,td.k.mis{background:#D5F0EC!important;color:#0F766E}td.k.mi
         <div>
           <label for="dGrp">Class</label>
           <select id="dGrp"></select>
+          <button type="button" class="small" id="dBench" style="margin-top:6px">Bench plan</button>
         </div>
         <div>
           <label for="dDate">Date</label>
@@ -1115,6 +1116,7 @@ table.tGrid td.k.mis,td.k.mis{background:#D5F0EC!important;color:#0F766E}td.k.mi
 <script src="meetings.js"></script>
 <script src="help.js"></script>
 <script src="workshop.js"></script>
+<script src="bench.js"></script>
 <script src="faces.js"></script>
 <script src="whatsnew.js"></script>
 <script src="push.js"></script>
@@ -2986,6 +2988,8 @@ $('dAllTen').onclick = () => {
   if (n) { gDirty = true; dKeep(); }
   renderDaily();
 };
+// Dec 2026: where the class sits in the workshop (bench.js; any teacher of the class can change it)
+$('dBench').onclick = () => { const g = GROUPS[$('dGrp').value]; if (window.BENCH) window.BENCH.open({ call: (a, d) => post(a, { ...session(), ...(d || {}) }), cls: g ? g.cls : '' }); };
 $('dAllP').onclick = () => { D.rows.forEach(r => { r.att = 'P'; }); gDirty = true; dKeep(); renderDaily(); };
 
 $('dSave').onclick = async () => {
@@ -5078,7 +5082,8 @@ loadLists();
   // home: this week's (from today), then next week's
   window.acHome = async () => {
     const card = $('hAsTeam'); if (!card) return;
-    try { await load(true); } catch (err) { card.hidden = true; return; }
+    // Dec 2026: a failed refresh (weak signal, server busy) keeps the last list instead of hiding the card
+    try { await load(true); } catch (err) { if (!AC) card.hidden = true; return; }
     const t = AC.today, nxt = add(AC.weekStart, 7), after = add(AC.weekStart, 14);
     const wk = AC.list.filter(a => inWeek(a, AC.weekStart, nxt)).sort((p, q) => shownDay(p, t) < shownDay(q, t) ? -1 : 1),
       nw = AC.list.filter(a => !wk.includes(a) && inWeek(a, nxt, after));

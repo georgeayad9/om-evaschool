@@ -25,7 +25,7 @@
       condOf: "of {n} on record", condWhat: "What happened? (e.g. CPU fan, screen cracked)",
       unitsT: "Units", numberU: "Give each unit its own number and QR label", numberMore: "Number {n} more", numberHint: "Each unit gets a number like {id}, its serial and a QR label of its own. The counts above are given to the last units: check which ones.",
       serial: "Serial no.", model: "Model", unitNo: "Unit", cond: "Condition", note: "Note", unitLabels: "Labels for these units", unitOf: "Unit {no} of {q}", allUnits: "All units",
-      scanLabel: "Scan a label", scanLabelHint: "Point the camera at the QR sticker on the device, 10–20 cm away.", scanQRT: "Scan the QR label", scanSerInstead: "Scan a serial barcode instead", scanQRInstead: "Scan the QR label instead", scanSerHint: "Point the camera at the factory serial barcode on the device.", notLabel: "That code is not a label of this workshop: {c}", askBuy: "Ask to buy", requested: "already requested", partsReq: "{n} part(s) asked to buy", scan: "Scan", scanT: "Scan the barcode", scanBHint: "Point the camera at the serial barcode. On Siemens labels it is the one marked S.", scanPhoto: "Take a photo instead", scanNoCam: "The camera can't open here. Take a photo of the label instead.",
+      benchPlans: "Class bench plans", scanLabel: "Scan a label", scanLabelHint: "Point the camera at the QR sticker on the device, 10–20 cm away.", scanQRT: "Scan the QR label", scanSerInstead: "Scan a serial barcode instead", scanQRInstead: "Scan the QR label instead", scanSerHint: "Point the camera at the factory serial barcode on the device.", notLabel: "That code is not a label of this workshop: {c}", askBuy: "Ask to buy", requested: "already requested", partsReq: "{n} part(s) asked to buy", scan: "Scan", scanT: "Scan the barcode", scanBHint: "Point the camera at the serial barcode. On Siemens labels it is the one marked S.", scanPhoto: "Take a photo instead", scanNoCam: "The camera can't open here. Take a photo of the label instead.",
       scanGot: "Found", scanSerial: "serial", scanModel: "order no. → model", scanEan: "product code (not the serial)", scanUse: "Use", scanNext: "Next unit", scanNone: "No barcode found in the photo. Try closer, flat and in good light.",
       saving: "Saving…", savedTick: "Saved", done: "Done", scanFilled: "{u}: serial {s}",
       bench: "Bench", benches: "Benches", noBench: "no bench", onBench: "Is it on bench {b}?", yesHere: "Yes", foundAt: "No, found at…", wrongBench: "wrong bench", foundAtB: "found at {b}",
@@ -80,7 +80,7 @@
       condOf: "من {n} مسجل", condWhat: "ماذا حدث؟ (مثال: مروحة المعالج، شاشة مكسورة)",
       unitsT: "الوحدات", numberU: "رقّم كل وحدة بملصق QR خاص بها", numberMore: "رقّم {n} وحدة أخرى", numberHint: "كل وحدة تأخذ رقمًا مثل {id} والرقم التسلسلي وملصق QR خاصًا بها. الأعداد الحالية تُعطى لآخر الوحدات: راجع أيّها.",
       serial: "الرقم التسلسلي", model: "الموديل", unitNo: "الوحدة", cond: "الحالة", note: "ملاحظة", unitLabels: "ملصقات هذه الوحدات", unitOf: "الوحدة {no} من {q}", allUnits: "كل الوحدات",
-      scanLabel: "امسح ملصق", scanLabelHint: "وجّه الكاميرا على ملصق QR الموجود على الجهاز، على بعد ١٠–٢٠ سم.", scanQRT: "امسح ملصق QR", scanSerInstead: "امسح باركود السيريال بدلاً من ذلك", scanQRInstead: "امسح ملصق QR بدلاً من ذلك", scanSerHint: "وجّه الكاميرا على باركود السيريال من المصنع.", notLabel: "هذا الكود ليس ملصقاً من هذه الورشة: {c}", askBuy: "اطلب شراءه", requested: "تم طلبه من قبل", partsReq: "تم طلب شراء {n} قطعة", scan: "مسح", scanT: "امسح الباركود", scanBHint: "وجّه الكاميرا على باركود السيريال. في ملصقات سيمنز هو المكتوب عنده S.", scanPhoto: "التقط صورة بدلاً من ذلك", scanNoCam: "الكاميرا لا تفتح هنا. التقط صورة للملصق بدلاً من ذلك.",
+      benchPlans: "توزيع الطلاب على البنشات", scanLabel: "امسح ملصق", scanLabelHint: "وجّه الكاميرا على ملصق QR الموجود على الجهاز، على بعد ١٠–٢٠ سم.", scanQRT: "امسح ملصق QR", scanSerInstead: "امسح باركود السيريال بدلاً من ذلك", scanQRInstead: "امسح ملصق QR بدلاً من ذلك", scanSerHint: "وجّه الكاميرا على باركود السيريال من المصنع.", notLabel: "هذا الكود ليس ملصقاً من هذه الورشة: {c}", askBuy: "اطلب شراءه", requested: "تم طلبه من قبل", partsReq: "تم طلب شراء {n} قطعة", scan: "مسح", scanT: "امسح الباركود", scanBHint: "وجّه الكاميرا على باركود السيريال. في ملصقات سيمنز هو المكتوب عنده S.", scanPhoto: "التقط صورة بدلاً من ذلك", scanNoCam: "الكاميرا لا تفتح هنا. التقط صورة للملصق بدلاً من ذلك.",
       scanGot: "تم العثور", scanSerial: "السيريال", scanModel: "رقم الطلب ← الموديل", scanEan: "كود المنتج (ليس السيريال)", scanUse: "استخدم", scanNext: "الوحدة التالية", scanNone: "لم يُعثر على باركود في الصورة. اقترب أكثر، وخلّي الملصق مستوي والإضاءة كويسة.",
       saving: "جارٍ الحفظ…", savedTick: "تم الحفظ", done: "تم", scanFilled: "{u}: السيريال {s}",
       bench: "البنش", benches: "البنشات", noBench: "بدون بنش", onBench: "هل الجهاز على البنش {b}؟", yesHere: "نعم", foundAt: "لا، وجدته على…", wrongBench: "بنش خطأ", foundAtB: "وُجد على {b}",
@@ -823,7 +823,7 @@
   }
   function benchMapHtml() {
     const B = benchesOf();
-    return `<div class="wsBenchTop"><span class="wsSub">${esc(L("benches"))} · ${B.length}</span><button type="button" class="wsBtn sm" data-ws="editBenches">${esc(L("editBenches"))}</button></div>
+    return `<div class="wsBenchTop"><span class="wsSub">${esc(L("benches"))} · ${B.length}</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="wsBtn sm p" data-ws="benchPlans">${esc(L("benchPlans"))}</button><button type="button" class="wsBtn sm" data-ws="editBenches">${esc(L("editBenches"))}</button></span></div>
       <div class="wsBenchG">${B.map(b => { const x = benchInfo(b), worst = x.issues.find(i => i.k === "d") ? "d" : x.issues.find(i => i.k === "w") ? "w" : x.issues.length ? "m" : "";
         return `<button type="button" class="wsBench ${worst}" data-bench="${esc(b)}"><b>${esc(b)}</b><span>${x.mine.length ? (x.issues.length ? esc(x.issues[0].t) + (x.issues.length > 1 ? " +" + (x.issues.length - 1) : "") : x.unchecked === x.mine.length ? esc(L("notChecked")) : esc(L("allOk"))) : "—"}</span><small>${x.mine.length} · ${x.unchecked ? x.unchecked + " " + esc(L("notChecked")) : "✓"}</small></button>`; }).join("")}</div>`;
   }
@@ -1054,6 +1054,7 @@
     const v = t.closest("[data-wsview]"); if (v) { S.view = v.dataset.wsview; draw(); return; }
     const bn = t.closest("[data-bench]"); if (bn) { benchDialog(bn.dataset.bench); return; }
     if (t.closest('[data-ws="editBenches"]')) { benchesDialog(); return; }
+    if (t.closest('[data-ws="benchPlans"]')) { if (window.BENCH) window.BENCH.open({ call: S.call, workshop: S.cur }); return; }
     if (t.closest("[data-wsmore]")) { moreSheet(); return; }
     if (t.closest("[data-wspick]")) { pickSheet(); return; }
     if (t.closest("[data-wsfilters]")) { filterSheet(); return; }

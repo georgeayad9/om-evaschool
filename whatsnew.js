@@ -2,6 +2,10 @@
 // To release a new version, add an entry at the TOP of WN_VERSIONS. Only teachers see this (not admin).
 // Each item: t = title, d = one short line, ic = an icon name from WN_IC below.
 window.WN_VERSIONS = [
+  { v: '4.7', date: '2026-12-28', items: [
+    { ic: 'list', t: 'Bench plans', d: 'Choose where each student of your class sits in the workshop (usually 2 per bench). Open it from class grading → Bench plan, or Workshop → Benches. Print the class sheet, the bench labels and the assessment round cards.' },
+    { ic: 'check', t: 'Assessments this week stay on the card', d: 'Assessments being marked, or not marked yet, stay on the card, with every duty day.' }
+  ] },
   { v: '4.6', date: '2026-12-28', items: [
     { ic: 'scan', t: 'Scan a label in the app', d: 'In Workshop, tap "Scan a label" and point at a device\'s QR sticker (or its factory serial). It opens that device\'s check, and you stay signed in.' },
     { ic: 'list', t: 'All assessments in one place', d: 'The Assess tab now has Today, Coming, Done and Team (everyone\'s dates). "All dates" on Home opens it there.' },
