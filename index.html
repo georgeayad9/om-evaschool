@@ -3708,7 +3708,8 @@ async function prPrint(o) {
   const head = `<div class="prHead"><div class="t"><div>وزارة التربية والتعليم والتعليم الفني</div>` +
     `<div>وحدة تشغيل وإدارة مدارس التكنولوجيا التطبيقية</div><div>مدرسة إيفا الدولية للتكنولوجيا التطبيقية</div></div>` +
     (logo ? `<img src="data:image/png;base64,${logo}" alt="">` : '') + '</div>';
-  box.innerHTML = o.pages.map(p => `<section class="prPage">${head}` +
+  // o.bare: no ministry header (cut-out cards carry the logo themselves)
+  box.innerHTML = o.pages.map(p => `<section class="prPage">${o.bare ? '' : head}` +
     (p.title ? `<div class="prTitle">${prEsc(p.title)}</div>` : '') + (p.sub ? `<div class="prSub">${prEsc(p.sub)}</div>` : '') +
     p.html + '</section>').join('');
   // only this page's print rules are active while printing

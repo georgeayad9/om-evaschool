@@ -122,17 +122,25 @@
       html: `<table style="width:100%;border-collapse:collapse">${rows.map(r => `<tr>${cell(r[0])}${cell(r[1])}</tr>`).join("")}</table>` +
         (un.length ? `<p style="margin-top:10px;font-size:13px"><b>Not seated:</b> ${esc(un.join(" · "))}</p>` : "") }] });
   }
-  function printLabels() {
+  // Dec 2026: 4 cut-out cards per A4 (2 × 2), dashed cut lines, the school logo on each, big names
+  async function printLabels() {
     const w = W(), classes = D.classes.filter(c => Object.keys(saved(w.id, c.name)).length);
+    let logo = ""; try { logo = window.prLogo ? await window.prLogo() : ""; } catch (e) { logo = ""; }
+    const card = b => {
+      const L = classes.map(c => [c.name, saved(w.id, c.name)[b] || []]).filter(x => x[1].length);
+      const n = L.reduce((a, x) => a + x[1].length, 0), big = n <= 6 ? 19 : n <= 10 ? 16 : n <= 14 ? 13.5 : 11.5;
+      return `<div style="position:relative;border:.45mm dashed #777;height:128mm;box-sizing:border-box;padding:5mm 5mm 4mm;display:flex;flex-direction:column;overflow:hidden">
+        <span style="position:absolute;top:-2.6mm;left:6mm;background:#fff;font-size:12px;line-height:1;padding:0 1mm">✂</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:3mm">${logo ? `<img src="data:image/png;base64,${logo}" alt="" style="height:11mm;width:auto;max-width:62%">` : '<b style="font-size:12px">OMHG EVA SCHOOL</b>'}
+          <div style="text-align:right;font-size:10px;color:#444;line-height:1.3">${esc(w.name)} workshop<br>${esc(D.year)}</div></div>
+        <div style="font:700 78px Arial;line-height:1;margin:4mm 0 3mm;text-align:center;letter-spacing:1px">${esc(b)}</div>
+        <div style="border-top:.4mm solid #111;padding-top:2mm;display:flex;flex-direction:column;gap:${n > 10 ? 1.2 : 2}mm">${L.map(([c, s]) => `
+          <div style="display:flex;gap:3mm;align-items:baseline"><span style="font:700 ${Math.max(11, big - 4)}px Arial;min-width:12mm;color:#333">${esc(c)}</span>
+            <span style="font:700 ${big}px Arial;line-height:1.25">${s.map(esc).join("<br>")}</span></div>`).join("") || '<div style="font-size:13px;color:#777;padding:2mm 0">No class seated here yet.</div>'}</div></div>`;
+    };
     const pages = [];
-    for (let i = 0; i < w.benches.length; i += 2) {
-      pages.push({ title: "", html: w.benches.slice(i, i + 2).map(b => {
-        const L = classes.map(c => [c.name, saved(w.id, c.name)[b] || []]).filter(x => x[1].length);
-        return `<div style="border:.6mm solid #111;border-radius:3mm;padding:6mm;height:104mm;box-sizing:border-box;margin:0 0 4mm;display:flex;flex-direction:column">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="font:700 64px Arial;line-height:1">${esc(b)}</div><div style="text-align:right;font-size:12px;color:#444">${esc(w.name)} workshop<br>${esc(D.year)}</div></div>
-          <table style="width:100%;border-collapse:collapse;margin-top:5mm;font-size:14px">${L.map(([n, s]) => `<tr><td style="border-top:1px solid #bbb;padding:5px 6px;font-weight:700;width:18%">${esc(n)}</td><td style="border-top:1px solid #bbb;padding:5px 6px">${esc(s.join(" · "))}</td></tr>`).join("") || '<tr><td style="padding:6px;color:#666">No class seated here yet.</td></tr>'}</table></div>`; }).join("") });
-    }
-    P({ file: `Bench labels - ${w.name} - ${D.year}`, pages });
+    for (let i = 0; i < w.benches.length; i += 4) pages.push({ title: "", html: `<div style="display:grid;grid-template-columns:1fr 1fr;gap:3mm">${w.benches.slice(i, i + 4).map(card).join("")}</div>` });
+    P({ bare: true, file: `Bench labels - ${w.name} - ${D.year}`, pages });
   }
   function printCards() {
     const w = W(), c = C(), t = (ov.querySelector("#bpPrT").value || "").trim(), d = ov.querySelector("#bpPrD").value;
