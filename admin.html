@@ -908,6 +908,14 @@ details.trD summary{cursor:pointer;font-size:13px;font-weight:600;padding:6px 0}
 [data-theme="dark"] .calR .k{background:#172554;color:#93c5fd}[data-theme="dark"] .calR .k.b{background:#3a3320;color:#ffd77a}
 .calR .k.b input{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;width:100%;text-align:center;padding:4px 6px}
 .calR .len{color:var(--muted);font-size:12px}.calR button{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer}
+#dbFacOut{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}#dbFacOut:empty{display:none}
+.facOut{border:1.5px solid #DC2626;background:#FEF2F2;border-radius:14px;padding:10px 12px}.facOut.ok{border-color:#16A34A;background:#F0FDF4;display:flex;align-items:center;gap:10px;justify-content:space-between}
+.foH{display:flex;align-items:center;gap:10px}.foH b{display:block;font-size:14px}.foH small{display:block;font-size:12px;color:var(--muted)}
+.foPicks{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.foP{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:6px 12px 6px 6px;font:inherit;cursor:pointer;text-align:start}.foP:hover{border-color:#DC2626}
+.foP b{display:block;font-size:13px}.foP small{display:block;font-size:11px;color:var(--muted)}
+[data-theme="dark"] .facOut{background:#3b1414;border-color:#f87171}[data-theme="dark"] .facOut.ok{background:#12301d;border-color:#4ade80}
+@media (max-width:600px){.foP{flex:1 1 100%}}
 .calStartRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 8px;font-size:13px;font-weight:600}.calStartRow input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:auto}
 .calTLh{display:flex;height:64px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
 .calB{border:0;border-right:1px solid var(--card);background:#DBEAFE;color:#1E3A8A;font:inherit;cursor:pointer;min-width:0;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden}
@@ -1855,6 +1863,7 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
         <div class="dbDays" id="dbDays"></div>
         <div class="dbSeg" id="dbSeg" role="tablist" aria-label="View"><button type="button" role="tab" data-dbview="day">Day</button><button type="button" role="tab" data-dbview="week">Week</button><button type="button" role="tab" data-dbview="teacher">Teacher</button></div>
         <div class="dbWk" id="dbWk" hidden></div>
+        <div id="dbFacOut" aria-live="polite"></div>
         <div class="dbDesk" id="dbDesk"><div class="dbGridBox" id="dbGridBox"></div><aside class="dbSide" id="dbSide" aria-live="polite"></aside></div>
         <div class="dbPhone" id="dbPhone" hidden></div>
       </div>
@@ -4468,7 +4477,53 @@ async function dbSaveNow(msg, before) {
     ok2 ? ttToast('Undone') : ttMsg('Could not undo: ' + ok_err, false);
   });
 }
-function dbGapsOn(date) { return W.cover.filter(c => c.date === date && isOpenCover(c)).length; }
+function dbGapsOn(date) { return W.cover.filter(c => c.date === date && isOpenCover(c)).length + facOutOn(date).filter(x => !x.by).length; }
+// ---- Dec 2026: absent on a factory day (attendance: absent all day) → someone else goes to the factory ----
+function facOutOn(date) {
+  return W.teachers.filter(t => atFactory(t, date) && (ATT.rows || []).some(r => r.date === date && r.teacher === t && r.status === 'absent'))
+    .map(t => { const by = W.cover.find(c => c.type === 'Factory' && c.date === date && c.reason === 'Covers ' + t);
+      return { teacher: t, date, cls: factoryClass(t, date) || '', by: by ? by.teacher : '' }; });
+}
+// who could go instead: not away that day, fewest classes and covers that day first, then the lightest week
+function facOutPicks(x, counts) {
+  const d = x.date, gone = t => (W.ended || []).some(e => e.teacher === t && e.last && e.last < d);
+  const away = t => atFactory(t, d) || (ATT.rows || []).some(r => r.date === d && r.teacher === t && r.status === 'absent') || gone(t);
+  return W.teachers.filter(t => t !== x.teacher && !away(t)).map(t => {
+    const own = myClasses(t, d).filter(p => !W.cover.some(c => c.teacher === t && c.date === d && c.session === p.session && ['Absent', 'Sub', 'Cancelled', 'Deleted'].includes(c.type))).length;
+    const cov = W.cover.filter(c => c.substitute === t && c.date === d && (c.type === 'Extra' || ((c.type === 'Absent' || c.type === 'Sub') && (!c.how || c.how === 'duty' || c.how === 'merged')))).length;
+    const duty = W.cover.filter(c => c.type === 'Duty' && c.teacher === t && c.date === d).length;
+    return { t, own, cov, duty, wk: (counts[t] || {}).total || 0 };
+  }).sort((a, b) => (a.own + a.cov + a.duty) - (b.own + b.cov + b.duty) || a.wk - b.wk || a.t.localeCompare(b.t)).slice(0, 5);
+}
+function facOutHtml(date, counts) {
+  const L = facOutOn(date); if (!L.length) return '';
+  return L.map(x => {
+    const head = `<div class="foH">${ttFace(x.teacher, 34)}<div><b>${esc(firstName(x.teacher))} is absent · factory day${x.cls ? ' · ' + esc(x.cls) : ''}</b>`;
+    if (x.by) return `<div class="facOut ok">${head}<small>${esc(firstName(x.by))} goes to the factory instead · the team and the board see it</small></div>
+      <button type="button" class="btn alt sm" data-foundo="${esc(x.teacher)}|${esc(x.by)}">Change</button></div></div>`;
+    const picks = facOutPicks(x, counts);
+    return `<div class="facOut">${head}<small>Who goes instead? Best choice first. A teacher with classes that day: their classes go to Needs cover.</small></div></div>
+      <div class="foPicks">${picks.length ? picks.map(p => `<button type="button" class="foP" data-fogo="${esc(x.teacher)}|${esc(p.t)}">${ttFace(p.t, 26)}<span><b>${esc(firstName(p.t))}</b><small>${p.own + p.cov + p.duty ? (p.own ? p.own + ' class' + (p.own > 1 ? 'es' : '') : '') + (p.cov ? (p.own ? ' + ' : '') + p.cov + ' cover' + (p.cov > 1 ? 's' : '') : '') + (p.duty ? (p.own || p.cov ? ' + ' : '') + 'assessing' : '') + ' · need cover' : 'free all day'}</small></span></button>`).join('') : '<p class="hint">Nobody else is free that day.</p>'}</div></div>`;
+  }).join('');
+}
+document.addEventListener('click', async e => {
+  const g = e.target.closest('[data-fogo]'), u = e.target.closest('[data-foundo]'); if (!g && !u) return;
+  const date = addDays(W.weekStart, CVB.day), before = ttSnap();
+  if (g) {
+    const [t, x] = g.dataset.fogo.split('|'), o = facOutOn(date).find(y => y.teacher === t); if (!o) return;
+    const n = myClasses(x, date).length;
+    if (n && !window.confirm(`${x} has ${n} class${n > 1 ? 'es' : ''} that day. ${n > 1 ? 'They' : 'It'} will need cover. Send ${firstName(x)} to the factory instead of ${firstName(t)}?`)) return;
+    if (!dayFactory(x, date, o.cls)) return;
+    const row = W.cover.find(c => c.type === 'Factory' && c.teacher === x && c.date === date); if (row) row.reason = 'Covers ' + t;
+    renderBoard(weekCounts());
+    return dbSaveNow(`${firstName(x)} goes to the factory instead of ${firstName(t)}` + (n ? ` · ${n} class${n > 1 ? 'es' : ''} to cover` : ''), before);
+  }
+  const [t, x] = u.dataset.foundo.split('|');
+  if (!window.confirm(`${firstName(x)} stays at school and teaches normally? ${firstName(t)}'s factory day needs someone again.`)) return;
+  if (!dayNormal(x, date)) return;
+  renderBoard(weekCounts());
+  return dbSaveNow(`${firstName(x)} is back at school · ${firstName(t)}'s factory day needs someone`, before);
+});
 function renderBoard(counts) {
   const card = $('dbCard'); if (!card || !W.loaded) return;
   if (!CVB.view) CVB.view = 'day';
@@ -4482,6 +4537,7 @@ function renderBoard(counts) {
   $('dbDays').innerHTML = TT_DAYS.map((dn, d) => { const n = dbGapsOn(addDays(W.weekStart, d));
     return `<button type="button" data-dbday="${d}" class="${d === CVB.day && CVB.view === 'day' ? 'on' : ''}${n ? ' hasGap' : ''}"><span>${dn.slice(0, 3)}</span> <small>${shortDate(addDays(W.weekStart, d))}</small><b>${n ? n + ' gap' + (n > 1 ? 's' : '') : '✓'}</b></button>`; }).join('');
   $('dbSeg').querySelectorAll('[data-dbview]').forEach(b => { const on = b.dataset.dbview === CVB.view; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  $('dbFacOut').innerHTML = CVB.view === 'day' ? facOutHtml(date, counts) : '';
   if (CVB.view !== 'day') { $('dbDesk').hidden = true; $('dbPhone').hidden = true; $('dbWk').hidden = false; $('dbWk').innerHTML = CVB.view === 'week' ? dbWeekGrid(counts) : dbTeacherPick(counts); return; }
   $('dbWk').hidden = true;
   if (dbPhone()) return dbPhoneList(date, counts);
@@ -4492,7 +4548,10 @@ function renderBoard(counts) {
   names.forEach(t => {
     h += `<tr><th scope="row" title="${esc(t)} · tap for assessment duty"><button type="button" class="dbName" data-tsheet="${esc(t)}">${ttFace(t, 34)}<span><b>${esc(firstName(t))}</b>${dbLoadTag(t, date, counts)}</span></button></th>`;
     const facCls = atFactory(t, date) && W.planned.some(p => p.teacher === t && p.date === date && !p.factory);
-    if (atFactory(t, date) && !facCls) { h += `<td colspan="8"><button type="button" class="dbC fac" data-tsheet="${esc(t)}">${esc(facLabel(t, date))}</button></td></tr>`; return; }
+    const fo = facOutOn(date).find(x => x.teacher === t);
+    if (fo) { h += `<td colspan="8"><button type="button" class="dbC ${fo.by ? 'cvd' : 'gap'}" data-tsheet="${esc(t)}">Absent · ${esc(facLabel(t, date))} · ${fo.by ? esc(firstName(fo.by)) + ' goes instead' : 'needs someone to go'}</button></td></tr>`; return; }
+    if (atFactory(t, date) && !facCls) { const cv = W.cover.find(c => c.type === 'Factory' && c.teacher === t && c.date === date && /^Covers /.test(c.reason || ''));
+      h += `<td colspan="8"><button type="button" class="dbC fac" data-tsheet="${esc(t)}">${esc(facLabel(t, date))}${cv ? ' · instead of ' + esc(firstName(cv.reason.slice(7))) : ''}</button></td></tr>`; return; }
     const md = misDayOf(t, date);
     if (md === 'all' && !W.planned.some(p => p.teacher === t && p.date === date && !p.factory) && !W.cover.some(c => c.substitute === t && c.date === date)) { h += '<td colspan="8"><div class="dbC misBar">Mission · all day</div></td></tr>'; return; }
     for (let s = 1; s <= 8; s++) {

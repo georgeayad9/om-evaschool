@@ -2,6 +2,10 @@
 // To release a new version, add an entry at the TOP of WN_VERSIONS. Only teachers see this (not admin).
 // Each item: t = title, d = one short line, ic = an icon name from WN_IC below.
 window.WN_VERSIONS = [
+  { v: '4.4', date: '2026-12-28', items: [
+    { ic: 'face', t: 'Absent on a factory day', d: 'If a teacher is absent on their factory day, the team view and the board show it, and who goes to the factory instead.' },
+    { ic: 'box', t: 'Ask to buy a part', d: 'In a workshop check, a broken or missing part has "Ask to buy". It goes to Purchase requests and the workshop responsible is told.' }
+  ] },
   { v: '4.3', date: '2026-12-28', items: [
     { ic: 'scan', t: 'Scan serial numbers', d: 'In the workshop, tap the barcode button next to a serial and point the camera at the label. On Siemens labels the serial (S) and the order number (1P → model) are filled in for you.' },
     { ic: 'check', t: 'Serials save by themselves', d: 'Every field of a unit saves as soon as you leave it, so nothing is lost if you close the sheet or open the parts list.' },

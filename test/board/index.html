@@ -632,6 +632,7 @@ Object.assign(T.en, { tabCover: "Timetable", grpStu: "Students", grpTch: "Teache
   lGiven: "{x}'s class given to {y}", lSubMerged: "{y} takes both halves (with {x}'s half)", lExtraHalf: "Extra: the other half joins {y}", lExtra: "{y} takes an extra class", lCancel: "{x}'s class cancelled", sess: "S{n}",
   cvDuty: "assessing", cvDutyChip: "Assessment duty: {x}", lDuty: "{x} on assessment duty, sessions {n}{w}", cvDutyGap: "assessment duty · no cover",
   cvFacChip: "At the factory: {x}", lFactory: "{x} at the factory (field training)", cvFacGap: "factory · no cover",
+  cvFacAbs: "absent · factory day", lFacOut: "{x} is absent on the factory day{c} · nobody is going yet", lFacOutBy: "{x} is absent on the factory day{c} · {y} goes instead", lFacFor: "{x} at the factory instead of {y}",
   cvPartTag: "absent {m} of {o}", cvAway: "Away, not counted: {x}", cvAllDay: "All day",
   lAttAll: "{x} absent all day{r}", lAttNone: "{x} absent all day (no classes){r}", lAttPart: "{x} absent from {m} of {o} classes{r}",
   lNotCounted: " · not counted", rsn: { Sick: "sick", Personal: "personal", "Official mission": "official mission", Training: "training",
@@ -651,6 +652,7 @@ Object.assign(T.ar, { tabCover: "الجدول", grpStu: "الطلاب", grpTch: 
   lGiven: "حصة {x} أُعطيت إلى {y}", lSubMerged: "{y} يأخذ النصفين معًا (مع نصف {x})", lExtraHalf: "إضافية: النصف الآخر ينضم إلى {y}", lExtra: "{y} يأخذ حصة إضافية", lCancel: "حصة {x} ملغاة", sess: "ح{n}",
   cvDuty: "تقييم", cvDutyChip: "مهام تقييم: {x}", lDuty: "{x} في مهمة تقييم، الحصص {n}{w}", cvDutyGap: "مهمة تقييم · بلا بديل",
   cvFacChip: "في المصنع: {x}", lFactory: "{x} في المصنع (تدريب ميداني)", cvFacGap: "مصنع · بلا بديل",
+  cvFacAbs: "غائب · يوم مصنع", lFacOut: "{x} غائب في يوم المصنع{c} · لم يُحدَّد من يذهب بدلاً منه", lFacOutBy: "{x} غائب في يوم المصنع{c} · يذهب {y} بدلاً منه", lFacFor: "{x} في المصنع بدلاً من {y}",
   cvPartTag: "غائب {m} من {o}", cvAway: "غياب لا يُحتسب: {x}", cvAllDay: "اليوم كله",
   lAttAll: "{x} غائب اليوم كله{r}", lAttNone: "{x} غائب اليوم كله (بدون حصص){r}", lAttPart: "{x} غائب عن {m} من {o} حصص{r}",
   lNotCounted: " · لا يُحتسب", rsn: { Sick: "مرض", Personal: "ظرف شخصي", "Official mission": "مأمورية رسمية", Training: "تدريب",
@@ -955,6 +957,7 @@ function coverDraw() {
   const A = (W.attendance || []).filter(a => a.date === d);          // team attendance: even without classes
   const F = (W.factory || []).filter(f => f.date === d);             // factory days (timetable or given by the admin)
   const facOf = x => F.find(f => f.teacher === x);
+  const FO = (W.factoryOut || []).filter(f => f.date === d), foOf = x => FO.find(f => f.teacher === x);   // absent on the factory day (Dec 2026)
   const ownN = x => new Set(P.filter(p => p.teacher === x).map(p => p.session)).size;
   const rsn = a => (a.reason ? " · " + ((T[LANG].rsn || {})[a.reason] || a.reason) : "") + (a.sickOk ? " · " + t("sickOk") : "") + (a.excused ? t("lNotCounted") : "");
   const off = (W.daysOff || []).find(x => x.date === d);
@@ -1006,7 +1009,7 @@ function coverDraw() {
   const rows = W.teachers.map(x => {
     const at = A.find(a => a.teacher === x);
     const outR = C.find(c => c.type === "Factory" && c.teacher === x && c.outing);
-    const tag = outR ? outR.outing : facOf(x) ? t("cvFactory")
+    const tag = outR ? outR.outing : foOf(x) ? t("cvFacAbs") : facOf(x) ? t("cvFactory")
       : at ? (at.excused ? ((T[LANG].rsn || {})[at.reason] || at.reason || t("cvAbsentDay")) : at.status === "partial" ? t("cvPartTag", { m: at.sessions.length, o: ownN(x) }) : t("cvAbsentDay"))
       : C.some(c => c.type === "Absent" && c.teacher === x) ? (C.some(c => c.type === "Absent" && c.teacher === x && c.mission) ? t("cvMis") : t("cvAbsentDay")) : "";
     const misAll = at && /mission/i.test(at.reason || "") && at.status === "absent", misS = at && /mission/i.test(at.reason || "") ? at.sessions || [] : [];
@@ -1039,18 +1042,22 @@ function coverDraw() {
   const dutyBy = {};
   C.filter(c => c.type === "Duty").forEach(c => { (dutyBy[c.teacher] = dutyBy[c.teacher] || { ss: [], what: c.what || "" }).ss.push(c.session); });
   const dutyLines = Object.keys(dutyBy).map(x => `<div class="cvL"><span class="s">${t("cvAllDay")}</span><span>${hEsc(t("lDuty", { x: who(x), n: dutyBy[x].ss.sort((a, b) => a - b).join(", "), w: dutyBy[x].what ? " · " + dutyBy[x].what : "" }))}</span></div>`).join("");
-  const facLines = F.map(f => `<div class="cvL"><span class="s">${t("cvAllDay")}</span><span>${hEsc(t("lFactory", { x: who(f.teacher) }))}</span></div>`).join("");
+  gaps += FO.filter(f => !f.by).length;
+  const facLines = F.map(f => { const o = foOf(f.teacher), c = o && o.cls ? " (" + hCls(o.cls) + ")" : "";
+    if (o) return `<div class="cvL${o.by ? "" : " gap"}"><span class="s">${t("cvAllDay")}</span><span>${hEsc(o.by ? t("lFacOutBy", { x: who(f.teacher), c, y: who(o.by) }) : t("lFacOut", { x: who(f.teacher), c }))}</span></div>`;
+    const cv = C.find(r => r.type === "Factory" && r.teacher === f.teacher && r.covers);
+    return `<div class="cvL"><span class="s">${t("cvAllDay")}</span><span>${hEsc(cv ? t("lFacFor", { x: who(f.teacher), y: who(cv.covers) }) : t("lFactory", { x: who(f.teacher) }))}</span></div>`; }).join("");
   $("cvList").innerHTML = facLines + dutyLines + attLines + list.map(c => `<div class="cvL ${cvOpen(c) ? "gap" : ""}"><span class="s">${cvSess(c.session)} · ${hEsc(hCls(c.cls))}</span><span>${hEsc(line(c))}</span></div>`).join("")
     || `<div class="muted">${t("cvNone")}</div>`;
   const covered = C.filter(c => (c.type === "Absent" || c.type === "Sub") && c.session > 0 && !cvOpen(c)).length;
   const away = [...new Set(C.filter(c => c.type === "Absent" && !A.some(a => a.teacher === c.teacher && a.excused)).map(c => c.teacher)
-    .concat(A.filter(a => !a.excused).map(a => a.teacher)))].map(cvFirst);
+    .concat(A.filter(a => !a.excused).map(a => a.teacher)))].filter(x => !facOf(x) || foOf(x)).map(cvFirst);
   const exc = [...new Set(A.filter(a => a.excused).map(a => cvFirst(a.teacher)))];
   $("cvChips").innerHTML = (gaps ? `<span class="cvC-gap">${t("cvGaps", { n: gaps })}</span>` : "")
     + (covered ? `<span class="cvC-ok">${t("cvCovered", { n: covered })}</span>` : "")
     + (away.length ? `<span class="cvC-n">${hEsc(t("cvAbsents", { x: away.join(LANG === "ar" ? "، " : ", ") }))}</span>` : "")
     + (exc.length ? `<span class="cvC-n">${hEsc(t("cvAway", { x: exc.join(LANG === "ar" ? "، " : ", ") }))}</span>` : "")
-    + (F.length ? `<span class="cvC-n">${hEsc(t("cvFacChip", { x: F.map(f => cvFirst(f.teacher)).join(LANG === "ar" ? "، " : ", ") }))}</span>` : "")
+    + (F.filter(f => !foOf(f.teacher)).length ? `<span class="cvC-n">${hEsc(t("cvFacChip", { x: F.filter(f => !foOf(f.teacher)).map(f => cvFirst(f.teacher)).join(LANG === "ar" ? "، " : ", ") }))}</span>` : "")
     + (Object.keys(dutyBy).length ? `<span class="cvC-duty">${hEsc(t("cvDutyChip", { x: Object.keys(dutyBy).map(cvFirst).join(LANG === "ar" ? "، " : ", ") }))}</span>` : "");
 }
 $("cvPrev").onclick = () => { CV_DAY = cvSchool(cvAdd(CV_DAY, -1), -1); coverLoad(); };

@@ -25,7 +25,7 @@
       condOf: "of {n} on record", condWhat: "What happened? (e.g. CPU fan, screen cracked)",
       unitsT: "Units", numberU: "Give each unit its own number and QR label", numberMore: "Number {n} more", numberHint: "Each unit gets a number like {id}, its serial and a QR label of its own. The counts above are given to the last units: check which ones.",
       serial: "Serial no.", model: "Model", unitNo: "Unit", cond: "Condition", note: "Note", unitLabels: "Labels for these units", unitOf: "Unit {no} of {q}", allUnits: "All units",
-      scan: "Scan", scanT: "Scan the barcode", scanBHint: "Point the camera at the serial barcode. On Siemens labels it is the one marked S.", scanPhoto: "Take a photo instead", scanNoCam: "The camera can't open here. Take a photo of the label instead.",
+      askBuy: "Ask to buy", requested: "already requested", partsReq: "{n} part(s) asked to buy", scan: "Scan", scanT: "Scan the barcode", scanBHint: "Point the camera at the serial barcode. On Siemens labels it is the one marked S.", scanPhoto: "Take a photo instead", scanNoCam: "The camera can't open here. Take a photo of the label instead.",
       scanGot: "Found", scanSerial: "serial", scanModel: "order no. → model", scanEan: "product code (not the serial)", scanUse: "Use", scanNext: "Next unit", scanNone: "No barcode found in the photo. Try closer, flat and in good light.",
       saving: "Saving…", savedTick: "Saved", done: "Done", scanFilled: "{u}: serial {s}",
       bench: "Bench", benches: "Benches", noBench: "no bench", onBench: "Is it on bench {b}?", yesHere: "Yes", foundAt: "No, found at…", wrongBench: "wrong bench", foundAtB: "found at {b}",
@@ -80,7 +80,7 @@
       condOf: "من {n} مسجل", condWhat: "ماذا حدث؟ (مثال: مروحة المعالج، شاشة مكسورة)",
       unitsT: "الوحدات", numberU: "رقّم كل وحدة بملصق QR خاص بها", numberMore: "رقّم {n} وحدة أخرى", numberHint: "كل وحدة تأخذ رقمًا مثل {id} والرقم التسلسلي وملصق QR خاصًا بها. الأعداد الحالية تُعطى لآخر الوحدات: راجع أيّها.",
       serial: "الرقم التسلسلي", model: "الموديل", unitNo: "الوحدة", cond: "الحالة", note: "ملاحظة", unitLabels: "ملصقات هذه الوحدات", unitOf: "الوحدة {no} من {q}", allUnits: "كل الوحدات",
-      scan: "مسح", scanT: "امسح الباركود", scanBHint: "وجّه الكاميرا على باركود السيريال. في ملصقات سيمنز هو المكتوب عنده S.", scanPhoto: "التقط صورة بدلاً من ذلك", scanNoCam: "الكاميرا لا تفتح هنا. التقط صورة للملصق بدلاً من ذلك.",
+      askBuy: "اطلب شراءه", requested: "تم طلبه من قبل", partsReq: "تم طلب شراء {n} قطعة", scan: "مسح", scanT: "امسح الباركود", scanBHint: "وجّه الكاميرا على باركود السيريال. في ملصقات سيمنز هو المكتوب عنده S.", scanPhoto: "التقط صورة بدلاً من ذلك", scanNoCam: "الكاميرا لا تفتح هنا. التقط صورة للملصق بدلاً من ذلك.",
       scanGot: "تم العثور", scanSerial: "السيريال", scanModel: "رقم الطلب ← الموديل", scanEan: "كود المنتج (ليس السيريال)", scanUse: "استخدم", scanNext: "الوحدة التالية", scanNone: "لم يُعثر على باركود في الصورة. اقترب أكثر، وخلّي الملصق مستوي والإضاءة كويسة.",
       saving: "جارٍ الحفظ…", savedTick: "تم الحفظ", done: "تم", scanFilled: "{u}: السيريال {s}",
       bench: "البنش", benches: "البنشات", noBench: "بدون بنش", onBench: "هل الجهاز على البنش {b}؟", yesHere: "نعم", foundAt: "لا، وجدته على…", wrongBench: "بنش خطأ", foundAtB: "وُجد على {b}",
@@ -734,13 +734,15 @@
   function checkCard(u, back) {
     const it = S.data.items.find(i => i.id === u.item) || { name: u.item, qty: "", parts: [] }, P = it.parts || [];
     const ST = { ok: "pOk", broken: "pBroken", missing: "pMissing" };
+    const openReq = p => (S.data.requests || []).find(r => r.part && r.part.unit === u.id && r.part.part === p && (r.status === "needed" || r.status === "ordered"));
     const st0 = {}; P.forEach(p => { st0[p] = (u.parts && u.parts[p]) || "ok"; });
     const derive = () => { if (!P.length) return u.status; const v = P.map(p => st0[p]); if (v.every(x => x === "missing") || v[0] === "missing") return "missing"; if (v[0] === "broken") return "damaged"; return v.some(x => x !== "ok") ? "maintenance" : "ok"; };
     let condTouched = false, where = u.bench ? "here" : "";
     const o = dialog(`<h3>${esc(it.name)}</h3><p class="wsSub mono">${esc(u.id)}${u.serial ? " · SN " + esc(u.serial) : ""}${u.bench ? " · " + esc(L("bench")) + " " + esc(u.bench) : ""}</p>
       ${u.bench ? `<div class="wsQ"><b>${esc(L("onBench", { b: u.bench }))}</b><div class="wsSeg"><button type="button" data-wh="here" class="on">${esc(L("yesHere"))}</button><button type="button" data-wh="other">${esc(L("foundAt"))}</button></div>
         <select data-whsel hidden aria-label="${esc(L("foundAt"))}">${benchesOf().filter(b => b !== u.bench).map(b => `<option>${esc(b)}</option>`).join("")}</select></div>` : `<div class="wsQ"><label>${esc(L("bench"))} ${benchSel(u)}</label></div>`}
-      ${P.length ? `<div class="wsParts">${P.map((p, k) => `<div class="wsPart" data-part="${k}"><span>${esc(p)}</span><div class="wsSeg">${["ok", "broken", "missing"].map(v => `<button type="button" data-pv="${v}" class="${st0[p] === v ? "on " + v : ""}">${esc(L(ST[v]))}</button>`).join("")}</div></div>`).join("")}</div>`
+      ${P.length ? `<div class="wsParts">${P.map((p, k) => { const open = openReq(p); return `<div class="wsPart" data-part="${k}"><span>${esc(p)}</span><div class="wsSeg">${["ok", "broken", "missing"].map(v => `<button type="button" data-pv="${v}" class="${st0[p] === v ? "on " + v : ""}">${esc(L(ST[v]))}</button>`).join("")}</div>
+        <div class="wsPReq" ${st0[p] === "ok" ? "hidden" : ""}>${open ? `<span class="wsPReqD">✓ ${esc(L("requested"))} · ${esc(open.status)}</span>` : `<label><input type="checkbox" data-preq> ${esc(L("askBuy"))}</label>`}</div></div>`; }).join("")}</div>`
         : `<p class="wsSub">${esc(L("noPartsYet"))} <button type="button" class="wsLink" data-cparts>${esc(L("partsList"))}</button></p>`}
       <label class="wsCkL">${esc(L("condFromParts"))}<select data-ccond>${UST.map(([k, l]) => `<option value="${k}" ${derive() === k ? "selected" : ""}>${esc(L(l))}</option>`).join("")}</select></label>
       <label class="wsCkL">${esc(L("note"))}<input data-cnote value="${esc(u.note || "")}" placeholder="${esc(L("condWhat"))}"></label>
@@ -749,7 +751,8 @@
     o.addEventListener("change", ev => { if (ev.target.matches("[data-ccond]")) condTouched = true; });
     o.addEventListener("click", async ev => {
       const wh = ev.target.closest("[data-wh]"); if (wh) { where = wh.dataset.wh; o.querySelectorAll("[data-wh]").forEach(b => b.classList.toggle("on", b === wh)); o.querySelector("[data-whsel]").hidden = where !== "other"; return; }
-      const pv = ev.target.closest("[data-pv]"); if (pv) { const row = pv.closest("[data-part]"), p = P[Number(row.dataset.part)]; st0[p] = pv.dataset.pv; row.querySelectorAll("[data-pv]").forEach(b => { b.className = b === pv ? "on " + pv.dataset.pv : ""; }); if (!condTouched) o.querySelector("[data-ccond]").value = derive(); return; }
+      const pv = ev.target.closest("[data-pv]"); if (pv) { const row = pv.closest("[data-part]"), p = P[Number(row.dataset.part)]; st0[p] = pv.dataset.pv; row.querySelectorAll("[data-pv]").forEach(b => { b.className = b === pv ? "on " + pv.dataset.pv : ""; });
+        const rq = row.querySelector(".wsPReq"); if (rq) { rq.hidden = pv.dataset.pv === "ok"; const cb = rq.querySelector("[data-preq]"); if (cb && pv.dataset.pv === "ok") cb.checked = false; } if (!condTouched) o.querySelector("[data-ccond]").value = derive(); return; }
       if (ev.target.closest("[data-cparts]")) { o.remove(); return partsDialog(it); }
       if (ev.target.closest("[data-cdet]")) { o.remove(); return detailsCard(u); }
       const go = ev.target.closest("[data-cgo]"); if (!go) return;
@@ -758,7 +761,10 @@
       try {
         const bs = o.querySelector('[data-uf="bench"]');
         if (bs && bs.value !== (u.bench || "")) await S.call("wsUnitsSave", { workshop: S.cur, units: [{ id: u.id, bench: bs.value }] });
-        const r = await S.call("wsCheck", body); o.remove(); toast(L("checked") + (r.counted ? " · " + L("countedTake") : "")); await loadWs();
+        const r = await S.call("wsCheck", body);
+        const ask = [...o.querySelectorAll(".wsPart")].filter(row => { const cb = row.querySelector("[data-preq]"); return cb && cb.checked && st0[P[Number(row.dataset.part)]] !== "ok"; }).map(row => P[Number(row.dataset.part)]);
+        let asked = 0; if (ask.length) { const q = await S.call("wsPartReq", { workshop: S.cur, unit: u.id, parts: ask }); asked = (q.made || []).length; }
+        o.remove(); toast(L("checked") + (r.counted ? " · " + L("countedTake") : "") + (asked ? " · " + L("partsReq", { n: asked }) : "")); await loadWs();
         if (back) return back();
         if (go.dataset.cgo === "next") { const nx = unitsOf(u.item).find(x => x.no > u.no); if (nx) checkCard(nx); }
       } catch (e) { o.querySelector(".wsErrBox").innerHTML = `<div class="wsErr">${esc(e.message)}</div>`; }
@@ -1247,7 +1253,9 @@
 .wsQ{border:1px solid var(--line,#e4e4e7);border-radius:12px;padding:10px 12px;margin:0 0 10px}.wsQ b{display:block;margin:0 0 8px}.wsQ select{margin-top:8px;width:100%}
 .wsSeg{display:flex;gap:4px;flex-wrap:wrap}.wsSeg button{border:1px solid var(--line,#e4e4e7);background:var(--card,#fff);color:var(--ink,#18181b);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
 .wsSeg button.on{background:#18181B;color:#fff;border-color:#18181B}.wsSeg button.on.ok{background:#16A34A;border-color:#16A34A}.wsSeg button.on.broken{background:#DC2626;border-color:#DC2626}.wsSeg button.on.missing{background:#52525B;border-color:#52525B}
-.wsParts{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}.wsPart{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line,#e4e4e7)}.wsPart span{flex:1;font-size:14px}
+.wsParts{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}.wsPart{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line,#e4e4e7)}
+.wsPReq{flex-basis:100%;display:flex;justify-content:flex-end;font-size:13px}.wsPReq[hidden]{display:none}.wsPReq label{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:#B45309;cursor:pointer;padding:4px 0}.wsPReq input{width:18px;height:18px}
+.wsPReqD{color:#15803D;font-weight:600}[data-theme="dark"] .wsPReq label{color:#fbbf24}[data-theme="dark"] .wsPReqD{color:#4ade80}.wsPart span{flex:1;font-size:14px}
 .wsDlg .wsCkL{display:flex;flex-direction:column;align-items:stretch;text-align:start;gap:4px;font-size:12px;font-weight:600;margin:0 0 10px}.wsCkL select,.wsCkL input{font:inherit;font-weight:400;width:100%;box-sizing:border-box}
 .wsLink{border:0;background:none;color:#B45309;font:inherit;font-weight:600;cursor:pointer;padding:0;text-decoration:underline}
 .wsBenchTop{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}
