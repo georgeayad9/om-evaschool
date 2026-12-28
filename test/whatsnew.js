@@ -2,6 +2,11 @@
 // To release a new version, add an entry at the TOP of WN_VERSIONS. Only teachers see this (not admin).
 // Each item: t = title, d = one short line, ic = an icon name from WN_IC below.
 window.WN_VERSIONS = [
+  { v: '4.3', date: '2026-12-28', items: [
+    { ic: 'scan', t: 'Scan serial numbers', d: 'In the workshop, tap the barcode button next to a serial and point the camera at the label. On Siemens labels the serial (S) and the order number (1P → model) are filled in for you.' },
+    { ic: 'check', t: 'Serials save by themselves', d: 'Every field of a unit saves as soon as you leave it, so nothing is lost if you close the sheet or open the parts list.' },
+    { ic: 'box', t: 'Workshop on the phone', d: 'Units now show as cards on the phone, with big fields and sort buttons.' }
+  ] },
   { v: '4.2', date: '2026-12-27', items: [
     { ic: 'scan', t: 'Check a device by its QR', d: 'Scan a device label: confirm its bench, tap OK, Broken or Missing for each part, and save. During a stock-take the check is counted for you.' },
     { ic: 'box', t: 'Benches', d: 'Every device has a bench (1A to 6B). The new Benches tab shows what needs attention on each bench, and devices found on the wrong bench.' },

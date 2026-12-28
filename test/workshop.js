@@ -25,13 +25,16 @@
       condOf: "of {n} on record", condWhat: "What happened? (e.g. CPU fan, screen cracked)",
       unitsT: "Units", numberU: "Give each unit its own number and QR label", numberMore: "Number {n} more", numberHint: "Each unit gets a number like {id}, its serial and a QR label of its own. The counts above are given to the last units: check which ones.",
       serial: "Serial no.", model: "Model", unitNo: "Unit", cond: "Condition", note: "Note", unitLabels: "Labels for these units", unitOf: "Unit {no} of {q}", allUnits: "All units",
+      scan: "Scan", scanT: "Scan the barcode", scanBHint: "Point the camera at the serial barcode. On Siemens labels it is the one marked S.", scanPhoto: "Take a photo instead", scanNoCam: "The camera can't open here. Take a photo of the label instead.",
+      scanGot: "Found", scanSerial: "serial", scanModel: "order no. → model", scanEan: "product code (not the serial)", scanUse: "Use", scanNext: "Next unit", scanNone: "No barcode found in the photo. Try closer, flat and in good light.",
+      saving: "Saving…", savedTick: "Saved", done: "Done", scanFilled: "{u}: serial {s}",
       bench: "Bench", benches: "Benches", noBench: "no bench", onBench: "Is it on bench {b}?", yesHere: "Yes", foundAt: "No, found at…", wrongBench: "wrong bench", foundAtB: "found at {b}",
       parts: "Parts", partsList: "Parts list", partsHint: "One part per line. The first part is the device itself (missing → the unit is missing, broken → broken).", copyParts: "Copy from…",
       checkT: "Check", checkSave: "Save check", checkNext: "Save · next unit", checked: "Checked", countedTake: "counted in the open stock-take", lastCheck: "Last check", never: "never",
       notChecked: "not checked", allOk: "all OK", pOk: "OK", pBroken: "Broken", pMissing: "Missing", condFromParts: "Condition (from the parts, you can change it)", editDetails: "Edit details",
       benchHere: "Devices on bench {b}", benchEmpty: "Nothing on this bench yet.", editBenches: "Edit benches", benchesHint: "One bench per line or separated by commas, e.g. 1A, 1B … 6B, Store.",
       dupSerial: "same serial as {u}", sortBy: "Tap a column title to sort", belongsTo: "belongs to {b}", missingHere: "{u} is not here (found at {b})", noPartsYet: "No parts list yet: set it to check each part.",
-      serialHint: "iPhone: tap the serial field, then Scan Text, and point at the nameplate.", unitsN: "{n} numbered", noUnitsChange: "Nothing changed.", unitGone: "That unit no longer exists.", unitsMaint: "units need maintenance", unitsProb: "units broken or missing",
+      serialHint: "Tap the barcode button to scan the label, or type it. Each field saves by itself.", unitsN: "{n} numbered", noUnitsChange: "Nothing changed.", unitGone: "That unit no longer exists.", unitsMaint: "units need maintenance", unitsProb: "units broken or missing",
       minPctL: "Minimum for consumables (%)", minPctHint: "A purchase request is made by itself when a consumable falls to this share of its quantity.", applyAll: "Apply this percentage to all consumables now",
       minPctOf: "% of the current quantity", sortHint: "Click a column title to sort", scanHint: "Scan the QR to open this item",
       issueH: "Issue (used or given out)", damagedH: "Damaged or lost", receiveH: "Receive (a purchase arrived)", tickHint: "Tick items to print labels or a list for them only, set their minimum, or request a purchase.",
@@ -77,13 +80,16 @@
       condOf: "من {n} مسجل", condWhat: "ماذا حدث؟ (مثال: مروحة المعالج، شاشة مكسورة)",
       unitsT: "الوحدات", numberU: "رقّم كل وحدة بملصق QR خاص بها", numberMore: "رقّم {n} وحدة أخرى", numberHint: "كل وحدة تأخذ رقمًا مثل {id} والرقم التسلسلي وملصق QR خاصًا بها. الأعداد الحالية تُعطى لآخر الوحدات: راجع أيّها.",
       serial: "الرقم التسلسلي", model: "الموديل", unitNo: "الوحدة", cond: "الحالة", note: "ملاحظة", unitLabels: "ملصقات هذه الوحدات", unitOf: "الوحدة {no} من {q}", allUnits: "كل الوحدات",
+      scan: "مسح", scanT: "امسح الباركود", scanBHint: "وجّه الكاميرا على باركود السيريال. في ملصقات سيمنز هو المكتوب عنده S.", scanPhoto: "التقط صورة بدلاً من ذلك", scanNoCam: "الكاميرا لا تفتح هنا. التقط صورة للملصق بدلاً من ذلك.",
+      scanGot: "تم العثور", scanSerial: "السيريال", scanModel: "رقم الطلب ← الموديل", scanEan: "كود المنتج (ليس السيريال)", scanUse: "استخدم", scanNext: "الوحدة التالية", scanNone: "لم يُعثر على باركود في الصورة. اقترب أكثر، وخلّي الملصق مستوي والإضاءة كويسة.",
+      saving: "جارٍ الحفظ…", savedTick: "تم الحفظ", done: "تم", scanFilled: "{u}: السيريال {s}",
       bench: "البنش", benches: "البنشات", noBench: "بدون بنش", onBench: "هل الجهاز على البنش {b}؟", yesHere: "نعم", foundAt: "لا، وجدته على…", wrongBench: "بنش خطأ", foundAtB: "وُجد على {b}",
       parts: "الأجزاء", partsList: "قائمة الأجزاء", partsHint: "جزء في كل سطر. أول جزء هو الجهاز نفسه (ناقص ← الوحدة ناقصة، تالف ← تالفة).", copyParts: "انسخ من…",
       checkT: "فحص", checkSave: "حفظ الفحص", checkNext: "حفظ · الوحدة التالية", checked: "تم الفحص", countedTake: "اتحسب في الجرد المفتوح", lastCheck: "آخر فحص", never: "لم يُفحص",
       notChecked: "لم يُفحص", allOk: "كله سليم", pOk: "سليم", pBroken: "تالف", pMissing: "ناقص", condFromParts: "الحالة (من الأجزاء، ويمكنك تغييرها)", editDetails: "تعديل البيانات",
       benchHere: "الأجهزة على البنش {b}", benchEmpty: "لا يوجد شيء على هذا البنش بعد.", editBenches: "تعديل البنشات", benchesHint: "بنش في كل سطر أو مفصولة بفواصل، مثل 1A, 1B … 6B, المخزن.",
       dupSerial: "نفس الرقم التسلسلي مثل {u}", sortBy: "اضغط على عنوان العمود للترتيب", belongsTo: "مكانه {b}", missingHere: "{u} ليس هنا (وُجد على {b})", noPartsYet: "لا توجد قائمة أجزاء بعد: أضفها لفحص كل جزء.",
-      serialHint: "على الآيفون: اضغط على خانة الرقم التسلسلي ثم \"مسح النص\" ووجّه الكاميرا للوحة الجهاز.", unitsN: "{n} مرقّمة", noUnitsChange: "لا يوجد تغيير.", unitGone: "هذه الوحدة لم تعد موجودة.", unitsMaint: "وحدات تحتاج صيانة", unitsProb: "وحدات تالفة أو مفقودة",
+      serialHint: "اضغط زر الباركود لمسح الملصق، أو اكتبه. كل خانة تتحفظ لوحدها.", unitsN: "{n} مرقّمة", noUnitsChange: "لا يوجد تغيير.", unitGone: "هذه الوحدة لم تعد موجودة.", unitsMaint: "وحدات تحتاج صيانة", unitsProb: "وحدات تالفة أو مفقودة",
       minPctL: "الحد الأدنى للمستهلكات (%)", minPctHint: "يُنشأ طلب شراء تلقائيًا عندما تنزل كمية صنف مستهلك إلى هذه النسبة.", applyAll: "طبّق هذه النسبة على كل المستهلكات الآن",
       minPctOf: "% من الكمية الحالية", sortHint: "اضغط على عنوان العمود للترتيب", scanHint: "امسح الكود لفتح الصنف",
       issueH: "صرف (استُخدم أو سُلّم)", damagedH: "تالف أو مفقود", receiveH: "استلام (وصلت مشتريات)", tickHint: "حدّد أصنافًا لطباعة ملصقاتها أو قائمتها فقط، أو لتحديد الحد الأدنى، أو لطلب شرائها.",
@@ -587,29 +593,137 @@
     const val = u => k === "serial" ? skey(u.serial) || "\uffff" : k === "bench" ? (u.bench || "\uffff") : k === "status" ? rank[u.status] : k === "checked" ? (u.checked || "") : u.no;
     return us.slice().sort((a, b) => { const x = val(a), y = val(b); return (x < y ? -1 : x > y ? 1 : a.no - b.no) * d; });
   }
+  // ---- barcode scanner (Dec 2026): native BarcodeDetector where the phone has it, otherwise ZXing from the CDN
+  // Siemens labels: "1P…" = order number (→ model), "S…" = serial, 8/12/13 digits = product EAN (not a serial)
+  function readCode(raw) {
+    const t = String(raw || "").replace(/[\u0000-\u001f]/g, "").trim();
+    let m = t.match(/^1P\s*(.+)$/i); if (m) return { kind: "model", v: m[1].trim(), raw: t };
+    m = t.match(/^S\s*([A-Z]{1,2}-[A-Z0-9]{4,})$/i); if (m) return { kind: "serial", v: m[1].toUpperCase(), raw: t, sure: true };
+    if (/^\d{8}$|^\d{12,14}$/.test(t)) return { kind: "ean", v: t, raw: t };
+    if (/^[0-9][A-Z]{2}[0-9]\s?[0-9A-Z]{3}-[0-9A-Z]{5}-[0-9A-Z]{4}$/i.test(t)) return { kind: "model", v: t, raw: t };   // Siemens order no. without "1P" (6ES7 234-4HE32-0XB0)
+    if (/^[A-Z]{1,2}-[A-Z0-9]{6,}$/i.test(t)) return { kind: "serial", v: t.toUpperCase(), raw: t, sure: true };        // Siemens serial without "S" (V-P6BM7199)
+    return { kind: "serial", v: t, raw: t };
+  }
+  let ZX = null;
+  function loadZX() {
+    if (window.ZXing) return Promise.resolve(window.ZXing);
+    if (ZX) return ZX;
+    const urls = ["https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js", "https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"];
+    ZX = new Promise((ok, no) => { let i = 0; const nx = () => { if (i >= urls.length) { ZX = null; return no(new Error("scanner")); } const sc = document.createElement("script"); sc.src = urls[i++]; sc.onload = () => window.ZXing ? ok(window.ZXing) : nx(); sc.onerror = nx; document.head.appendChild(sc); }; nx(); });
+    return ZX;
+  }
+  async function nativeDetector() {
+    if (!("BarcodeDetector" in window)) return null;
+    try { const have = await BarcodeDetector.getSupportedFormats(); const want = ["code_128", "code_39", "ean_13", "ean_8", "qr_code", "data_matrix", "itf"].filter(x => have.includes(x)); return want.length ? new BarcodeDetector({ formats: want }) : null; } catch (e) { return null; }
+  }
+  // opens the camera; onCode gets each new code (as readCode()); returns when closed
+  function scanDialog(title, onPick) {
+    const seen = new Map(); let stream = null, stop = false, zr = null;
+    const o = dialog(`<h3>${esc(L("scanT"))}</h3><p class="wsSub">${esc(title)} · ${esc(L("scanBHint"))}</p>
+      <div class="wsCam"><video playsinline muted autoplay></video><div class="wsCamLine"></div></div>
+      <div class="wsCodes" aria-live="polite"></div><div class="wsErrBox"></div>
+      <div class="wsBtns"><label class="wsBtn" style="cursor:pointer">${esc(L("scanPhoto"))}<input type="file" accept="image/*" capture="environment" hidden data-scfile></label><span class="wsGrow"></span><button type="button" class="wsBtn" data-x>${esc(L("cancel"))}</button></div>`);
+    const v = o.querySelector("video"), box = o.querySelector(".wsCodes"), err = t => { o.querySelector(".wsErrBox").innerHTML = `<div class="wsErr">${esc(t)}</div>`; };
+    const close = () => { stop = true; try { zr && zr.reset(); } catch (e) {} if (stream) stream.getTracks().forEach(t => t.stop()); o.remove(); };
+    const lbl = { serial: "scanSerial", model: "scanModel", ean: "scanEan" };
+    const show = () => { box.innerHTML = [...seen.values()].map((c, i) => `<button type="button" class="wsCode ${c.kind}" data-pick="${i}" ${c.kind === "ean" ? "disabled" : ""}><span>${esc(L(lbl[c.kind]))}</span><b class="mono">${esc(c.v)}</b>${c.kind === "ean" ? "" : `<em>${esc(L("scanUse"))}</em>`}</button>`).join(""); };
+    const got = raw => {
+      const c = readCode(raw); if (!c.v || seen.has(c.raw)) return; seen.set(c.raw, c); if (navigator.vibrate) navigator.vibrate(40); show();
+      const serials = [...seen.values()].filter(x => x.kind === "serial");
+      if (c.kind === "serial" && c.sure) { const model = [...seen.values()].find(x => x.kind === "model"); setTimeout(() => { if (!stop) { close(); onPick(c.v, model && model.v); } }, model ? 0 : 700); }
+      else if (serials.length === 1 && !c.sure && c.kind === "serial") { /* plain code: wait for a tap, the label may have more codes */ }
+    };
+    box.addEventListener("click", ev => { const b = ev.target.closest("[data-pick]"); if (!b) return; const c = [...seen.values()][Number(b.dataset.pick)]; const model = [...seen.values()].find(x => x.kind === "model"); close(); onPick(c.kind === "model" ? "" : c.v, c.kind === "model" ? c.v : model && model.v); });
+    o.addEventListener("click", ev => { if (ev.target === o || ev.target.closest("[data-x]")) close(); }, true);
+    o.querySelector("[data-scfile]").addEventListener("change", async ev => {
+      const file = ev.target.files[0]; if (!file) return; const url = URL.createObjectURL(file);
+      try {
+        const nd = await nativeDetector(); let found = 0;
+        if (nd) { const img = await createImageBitmap(file); (await nd.detect(img)).forEach(r => { got(r.rawValue); found++; }); }
+        if (!found) { const Z = await loadZX(); const hints = new Map(); hints.set(Z.DecodeHintType.TRY_HARDER, true); const r = await new Z.BrowserMultiFormatReader(hints).decodeFromImageUrl(url); got(r.getText()); found++; }
+        if (!found) err(L("scanNone"));
+      } catch (e) { err(L("scanNone")); } finally { URL.revokeObjectURL(url); }
+    });
+    (async () => {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("nocam");
+        const nd = await nativeDetector();
+        if (nd) {
+          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+          if (stop) return close(); v.srcObject = stream; await v.play();
+          const loop = async () => { if (stop) return; try { (await nd.detect(v)).forEach(r => got(r.rawValue)); } catch (e) {} setTimeout(loop, 180); }; loop();
+        } else {
+          const Z = await loadZX(); if (stop) return;
+          const hints = new Map(); hints.set(Z.DecodeHintType.TRY_HARDER, true);
+          hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.CODE_128, Z.BarcodeFormat.CODE_39, Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.QR_CODE, Z.BarcodeFormat.DATA_MATRIX, Z.BarcodeFormat.ITF]);
+          zr = new Z.BrowserMultiFormatReader(hints, 200);
+          await zr.decodeFromConstraints({ video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } } }, v, r => { if (r) got(r.getText()); });
+          stream = v.srcObject;
+        }
+      } catch (e) { if (!stop) err(L("scanNoCam")); }
+    })();
+    return o;
+  }
+  // ---- each unit field saves on its own as soon as you leave it (Dec 2026: nothing is lost if you close the sheet)
+  let saveChain = Promise.resolve();
+  function saveUnitField(row, u) {
+    const v = k => { const e = row.querySelector(`[data-uf="${k}"]`); return e ? e.value.trim() : (u[k] || ""); };
+    const n = { id: u.id, serial: v("serial"), model: v("model"), place: v("place"), bench: v("bench"), status: v("status") || u.status, note: v("note") };
+    const keys = ["serial", "model", "place", "bench", "status", "note"], changed = keys.filter(k => String(n[k] || "") !== String(u[k] || ""));
+    if (!changed.length) return saveChain;
+    const st = row.querySelector(".wsUSt"), mark = (cls, t) => { if (st) { st.className = "wsUSt " + cls; st.textContent = t; } };
+    mark("wsSB", L("saving"));
+    saveChain = saveChain.then(() => S.call("wsUnitsSave", { workshop: S.cur, units: [n] })).then(() => {
+      keys.forEach(k => { u[k] = n[k]; }); mark("wsSO", "✓ " + L("savedTick")); row.querySelectorAll(".wsBad").forEach(e => e.classList.remove("wsBad")); if (changed.includes("serial")) row.querySelectorAll(".wsDupS").forEach(e => e.remove());
+    }, e => { mark("wsSX", e.message); changed.forEach(k => { const el = row.querySelector(`[data-uf="${k}"]`); if (el) el.classList.add("wsBad"); }); });
+    return saveChain;
+  }
   function unitsDialog(it) {
     const us = sortUnits(unitsOf(it.id)), q = Number(it.qty) || 0, more = Math.max(0, q - us.length);
     const th = (k, l) => `<th data-usort="${k}" style="cursor:pointer">${esc(L(l))}${(S.usort || "no") === k ? ((S.udir || 1) > 0 ? " ▲" : " ▼") : ""}</th>`;
     const sel = u => `<select data-uf="status" aria-label="${esc(L("cond"))} ${esc(u.id)}">${UST.map(([k, l]) => `<option value="${k}" ${u.status === k ? "selected" : ""}>${esc(L(l))}</option>`).join("")}</select>`;
-    const rows = us.map(u => { const dp = dupOf(u); return `<tr data-unit="${esc(u.id)}" class="${u.status !== "ok" ? "wsFlag" : ""}"><td class="mono">${esc(u.id)}</td><td>${unitFields(u)}${dp ? `<small class="wsDup">${esc(L("dupSerial", { u: dp.id }))}</small>` : ""}</td>
+    const scanBtn = u => `<button type="button" class="wsScanB" data-scan="${esc(u.id)}" aria-label="${esc(L("scan"))} ${esc(u.id)}" title="${esc(L("scan"))}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></button>`;
+    const card = u => { const dp = dupOf(u); return `<div class="wsUC ${u.status !== "ok" ? "wsFlag" : ""}" data-unit="${esc(u.id)}">
+      <div class="wsUCh"><b class="mono">${esc(u.id)}</b><span class="wsUSt"></span><button type="button" class="wsBtn sm" data-ucheck="${esc(u.id)}">${esc(L("checkT"))}</button></div>
+      <label class="wsUCf"><span>${esc(L("serial"))}</span><div class="wsUCs">${unitFields(u)}${scanBtn(u)}</div>${dp ? `<small class="wsDup wsDupS">${esc(L("dupSerial", { u: dp.id }))}</small>` : ""}</label>
+      <div class="wsUC2"><label class="wsUCf"><span>${esc(L("bench"))}</span>${benchSel(u)}</label><label class="wsUCf"><span>${esc(L("cond"))}</span>${sel(u)}</label></div>
+      ${u.wrongBench ? `<small class="wsDup">${esc(L("foundAtB", { b: u.foundAt }))}</small>` : ""}
+      <div class="wsUC2"><label class="wsUCf"><span>${esc(L("model"))}</span><input data-uf="model" value="${esc(u.model || "")}"></label><label class="wsUCf"><span>${esc(L("place"))}</span><input data-uf="place" value="${esc(u.place || "")}"></label></div>
+      <label class="wsUCf"><span>${esc(L("note"))}</span><input data-uf="note" value="${esc(u.note || "")}"></label>
+      <small class="wsSmallT">${esc(L("parts"))}: ${esc(partsSum(u, it))} · ${esc(L("lastCheck"))}: ${u.checked ? esc(String(u.checked).slice(5, 10)) + " · " + esc(String(u.checkedBy || "").split(" ")[0]) : esc(L("never"))}</small></div>`; };
+    const rows = us.map(u => { const dp = dupOf(u); return `<tr data-unit="${esc(u.id)}" class="${u.status !== "ok" ? "wsFlag" : ""}"><td class="mono">${esc(u.id)}<span class="wsUSt"></span></td><td><div class="wsUCs">${unitFields(u)}${scanBtn(u)}</div>${dp ? `<small class="wsDup wsDupS">${esc(L("dupSerial", { u: dp.id }))}</small>` : ""}</td>
       <td>${benchSel(u)}${u.wrongBench ? `<small class="wsDup">${esc(L("foundAtB", { b: u.foundAt }))}</small>` : ""}</td>
       <td><input data-uf="model" value="${esc(u.model || "")}" aria-label="${esc(L("model"))} ${esc(u.id)}"></td><td><input data-uf="place" value="${esc(u.place || "")}" aria-label="${esc(L("place"))} ${esc(u.id)}"></td>
       <td>${sel(u)}</td><td class="wsSmallT">${esc(partsSum(u, it))}</td><td class="wsSmallT">${u.checked ? esc(String(u.checked).slice(5, 10)) + " · " + esc(String(u.checkedBy || "").split(" ")[0]) : esc(L("never"))}</td>
       <td><input data-uf="note" value="${esc(u.note || "")}" aria-label="${esc(L("note"))} ${esc(u.id)}"></td><td><button type="button" class="wsBtn sm" data-ucheck="${esc(u.id)}">${esc(L("checkT"))}</button></td></tr>`; }).join("");
     const o = dialog(`<h3>${esc(it.name)} <small class="mono">${esc(it.id)}</small></h3>
       <p class="wsSub">${esc(L("unitsN", { n: us.length + " / " + num(it.qty) }))} · ${esc(L("sortBy"))} · ${esc(L("serialHint"))}</p>
-      <div class="wsTw wsUnitsTw"><table class="wsT wsUnitsT"><thead><tr>${th("no", "unitNo")}${th("serial", "serial")}${th("bench", "bench")}<th>${esc(L("model"))}</th><th>${esc(L("place"))}</th>${th("status", "cond")}<th>${esc(L("parts"))}</th>${th("checked", "lastCheck")}<th>${esc(L("note"))}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+      ${S.phone ? `<div class="wsSortP">${["no", "serial", "bench", "status", "checked"].map(k => `<button type="button" data-usort="${k}" class="${(S.usort || "no") === k ? "on" : ""}">${esc(L({ no: "unitNo", serial: "serial", bench: "bench", status: "cond", checked: "lastCheck" }[k]))}${(S.usort || "no") === k ? ((S.udir || 1) > 0 ? " ▲" : " ▼") : ""}</button>`).join("")}</div><div class="wsUCl">${us.map(card).join("")}</div>` : `<div class="wsTw wsUnitsTw"><table class="wsT wsUnitsT"><thead><tr>${th("no", "unitNo")}${th("serial", "serial")}${th("bench", "bench")}<th>${esc(L("model"))}</th><th>${esc(L("place"))}</th>${th("status", "cond")}<th>${esc(L("parts"))}</th>${th("checked", "lastCheck")}<th>${esc(L("note"))}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`}
       <div class="wsErrBox"></div>
       <div class="wsBtns"><button type="button" class="wsBtn" data-ulab>${esc(L("unitLabels"))}</button><button type="button" class="wsBtn" data-uparts>${esc(L("partsList"))}${(it.parts || []).length ? " · " + it.parts.length : ""}</button>${more ? `<button type="button" class="wsBtn" data-umore>${esc(L("numberMore", { n: more }))}</button>` : ""}
-        <span class="wsGrow"></span><button type="button" class="wsBtn" data-x>${esc(L("cancel"))}</button><button type="button" class="wsBtn p" data-ugo>${esc(L("save"))}</button></div>`, true);
-    o.addEventListener("change", ev => { const r = ev.target.closest("tr[data-unit]"); if (r && ev.target.dataset.uf === "status") r.classList.toggle("wsFlag", ev.target.value !== "ok"); });
+        <span class="wsGrow"></span><button type="button" class="wsBtn p" data-ugo>${esc(L("done"))}</button></div>`, true);
+    const unitOf = r => unitsOf().find(x => x.id === r.dataset.unit);
+    o.addEventListener("change", ev => { const r = ev.target.closest("[data-unit]"); if (!r || !ev.target.dataset.uf) return; if (ev.target.dataset.uf === "status") r.classList.toggle("wsFlag", ev.target.value !== "ok"); const u = unitOf(r); if (u) saveUnitField(r, u); });
+    const leave = async () => { o.querySelectorAll("[data-unit]").forEach(r => { const u = unitOf(r); if (u) saveUnitField(r, u); }); await saveChain; };
+    const scanInto = id => { const r = o.querySelector(`[data-unit="${CSS.escape(id)}"]`), u = unitsOf().find(x => x.id === id); if (!r || !u) return;
+      scanDialog(id, (serial, model) => {
+        const si = r.querySelector('[data-uf="serial"]'), mi = r.querySelector('[data-uf="model"]');
+        if (serial && si) si.value = serial; if (model && mi && !mi.value.trim()) mi.value = model;
+        r.scrollIntoView({ block: "center", behavior: "smooth" }); saveUnitField(r, u).then(() => { if (!r.querySelector(".wsUSt.wsSX")) toast(L("scanFilled", { u: id, s: serial || "—" }));
+          const nx = [...o.querySelectorAll("[data-unit]")].find(x => !x.querySelector('[data-uf="serial"]').value.trim());
+          if (nx && serial) { const b = document.createElement("button"); b.type = "button"; b.className = "wsBtn p wsScanNext"; b.textContent = L("scanNext") + " · " + nx.dataset.unit; b.onclick = () => { b.remove(); scanInto(nx.dataset.unit); }; o.querySelectorAll(".wsScanNext").forEach(x => x.remove()); o.querySelector(".wsBtns").prepend(b); }
+        });
+      }); };
+    o.addEventListener("click", async ev => { if (ev.target === o) { ev.stopImmediatePropagation(); await leave(); o.remove(); loadWs(); } }, true);
     o.addEventListener("click", async ev => {
-      if (ev.target.closest("[data-ugo]")) return saveUnits(o, [...o.querySelectorAll("tr[data-unit]")]);
+      if (ev.target.closest("[data-ugo]")) { await leave(); o.remove(); return loadWs(); }
+      const sc = ev.target.closest("[data-scan]"); if (sc) return scanInto(sc.dataset.scan);
       if (ev.target.closest("[data-ulab]")) return printLabels(us.map(u => unitLabel(u, it)));
-      if (ev.target.closest("[data-uparts]")) { o.remove(); return partsDialog(it); }
-      const so = ev.target.closest("[data-usort]"); if (so) { const k = so.dataset.usort; S.udir = S.usort === k ? -(S.udir || 1) : 1; S.usort = k; o.remove(); return unitsDialog(it); }
-      const ck = ev.target.closest("[data-ucheck]"); if (ck) { const u = unitsOf().find(x => x.id === ck.dataset.ucheck); o.remove(); if (u) checkCard(u, () => unitsDialog(S.data.items.find(i => i.id === it.id) || it)); return; }
+      if (ev.target.closest("[data-uparts]")) { await leave(); o.remove(); return partsDialog(it); }
+      const so = ev.target.closest("[data-usort]"); if (so) { await leave(); const k = so.dataset.usort; S.udir = S.usort === k ? -(S.udir || 1) : 1; S.usort = k; o.remove(); return unitsDialog(it); }
+      const ck = ev.target.closest("[data-ucheck]"); if (ck) { await leave(); const u = unitsOf().find(x => x.id === ck.dataset.ucheck); o.remove(); if (u) checkCard(u, () => unitsDialog(S.data.items.find(i => i.id === it.id) || it)); return; }
       if (ev.target.closest("[data-umore]")) {
+        await leave();
         try { await S.call("wsUnitsMake", { workshop: S.cur, item: it.id }); o.remove(); await loadWs(); const it2 = S.data.items.find(i => i.id === it.id); if (it2) unitsDialog(it2); }
         catch (e) { o.querySelector(".wsErrBox").innerHTML = `<div class="wsErr">${esc(e.message)}</div>`; }
       }
@@ -705,7 +819,7 @@
     const it = S.data.items.find(i => i.id === u.item) || { name: u.item, qty: "" };
     const o = dialog(`<h3>${esc(it.name)}</h3><p class="wsSub mono">${esc(u.id)} · ${esc(L("unitOf", { no: u.no, q: num(it.qty) }))}</p>
       <div class="wsForm" data-unit="${esc(u.id)}">
-        <label class="span2">${esc(L("serial"))}${unitFields(u)}<small>${esc(L("serialHint"))}</small></label>
+        <label class="span2">${esc(L("serial"))}<div class="wsUCs">${unitFields(u)}<button type="button" class="wsScanB" data-dscan aria-label="${esc(L("scan"))}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></button></div><small>${esc(L("serialHint"))}</small></label>
         <label>${esc(L("model"))}<input data-uf="model" value="${esc(u.model || "")}"></label>
         <label>${esc(L("place"))}<input data-uf="place" value="${esc(u.place || "")}"></label>
         <label>${esc(L("bench"))}${benchSel(u)}</label>
@@ -715,6 +829,7 @@
       <div class="wsBtns"><button type="button" class="wsBtn" data-uall>${esc(L("allUnits"))}</button><span class="wsGrow"></span><button type="button" class="wsBtn" data-x>${esc(L("cancel"))}</button><button type="button" class="wsBtn p" data-ugo>${esc(L("save"))}</button></div>`);
     o.addEventListener("click", ev => {
       if (ev.target.closest("[data-ugo]")) return saveUnits(o, [o.querySelector("[data-unit]")]);
+      if (ev.target.closest("[data-dscan]")) return scanDialog(u.id, (serial, model) => { const f2 = o.querySelector("[data-unit]"); if (serial) f2.querySelector('[data-uf="serial"]').value = serial; const mi = f2.querySelector('[data-uf="model"]'); if (model && !mi.value.trim()) mi.value = model; });
       if (ev.target.closest("[data-uall]")) { o.remove(); if (it.id) unitsDialog(it); }
     });
   }
@@ -1111,6 +1226,23 @@
     const s = document.createElement("style"); s.id = "wsCss";
     s.textContent = `
 .wsDlg.wide:has(.wsUnitsT){width:min(1180px,100%)}.wsUnitsT select{min-width:64px}
+.wsUSt{display:block;font-size:11px;font-weight:600;min-height:0}.wsUSt.wsSB{color:var(--muted,#71717a)}.wsUSt.wsSO{color:#15803D}.wsUSt.wsSX{color:#B91C1C}[data-theme="dark"] .wsUSt.wsSO{color:#4ade80}[data-theme="dark"] .wsUSt.wsSX{color:#fca5a5}
+.wsBad{border-color:#DC2626!important;background:#FEF2F2!important}[data-theme="dark"] .wsBad{background:#3b1414!important}
+.wsUCs{display:flex;gap:6px;align-items:center}.wsUCs input{flex:1;min-width:0}
+.wsScanB{flex:0 0 auto;width:40px;height:38px;border:1px solid var(--line,#e4e4e7);border-radius:10px;background:var(--card,#fff);color:var(--ink,#18181b);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.wsUCl{display:flex;flex-direction:column;gap:10px;margin:8px 0}
+.wsUC{border:1px solid var(--line,#e4e4e7);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}.wsUC.wsFlag{border-color:#F59E0B}
+.wsUCh{display:flex;align-items:center;gap:8px}.wsUCh b{font-size:14px}.wsUCh .wsUSt{flex:1}
+.wsUCf{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:var(--muted,#71717a);min-width:0}.wsUCf input,.wsUCf select{font:inherit;font-size:16px;font-weight:400;color:var(--ink,#18181b);padding:9px 10px;border:1px solid var(--line,#e4e4e7);border-radius:10px;background:var(--card,#fff);width:100%;box-sizing:border-box;min-height:42px}
+.wsUC2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wsSortP{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px}.wsSortP button{flex:0 0 auto;border:1px solid var(--line,#e4e4e7);background:var(--card,#fff);color:var(--ink,#18181b);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px}.wsSortP button.on{background:#18181B;color:#fff;border-color:#18181B}
+[data-theme="dark"] .wsSortP button.on{background:#fafafa;color:#18181b}
+.wsCam{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3;margin:0 0 10px}.wsCam video{width:100%;height:100%;object-fit:cover;display:block}
+.wsCamLine{position:absolute;left:8%;right:8%;top:50%;height:2px;background:#EF4444;box-shadow:0 0 0 1px rgba(255,255,255,.5)}
+.wsCodes{display:flex;flex-direction:column;gap:6px;margin:0 0 8px}
+.wsCode{display:flex;align-items:center;gap:8px;text-align:start;border:1px solid var(--line,#e4e4e7);border-radius:10px;padding:8px 10px;background:var(--card,#fff);color:var(--ink,#18181b);font:inherit;cursor:pointer}
+.wsCode span{font-size:12px;color:var(--muted,#71717a);min-width:96px}.wsCode b{flex:1;font-size:15px;word-break:break-all}.wsCode em{font-style:normal;font-weight:700;color:#B45309}.wsCode.serial{border-color:#16A34A}.wsCode:disabled{opacity:.6;cursor:default}
+.wsScanNext{margin-inline-end:auto}
 .wsDup{display:block;color:#B91C1C;font-size:11px;margin-top:2px}.wsSmallT{font-size:12px;color:var(--muted,#71717a);white-space:nowrap}
 .wsQ{border:1px solid var(--line,#e4e4e7);border-radius:12px;padding:10px 12px;margin:0 0 10px}.wsQ b{display:block;margin:0 0 8px}.wsQ select{margin-top:8px;width:100%}
 .wsSeg{display:flex;gap:4px;flex-wrap:wrap}.wsSeg button{border:1px solid var(--line,#e4e4e7);background:var(--card,#fff);color:var(--ink,#18181b);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
