@@ -17,6 +17,11 @@
   const elapsed = c => !c ? 0 : (c.acc || 0) + (c.st === "run" && c.t0 ? now() - c.t0 : 0);
   function apply(op, b, v) {          // every change goes through here (laptop taps and phone taps)
     if (op === "limit") { S.limit = Number(v) || 0; return save(); }
+    if (op === "startAll") {                    // every bench whose student is waiting starts at the same moment
+      const t = Date.now(); let n = 0;
+      S.benches.forEach(B => { const c = B.cur; if (c && c.st === "wait") { c.st = "run"; c.t0 = t; c.acc = 0; n++; } });
+      if (n) save(); return;
+    }
     if (op === "show") { S.show = v === "board" ? "board" : "timers"; if (S.show === "board") loadBoard(); return save(); }
     const B = S.benches.find(x => x.b === b); if (!B || !B.cur) return;
     const c = B.cur, t = Date.now();
@@ -108,7 +113,7 @@
     if (!ov || !S) return;
     const done = S.results.filter(r => r.res === "done").sort((a, b) => a.ms - b.ms), total = S.benches.reduce((a, B) => a + B.queue.length, 0);
     ov.querySelector(".tzIn").innerHTML = `<div class="tzTop"><h2>⏱ ${esc(S.code)} ${esc(S.name)} · ${esc(S.cls)}${S.demo ? " · demo" : ""}<small>${REMOTE ? "Phone remote · the laptop keeps the clocks" : esc(S.ws)} · ${done.length} of ${total} done${S.attempt > 1 ? " · retake: not on the leaderboard" : ""}</small></h2><button type="button" class="tzX" data-tm="close" aria-label="Close">✕</button></div>
-      <div class="tzBar">${REMOTE ? "" : `<button type="button" data-tm="tv">Show on TV</button>`}
+      <div class="tzBar">${S.benches.some(B => B.cur && B.cur.st === "wait") ? `<button type="button" class="on" data-tm="startAll">▶ Start all (${S.benches.filter(B => B.cur && B.cur.st === "wait").length})</button>` : ""}${REMOTE ? "" : `<button type="button" data-tm="tv">Show on TV</button>`}
         <button type="button" data-tm="show" class="${S.show === "board" ? "on" : ""}">${S.show === "board" ? "Leaderboard on TV ✓" : "Leaderboard"}</button>
         <select data-tm="limit" aria-label="Time limit"><option value="0">No time limit</option>${[15, 20, 30, 45, 60, 90].map(m => `<option value="${m * 60000}" ${S.limit === m * 60000 ? "selected" : ""}>${m} min limit</option>`).join("")}</select>
         ${REMOTE ? `<span class="tzCode">Linked · code <b>${esc(REMOTE.code)}</b></span>` : S.link ? `<span class="tzCode">Phone remote code <b>${esc(S.link)}</b> · on the phone: Assess → ⏱ Timer remote</span>` : `<button type="button" data-tm="link">Use my phone as remote</button>`}</div>
@@ -131,6 +136,7 @@
     if (k === "join") return join();
     if (k === "practice") { const o = O; close(); return demo(o); }
     if (k === "tv") return openTv();
+    if (k === "startAll") return tap("startAll", "");
     if (k === "show") return tap("show", "", S.show === "board" ? "timers" : "board");
     if (k === "link") {
       try { const r = await O.call("timerLink", { assessmentId: S.id, state: S }); S.link = r.code; S.msg = ""; startSync(); }
@@ -162,7 +168,7 @@
   }
   function openTv() {
     store();
-    const url = new URL("timer-tv.html", location.href).href;
+    const url = new URL("timer-tv.html?v=" + Date.now(), location.href).href;   // never an old copy of the TV page
     (async () => {
       let feat = "popup,width=1280,height=720";
       try { if ("getScreenDetails" in window) { const sd = await window.getScreenDetails(), tv = sd.screens.find(x => !x.isPrimary); if (tv) feat = `popup,left=${tv.availLeft},top=${tv.availTop},width=${tv.availWidth},height=${tv.availHeight}`; } } catch (e) {}
