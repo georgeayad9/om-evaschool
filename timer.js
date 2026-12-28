@@ -126,6 +126,8 @@
     if (!tm) return;
     const k = tm.dataset.tm;
     if (k === "close") { close(); return; }
+    if (k === "join") return join();
+    if (k === "practice") { const o = O; close(); return demo(o); }
     if (k === "tv") return openTv();
     if (k === "show") return tap("show", "", S.show === "board" ? "timers" : "board");
     if (k === "link") {
@@ -189,12 +191,29 @@
     }
     save(); if (S.link) startSync(); flush();
   }
-  // the phone: link to the laptop with its code
-  async function remote(opts) {
-    O = opts; const code = (window.prompt("The code shown on the laptop (Use my phone as remote):") || "").trim(); if (!code) return;
-    REMOTE = { code }; shell(); S = null;
-    try { const r = await O.call("timerRemote", { code }); S = r.state; S.msg = ""; draw(); }
-    catch (e) { ov.querySelector(".tzIn").innerHTML = `<div class="tzTop"><h2>⏱ Timer remote</h2><button type="button" class="tzX" data-tm="close">✕</button></div><p class="tzMsg">${esc(e.message)}</p>`; return; }
+  // the phone: link to a timer that runs on the laptop, with the code the laptop shows
+  function remote(opts) {
+    O = opts; REMOTE = null; S = null; shell();
+    ov.querySelector(".tzIn").innerHTML = `<div class="tzTop"><h2>⏱ Timer remote<small>Control a timer that is running on the laptop, from this phone</small></h2><button type="button" class="tzX" data-tm="close" aria-label="Close">✕</button></div>
+      <ol style="font-size:14.5px;line-height:1.7;padding-left:20px;margin:12px 0">
+        <li><b>On the laptop:</b> open the timer: an electrical assessment → <b>⏱ Timer &amp; TV</b>, or <b>Try the timer</b> to practise.</li>
+        <li>On the laptop, tap <b>Use my phone as remote</b>. A 3-digit code appears at the top.</li>
+        <li><b>On this phone:</b> type that code here.</li></ol>
+      <div style="display:flex;gap:8px;align-items:center"><input id="tzCodeIn" inputmode="numeric" maxlength="3" placeholder="123" autocomplete="off"
+        style="width:110px;font:700 24px ui-monospace,Menlo,monospace;letter-spacing:6px;text-align:center;padding:10px;border:1px solid var(--line,#e4e4e7);border-radius:12px;background:var(--card,#fff);color:inherit">
+        <div class="tzA" style="margin:0"><button type="button" class="tzGo" data-tm="join">Connect</button></div></div>
+      <div class="tzMsg" id="tzJoinMsg" aria-live="polite"></div>
+      <p style="font-size:13px;color:var(--muted,#71717a);margin:14px 0 0">On the laptop itself you don't need this. <button type="button" data-tm="practice" style="border:0;background:none;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;padding:0">Start the practice timer here instead</button>.</p>`;
+    const inp = ov.querySelector("#tzCodeIn"); inp.focus();
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") join(); });
+  }
+  async function join() {
+    const inp = ov && ov.querySelector("#tzCodeIn"), msg = ov && ov.querySelector("#tzJoinMsg"); if (!inp) return;
+    const code = inp.value.replace(/\D/g, "");
+    if (code.length !== 3) { msg.textContent = "Type the 3-digit code shown on the laptop."; return; }
+    msg.textContent = "Connecting…";
+    try { const r = await O.call("timerRemote", { code }); if (!r.state || !r.state.benches) throw new Error("No timer with that code."); REMOTE = { code }; S = r.state; S.msg = ""; draw(); }
+    catch (e) { msg.textContent = /No timer/.test(e.message) ? "No timer with that code. On the laptop, open the timer and tap Use my phone as remote, then type the code it shows." : e.message; return; }
     REMOTE.poll = setInterval(pullRemote, 1500);
   }
   // a demo with sample students: nothing is saved anywhere
