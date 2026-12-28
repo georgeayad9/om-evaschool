@@ -153,7 +153,8 @@
       window.addEventListener("resize", () => { const p = PHONE(); if (p !== S.phone && S.data) { S.phone = p; draw(); } });
     } else { S.call = opt.call; S.admin = !!opt.admin; S.me = opt.me || S.me; }
     const m = /^#ws=([^:]+):(.+)$/.exec(decodeURIComponent(location.hash || ""));        // opened from a label's QR code
-    if (m) { const um = /^([A-Z]{2}-\d+)-(\d+)$/.exec(m[2]); S.openUnit = um ? m[2] : "";      // a unit's own label: EA-0012-03
+    if (m && /^bench=/.test(m[2])) { localStorage.setItem("wsCur", m[1]); S.cur = m[1]; S.view = "benches"; S.openBench = m[2].slice(6); try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }   // a bench label (Dec 2026)
+    else if (m) { const um = /^([A-Z]{2}-\d+)-(\d+)$/.exec(m[2]); S.openUnit = um ? m[2] : "";      // a unit's own label: EA-0012-03
       localStorage.setItem("wsCur", m[1]); S.cur = m[1]; S.view = "items"; S.f = Object.assign(S.f, { q: um ? um[1] : m[2], kind: "", cat: "", place: "", status: "" });
       try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
     loadList();
@@ -171,6 +172,7 @@
     S.take = S.data ? S.data.takes.find(t => t.status === "open") || null : null;
     draw();
     if (S.openUnit && S.data) { const u = unitsOf().find(x => x.id === S.openUnit); S.openUnit = ""; if (u) unitCard(u); else toast(L("unitGone"), true); }
+    if (S.openBench && S.data) { const b = S.openBench; S.openBench = ""; if (benchesOf().includes(b)) setTimeout(() => benchDialog(b), 0); }
   }
   const unitsOf = id => ((S.data && S.data.units) || []).filter(u => !id || u.item === id).sort((a, b) => a.no - b.no);
   const W = () => S.data && S.data.workshop;
@@ -679,6 +681,7 @@
       if (m) {
         const wid = m[1], code = m[2], unit = /^[A-Z]{2}-\d+-\d+$/.test(code) ? code : "";
         if (!S.list.some(w => w.id === wid)) { err(L("notLabel", { c: code })); return false; }
+        if (/^bench=/.test(code)) { const b = code.slice(6); S.view = "benches"; if (wid !== S.cur) { S.cur = wid; S.openBench = b; loadWs(); } else { draw(); setTimeout(() => benchDialog(b), 0); } return true; }
         if (wid !== S.cur) { S.cur = wid; S.openUnit = unit; S.view = "items"; if (!unit) S.f = Object.assign(S.f, { q: code }); loadWs(); return true; }
         if (unit) { const u = unitsOf().find(x => x.id === unit); if (u) { setTimeout(() => unitCard(u), 0); return true; } err(L("unitGone")); return false; }
         S.view = "items"; S.f = Object.assign(S.f, { q: code, kind: "", cat: "", place: "", status: "" }); draw(); return true;

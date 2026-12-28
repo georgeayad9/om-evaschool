@@ -124,20 +124,30 @@
         (un.length ? `<p style="margin-top:10px;font-size:13px"><b>Not seated:</b> ${esc(un.join(" · "))}</p>` : "") }] });
   }
   // Dec 2026: 4 cut-out cards per A4 (2 × 2), dashed cut lines, the school logo on each, big names
+  const wsTitle = w => /workshop$/i.test(String(w.name).trim()) ? w.name : w.name + " workshop";
+  const natural = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true });
+  const SCISSORS = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#555" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12"/></svg>';
+  const benchUrl = (w, b) => new URL("./", location.href).href + "#ws=" + encodeURIComponent(w.id + ":bench=" + b);
   async function printLabels() {
-    const w = W(), classes = D.classes.filter(c => Object.keys(saved(w.id, c.name)).length);
+    const w = W(), rank = g => { const i = D.grades.indexOf(g); return i === -1 ? 99 : i; };
+    const classes = D.classes.filter(c => Object.keys(saved(w.id, c.name)).length).sort((a, b) => rank(a.grade) - rank(b.grade) || natural(a.name, b.name));
     let logo = ""; try { logo = window.prLogo ? await window.prLogo() : ""; } catch (e) { logo = ""; }
     const card = b => {
       const L = classes.map(c => [c.name, saved(w.id, c.name)[b] || []]).filter(x => x[1].length);
       const n = L.reduce((a, x) => a + x[1].length, 0), big = n <= 6 ? 19 : n <= 10 ? 16 : n <= 14 ? 13.5 : 11.5;
+      const dev = ((w.devices || {})[b] || []), qr = window.wsQR ? window.wsQR(benchUrl(w, b)).replace("<svg ", '<svg width="100%" height="100%" ') : "";
       return `<div style="position:relative;border:.45mm dashed #777;height:128mm;box-sizing:border-box;padding:5mm 5mm 4mm;display:flex;flex-direction:column;overflow:hidden">
-        <span style="position:absolute;top:-2.6mm;left:6mm;background:#fff;font-size:12px;line-height:1;padding:0 1mm">✂</span>
+        <span style="position:absolute;top:-2.2mm;left:6mm;background:#fff;line-height:0;padding:0 1mm">${SCISSORS}</span>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:3mm">${logo ? `<img src="data:image/png;base64,${logo}" alt="" style="height:11mm;width:auto;max-width:62%">` : '<b style="font-size:12px">OMHG EVA SCHOOL</b>'}
-          <div style="text-align:right;font-size:10px;color:#444;line-height:1.3">${esc(w.name)} workshop<br>${esc(D.year)}</div></div>
-        <div style="font:700 78px Arial;line-height:1;margin:4mm 0 3mm;text-align:center;letter-spacing:1px">${esc(b)}</div>
-        <div style="border-top:.4mm solid #111;padding-top:2mm;display:flex;flex-direction:column;gap:${n > 10 ? 1.2 : 2}mm">${L.map(([c, s]) => `
-          <div style="display:flex;gap:3mm;align-items:baseline"><span style="font:700 ${Math.max(11, big - 4)}px Arial;min-width:12mm;color:#333">${esc(c)}</span>
-            <span style="font:700 ${big}px Arial;line-height:1.25">${s.map(esc).join("<br>")}</span></div>`).join("") || '<div style="font-size:13px;color:#777;padding:2mm 0">No class seated here yet.</div>'}</div></div>`;
+          <div style="text-align:right;font-size:10px;color:#444;line-height:1.3">${esc(wsTitle(w))}<br>${esc(D.year)}</div></div>
+        <div style="font:700 74px Arial;line-height:1;margin:3mm 0 2.5mm;text-align:center;letter-spacing:1px">${esc(b)}</div>
+        <div style="border-top:.4mm solid #111">${L.map(([c, s], k) => `
+          <div style="display:grid;grid-template-columns:auto 1fr;gap:3mm;align-items:baseline;padding:${n > 10 ? 1 : 1.6}mm 0;${k ? "border-top:.2mm solid #ccc;" : ""}">
+            <span style="font:700 ${Math.max(10.5, big - 5)}px Arial;color:#333;white-space:nowrap">${esc(c)}</span>
+            <span dir="rtl" style="font:700 ${big}px Arial;line-height:1.25;text-align:right">${s.map(x => `<div dir="auto" style="text-align:right">${esc(x)}</div>`).join("")}</span></div>`).join("") || '<div style="font-size:13px;color:#777;padding:2mm 0">No class seated here yet.</div>'}</div>
+        <div style="margin-top:auto;display:flex;gap:3mm;align-items:flex-end;border-top:.2mm solid #ccc;padding-top:2mm">
+          <div style="flex:1;min-width:0;font-size:9px;color:#444;line-height:1.35">${dev.length ? "<b>On this bench:</b><br>" + dev.slice(0, 6).map(d => esc(d.name) + " · " + esc(d.id)).join("<br>") + (dev.length > 6 ? "<br>+ " + (dev.length - 6) + " more" : "") : "No devices registered on this bench."}</div>
+          ${qr ? `<div style="text-align:center;flex:none"><div style="width:19mm;height:19mm">${qr}</div><div style="font-size:7.5px;color:#444;margin-top:.6mm">Scan: report a problem</div></div>` : ""}</div></div>`;
     };
     const pages = [];
     for (let i = 0; i < w.benches.length; i += 4) pages.push({ title: "", html: `<div style="display:grid;grid-template-columns:1fr 1fr;gap:3mm">${w.benches.slice(i, i + 4).map(card).join("")}</div>` });
