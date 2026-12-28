@@ -152,7 +152,7 @@
         <div style="width:22mm;height:22mm;flex:none">${qr}</div></div>
       <div style="flex:none;text-align:center;font:700 60px Arial;line-height:1;margin:1.5mm 0 2mm">${esc(b)}</div>
       <div class="blN" style="flex:1;min-height:0;overflow:hidden;border-top:.6mm solid #111;padding-top:1.5mm;display:flex;flex-direction:column;justify-content:space-evenly;font-size:17px">
-        ${rows.length ? rows.map(r => `<div style="display:flex;align-items:center;gap:2.5mm;min-width:0">
+        ${rows.length ? rows.map(r => `<div style="display:flex;flex-direction:row-reverse;align-items:center;gap:2.5mm;min-width:0">
           <span style="flex:none;font:700 .62em Arial;color:#fff;background:#111;border-radius:1mm;padding:.4mm 1.4mm">${esc(r.c)}</span>
           <span class="blT" dir="rtl" style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;font-weight:700;text-align:right">${esc(r.n)}</span></div>`).join("")
           : '<div style="font-size:13px;color:#777">No class seated here yet.</div>'}</div>
