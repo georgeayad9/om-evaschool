@@ -3529,7 +3529,7 @@ async function dutyOpen(teacher) {
     const go = ev.target.closest('[data-go]'); go.disabled = true;
     try {
       const o = await post('dutySave', body);
-      ovl.remove(); ATT.week = '';
+      ovl.remove(); ATT.week = ''; window.AS_STALE = true;      // the Assessments page reloads next time (a new or moved assessment)
       await loadWeek(W.weekStart);
       ttMsg(o.sessions ? `Saved: ${o.sessions} session${o.sessions > 1 ? 's' : ''} of assessment duty for ${D.t}${o.assessment ? ' (' + o.assessment.label + ')' : ''}. ${o.toCover ? o.toCover + ' class' + (o.toCover > 1 ? 'es need' : ' needs') + ' cover: see the red cells.' : ''}${o.released ? ' (' + o.released + ' cover' + (o.released > 1 ? 's' : '') + ' they were taking reopened.)' : ''} ${firstName(D.t)} was told.`
         : `Assessment duty removed for ${D.t} this week. Their classes are back with them.`, true);
@@ -8648,7 +8648,7 @@ else adminGateShow(gateNote);
   }
   window.asRefresh = async () => { if (await load()) { fillFilters(); if (TAB !== 'plan') draw(); } };
   window.asInit = async () => {
-    if (!AS) { $('asGrid').innerHTML = '<div class="hint">Loading…</div>'; if (!(await load())) return; fillFilters(); }
+    if (!AS || window.AS_STALE) { window.AS_STALE = false; if (!AS) $('asGrid').innerHTML = '<div class="hint">Loading…</div>'; if (!(await load())) return; fillFilters(); }
     draw();
   };
   function fillFilters() {
