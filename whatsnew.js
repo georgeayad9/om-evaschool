@@ -2,6 +2,12 @@
 // To release a new version, add an entry at the TOP of WN_VERSIONS. Only teachers see this (not admin).
 // Each item: t = title, d = one short line, ic = an icon name from WN_IC below.
 window.WN_VERSIONS = [
+  { v: '4.6', date: '2026-12-28', items: [
+    { ic: 'scan', t: 'Scan a label in the app', d: 'In Workshop, tap "Scan a label" and point at a device\'s QR sticker (or its factory serial). It opens that device\'s check, and you stay signed in.' },
+    { ic: 'list', t: 'All assessments in one place', d: 'The Assess tab now has Today, Coming, Done and Team (everyone\'s dates). "All dates" on Home opens it there.' },
+    { ic: 'check', t: 'All marks 10', d: 'In class grading, one tap fills every empty mark with 10 for the students who are there. Typed marks stay.' },
+    { ic: 'bar', t: 'Uses less mobile data', d: 'Home shows when it was updated and only reloads after 2 minutes, or when you tap Refresh.' }
+  ] },
   { v: '4.5', date: '2026-12-28', items: [
     { ic: 'check', t: 'Faster assessment marking', d: 'Just tap Pass or Fail for each student. When you save, one window asks why they failed: one reason per learning outcome for everyone who failed it, with quick reasons to tap.' }
   ] },

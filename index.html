@@ -229,6 +229,8 @@
 [data-theme="dark"] .tmGrid td.tmM{background:#0F3B37!important;color:#9EE6DA!important}[data-theme="dark"] .tmGrid td.tmD{background:#3B2A66!important;color:#DDD0FF!important}
 .tmLegend i.tmM{background:#D5F0EC}.tmLegend i.tmD{background:#E9DDFD}
 .tmBans{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}
+.hFresh{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:2px 0 0}.hFresh:empty{display:none}
+.hFresh button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .tmBan{display:flex;align-items:center;gap:10px;border-radius:12px;padding:8px 10px;font-size:13px}.tmBan b{display:block}.tmBan small{display:block;font-size:12.5px}
 .tmBan.mis{background:#D5F0EC;color:#0F766E}.tmBan.duty{background:#E9DDFD;color:#5B21B6}.tmBan.fo{background:#FBE7E7;color:#991B1B}.tmBan.fo.ok{background:#E3F4E8;color:#166534}
 [data-theme="dark"] .tmBan.fo{background:#3a1e1e;color:#FCA5A5}[data-theme="dark"] .tmBan.fo.ok{background:#16301F;color:#86EFAC}
@@ -426,7 +428,7 @@
 .asTRow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}.asTRow:first-of-type{border-top:0}
 .asTRow small{color:var(--muted)}
 #asTOvl{position:fixed;inset:0;z-index:90;background:var(--bg);overflow:auto}#asTOvl[hidden]{display:none}
-#asCal{position:fixed;inset:0;z-index:89;background:var(--bg);overflow:auto}#asCal[hidden]{display:none}
+#asTTabs button{white-space:nowrap}@media (max-width:420px){#asTTabs button{padding-left:8px;padding-right:8px;font-size:13.5px}}
 .hBreak{background:#1d1d1d;color:#fff;border-radius:16px;padding:16px 18px;margin:0 0 14px}.hBreak[hidden]{display:none}.hBreak .k{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.05em}.hBreak .c{font-size:22px;font-weight:700;margin:4px 0 2px;color:#F7C948}.hBreak .s{font-size:13px;opacity:.85}
 .btRow{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}.btRow:last-child{border-bottom:0}.btRow input{width:20px;height:20px;margin:1px 0 0;flex:0 0 auto}.btRow span{flex:1;font-size:14px}.btRow small{display:block;color:var(--muted);font-size:12px}.btRow.done span b{text-decoration:line-through;color:var(--muted);font-weight:400}.btRow.late small{color:#B91C1C}
 #hFb textarea{width:100%;min-height:64px;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin:4px 0 10px;box-sizing:border-box}#hFb label{font-size:13px;font-weight:600}
@@ -889,7 +891,8 @@ table.tGrid td.k.mis,td.k.mis{background:#D5F0EC!important;color:#0F766E}td.k.mi
           <input type="text" id="dT_quiz" placeholder="Quiz title, e.g. Quiz 2" maxlength="80" hidden>
         </div>
         <div class="dTools">
-          <span class="hint" style="margin:0">Fill empty marks with 10:</span>
+          <button class="small" id="dAllTen" type="button" style="font-weight:700">All marks 10</button>
+          <span class="hint" style="margin:0">or one by one:</span>
           <button class="small" id="dFill_behaviour" type="button">Behaviour</button>
           <button class="small" id="dFill_participation" type="button">Participation</button>
           <button class="small" id="dFill_assignment" type="button" hidden>Assignment</button>
@@ -964,7 +967,7 @@ table.tGrid td.k.mis,td.k.mis{background:#D5F0EC!important;color:#0F766E}td.k.mi
 
     <!-- TODAY: the teacher's home -->
     <div id="homeCard" hidden>
-      <div class="hHead"><div><div class="hDate" id="hDate"></div><h1 id="hHello">Hello</h1></div>
+      <div class="hHead"><div><div class="hDate" id="hDate"></div><div class="hFresh" id="hFresh" aria-live="polite"></div><h1 id="hHello">Hello</h1></div>
         <div class="hQuick"><button class="ghost" type="button" data-hgo="eval">Factory evaluation</button><button class="primary" type="button" data-hgo="grade">+ Class grading</button></div></div>
       <div class="hGrid">
         <div class="hCol">
@@ -1096,8 +1099,8 @@ table.tGrid td.k.mis,td.k.mis{background:#D5F0EC!important;color:#0F766E}td.k.mi
     <!-- MY ASSESSMENTS (to mark, planned, done) -->
     <div class="card" id="wsTCard" hidden><div id="wsTMount"></div></div>
     <div class="card" id="asTCard" hidden>
-      <div class="hT"><h2>My assessments</h2><button class="linkBtn" type="button" data-ascal>Team assessment dates ›</button></div>
-      <div class="asTTabs" id="asTTabs"><button type="button" data-ttab="mark" class="on">Today</button><button type="button" data-ttab="plan">Coming</button><button type="button" data-ttab="done">Done</button></div>
+      <div class="hT"><h2>Assessments</h2></div>
+      <div class="asTTabs" id="asTTabs"><button type="button" data-ttab="mark" class="on">Today</button><button type="button" data-ttab="plan">Coming</button><button type="button" data-ttab="done">Done</button><button type="button" data-ttab="team">Team</button></div>
       <div id="asTBody"><div class="hint">Loading…</div></div>
     </div>
     <div class="card soon" id="soon" hidden></div>
@@ -1248,7 +1251,7 @@ async function rqLoadDay() {
   if (!date) { $('rqSessions').innerHTML = ''; return; }
   $('rqSessions').innerHTML = '<div class="hint">Loading your classes…</div>';
   try {
-    const w = (T_WEEK && date >= T_WEEK.weekStart && date <= tAdd(T_WEEK.weekStart, 6)) ? T_WEEK : await post('myTimetable', { ...session(), date });
+    const w = (T_WEEK && date >= T_WEEK.weekStart && date <= tAdd(T_WEEK.weekStart, 6)) ? T_WEEK : await myTT(date);
     const day = Math.round((new Date(date) - new Date(w.weekStart)) / 86400000);
     const list = w.classes.filter(c => c.day === day && !c.factory && !c.absent && !c.given && !c.cancelled).sort((a, b) => a.session - b.session);
     $('rqSessions').innerHTML = list.length ? `<label>Which classes need someone else?</label><div class="rqSess">${list.map(c =>
@@ -1283,7 +1286,7 @@ $('rqSend').onclick = async () => {
     await post('ttRequest', { ...session(), request: { date: $('rqDate').value, type, sessions, note: $('rqNote').value.trim() } });
     $('rqForm').hidden = true;
     showIn($('tMsg'), 'Request sent. The seniors choose who takes your classes; you will see the answer here and in Team hub.', true);
-    tLoad($('tDate').value);
+    myTTClear(); tLoad($('tDate').value);
   } catch (err) { if (isAuthError(err)) return signOut(err.message); $('rqMsg').innerHTML = `<div class="msg err">${hEsc(err.message)}</div>`; }
   finally { $('rqSend').disabled = false; }
 };
@@ -1291,15 +1294,38 @@ $('rqMine').addEventListener('click', async e => {
   const b = e.target.closest('[data-rqcancel]'); if (!b) return;
   if (!confirm('Cancel this request?')) return;
   b.disabled = true;
-  try { await post('ttRequestCancel', { ...session(), id: b.dataset.rqcancel }); tLoad($('tDate').value); }
+  try { await post('ttRequestCancel', { ...session(), id: b.dataset.rqcancel }); myTTClear(); tLoad($('tDate').value); }
   catch (err) { b.disabled = false; showIn($('tMsg'), err.message, false); }
 });
 
+// ---------- Dec 2026: less data. One copy of the week for 3 minutes, shared by Home, grading and requests;
+// "lite" leaves out the whole team's week (only the Timetable page needs it) ----------
+const MYTT = {};
+function ttWeekKey(ymd) { const [y, m, d] = String(ymd).split('-').map(Number); const x = new Date(y, m - 1, d); x.setDate(x.getDate() - x.getDay()); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }
+function myTT(date, full) {
+  const k = ttWeekKey(date), c = MYTT[k];
+  if (c && Date.now() - c.at < 180000 && (c.full || !full)) return c.p;
+  const p = post('myTimetable', { ...session(), date, lite: !full }).then(w => w, err => { if (MYTT[k] && MYTT[k].p === p) delete MYTT[k]; throw err; });
+  MYTT[k] = { at: Date.now(), full: !!full, p };
+  return p;
+}
+function myTTClear() { Object.keys(MYTT).forEach(k => delete MYTT[k]); HOME_AT = 0; }
 // ---------- Today (the teacher's home) ----------
-let homeSeq = 0;
+let homeSeq = 0, HOME_AT = 0;
+function homeFresh() {
+  const b = $('hFresh'); if (!b) return;
+  const m = HOME_AT ? Math.floor((Date.now() - HOME_AT) / 60000) : -1;
+  b.innerHTML = m < 0 ? '' : `<span>Updated ${m < 1 ? 'just now' : m === 1 ? '1 min ago' : m + ' min ago'}</span><button type="button" id="hFreshBtn" aria-label="Refresh">↻ Refresh</button>`;
+}
+setInterval(homeFresh, 30000);
+document.addEventListener('click', e => { if (e.target.closest('#hFreshBtn')) { myTTClear(); homeLoad(true); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !$('homeCard').hidden && HOME_AT && Date.now() - HOME_AT > 120000) { myTTClear(); homeLoad(true); } });
 const hEsc = t => String(t == null ? '' : t).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
 const hMins = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
-async function homeLoad() {
+async function homeLoad(force) {
+  // Home is not fetched again when the teacher comes back to it within 2 minutes (↻ Refresh does it)
+  if (!force && HOME_AT && Date.now() - HOME_AT < 120000 && $('hToday').innerHTML) return homeFresh();
+  HOME_AT = Date.now(); homeFresh();
   const now = new Date(), seq = ++homeSeq;
   const hr = now.getHours();
   $('hHello').textContent = (hr < 12 ? 'Good morning, ' : hr < 17 ? 'Good afternoon, ' : 'Good evening, ') + String(me).split(' ')[0];
@@ -1312,7 +1338,7 @@ async function homeLoad() {
   if (!$('hToday').innerHTML) $('hToday').innerHTML = '<div class="hint">Loading…</div>';
   try {
     const today = tIso(now);
-    const w = await post('myTimetable', { ...session(), date: today });
+    const w = await myTT(today);
     if (seq !== homeSeq) return;
     homeDraw(w, today);
   } catch (err) {
@@ -2889,7 +2915,7 @@ async function dTodayDraw() {
   const box = $('dToday'); if (!box) return;
   const today = new Date().toLocaleDateString('en-CA');
   try {
-    if (!D_TODAY || D_TODAY.date !== today) { const w = await post('myTimetable', { ...session(), date: today }); D_TODAY = { date: today, w }; }
+    if (!D_TODAY || D_TODAY.date !== today) { const w = await myTT(today); D_TODAY = { date: today, w }; }
   } catch (e) { box.innerHTML = ''; return; }
   const w = D_TODAY.w, day = Math.round((new Date(today) - new Date(w.weekStart)) / 86400000);
   const list = w.classes.filter(c => c.day === day && !c.factory && !c.absent && !c.given && !c.cancelled && !/capstone/i.test(c.subject || '')).map(c => ({ s: c.session, cls: c.cls, both: !!c.mergedWith }))
@@ -2952,6 +2978,13 @@ CRIT.forEach(c => {
     renderDaily();
   };
 });
+// Dec 2026: one tap fills every criterion that is on (empty marks of present and late students only; typed marks stay)
+$('dAllTen').onclick = () => {
+  let n = 0;
+  Object.keys(D.on || {}).filter(k => D.on[k]).forEach(k => D.rows.forEach(r => { if (r.att !== 'A' && r[k] === '') { r[k] = 10; n++; } }));
+  if (n) { gDirty = true; dKeep(); }
+  renderDaily();
+};
 $('dAllP').onclick = () => { D.rows.forEach(r => { r.att = 'P'; }); gDirty = true; dKeep(); renderDaily(); };
 
 $('dSave').onclick = async () => {
@@ -3863,7 +3896,7 @@ async function tLoad(date) {
   const seq = ++tSeq;
   showIn($('tMsg'), 'Loading…', true);
   try {
-    const out = await post('myTimetable', { ...session(), date: want });
+    const out = await myTT(want, true);
     if (seq !== tSeq) return;
     $('tDate').value = out.weekStart;
     showIn($('tMsg'), out.hasTimetable ? '' : 'No timetable has been uploaded yet.', true);
@@ -4647,11 +4680,6 @@ loadLists();
 <script>if (window.WhatsNew) document.getElementById('wnVer').textContent = WhatsNew.version;</script>
 <div id="rcOv" hidden><div class="rcStage" id="rcStage"></div></div>
 <div id="bdOv" hidden><div class="asTIn"><div class="acTop"><button type="button" class="ghost" data-bdx>‹ Back</button><h2>My badges</h2></div><p class="hint" id="bdSub"></p><div class="bdGrid" id="bdGrid"></div></div></div>
-<div id="asCal" hidden><div class="asTIn">
-  <div class="acTop"><button type="button" class="ghost" data-ascalx>‹ Back</button><h2>Assessment dates</h2></div>
-  <div class="acChips" id="acChips"></div>
-  <div id="acBody"><div class="hint">Loading…</div></div>
-</div></div>
 <div id="asTOvl" hidden><div class="asTIn">
   <div class="asTHead"><div><div class="hint" id="asTKind" style="margin:0"></div><h2 id="asTTitle"></h2><div class="hint" id="asTSub" style="margin:0"></div></div><button class="ghost x" type="button" id="asTClose">✕ Close</button></div>
   <div class="asTSum" id="asTSum"></div>
@@ -4673,9 +4701,17 @@ loadLists();
     try { const r = await post('asMine', session()); LIST = r.assessments || []; TODAY = r.today; } catch (err) { $('asTBody').innerHTML = `<div class="msg err">${e(err.message)}</div>`; return; }
     tDraw();
   };
+  // Dec 2026: one place for assessments: Today / Coming / Done (mine) and Team dates (everyone's, was a separate page)
+  window.asTGo = tab => { TTAB = tab; const t = document.querySelector('#nav .tab[data-sec="assess"]'); if (t) t.click(); else tDraw(); setTimeout(tDraw, 0); };
   function tDraw() {
+    if (TTAB === 'team') {
+      document.querySelectorAll('#asTTabs [data-ttab]').forEach(b => b.classList.toggle('on', b.dataset.ttab === 'team'));
+      if (!$('acBody')) $('asTBody').innerHTML = '<div class="acChips" id="acChips"></div><div id="acBody"><div class="hint">Loading…</div></div>';
+      if (window.acShow) window.acShow();
+      return;
+    }
     const sets = { mark: LIST.filter(a => a.status === 'Open' && a.date <= TODAY), plan: LIST.filter(a => a.status === 'Open' && a.date > TODAY), done: LIST.filter(a => a.status === 'Marked').reverse() };
-    document.querySelectorAll('#asTTabs [data-ttab]').forEach(b => { b.classList.toggle('on', b.dataset.ttab === TTAB); b.textContent = { mark: 'Today', plan: 'Coming', done: 'Done' }[b.dataset.ttab] + ' · ' + sets[b.dataset.ttab].length; });
+    document.querySelectorAll('#asTTabs [data-ttab]').forEach(b => { b.classList.toggle('on', b.dataset.ttab === TTAB); b.textContent = { mark: 'Today', plan: 'Coming', done: 'Done', team: 'Team' }[b.dataset.ttab] + (sets[b.dataset.ttab] ? ' · ' + sets[b.dataset.ttab].length : ''); });
     const L = sets[TTAB];
     $('asTBody').innerHTML = L.length ? L.map(a => {
       const res = a.status === 'Marked' ? (() => { const p = a.students.filter(s => !s.absent && s.need.every(o => s.marks[o] === 'P')).length, f = a.students.filter(s => !s.absent && s.need.some(o => s.marks[o] === 'F')).length; return `${p} passed · ${f} retake`; })() : `${a.students.length} students · ${a.outcomes.length} learning outcomes`;
@@ -5053,17 +5089,12 @@ loadLists();
       `<p class="hint" style="margin-top:12px">${ACF === 'mine' ? 'You have no assessments coming.' : 'No assessment dates yet.'}</p>`) +
       (P.length ? `<div class="acWk">From the teaching plan · no date yet</div>` + P.map(p => `<div class="acR"><div class="acD">wk<b>${p.n}</b></div><div class="acT"><b>${esc(p.code)}</b> ${esc(p.name)} · ${esc(p.classes.join(', '))}<small>Term ${p.t} · week ${p.n} · ${dm(p.from)} – ${dm(p.to)}</small></div></div>`).join('') : '');
   }
-  async function open() {
-    $('asCal').hidden = false; document.body.style.overflow = 'hidden';
-    try { await load(); draw(); } catch (err) { $('acBody').innerHTML = `<p class="hint">${esc(err.message)}</p>`; }
-  }
-  function close() { $('asCal').hidden = true; document.body.style.overflow = ''; }
+  // shown inside the Assess tab ("Team dates"); the Home card's "All dates ›" opens it there
+  window.acShow = async () => { try { await load(); if ($('acBody')) draw(); } catch (err) { if ($('acBody')) $('acBody').innerHTML = `<p class="hint">${esc(err.message)}</p>`; } };
   document.addEventListener('click', e => {
-    if (e.target.closest('[data-ascal]')) { e.preventDefault(); open(); return; }
-    if (e.target.closest('[data-ascalx]')) { close(); return; }
+    if (e.target.closest('[data-ascal]')) { e.preventDefault(); if (window.asTGo) window.asTGo('team'); return; }
     const f = e.target.closest('[data-acf]'); if (f) { ACF = f.dataset.acf; draw(); }
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('asCal') && !$('asCal').hidden) close(); });
 })();
 </script>
 <script>

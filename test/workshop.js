@@ -25,7 +25,7 @@
       condOf: "of {n} on record", condWhat: "What happened? (e.g. CPU fan, screen cracked)",
       unitsT: "Units", numberU: "Give each unit its own number and QR label", numberMore: "Number {n} more", numberHint: "Each unit gets a number like {id}, its serial and a QR label of its own. The counts above are given to the last units: check which ones.",
       serial: "Serial no.", model: "Model", unitNo: "Unit", cond: "Condition", note: "Note", unitLabels: "Labels for these units", unitOf: "Unit {no} of {q}", allUnits: "All units",
-      askBuy: "Ask to buy", requested: "already requested", partsReq: "{n} part(s) asked to buy", scan: "Scan", scanT: "Scan the barcode", scanBHint: "Point the camera at the serial barcode. On Siemens labels it is the one marked S.", scanPhoto: "Take a photo instead", scanNoCam: "The camera can't open here. Take a photo of the label instead.",
+      scanLabel: "Scan a label", scanLabelHint: "Point the camera at a device's QR label (or its factory serial barcode).", notLabel: "That code is not a label of this workshop: {c}", askBuy: "Ask to buy", requested: "already requested", partsReq: "{n} part(s) asked to buy", scan: "Scan", scanT: "Scan the barcode", scanBHint: "Point the camera at the serial barcode. On Siemens labels it is the one marked S.", scanPhoto: "Take a photo instead", scanNoCam: "The camera can't open here. Take a photo of the label instead.",
       scanGot: "Found", scanSerial: "serial", scanModel: "order no. → model", scanEan: "product code (not the serial)", scanUse: "Use", scanNext: "Next unit", scanNone: "No barcode found in the photo. Try closer, flat and in good light.",
       saving: "Saving…", savedTick: "Saved", done: "Done", scanFilled: "{u}: serial {s}",
       bench: "Bench", benches: "Benches", noBench: "no bench", onBench: "Is it on bench {b}?", yesHere: "Yes", foundAt: "No, found at…", wrongBench: "wrong bench", foundAtB: "found at {b}",
@@ -80,7 +80,7 @@
       condOf: "من {n} مسجل", condWhat: "ماذا حدث؟ (مثال: مروحة المعالج، شاشة مكسورة)",
       unitsT: "الوحدات", numberU: "رقّم كل وحدة بملصق QR خاص بها", numberMore: "رقّم {n} وحدة أخرى", numberHint: "كل وحدة تأخذ رقمًا مثل {id} والرقم التسلسلي وملصق QR خاصًا بها. الأعداد الحالية تُعطى لآخر الوحدات: راجع أيّها.",
       serial: "الرقم التسلسلي", model: "الموديل", unitNo: "الوحدة", cond: "الحالة", note: "ملاحظة", unitLabels: "ملصقات هذه الوحدات", unitOf: "الوحدة {no} من {q}", allUnits: "كل الوحدات",
-      askBuy: "اطلب شراءه", requested: "تم طلبه من قبل", partsReq: "تم طلب شراء {n} قطعة", scan: "مسح", scanT: "امسح الباركود", scanBHint: "وجّه الكاميرا على باركود السيريال. في ملصقات سيمنز هو المكتوب عنده S.", scanPhoto: "التقط صورة بدلاً من ذلك", scanNoCam: "الكاميرا لا تفتح هنا. التقط صورة للملصق بدلاً من ذلك.",
+      scanLabel: "امسح ملصق", scanLabelHint: "وجّه الكاميرا على ملصق QR الخاص بالجهاز (أو باركود السيريال من المصنع).", notLabel: "هذا الكود ليس ملصقاً من هذه الورشة: {c}", askBuy: "اطلب شراءه", requested: "تم طلبه من قبل", partsReq: "تم طلب شراء {n} قطعة", scan: "مسح", scanT: "امسح الباركود", scanBHint: "وجّه الكاميرا على باركود السيريال. في ملصقات سيمنز هو المكتوب عنده S.", scanPhoto: "التقط صورة بدلاً من ذلك", scanNoCam: "الكاميرا لا تفتح هنا. التقط صورة للملصق بدلاً من ذلك.",
       scanGot: "تم العثور", scanSerial: "السيريال", scanModel: "رقم الطلب ← الموديل", scanEan: "كود المنتج (ليس السيريال)", scanUse: "استخدم", scanNext: "الوحدة التالية", scanNone: "لم يُعثر على باركود في الصورة. اقترب أكثر، وخلّي الملصق مستوي والإضاءة كويسة.",
       saving: "جارٍ الحفظ…", savedTick: "تم الحفظ", done: "تم", scanFilled: "{u}: السيريال {s}",
       bench: "البنش", benches: "البنشات", noBench: "بدون بنش", onBench: "هل الجهاز على البنش {b}؟", yesHere: "نعم", foundAt: "لا، وجدته على…", wrongBench: "بنش خطأ", foundAtB: "وُجد على {b}",
@@ -195,7 +195,7 @@
     S.el.innerHTML = `<div class="wsBox" dir="${ar ? "rtl" : "ltr"}">
       <div class="wsTop"><h2>${esc(L("ws"))}</h2>
         <div class="wsChips">${S.list.map(x => `<button type="button" class="wsChip${x.id === S.cur ? " on" : ""}${x.archived ? " arch" : ""}" data-wsgo="${esc(x.id)}">${esc(ar ? x.nameAr || x.name : x.name)}${x.low ? ` <i>${x.low}</i>` : ""}</button>`).join("")}</div>
-        <div class="wsTopR">${S.admin ? `<button type="button" class="wsBtn" data-ws="newWs">+ ${esc(L("newWs"))}</button><button type="button" class="wsBtn" data-ws="settings">${esc(L("settings"))}</button>` : ""}
+        <div class="wsTopR"><button type="button" class="wsBtn p wsScanTop" data-ws="scanLabel"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 12h10"/></svg> ${esc(L("scanLabel"))}</button>${S.admin ? `<button type="button" class="wsBtn" data-ws="newWs">+ ${esc(L("newWs"))}</button><button type="button" class="wsBtn" data-ws="settings">${esc(L("settings"))}</button>` : ""}
           <button type="button" class="wsBtn" data-ws="lang">${esc(L("lang"))}</button></div></div>
       ${w ? `<div class="wsSub">${esc(L("respBy"))}: ${esc(w.responsible.join(", ") || L("none2"))}</div>
       <div class="wsKpis"><button type="button" data-wskpi=""><b>${k.total}</b><span>${esc(L("total"))}</span></button><button type="button" class="w" data-wskpi="low"><b>${k.low}</b><span>${esc(L("low"))}</span></button>
@@ -215,6 +215,7 @@
     S.el.innerHTML = `<div class="wsBox wsPh" dir="${ar ? "rtl" : "ltr"}">
       <div class="wsPTop"><button type="button" class="wsPName" ${S.list.length > 1 ? "data-wspick" : ""}>${esc(ar ? w.nameAr || w.name : w.name)}${S.list.length > 1 ? " ▾" : ""}</button><span class="wsGrow"></span>
         <button type="button" class="wsBtn sm" data-ws="lang">${esc(L("lang"))}</button><button type="button" class="wsBtn sm" data-wsmore aria-label="${esc(L("moreB"))}">⋯</button></div>
+      <button type="button" class="wsBtn p wsScanBig" data-ws="scanLabel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 12h10"/></svg> ${esc(L("scanLabel"))}</button>
       <div class="wsPTabs">${["items", "benches", "takes", "shop", "log"].map(v => `<button type="button" class="${S.view === v ? "on" : ""}" data-wsview="${v}">${esc(L(v))}${v === "takes" && S.take ? " ●" : v === "shop" && req ? ` ${req}` : ""}</button>`).join("")}</div>
       ${S.view === "items" ? `<div class="wsPChips">${chip(low, "w", "low", "lowN")}${chip(maint, "m", "maintenance", "maintU")}${chip(prob, "d", "problem", "probU")}${chip(req, "w", "shop", "reqN")}</div>` : ""}
       <div id="wsView"></div></div>`;
@@ -617,9 +618,10 @@
     try { const have = await BarcodeDetector.getSupportedFormats(); const want = ["code_128", "code_39", "ean_13", "ean_8", "qr_code", "data_matrix", "itf"].filter(x => have.includes(x)); return want.length ? new BarcodeDetector({ formats: want }) : null; } catch (e) { return null; }
   }
   // opens the camera; onCode gets each new code (as readCode()); returns when closed
-  function scanDialog(title, onPick) {
+  function scanDialog(title, onPick, opt) {
+    opt = opt || {};
     const seen = new Map(); let stream = null, stop = false, zr = null;
-    const o = dialog(`<h3>${esc(L("scanT"))}</h3><p class="wsSub">${esc(title)} · ${esc(L("scanBHint"))}</p>
+    const o = dialog(`<h3>${esc(L("scanT"))}</h3><p class="wsSub">${esc(title)} · ${esc(opt.hint || L("scanBHint"))}</p>
       <div class="wsCam"><video playsinline muted autoplay></video><div class="wsCamLine"></div></div>
       <div class="wsCodes" aria-live="polite"></div><div class="wsErrBox"></div>
       <div class="wsBtns"><label class="wsBtn" style="cursor:pointer">${esc(L("scanPhoto"))}<input type="file" accept="image/*" capture="environment" hidden data-scfile></label><span class="wsGrow"></span><button type="button" class="wsBtn" data-x>${esc(L("cancel"))}</button></div>`);
@@ -627,7 +629,9 @@
     const close = () => { stop = true; try { zr && zr.reset(); } catch (e) {} if (stream) stream.getTracks().forEach(t => t.stop()); o.remove(); };
     const lbl = { serial: "scanSerial", model: "scanModel", ean: "scanEan" };
     const show = () => { box.innerHTML = [...seen.values()].map((c, i) => `<button type="button" class="wsCode ${c.kind}" data-pick="${i}" ${c.kind === "ean" ? "disabled" : ""}><span>${esc(L(lbl[c.kind]))}</span><b class="mono">${esc(c.v)}</b>${c.kind === "ean" ? "" : `<em>${esc(L("scanUse"))}</em>`}</button>`).join(""); };
+    const tried = {};
     const got = raw => {
+      if (opt.onRaw) { if (tried[raw]) return; tried[raw] = 1; if (opt.onRaw(raw, err)) { if (navigator.vibrate) navigator.vibrate(40); close(); } return; }
       const c = readCode(raw); if (!c.v || seen.has(c.raw)) return; seen.set(c.raw, c); if (navigator.vibrate) navigator.vibrate(40); show();
       const serials = [...seen.values()].filter(x => x.kind === "serial");
       if (c.kind === "serial" && c.sure) { const model = [...seen.values()].find(x => x.kind === "model"); setTimeout(() => { if (!stop) { close(); onPick(c.v, model && model.v); } }, model ? 0 : 700); }
@@ -663,6 +667,24 @@
       } catch (e) { if (!stop) err(L("scanNoCam")); }
     })();
     return o;
+  }
+  // Dec 2026: scan a QR label from inside the app (an iPhone camera opens labels in Safari, where the teacher may be signed out)
+  function scanLabel() {
+    scanDialog(L("ws"), () => {}, { hint: L("scanLabelHint"), onRaw: (raw, err) => {
+      const t = String(raw || "").trim();
+      let m = /#ws=([^:]+):(.+)$/.exec((() => { try { return decodeURIComponent(t); } catch (e) { return t; } })());
+      if (m) {
+        const wid = m[1], code = m[2], unit = /^[A-Z]{2}-\d+-\d+$/.test(code) ? code : "";
+        if (!S.list.some(w => w.id === wid)) { err(L("notLabel", { c: code })); return false; }
+        if (wid !== S.cur) { S.cur = wid; S.openUnit = unit; S.view = "items"; if (!unit) S.f = Object.assign(S.f, { q: code }); loadWs(); return true; }
+        if (unit) { const u = unitsOf().find(x => x.id === unit); if (u) { setTimeout(() => unitCard(u), 0); return true; } err(L("unitGone")); return false; }
+        S.view = "items"; S.f = Object.assign(S.f, { q: code, kind: "", cat: "", place: "", status: "" }); draw(); return true;
+      }
+      const c = readCode(t), keys = [c.v, t, t.replace(/^S\s*/i, "")].map(skey).filter(Boolean);
+      const u = ((S.data && S.data.units) || []).find(x => x.serial && keys.includes(skey(x.serial)));
+      if (u) { setTimeout(() => unitCard(u), 0); return true; }
+      err(L("notLabel", { c: c.v || t })); return false;
+    } });
   }
   // ---- each unit field saves on its own as soon as you leave it (Dec 2026: nothing is lost if you close the sheet)
   let saveChain = Promise.resolve();
@@ -1061,6 +1083,7 @@
     if (row && !t.closest("button,input,select,a")) { const it = S.data.items.find(i => i.id === row.dataset.wsitem); if (it) itemDialog(it); return; }
     const a = t.closest("[data-ws]"); if (!a) return;
     const k = a.dataset.ws;
+    if (k === "scanLabel") return scanLabel();
     if (k === "lang") { S.lang = S.lang === "ar" ? "en" : "ar"; localStorage.setItem("wsLang", S.lang); draw(); return; }
     if (k === "newWs") return settingsDialog(true);
     if (k === "settings") return settingsDialog(false);
@@ -1248,7 +1271,7 @@
 .wsCodes{display:flex;flex-direction:column;gap:6px;margin:0 0 8px}
 .wsCode{display:flex;align-items:center;gap:8px;text-align:start;border:1px solid var(--line,#e4e4e7);border-radius:10px;padding:8px 10px;background:var(--card,#fff);color:var(--ink,#18181b);font:inherit;cursor:pointer}
 .wsCode span{font-size:12px;color:var(--muted,#71717a);min-width:96px}.wsCode b{flex:1;font-size:15px;word-break:break-all}.wsCode em{font-style:normal;font-weight:700;color:#B45309}.wsCode.serial{border-color:#16A34A}.wsCode:disabled{opacity:.6;cursor:default}
-.wsScanNext{margin-inline-end:auto}
+.wsScanNext{margin-inline-end:auto}.wsScanTop{display:inline-flex;align-items:center;gap:6px}.wsScanBig{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;font-size:16px;margin:8px 0 4px}
 .wsDup{display:block;color:#B91C1C;font-size:11px;margin-top:2px}.wsSmallT{font-size:12px;color:var(--muted,#71717a);white-space:nowrap}
 .wsQ{border:1px solid var(--line,#e4e4e7);border-radius:12px;padding:10px 12px;margin:0 0 10px}.wsQ b{display:block;margin:0 0 8px}.wsQ select{margin-top:8px;width:100%}
 .wsSeg{display:flex;gap:4px;flex-wrap:wrap}.wsSeg button{border:1px solid var(--line,#e4e4e7);background:var(--card,#fff);color:var(--ink,#18181b);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}

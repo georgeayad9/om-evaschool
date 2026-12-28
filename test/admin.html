@@ -2920,7 +2920,7 @@ function ttPopOpen(cell, p, dn) {
     if (b.dataset.pop === 'cancelS') return ttPopForm('cancel', p, dn);
     if (['swap', 'move', 'acad'].includes(b.dataset.pop)) return ttPopForm(b.dataset.pop, p, dn);
     ttPopClose();
-    if (b.dataset.pop === 'absent') toggleAbsent(p);
+    if (b.dataset.pop === 'absent') absentVia(p);
     if (b.dataset.pop === 'merge') {
       W.cover.push({ type: 'Sub', how: 'merged', teacher: p.teacher, date: p.date, session: p.session, cls: p.cls, subject: p.subject, substitute: b.dataset.q, reason: '' });
       markWeekDirty();
@@ -2996,21 +2996,6 @@ function ttPopForm(kind, p, dn) {
       TT_POP_MOVE_DAY = null; ttPopClose();
       await dbSaveNow(st.k === 'swap' ? `${p.cls} and ${st.q.cls} swapped (S${p.session} ↔ S${s})` : `${p.cls} moved to ${slot(dayOf, s)}`, before);
     });
-  } else if (kind === 'moveOld') {
-    const opts = [];
-    TT_DAYS.forEach((_, d) => { const date = addDays(W.weekStart, d); for (let s = 1; s <= 8; s++) if (!(date === p.date && s === p.session) && freeAt(t, date, s)) opts.push({ date, s }); });
-    body = opts.length ? `<label class="ttPopF">Move to<select id="ttpfSel">${opts.map((o, i) => `<option value="${i}">${esc(slot(o.date, o.s))}</option>`).join('')}</select></label>
-      <label class="ttPopF">Academic teacher (optional)<input id="ttpfName" maxlength="60" placeholder="e.g. أ. منى – English"></label>
-      <small class="ttPopN">Only sessions where ${esc(firstName(t))} is free. Grading goes on the new time.</small><button type="button" class="btn small" id="ttpfGo">Move</button>`
-      : `<p class="ttPopN">${esc(firstName(t))} has no free session this week.</p>`;
-    pop.innerHTML = head + body + '<button type="button" class="mute" id="ttpfX">Back</button>';
-    const go = $('ttpfGo');
-    if (go) go.onclick = () => {
-      const o = opts[Number($('ttpfSel').value)], name = $('ttpfName').value.trim();
-      W.cover.push({ type: 'Sub', how: 'moved', teacher: t, date: p.date, session: p.session, cls: p.cls, subject: p.subject, substitute: name, toDate: o.date, toSession: o.s, reason: 'Swap with academic' });
-      markWeekDirty();
-      ttMsg(`${p.cls} moves from ${dn} S${p.session} to ${slot(o.date, o.s)}. ${firstName(t)} is not marked absent. Save the week to keep it.`, true);
-    };
   } else {
     const same = W.planned.filter(q => q.teacher === t && q.cls === p.cls && q !== p && unchanged(q));
     body = `<label class="ttPopF">Who takes it (optional)<input id="ttpfName" maxlength="60" placeholder="e.g. أ. هاني – Math"></label>
@@ -3112,6 +3097,18 @@ function okToAdd(x, date, counts) {
   return !notes.length || window.confirm(`${x} would have ${notes.join(' and ')}. Continue?`);
 }
 
+// marking a class absent goes through attendance; an older absence with no attendance row is simply removed
+function absentVia(p) {
+  const has = W.cover.some(c => c.type === 'Absent' && c.teacher === p.teacher && c.date === p.date && c.session === p.session);
+  const row = (ATT.rows || []).some(r => r.teacher === p.teacher && r.date === p.date);
+  if (has && !row) return toggleAbsent(p);
+  return attOpenSafe(p.teacher, p.date, has ? null : { session: p.session });
+}
+// attendance is loaded when first needed: load it, then open the sheet
+async function attOpenSafe(t, date, pre) {
+  if (ATT.week !== W.weekStart) { await attLoad(true); if (ATT.week !== W.weekStart) return ttMsg('Could not load attendance. Try again.', false); }
+  attOpen(t, date, pre);
+}
 function toggleAbsent(p) {
   const i = W.cover.findIndex(c => c.type === 'Absent' && c.teacher === p.teacher && c.date === p.date && c.session === p.session);
   if (i !== -1) {
@@ -3304,11 +3301,15 @@ function attDraw() {
 document.querySelectorAll('#attView button').forEach(b => b.onclick = () => { ATT.view = b.dataset.av; attDraw(); });
 $('attBody').addEventListener('click', ev => { const b = ev.target.closest('[data-att]'); if (b) attOpen(b.dataset.att, b.dataset.attd); });
 
-function attOpen(t, date) {
+function attOpen(t, date, pre) {
   const st = attState(t, date), own = st.own;
   const D = { t, date, mode: st.k === 'ab' || (st.k === 'ex' && st.row && st.row.status === 'absent') ? 'absent' : st.missed.length ? 'partial' : 'present',
     ss: new Set(st.missed), reason: st.row ? st.row.reason : '', sickOk: !!(st.row && st.row.sickOk) };
   if (D.mode === 'present' && !own.length) D.mode = 'absent';
+  // Dec 2026: the week grid and the class menu open this same sheet (one way to mark absence, so attendance,
+  // the board and the factory-day warning always know)
+  if (pre && pre.mode === 'absent') D.mode = 'absent';
+  if (pre && pre.session && D.mode !== 'absent') { D.mode = 'partial'; D.ss.add(pre.session); }
   const ovl = document.createElement('div'); ovl.className = 'attOvl';
   const reasons = ATT.reasons.filter(r => !['Early leave', 'Late arrival', 'Other duty'].includes(r) || r === D.reason);
   const draw = () => {
@@ -3977,6 +3978,7 @@ function renderWeek() {
           if (!v || v === '-') { renderWeek(); return; }
           if (v === 'move') { W.dayMenu = { date, move: true }; renderWeek(); return; }
           if (v === 'factory') { W.dayMenu = { date, pickClass: true }; renderWeek(); return; }
+          if (v === 'absent') { renderWeek(); return attOpenSafe(t, date, { mode: 'absent' }); }
           changeDay(() => ({ absent: dayAbsent, factory: dayFactory, normal: dayNormal, cancel: dayCancelPdf, restore: dayRestorePdf }[v])(t, date));
         };
       }
@@ -4061,7 +4063,7 @@ function renderWeek() {
           sel.onclick = e => e.stopPropagation();
           sel.onchange = () => {
             const v = sel.value; W.cellMenu = null;
-            if (v === 'absent') return toggleAbsent(p);
+            if (v === 'absent') { renderWeek(); return absentVia(p); }
             if (v === 'sub') { W.cover.push({ type: 'Sub', teacher: t, date, session: s, cls: p.cls, subject: p.subject, substitute: '', reason: 'Other duty' }); return markWeekDirty(); }
             renderWeek();
           };
