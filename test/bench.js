@@ -111,6 +111,7 @@
       <label>Day<input type="date" id="bpPrD" value="${today}"></label>
       <div class="bpBt" style="margin:0"><button type="button" class="p" data-bpp="cards">Print round cards · ${esc(ST.cls)}</button></div>
       <span class="bpInfo" style="margin:0">Round 1 is the first student on each bench, round 2 the second, and so on.</span></div>`;
+    box.scrollIntoView({ behavior: "smooth", block: "start" });     // on a phone the options are below the benches
   }
   // the site's print helper is defined after this file loads: look it up when printing
   const P = o => window.prPrint ? window.prPrint(o) : (() => { const w = window.open("", "_blank"); w.document.write(o.pages.map(p => `<h2>${p.title}</h2>${p.html}`).join("")); w.print(); })();
