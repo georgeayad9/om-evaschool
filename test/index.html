@@ -710,6 +710,9 @@ table.tGrid td.k.mis,td.k.mis{background:#D5F0EC!important;color:#0F766E}td.k.mi
 .ndGot{border:1px solid #16A34A;background:#F0FAF3;color:#166534;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
 [data-theme="dark"] .ndGot{background:#16301F;color:#86EFAC}
 @media (max-width:520px){.ndRow2{grid-template-columns:minmax(0,1fr) 110px}}
+.asTMw{position:relative}.asTMenu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;width:270px;display:flex;flex-direction:column}
+.asTMenu[hidden]{display:none}.asTMenu button{border:0;background:none;color:inherit;text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer;font:inherit}.asTMenu button:hover{background:var(--line)}
+.asTMenu b{display:block;font-size:14.5px}.asTMenu small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
 </style>
 </head>
 <body>
@@ -1101,7 +1104,8 @@ table.tGrid td.k.mis,td.k.mis{background:#D5F0EC!important;color:#0F766E}td.k.mi
     <!-- MY ASSESSMENTS (to mark, planned, done) -->
     <div class="card" id="wsTCard" hidden><div id="wsTMount"></div></div>
     <div class="card" id="asTCard" hidden>
-      <div class="hT"><h2>Assessments</h2><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="linkBtn" type="button" id="asTRemote">⏱ Timer remote</button><button class="linkBtn" type="button" id="asTDemo">Try the timer</button></span></div>
+      <div class="hT"><h2>Assessments</h2><span class="asTMw"><button class="ghost" type="button" id="asTMore" aria-haspopup="true" aria-expanded="false">⏱ Timer ⋯</button>
+        <span class="asTMenu" id="asTMenu" hidden><button type="button" id="asTRemote"><b>📱 Phone remote</b><small>Control a timer that is running on the laptop</small></button><button type="button" id="asTDemo"><b>▶ Practice timer</b><small>Sample students, nothing is saved</small></button></span></span></div>
       <div class="asTTabs" id="asTTabs"><button type="button" data-ttab="mark" class="on">Today</button><button type="button" data-ttab="plan">Coming</button><button type="button" data-ttab="done">Done</button><button type="button" data-ttab="team">Team</button></div>
       <div id="asTBody"><div class="hint">Loading…</div></div>
     </div>
@@ -4737,6 +4741,8 @@ loadLists();
   };
   // Dec 2026: the assessment timer (timer.js): each bench's clock on the workshop TV; the phone can be a remote
   document.addEventListener('click', e => {
+    const mb = e.target.closest('#asTMore'), mn = $('asTMenu');
+    if (mn) { const show = !!mb && mn.hidden; mn.hidden = !show; $('asTMore').setAttribute('aria-expanded', show ? 'true' : 'false'); }
     if (!window.TIMER) return;
     const call = (a, d) => post(a, { ...session(), ...(d || {}) });
     if (e.target.closest('#asTTimer') && MK) window.TIMER.open({ call, assessment: { id: MK.id, code: MK.code, name: MK.name, cls: MK.cls, attempt: MK.attempt,

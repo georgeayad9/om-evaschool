@@ -8,6 +8,8 @@
   "use strict";
   const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const mmss = ms => { ms = Math.max(0, ms || 0); const s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
+  // stopwatch: minutes:seconds and hundredths (the hundredths drawn smaller)
+  const sw = ms => { ms = Math.max(0, Math.floor(ms || 0)); return mmss(ms) + '<small class="tzCs">.' + String(Math.floor(ms / 10) % 100).padStart(2, "0") + "</small>"; };
   let O = null, S = null, ov = null, tick = null, sync = null, dirty = false, REMOTE = null, skew = 0;
 
   // ---------- the clock of one bench ----------
@@ -44,7 +46,7 @@
     if (!S.demo) { try { list = (await O.call("timerBoard", { code: S.code, cls: S.cls })).list || []; } catch (e) { list = []; } }
     // today's times count straight away (first attempts only), even before the server has them
     if (S.attempt === 1) S.results.filter(r => r.res === "done").forEach(r => {
-      const k = r.name.toLowerCase(), have = list.find(x => String(x.student).toLowerCase() === k), sec = Math.round(r.ms / 1000);
+      const k = r.name.toLowerCase(), have = list.find(x => String(x.student).toLowerCase() === k), sec = Math.round(r.ms / 10) / 100;
       if (!have) list.push({ student: r.name, cls: S.cls, bench: r.bench, seconds: sec, today: true });
       else if (sec <= have.seconds) Object.assign(have, { seconds: sec, today: true, bench: r.bench, cls: S.cls });
     });
@@ -85,7 +87,7 @@
 .tzB{border:1px solid var(--line,#e4e4e7);border-radius:12px;padding:9px 11px;margin:0 0 8px}.tzB.run{border-color:#18181B}.tzB.check{border-color:#F59E0B;background:#FFFBEB}.tzB.done{border-color:#16A34A;background:#F0FDF4}.tzB.dnf{opacity:.7}
 [data-theme="dark"] .tzB.check{background:#2b2210}[data-theme="dark"] .tzB.done{background:#12301d}
 .tzH{display:flex;align-items:center;gap:10px}.tzH>b{font-size:17px;min-width:34px}.tzH .nm{flex:1;min-width:0;direction:rtl;text-align:right;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tzH .tm{font:700 20px ui-monospace,Menlo,monospace;min-width:72px;text-align:right}.tzH small{display:block;font-size:11px;color:var(--muted,#71717a);font-weight:400;direction:ltr;text-align:right}
+.tzH .tm{font:700 20px ui-monospace,Menlo,monospace;min-width:100px;text-align:right;font-variant-numeric:tabular-nums}.tzCs{font-size:.7em;opacity:.75}.tzH small{display:block;font-size:11px;color:var(--muted,#71717a);font-weight:400;direction:ltr;text-align:right}
 .tzA{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:7px}.tzA button{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:44px}
 .tzA button{text-decoration:none;box-shadow:none}.tzA .tzGo{background:#18181B;color:#fff}.tzA .tzCk{background:#FDE68A;color:#78350F}.tzA .tzOk{background:#16A34A;color:#fff}.tzA .tzNo{background:#FEE2E2;color:#991B1B}.tzA .tzLt{background:transparent;color:var(--muted,#71717a);font-weight:600;padding:10px 6px}
 [data-theme="dark"] .tzA .tzGo{background:#fafafa;color:#18181b}
@@ -113,12 +115,12 @@
       <div class="tzMsg" aria-live="polite">${esc(S.msg || "")}</div>
       ${S.benches.map(B => { const c = B.cur || {}; const over = S.limit && elapsed(c) > S.limit && (c.st === "run" || c.st === "check");
         return `<div class="tzB ${esc(c.st || "dnf")}"><div class="tzH"><b>${esc(B.b)}</b><span class="nm">${esc(c.name || "—")}<small>${esc(label[c.st] || "finished")} · student ${Math.min(B.i + 1, B.queue.length)} of ${B.queue.length}</small></span>
-          <span class="tm" data-tmt="${esc(B.b)}" style="${over ? "color:#DC2626" : ""}">${c.name ? mmss(elapsed(c)) : ""}</span></div>${btns(B)}</div>`; }).join("")}
-      ${done.length ? `<div class="tzR"><b>Finished (fastest first)</b>${done.map((r, i) => `<div><span><b style="display:inline-block;min-width:22px">${i + 1}</b> <span dir="auto">${esc(r.name)}</span></span><span>${esc(r.bench)} · ${mmss(r.ms)}</span></div>`).join("")}</div>` : ""}`;
+          <span class="tm" data-tmt="${esc(B.b)}" style="${over ? "color:#DC2626" : ""}">${c.name ? sw(elapsed(c)) : ""}</span></div>${btns(B)}</div>`; }).join("")}
+      ${done.length ? `<div class="tzR"><b>Finished (fastest first)</b>${done.map((r, i) => `<div><span><b style="display:inline-block;min-width:22px">${i + 1}</b> <span dir="auto">${esc(r.name)}</span></span><span>${esc(r.bench)} · ${sw(r.ms)}</span></div>`).join("")}</div>` : ""}`;
   }
   function tickNow() {
     if (!ov || !S) return;
-    ov.querySelectorAll("[data-tmt]").forEach(el => { const B = S.benches.find(x => x.b === el.dataset.tmt); if (B && B.cur) { el.textContent = mmss(elapsed(B.cur)); el.style.color = S.limit && elapsed(B.cur) > S.limit && (B.cur.st === "run" || B.cur.st === "check") ? "#DC2626" : ""; } });
+    ov.querySelectorAll("[data-tmt]").forEach(el => { const B = S.benches.find(x => x.b === el.dataset.tmt); if (B && B.cur) { el.innerHTML = sw(elapsed(B.cur)); el.style.color = S.limit && elapsed(B.cur) > S.limit && (B.cur.st === "run" || B.cur.st === "check") ? "#DC2626" : ""; } });
   }
   async function onClick(e) {
     const t = e.target, op = t.closest("[data-op]"), tm = t.closest("[data-tm]");
@@ -174,7 +176,7 @@
     ov = document.createElement("div"); ov.id = "tzOv"; ov.innerHTML = '<div class="tzIn" role="dialog" aria-modal="true" aria-label="Assessment timer"><p>Loading…</p></div>';
     document.body.appendChild(ov); document.body.style.overflow = "hidden";
     ov.addEventListener("click", onClick); ov.addEventListener("change", onChange);
-    clearInterval(tick); tick = setInterval(tickNow, 500);
+    clearInterval(tick); tick = setInterval(tickNow, 47);
   }
   function close() { clearInterval(tick); clearInterval(sync); if (REMOTE) clearInterval(REMOTE.poll); REMOTE = null; if (ov) ov.remove(); ov = null; document.body.style.overflow = ""; }
 

@@ -16,7 +16,7 @@
   .t{background:#1c1c1f;border-radius:1.4vh;padding:1vh .9vw;display:flex;flex-direction:column;min-height:0;overflow:hidden;border:.35vh solid transparent}
   .t .h{display:flex;justify-content:space-between;align-items:baseline}.t .h b{font-size:3.8vh;color:#FACC15}.t .h small{font-size:1.8vh;color:#9a9a9a}
   .t .n{direction:rtl;text-align:right;font-weight:700;font-size:2.8vh;white-space:nowrap;overflow:hidden;margin-top:.4vh}
-  .t .c{margin-top:auto;font:700 6vh ui-monospace,Menlo,Consolas,monospace;line-height:1}
+  .t .c{margin-top:auto;font:700 6vh ui-monospace,Menlo,Consolas,monospace;line-height:1;font-variant-numeric:tabular-nums}.cs{font-size:.6em;opacity:.8}
   .t .s{font-size:1.9vh;color:#bbb;margin-top:.4vh}
   .t.wait{opacity:.5}.t.check{border-color:#F59E0B;background:#2b2210}.t.check .c{color:#FBBF24}
   .t.done{background:#12301d}.t.done .c{color:#4ade80}.t.dnf{opacity:.4}.t.over .c{color:#f87171}
@@ -37,6 +37,7 @@
 (function () {
   const $ = s => document.querySelector(s), esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const mmss = ms => { ms = Math.max(0, ms || 0); const s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
+  const sw = ms => { ms = Math.max(0, Math.floor(ms || 0)); return mmss(ms) + '<small class="cs">.' + String(Math.floor(ms / 10) % 100).padStart(2, "0") + "</small>"; };
   const el = c => !c ? 0 : (c.acc || 0) + (c.st === "run" && c.t0 ? Date.now() - c.t0 : 0);
   let S = null;
   function read() { try { S = JSON.parse(localStorage.getItem("timerTV") || "null"); } catch (e) { S = null; } }
@@ -48,7 +49,7 @@
     const head = `<div class="top">${logo ? `<img src="data:image/png;base64,${logo}" alt="">` : ""}<div class="ttl"><b>${esc(S.code)} ${esc(S.name)} · ${esc(S.cls)}</b><span>${esc(S.ws)}${S.limit ? " · time limit " + mmss(S.limit) : " · no time limit"}</span></div><div class="sum"><b>${done} / ${total}</b>done</div></div>`;
     if (S.show === "board") {
       $("#app").innerHTML = head + `<div class="board"><h1>🏆 Fastest ${esc(S.code)}</h1><div class="sub">first attempts · every class of the grade this year</div>
-        ${(S.board || []).map((r, i) => `<div class="r${i === 0 ? " p1" : ""}${r.today ? " new" : ""}"><span class="p">${i + 1}</span><span class="nm">${esc(r.student)}<small>${esc(r.cls || "")}${r.today ? " · today" : ""}</small></span><span class="tm">${mmss(r.seconds * 1000)}</span></div>`).join("") || '<div class="sub">No finished circuits yet.</div>'}</div>${bar()}`;
+        ${(S.board || []).map((r, i) => `<div class="r${i === 0 ? " p1" : ""}${r.today ? " new" : ""}"><span class="p">${i + 1}</span><span class="nm">${esc(r.student)}<small>${esc(r.cls || "")}${r.today ? " · today" : ""}</small></span><span class="tm">${sw(r.seconds * 1000)}</span></div>`).join("") || '<div class="sub">No finished circuits yet.</div>'}</div>${bar()}`;
       return;
     }
     const n = S.benches.length, cols = n <= 4 ? 2 : n <= 9 ? 3 : 4, rows = Math.ceil(n / cols) || 1;
@@ -56,12 +57,12 @@
       const c = B.cur, st = c ? c.st : "fin", next = B.queue[B.i + 1];
       const txt = { wait: "waiting to start", run: "working", check: "checking · time paused", done: next ? "done ✓ · next: " + next : "done ✓", dnf: "did not finish", fin: "bench finished" }[st];
       return `<div class="t ${st}" data-b="${esc(B.b)}"><div class="h"><b>${esc(B.b)}</b><small>student ${Math.min(B.i + 1, B.queue.length)} of ${B.queue.length}</small></div>
-        <div class="n">${esc(c ? c.name : "")}</div><div class="c" data-c="${esc(B.b)}">${c && st !== "wait" ? (st === "check" ? "⏸ " : st === "done" ? "✓ " : "") + mmss(el(c)) : ""}</div><div class="s" dir="auto">${esc(txt)}</div></div>`; }).join("")}</div>${bar()}`;
+        <div class="n">${esc(c ? c.name : "")}</div><div class="c" data-c="${esc(B.b)}">${c && st !== "wait" ? (st === "check" ? "⏸ " : st === "done" ? "✓ " : "") + sw(el(c)) : ""}</div><div class="s" dir="auto">${esc(txt)}</div></div>`; }).join("")}</div>${bar()}`;
   }
   function tick() {
     if (!S || S.show === "board") return;
     document.querySelectorAll("[data-c]").forEach(x => { const B = S.benches.find(b => b.b === x.dataset.c), c = B && B.cur; if (!c || c.st !== "run") return;
-      x.textContent = mmss(el(c)); x.closest(".t").classList.toggle("over", !!(S.limit && el(c) > S.limit)); });
+      x.innerHTML = sw(el(c)); x.closest(".t").classList.toggle("over", !!(S.limit && el(c) > S.limit)); });
   }
   async function full() {
     try { if ("getScreenDetails" in window) { const sd = await window.getScreenDetails(), tv = sd.screens.find(s => !s.isPrimary) || sd.currentScreen; await document.documentElement.requestFullscreen({ screen: tv }); return; } } catch (e) {}
@@ -69,7 +70,7 @@
   }
   document.addEventListener("click", e => { if (e.target.closest("#fs")) full(); });
   window.addEventListener("storage", e => { if (e.key === "timerTV" || e.key === "benchTVlogo") draw(); });
-  setInterval(tick, 250);
+  setInterval(tick, 47);
   draw();
 })();
 </script>
