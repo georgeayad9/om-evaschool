@@ -2,6 +2,9 @@
 // To release a new version, add an entry at the TOP of WN_VERSIONS. Only teachers see this (not admin).
 // Each item: t = title, d = one short line, ic = an icon name from WN_IC below.
 window.WN_VERSIONS = [
+  { v: '4.5', date: '2026-12-28', items: [
+    { ic: 'check', t: 'Faster assessment marking', d: 'Just tap Pass or Fail for each student. When you save, one window asks why they failed: one reason per learning outcome for everyone who failed it, with quick reasons to tap.' }
+  ] },
   { v: '4.4', date: '2026-12-28', items: [
     { ic: 'face', t: 'Absent on a factory day', d: 'If a teacher is absent on their factory day, the team view and the board show it, and who goes to the factory instead.' },
     { ic: 'box', t: 'Ask to buy a part', d: 'In a workshop check, a broken or missing part has "Ask to buy". It goes to Purchase requests and the workshop responsible is told.' }

@@ -465,6 +465,22 @@
 .asTBar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:flex-end;z-index:91}
 .asTBar .hint{margin:0 auto 0 0}
 .asAr{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.asWhyS{font-size:12.5px;color:#B91C1C;margin:-2px 0 6px;padding-left:2px}[data-theme="dark"] .asWhyS{color:#FCA5A5}
+#asWhyOvl{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.asWy{background:var(--card);color:var(--ink);width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(14px + env(safe-area-inset-bottom))}
+@media (min-width:700px){#asWhyOvl{align-items:center}.asWy{border-radius:18px}}
+.asWy h3{margin:0 0 2px;font-size:18px}
+.asWyG{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}.asWyG>b{display:block;font-size:14px}.asWyG .asAr{display:block}
+.asWyWho{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 8px}.asWyWho span{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:#FDECEC;color:#991B1B}
+[data-theme="dark"] .asWyWho span{background:#3A1E1E;color:#FCA5A5}
+.asWy textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--bg);color:var(--ink);resize:vertical}
+.asWy textarea.miss{border:2px solid #dc2626}
+.asWyQ{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.asWyQ button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer}
+.asWyL{border:0;background:none;color:#B45309;font:inherit;font-size:13px;font-weight:600;padding:6px 0 0;cursor:pointer}
+.asWyEach{display:none}.asWyG.each .asWyEach{display:flex;flex-direction:column;gap:8px}.asWyG.each .asWyOne{display:none}
+.asWyEach label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.asWyMsg{color:#B91C1C;font-size:13px;min-height:18px;margin:0 0 6px}
+.asWyB{display:flex;gap:8px;position:sticky;bottom:0;background:var(--card);padding-top:6px}.asWyB button{flex:1;min-height:46px}
 .asWhy{width:100%;margin:4px 0 8px;font:inherit;font-size:14px;border:1px solid #f0b4b4;border-radius:10px;padding:8px 10px;background:#FFF7F7;color:var(--ink)}.asWhy.miss{border:2px solid #dc2626}
 .asTTabs{display:flex;gap:6px;margin:0 0 10px}.asTTabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 14px;font-weight:600;cursor:pointer}.asTTabs button.on{background:var(--ink);color:var(--card)}
 .asAppr{background:#DCFCE7;color:#14532D;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-weight:600;font-size:14px}
@@ -4698,7 +4714,7 @@ loadLists();
         `<span class="asMkBtns"><button type="button" data-allp="${e(s.name)}">All ✓</button><button type="button" class="${m.absent ? 'on' : ''}" data-abs="${e(s.name)}">Absent</button></span></div>` +
         (m.absent ? '<div class="hint">Absent: does not use an attempt.</div>' : '<div class="asMkO">' + MK.outcomes.map((o, oi) => (s.need.includes(o)
           ? `<div class="asMkRow"><span>${e(o)}${(MK.outcomesAr || [])[oi] ? `<small class="asAr" dir="rtl">${e(MK.outcomesAr[oi])}</small>` : ''}</span><span class="asPF"><button type="button" class="${m.marks[o] === 'P' ? 'on p' : ''}" data-st="${e(s.name)}" data-o="${e(o)}" data-v="P">✓ Pass</button><button type="button" class="${m.marks[o] === 'F' ? 'on f' : ''}" data-st="${e(s.name)}" data-o="${e(o)}" data-v="F">✗ Fail</button></span></div>`
-          : `<div class="asMkRow done"><span>${e(o)}</span><small>passed before</small></div>`) + (m.marks[o] === 'F' && s.need.includes(o) ? `<textarea class="asWhy${NEEDWHY && !(m.notes[o] || '').trim() ? ' miss' : ''}" data-why="${e(s.name)}" data-o="${e(o)}" rows="2" placeholder="Why exactly did ${e(s.name)} fail this? (the teacher who taught it gets this as a task)">${e(m.notes[o] || '')}</textarea>` : '')).join('') + '</div>') + '</div>';
+          : `<div class="asMkRow done"><span>${e(o)}</span><small>passed before</small></div>`) + (m.marks[o] === 'F' && s.need.includes(o) && (m.notes[o] || '').trim() ? `<div class="asWhyS">Reason: ${e(m.notes[o])}</div>` : '')).join('') + '</div>') + '</div>';
     }).join('');
     let done = 0, pass = 0, fail = 0, abs = 0;
     MK.students.forEach(s => { const m = MARKS[s.name]; if (m.absent) { abs++; done++; return; } if (!s.need.every(o => m.marks[o])) return; done++; if (s.need.every(o => m.marks[o] === 'P')) pass++; else fail++; });
@@ -4706,9 +4722,58 @@ loadLists();
     $('asTSave').disabled = done < MK.students.length;
     $('asTMsg').textContent = DRAFT_NOTE || (done < MK.students.length ? 'Mark every student to save. Your marks are kept on this device until you save.' : 'Ready to save.');
   }
-  async function save() {
-    const miss = MK.students.filter(s => !MARKS[s.name].absent && s.need.some(o => MARKS[s.name].marks[o] === 'F' && !(MARKS[s.name].notes[o] || '').trim()));
-    if (miss.length) { NEEDWHY = true; draw(); $('asTMsg').textContent = 'Write why each ✗ failed (' + miss.map(s => s.name).join(', ') + ').'; const t = document.querySelector('.asWhy.miss'); if (t) t.focus(); return; }
+  // Dec 2026: after Save, one popup for every ✗: one reason per learning outcome, shared by the students who failed it
+  // (a different reason for one student is possible). Each student still gets the reason under their own outcome.
+  function failGroups() {
+    return MK.outcomes.map((o, oi) => ({ o, ar: (MK.outcomesAr || [])[oi] || '',
+      who: MK.students.filter(s => !MARKS[s.name].absent && s.need.includes(o) && MARKS[s.name].marks[o] === 'F').map(s => s.name) })).filter(g => g.who.length);
+  }
+  function quickWhy(o) {
+    const n = {};
+    LIST.forEach(a => (a.students || []).forEach(st => { const t = String((st.notes || {})[o] || '').trim(); if (t && t.length <= 60) n[t] = (n[t] || 0) + 1; }));
+    const seen = Object.keys(n).sort((a, b) => n[b] - n[a]).slice(0, 4);
+    ['Out of time', 'Safety rule not followed', 'Could not explain the steps', 'Needs more practice'].forEach(d => { if (seen.length < 6 && !seen.some(x => x.toLowerCase() === d.toLowerCase())) seen.push(d); });
+    return seen;
+  }
+  function whyOpen() {
+    const G = failGroups(); let ov = $('asWhyOvl'); if (ov) ov.remove();
+    ov = document.createElement('div'); ov.id = 'asWhyOvl';
+    const nStu = new Set(G.flatMap(g => g.who)).size;
+    ov.innerHTML = `<div class="asWy" role="dialog" aria-modal="true" aria-labelledby="asWyT"><h3 id="asWyT">Why did they fail?</h3>
+      <p class="hint" style="margin:0 0 10px">${nStu} student${nStu > 1 ? 's' : ''} · ${G.length} learning outcome${G.length > 1 ? 's' : ''} · write once, it goes to each student (and to the teacher who taught it).</p>
+      ${G.map((g, gi) => { const notes = g.who.map(n => (MARKS[n].notes[g.o] || '').trim()), same = notes.every(x => x === notes[0]), each = !same && notes.some(Boolean);
+        return `<div class="asWyG${each ? ' each' : ''}" data-g="${gi}"><b>${e(g.o)}</b>${g.ar ? `<small class="asAr" dir="rtl">${e(g.ar)}</small>` : ''}
+        <div class="asWyWho">${g.who.map(n => `<span>${e(n)}</span>`).join('')}</div>
+        <div class="asWyOne"><textarea rows="2" data-gt="${gi}" placeholder="Why did ${g.who.length > 1 ? 'they' : e(g.who[0])} fail this?">${e(same ? notes[0] : '')}</textarea>
+        <div class="asWyQ">${quickWhy(g.o).map(q => `<button type="button" data-q="${gi}">${e(q)}</button>`).join('')}</div>
+        ${g.who.length > 1 ? '<button type="button" class="asWyL" data-each="' + gi + '">Different reason for one student…</button>' : ''}</div>
+        <div class="asWyEach">${g.who.map((n, si) => `<label>${e(n)}<textarea rows="2" data-gs="${gi}|${si}" placeholder="Why did ${e(n)} fail this?">${e(MARKS[n].notes[g.o] || '')}</textarea></label>`).join('')}
+        <button type="button" class="asWyL" data-one="${gi}">One reason for all of them</button></div></div>`; }).join('')}
+      <div class="asWyMsg" aria-live="polite"></div>
+      <div class="asWyB"><button type="button" class="ghost" data-wyback>Back to marks</button><button type="button" class="primary" data-wygo>Save · send for approval</button></div></div>`;
+    document.body.appendChild(ov);
+    const grab = () => G.forEach((g, gi) => { const box = ov.querySelector(`[data-g="${gi}"]`);
+      if (box.classList.contains('each')) g.who.forEach((n, si) => { MARKS[n].notes[g.o] = box.querySelector(`[data-gs="${gi}|${si}"]`).value.trim(); });
+      else { const v = box.querySelector(`[data-gt="${gi}"]`).value.trim(); g.who.forEach(n => { MARKS[n].notes[g.o] = v; }); } });
+    ov.addEventListener('input', ev => { if (ev.target.matches('textarea')) ev.target.classList.remove('miss'); });
+    ov.addEventListener('click', ev => {
+      const t = ev.target;
+      const q = t.closest('[data-q]'); if (q) { const ta = ov.querySelector(`[data-gt="${q.dataset.q}"]`); const v = ta.value.trim(); ta.value = v ? (v.toLowerCase().includes(q.textContent.toLowerCase()) ? v : v + ' · ' + q.textContent) : q.textContent; ta.classList.remove('miss'); ta.focus(); return; }
+      const ea = t.closest('[data-each]'); if (ea) { const box = ov.querySelector(`[data-g="${ea.dataset.each}"]`), v = box.querySelector('[data-gt]').value.trim();
+        box.querySelectorAll('[data-gs]').forEach(x => { if (!x.value.trim()) x.value = v; }); box.classList.add('each'); return; }
+      const on = t.closest('[data-one]'); if (on) { const box = ov.querySelector(`[data-g="${on.dataset.one}"]`), first = [...box.querySelectorAll('[data-gs]')].map(x => x.value.trim()).find(Boolean) || '';
+        const ta = box.querySelector('[data-gt]'); if (!ta.value.trim()) ta.value = first; box.classList.remove('each'); return; }
+      if (t.closest('[data-wyback]') || t === ov) { grab(); keepDraft(); ov.remove(); draw(); return; }
+      if (t.closest('[data-wygo]')) {
+        const empty = [...ov.querySelectorAll('.asWyG')].flatMap(box => box.classList.contains('each') ? [...box.querySelectorAll('[data-gs]')] : [box.querySelector('[data-gt]')]).filter(x => !x.value.trim());
+        if (empty.length) { empty.forEach(x => x.classList.add('miss')); ov.querySelector('.asWyMsg').textContent = 'Write a reason for each ✗ (' + empty.length + ' missing).'; empty[0].focus(); return; }
+        grab(); keepDraft(); ov.remove(); save(true);
+      }
+    });
+    const first = ov.querySelector('textarea'); if (first && !first.value) setTimeout(() => first.focus(), 50);
+  }
+  async function save(reasonsDone) {
+    if (!reasonsDone && failGroups().length) return whyOpen();
     $('asTSave').disabled = true; $('asTMsg').textContent = 'Saving…';
     try {
       const results = MK.students.map(s => MARKS[s.name].absent ? { student: s.name, absent: true } : { student: s.name, marks: MARKS[s.name].marks, notes: MARKS[s.name].notes });
