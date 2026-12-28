@@ -25,7 +25,7 @@
       condOf: "of {n} on record", condWhat: "What happened? (e.g. CPU fan, screen cracked)",
       unitsT: "Units", numberU: "Give each unit its own number and QR label", numberMore: "Number {n} more", numberHint: "Each unit gets a number like {id}, its serial and a QR label of its own. The counts above are given to the last units: check which ones.",
       serial: "Serial no.", model: "Model", unitNo: "Unit", cond: "Condition", note: "Note", unitLabels: "Labels for these units", unitOf: "Unit {no} of {q}", allUnits: "All units",
-      scanLabel: "Scan a label", scanLabelHint: "Point the camera at a device's QR label (or its factory serial barcode).", notLabel: "That code is not a label of this workshop: {c}", askBuy: "Ask to buy", requested: "already requested", partsReq: "{n} part(s) asked to buy", scan: "Scan", scanT: "Scan the barcode", scanBHint: "Point the camera at the serial barcode. On Siemens labels it is the one marked S.", scanPhoto: "Take a photo instead", scanNoCam: "The camera can't open here. Take a photo of the label instead.",
+      scanLabel: "Scan a label", scanLabelHint: "Point the camera at the QR sticker on the device, 10–20 cm away.", scanQRT: "Scan the QR label", scanSerInstead: "Scan a serial barcode instead", scanQRInstead: "Scan the QR label instead", scanSerHint: "Point the camera at the factory serial barcode on the device.", notLabel: "That code is not a label of this workshop: {c}", askBuy: "Ask to buy", requested: "already requested", partsReq: "{n} part(s) asked to buy", scan: "Scan", scanT: "Scan the barcode", scanBHint: "Point the camera at the serial barcode. On Siemens labels it is the one marked S.", scanPhoto: "Take a photo instead", scanNoCam: "The camera can't open here. Take a photo of the label instead.",
       scanGot: "Found", scanSerial: "serial", scanModel: "order no. → model", scanEan: "product code (not the serial)", scanUse: "Use", scanNext: "Next unit", scanNone: "No barcode found in the photo. Try closer, flat and in good light.",
       saving: "Saving…", savedTick: "Saved", done: "Done", scanFilled: "{u}: serial {s}",
       bench: "Bench", benches: "Benches", noBench: "no bench", onBench: "Is it on bench {b}?", yesHere: "Yes", foundAt: "No, found at…", wrongBench: "wrong bench", foundAtB: "found at {b}",
@@ -80,7 +80,7 @@
       condOf: "من {n} مسجل", condWhat: "ماذا حدث؟ (مثال: مروحة المعالج، شاشة مكسورة)",
       unitsT: "الوحدات", numberU: "رقّم كل وحدة بملصق QR خاص بها", numberMore: "رقّم {n} وحدة أخرى", numberHint: "كل وحدة تأخذ رقمًا مثل {id} والرقم التسلسلي وملصق QR خاصًا بها. الأعداد الحالية تُعطى لآخر الوحدات: راجع أيّها.",
       serial: "الرقم التسلسلي", model: "الموديل", unitNo: "الوحدة", cond: "الحالة", note: "ملاحظة", unitLabels: "ملصقات هذه الوحدات", unitOf: "الوحدة {no} من {q}", allUnits: "كل الوحدات",
-      scanLabel: "امسح ملصق", scanLabelHint: "وجّه الكاميرا على ملصق QR الخاص بالجهاز (أو باركود السيريال من المصنع).", notLabel: "هذا الكود ليس ملصقاً من هذه الورشة: {c}", askBuy: "اطلب شراءه", requested: "تم طلبه من قبل", partsReq: "تم طلب شراء {n} قطعة", scan: "مسح", scanT: "امسح الباركود", scanBHint: "وجّه الكاميرا على باركود السيريال. في ملصقات سيمنز هو المكتوب عنده S.", scanPhoto: "التقط صورة بدلاً من ذلك", scanNoCam: "الكاميرا لا تفتح هنا. التقط صورة للملصق بدلاً من ذلك.",
+      scanLabel: "امسح ملصق", scanLabelHint: "وجّه الكاميرا على ملصق QR الموجود على الجهاز، على بعد ١٠–٢٠ سم.", scanQRT: "امسح ملصق QR", scanSerInstead: "امسح باركود السيريال بدلاً من ذلك", scanQRInstead: "امسح ملصق QR بدلاً من ذلك", scanSerHint: "وجّه الكاميرا على باركود السيريال من المصنع.", notLabel: "هذا الكود ليس ملصقاً من هذه الورشة: {c}", askBuy: "اطلب شراءه", requested: "تم طلبه من قبل", partsReq: "تم طلب شراء {n} قطعة", scan: "مسح", scanT: "امسح الباركود", scanBHint: "وجّه الكاميرا على باركود السيريال. في ملصقات سيمنز هو المكتوب عنده S.", scanPhoto: "التقط صورة بدلاً من ذلك", scanNoCam: "الكاميرا لا تفتح هنا. التقط صورة للملصق بدلاً من ذلك.",
       scanGot: "تم العثور", scanSerial: "السيريال", scanModel: "رقم الطلب ← الموديل", scanEan: "كود المنتج (ليس السيريال)", scanUse: "استخدم", scanNext: "الوحدة التالية", scanNone: "لم يُعثر على باركود في الصورة. اقترب أكثر، وخلّي الملصق مستوي والإضاءة كويسة.",
       saving: "جارٍ الحفظ…", savedTick: "تم الحفظ", done: "تم", scanFilled: "{u}: السيريال {s}",
       bench: "البنش", benches: "البنشات", noBench: "بدون بنش", onBench: "هل الجهاز على البنش {b}؟", yesHere: "نعم", foundAt: "لا، وجدته على…", wrongBench: "بنش خطأ", foundAtB: "وُجد على {b}",
@@ -613,16 +613,18 @@
     ZX = new Promise((ok, no) => { let i = 0; const nx = () => { if (i >= urls.length) { ZX = null; return no(new Error("scanner")); } const sc = document.createElement("script"); sc.src = urls[i++]; sc.onload = () => window.ZXing ? ok(window.ZXing) : nx(); sc.onerror = nx; document.head.appendChild(sc); }; nx(); });
     return ZX;
   }
-  async function nativeDetector() {
+  async function nativeDetector(qr) {
     if (!("BarcodeDetector" in window)) return null;
-    try { const have = await BarcodeDetector.getSupportedFormats(); const want = ["code_128", "code_39", "ean_13", "ean_8", "qr_code", "data_matrix", "itf"].filter(x => have.includes(x)); return want.length ? new BarcodeDetector({ formats: want }) : null; } catch (e) { return null; }
+    try { const have = await BarcodeDetector.getSupportedFormats(); const want = (qr ? ["qr_code"] : ["code_128", "code_39", "ean_13", "ean_8", "qr_code", "data_matrix", "itf"]).filter(x => have.includes(x)); return want.length ? new BarcodeDetector({ formats: want }) : null; } catch (e) { return null; }
   }
   // opens the camera; onCode gets each new code (as readCode()); returns when closed
   function scanDialog(title, onPick, opt) {
     opt = opt || {};
     const seen = new Map(); let stream = null, stop = false, zr = null;
-    const o = dialog(`<h3>${esc(L("scanT"))}</h3><p class="wsSub">${esc(title)} · ${esc(opt.hint || L("scanBHint"))}</p>
-      <div class="wsCam"><video playsinline muted autoplay></video><div class="wsCamLine"></div></div>
+    // Dec 2026: a QR label has its own reader (QR only: faster and surer on iPhones) and a square frame
+    const o = dialog(`<h3>${esc(L(opt.qr ? "scanQRT" : "scanT"))}</h3><p class="wsSub">${esc(title)} · ${esc(opt.hint || L("scanBHint"))}</p>
+      <div class="wsCam${opt.qr ? " qr" : ""}"><video playsinline muted autoplay></video>${opt.qr ? '<div class="wsCamSq"></div>' : '<div class="wsCamLine"></div>'}</div>
+      ${opt.alt ? `<button type="button" class="wsLink" data-scalt style="margin:0 0 8px">${esc(opt.altText)}</button>` : ""}
       <div class="wsCodes" aria-live="polite"></div><div class="wsErrBox"></div>
       <div class="wsBtns"><label class="wsBtn" style="cursor:pointer">${esc(L("scanPhoto"))}<input type="file" accept="image/*" capture="environment" hidden data-scfile></label><span class="wsGrow"></span><button type="button" class="wsBtn" data-x>${esc(L("cancel"))}</button></div>`);
     const v = o.querySelector("video"), box = o.querySelector(".wsCodes"), err = t => { o.querySelector(".wsErrBox").innerHTML = `<div class="wsErr">${esc(t)}</div>`; };
@@ -637,31 +639,32 @@
       if (c.kind === "serial" && c.sure) { const model = [...seen.values()].find(x => x.kind === "model"); setTimeout(() => { if (!stop) { close(); onPick(c.v, model && model.v); } }, model ? 0 : 700); }
       else if (serials.length === 1 && !c.sure && c.kind === "serial") { /* plain code: wait for a tap, the label may have more codes */ }
     };
+    if (opt.alt) o.querySelector("[data-scalt]").addEventListener("click", () => { close(); opt.alt(); });
     box.addEventListener("click", ev => { const b = ev.target.closest("[data-pick]"); if (!b) return; const c = [...seen.values()][Number(b.dataset.pick)]; const model = [...seen.values()].find(x => x.kind === "model"); close(); onPick(c.kind === "model" ? "" : c.v, c.kind === "model" ? c.v : model && model.v); });
     o.addEventListener("click", ev => { if (ev.target === o || ev.target.closest("[data-x]")) close(); }, true);
     o.querySelector("[data-scfile]").addEventListener("change", async ev => {
       const file = ev.target.files[0]; if (!file) return; const url = URL.createObjectURL(file);
       try {
-        const nd = await nativeDetector(); let found = 0;
+        const nd = await nativeDetector(opt.qr); let found = 0;
         if (nd) { const img = await createImageBitmap(file); (await nd.detect(img)).forEach(r => { got(r.rawValue); found++; }); }
-        if (!found) { const Z = await loadZX(); const hints = new Map(); hints.set(Z.DecodeHintType.TRY_HARDER, true); const r = await new Z.BrowserMultiFormatReader(hints).decodeFromImageUrl(url); got(r.getText()); found++; }
+        if (!found) { const Z = await loadZX(); const hints = new Map(); hints.set(Z.DecodeHintType.TRY_HARDER, true); const r = await (opt.qr ? new Z.BrowserQRCodeReader() : new Z.BrowserMultiFormatReader(hints)).decodeFromImageUrl(url); got(r.getText()); found++; }
         if (!found) err(L("scanNone"));
       } catch (e) { err(L("scanNone")); } finally { URL.revokeObjectURL(url); }
     });
     (async () => {
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("nocam");
-        const nd = await nativeDetector();
+        const nd = await nativeDetector(opt.qr), size = opt.qr ? { width: { ideal: 1280 }, height: { ideal: 720 } } : { width: { ideal: 1920 }, height: { ideal: 1080 } };
         if (nd) {
-          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+          stream = await navigator.mediaDevices.getUserMedia({ video: Object.assign({ facingMode: "environment" }, size), audio: false });
           if (stop) return close(); v.srcObject = stream; await v.play();
           const loop = async () => { if (stop) return; try { (await nd.detect(v)).forEach(r => got(r.rawValue)); } catch (e) {} setTimeout(loop, 180); }; loop();
         } else {
           const Z = await loadZX(); if (stop) return;
           const hints = new Map(); hints.set(Z.DecodeHintType.TRY_HARDER, true);
           hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.CODE_128, Z.BarcodeFormat.CODE_39, Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.QR_CODE, Z.BarcodeFormat.DATA_MATRIX, Z.BarcodeFormat.ITF]);
-          zr = new Z.BrowserMultiFormatReader(hints, 200);
-          await zr.decodeFromConstraints({ video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } } }, v, r => { if (r) got(r.getText()); });
+          zr = opt.qr ? new Z.BrowserQRCodeReader(150) : new Z.BrowserMultiFormatReader(hints, 200);
+          await zr.decodeFromConstraints({ video: Object.assign({ facingMode: "environment" }, size) }, v, r => { if (r) got(r.getText()); });
           stream = v.srcObject;
         }
       } catch (e) { if (!stop) err(L("scanNoCam")); }
@@ -669,8 +672,8 @@
     return o;
   }
   // Dec 2026: scan a QR label from inside the app (an iPhone camera opens labels in Safari, where the teacher may be signed out)
-  function scanLabel() {
-    scanDialog(L("ws"), () => {}, { hint: L("scanLabelHint"), onRaw: (raw, err) => {
+  function scanLabel(serial) {
+    scanDialog(L("ws"), () => {}, { qr: !serial, hint: L(serial ? "scanSerHint" : "scanLabelHint"), alt: () => scanLabel(!serial), altText: L(serial ? "scanQRInstead" : "scanSerInstead"), onRaw: (raw, err) => {
       const t = String(raw || "").trim();
       let m = /#ws=([^:]+):(.+)$/.exec((() => { try { return decodeURIComponent(t); } catch (e) { return t; } })());
       if (m) {
@@ -1083,7 +1086,7 @@
     if (row && !t.closest("button,input,select,a")) { const it = S.data.items.find(i => i.id === row.dataset.wsitem); if (it) itemDialog(it); return; }
     const a = t.closest("[data-ws]"); if (!a) return;
     const k = a.dataset.ws;
-    if (k === "scanLabel") return scanLabel();
+    if (k === "scanLabel") return scanLabel(false);
     if (k === "lang") { S.lang = S.lang === "ar" ? "en" : "ar"; localStorage.setItem("wsLang", S.lang); draw(); return; }
     if (k === "newWs") return settingsDialog(true);
     if (k === "settings") return settingsDialog(false);
@@ -1267,6 +1270,8 @@
 .wsSortP{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px}.wsSortP button{flex:0 0 auto;border:1px solid var(--line,#e4e4e7);background:var(--card,#fff);color:var(--ink,#18181b);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px}.wsSortP button.on{background:#18181B;color:#fff;border-color:#18181B}
 [data-theme="dark"] .wsSortP button.on{background:#fafafa;color:#18181b}
 .wsCam{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3;margin:0 0 10px}.wsCam video{width:100%;height:100%;object-fit:cover;display:block}
+.wsCam.qr{aspect-ratio:1/1;max-width:420px;margin-left:auto;margin-right:auto}
+.wsCamSq{position:absolute;left:50%;top:50%;width:62%;aspect-ratio:1/1;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 2000px rgba(0,0,0,.35)}
 .wsCamLine{position:absolute;left:8%;right:8%;top:50%;height:2px;background:#EF4444;box-shadow:0 0 0 1px rgba(255,255,255,.5)}
 .wsCodes{display:flex;flex-direction:column;gap:6px;margin:0 0 8px}
 .wsCode{display:flex;align-items:center;gap:8px;text-align:start;border:1px solid var(--line,#e4e4e7);border-radius:10px;padding:8px 10px;background:var(--card,#fff);color:var(--ink,#18181b);font:inherit;cursor:pointer}
