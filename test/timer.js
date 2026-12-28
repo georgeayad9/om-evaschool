@@ -10,6 +10,7 @@
   const mmss = ms => { ms = Math.max(0, ms || 0); const s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
   // stopwatch: minutes:seconds and hundredths (the hundredths drawn smaller)
   const sw = ms => { ms = Math.max(0, Math.floor(ms || 0)); return mmss(ms) + '<small class="tzCs">.' + String(Math.floor(ms / 10) % 100).padStart(2, "0") + "</small>"; };
+  const LOCK = {};
   let O = null, S = null, ov = null, tick = null, sync = null, dirty = false, REMOTE = null, skew = 0;
 
   // ---------- the clock of one bench ----------
@@ -92,7 +93,7 @@
 .tzB{border:1px solid var(--line,#e4e4e7);border-radius:12px;padding:9px 11px;margin:0 0 8px}.tzB.run{border-color:#18181B}.tzB.check{border-color:#F59E0B;background:#FFFBEB}.tzB.done{border-color:#16A34A;background:#F0FDF4}.tzB.dnf{opacity:.7}
 [data-theme="dark"] .tzB.check{background:#2b2210}[data-theme="dark"] .tzB.done{background:#12301d}
 .tzH{display:flex;align-items:center;gap:10px}.tzH>b{font-size:17px;min-width:34px}.tzH .nm{flex:1;min-width:0;direction:rtl;text-align:right;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tzH .tm{font:700 20px ui-monospace,Menlo,monospace;min-width:100px;text-align:right;font-variant-numeric:tabular-nums}.tzCs{font-size:.7em;opacity:.75}.tzH small{display:block;font-size:11px;color:var(--muted,#71717a);font-weight:400;direction:ltr;text-align:right}
+.tzH .tm{font:700 20px ui-monospace,Menlo,monospace;min-width:100px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.tzCs{font-size:.7em;opacity:.75}.tzH small{display:block;font-size:11px;color:var(--muted,#71717a);font-weight:400;direction:ltr;text-align:right}
 .tzA{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:7px}.tzA button{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:44px}
 .tzA button{text-decoration:none;box-shadow:none}.tzA .tzGo{background:#18181B;color:#fff}.tzA .tzCk{background:#FDE68A;color:#78350F}.tzA .tzOk{background:#16A34A;color:#fff}.tzA .tzNo{background:#FEE2E2;color:#991B1B}.tzA .tzLt{background:transparent;color:var(--muted,#71717a);font-weight:600;padding:10px 6px}
 [data-theme="dark"] .tzA .tzGo{background:#fafafa;color:#18181b}
@@ -129,7 +130,12 @@
   }
   async function onClick(e) {
     const t = e.target, op = t.closest("[data-op]"), tm = t.closest("[data-tm]");
-    if (op) { if (op.dataset.op === "dnf" && !window.confirm("Mark this student as not finished?")) return; return tap(op.dataset.op, op.dataset.b); }
+    if (op) {
+      const k = op.dataset.b, t = Date.now(); LOCK[k] = LOCK[k] || 0;
+      if (t - LOCK[k] < 800) return;                 // a double tap must not press the button that replaces Check
+      LOCK[k] = t;
+      if (op.dataset.op === "dnf" && !window.confirm("Mark this student as not finished?")) return; return tap(op.dataset.op, op.dataset.b);
+    }
     if (!tm) return;
     const k = tm.dataset.tm;
     if (k === "close") { close(); return; }
@@ -148,9 +154,10 @@
   async function tap(op, b, v) {
     if (!REMOTE) return apply(op, b, v);
     // the phone shows the change at once; laptop answers older than this tap are ignored for a few seconds
-    REMOTE.hold = { v: REMOTE.v || 0, until: Date.now() + 5000 };
+    const id = Date.now() * 10 + Math.floor(Math.random() * 10);
+    REMOTE.hold = { id, until: Date.now() + 8000 };
     try { const keep = S.pending; apply(op, b, v); S.pending = keep; } catch (e) {}
-    try { await O.call("timerCmd", { code: REMOTE.code, cmd: { op, bench: b, v } }); S.msg = ""; setTimeout(pullRemote, 300); }
+    try { await O.call("timerCmd", { code: REMOTE.code, cmd: { op, bench: b, v, id } }); S.msg = ""; setTimeout(pullRemote, 300); }
     catch (err) { S.msg = err.message; draw(); }
   }
   // laptop: send the state when it changed, apply the phone's taps
@@ -163,7 +170,7 @@
       const send = dirty || beat; dirty = false;
       const r = await O.call("timerSync", { code: S.link, state: send ? S : undefined });
       if (r.srv) S.off = Date.now() - r.srv;                    // laptop clock − server clock (the phone uses it)
-      (r.cmds || []).forEach(c => apply(c.op, c.bench, c.v));
+      (r.cmds || []).forEach(c => { apply(c.op, c.bench, c.v); if (c.id) { S.ack = Math.max(S.ack || 0, c.id); dirty = true; } });
       return (r.cmds || []).length;
     };
     sync = setInterval(async () => {
@@ -183,7 +190,7 @@
       const st = r.state;
       if (st && st.benches) {
         const h = REMOTE.hold;
-        if (!(h && Date.now() < h.until && Number(st.v) <= h.v)) {   // not an answer from before the last tap
+        if (!(h && Date.now() < h.until && (Number(st.ack) || 0) < h.id)) {   // only once the laptop has this phone's last tap
           REMOTE.hold = null; REMOTE.v = Number(st.v); const m = S && S.msg; S = st; S.msg = m || "";
           if (r.srv) skew = r.srv + (Number(st.off) || 0) - Date.now();
           draw();
