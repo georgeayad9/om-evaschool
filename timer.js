@@ -18,13 +18,13 @@
   function apply(op, b, v) {          // every change goes through here (laptop taps and phone taps)
     if (op === "limit") { S.limit = Number(v) || 0; return save(); }
     if (op === "startAll") {                    // every bench whose student is waiting starts at the same moment
-      const t = Date.now(); let n = 0;
+      const t = now(); let n = 0;
       S.benches.forEach(B => { const c = B.cur; if (c && c.st === "wait") { c.st = "run"; c.t0 = t; c.acc = 0; n++; } });
       if (n) save(); return;
     }
-    if (op === "show") { S.show = v === "board" ? "board" : "timers"; if (S.show === "board") loadBoard(); return save(); }
+    if (op === "show") { S.show = v === "board" ? "board" : "timers"; if (S.show === "board" && !REMOTE) loadBoard(); return save(); }
     const B = S.benches.find(x => x.b === b); if (!B || !B.cur) return;
-    const c = B.cur, t = Date.now();
+    const c = B.cur, t = now();   // on the phone: the laptop's clock (instant feedback, the laptop's time still counts)
     if (op === "start" && c.st === "wait") { c.st = "run"; c.t0 = t; c.acc = 0; }
     else if (op === "check" && c.st === "run") { c.acc += t - c.t0; c.st = "check"; c.t0 = 0; }
     else if (op === "notyet" && c.st === "check") { c.st = "run"; c.t0 = t; c.tries = (c.tries || 0) + 1; }
@@ -147,24 +147,52 @@
   function onChange(e) { if (e.target.matches('[data-tm="limit"]')) tap("limit", "", e.target.value); }
   async function tap(op, b, v) {
     if (!REMOTE) return apply(op, b, v);
-    try { await O.call("timerCmd", { code: REMOTE.code, cmd: { op, bench: b, v } }); S.msg = ""; setTimeout(pullRemote, 400); }
+    // the phone shows the change at once; laptop answers older than this tap are ignored for a few seconds
+    REMOTE.hold = { v: REMOTE.v || 0, until: Date.now() + 5000 };
+    try { const keep = S.pending; apply(op, b, v); S.pending = keep; } catch (e) {}
+    try { await O.call("timerCmd", { code: REMOTE.code, cmd: { op, bench: b, v } }); S.msg = ""; setTimeout(pullRemote, 300); }
     catch (err) { S.msg = err.message; draw(); }
   }
   // laptop: send the state when it changed, apply the phone's taps
   function startSync() {
     clearInterval(sync);
+    let busy = false;
+    const once = async () => {
+      const beat = Date.now() - (S.pushed || 0) > 8000;
+      if (dirty || beat) { S.now = Date.now(); S.pushed = S.now; }
+      const send = dirty || beat; dirty = false;
+      const r = await O.call("timerSync", { code: S.link, state: send ? S : undefined });
+      if (r.srv) S.off = Date.now() - r.srv;                    // laptop clock − server clock (the phone uses it)
+      (r.cmds || []).forEach(c => apply(c.op, c.bench, c.v));
+      return (r.cmds || []).length;
+    };
     sync = setInterval(async () => {
-      if (!S || !S.link) return;
-      const beat = Date.now() - (S.pushed || 0) > 8000;          // the phone needs the laptop's clock now and then
-      try { if (dirty || beat) { S.now = Date.now(); S.pushed = S.now; } const r = await O.call("timerSync", { code: S.link, state: dirty || beat ? S : undefined }); dirty = false; (r.cmds || []).forEach(c => apply(c.op, c.bench, c.v)); flush(); }
+      if (!S || !S.link || busy) return;
+      busy = true;
+      try { if (await once() && dirty) await once(); flush(); }  // the phone's taps: the new state goes back straight away
       catch (e) { /* offline: the laptop keeps working; the phone sees nothing until it is back */ }
-    }, 1500);
+      busy = false;
+    }, 700);
   }
   // phone: read the laptop's state
   async function pullRemote() {
     if (!REMOTE) return;
-    try { const r = await O.call("timerRemote", { code: REMOTE.code }); if (r.state && r.state.benches) { const m = S && S.msg; S = r.state; S.msg = m || ""; skew = r.state.now ? r.state.now - Date.now() : 0; draw(); } }
+    if (REMOTE.busy) return; REMOTE.busy = true;
+    try {
+      const r = await O.call("timerRemote", { code: REMOTE.code, since: REMOTE.v == null ? undefined : REMOTE.v });
+      const st = r.state;
+      if (st && st.benches) {
+        const h = REMOTE.hold;
+        if (!(h && Date.now() < h.until && Number(st.v) <= h.v)) {   // not an answer from before the last tap
+          REMOTE.hold = null; REMOTE.v = Number(st.v); const m = S && S.msg; S = st; S.msg = m || "";
+          if (r.srv) skew = r.srv + (Number(st.off) || 0) - Date.now();
+          draw();
+        }
+      } else if (r.same && r.srv && S) skew = r.srv + (Number(S.off) || 0) - Date.now();
+      if (S && S.msg && !r.error) { S.msg = ""; draw(); }
+    }
     catch (e) { if (S) { S.msg = e.message; draw(); } }
+    REMOTE.busy = false;
   }
   function openTv() {
     store();
@@ -220,9 +248,9 @@
     const code = inp.value.replace(/\D/g, "");
     if (code.length !== 3) { msg.textContent = "Type the 3-digit code shown on the laptop."; return; }
     msg.textContent = "Connecting…";
-    try { const r = await O.call("timerRemote", { code }); if (!r.state || !r.state.benches) throw new Error("No timer with that code."); REMOTE = { code }; S = r.state; S.msg = ""; draw(); }
+    try { const r = await O.call("timerRemote", { code }); if (!r.state || !r.state.benches) throw new Error("No timer with that code."); REMOTE = { code, v: Number(r.state.v) }; S = r.state; S.msg = ""; if (r.srv) skew = r.srv + (Number(S.off) || 0) - Date.now(); draw(); }
     catch (e) { msg.textContent = /No timer/.test(e.message) ? "No timer with that code. On the laptop, open the timer and tap Use my phone as remote, then type the code it shows." : e.message; return; }
-    REMOTE.poll = setInterval(pullRemote, 1500);
+    REMOTE.poll = setInterval(pullRemote, 1000);
   }
   // a demo with sample students: nothing is saved anywhere
   function demo(opts) {
