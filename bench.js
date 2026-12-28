@@ -77,6 +77,7 @@
       <div class="bpG">${B.map(b => { const L = ST.plan[b] || [];
         return `<div class="bpB${state[b] ? " bad" : ""}${L.length >= 3 ? " n3" : ""}${ST.sel && can ? " drop" : ""}" data-bpb="${esc(b)}" role="button" tabindex="0" aria-label="Bench ${esc(b)}">
           <b>${esc(b)}${state[b] ? `<small>${esc(BAD[state[b]] || state[b])}</small>` : L.length ? `<small>${L.length}</small>` : ""}</b>
+          ${(() => { const t = benchRowsOf(w, b).length; return t > MAXN ? `<small style="color:#B91C1C;font-weight:700">${t} names this year (label fits ${MAXN})</small>` : ""; })()}
           ${L.map(n => `<button type="button" class="bpS${ST.sel === n ? " sel" : ""}" data-bps="${esc(n)}">${esc(n)}</button>`).join("")}</div>`; }).join("")}</div>
       <div class="bpUn" data-bpb="" role="button" tabindex="0"><b>Not seated · ${un.length}</b>${un.map(n => `<button type="button" class="bpS${ST.sel === n ? " sel" : ""}" data-bps="${esc(n)}">${esc(n)}</button>`).join("") || '<span class="bpInfo">Everyone has a bench.</span>'}</div>
       <div class="bpBt">${can ? `<button type="button" data-bp="split">Suggest even split</button><button type="button" data-bp="az">A–Z</button><button type="button" data-bp="clear">Clear</button>` : ""}
@@ -128,30 +129,78 @@
   const natural = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true });
   const SCISSORS = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#555" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12"/></svg>';
   const benchUrl = (w, b) => new URL("./", location.href).href + "#ws=" + encodeURIComponent(w.id + ":bench=" + b);
+  // ---- Dec 2026 (design D): 4 cut-out cards per A4. Fixed zones: logo + QR | bench code | names (shrink to fit) | footer.
+  // Up to 8 names per card; names never wrap; nothing can push the QR off the card. A preview comes first.
+  const shortCls = n => { const m = /^([A-Za-z\u0600-\u06FF]+)\s*(\d+)$/.exec(String(n).trim()); return m ? m[1][0].toUpperCase() + m[2] : String(n); };
+  const MAXN = 8;
+  async function logoImg() {
+    let b = ""; try { b = window.prLogo ? await window.prLogo() : ""; } catch (e) { b = ""; }
+    if (!b) return "";
+    const src = "data:image/png;base64," + b, im = new Image(); im.src = src;
+    try { await im.decode(); } catch (e) { return ""; }
+    const h = 37, w = Math.round(h * im.naturalWidth / im.naturalHeight);   // px at 96 dpi (≈ 10 mm high)
+    return `<img src="${src}" width="${w}" height="${h}" alt="" style="width:${w}px;height:${h}px;max-width:220px;object-fit:contain;display:block">`;
+  }
+  function cardHtml(w, b, rows, logo) {
+    const qr = window.wsQR ? window.wsQR(benchUrl(w, b)).replace("<svg ", '<svg width="100%" height="100%" ') : "";
+    const dev = ((w.devices || {})[b] || []).map(d => d.name);
+    const mark = pos => `<div style="position:absolute;width:5mm;height:5mm;border:0 solid #111;${pos}"></div>`;
+    return `<div class="bl" style="position:relative;height:130mm;box-sizing:border-box;padding:5mm 5mm 3.5mm;display:flex;flex-direction:column;background:#fff;color:#111;font-family:Arial,sans-serif;overflow:hidden;border:.25mm dashed #bbb">
+      ${mark("top:0;left:0;border-top-width:.7mm;border-left-width:.7mm")}${mark("top:0;right:0;border-top-width:.7mm;border-right-width:.7mm")}${mark("bottom:0;left:0;border-bottom-width:.7mm;border-left-width:.7mm")}${mark("bottom:0;right:0;border-bottom-width:.7mm;border-right-width:.7mm")}
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:3mm;flex:none;height:22mm">
+        <div style="min-width:0;overflow:hidden">${logo || '<b style="font-size:12px">OMHG EVA SCHOOL</b>'}</div>
+        <div style="width:22mm;height:22mm;flex:none">${qr}</div></div>
+      <div style="flex:none;text-align:center;font:700 60px Arial;line-height:1;margin:1.5mm 0 2mm">${esc(b)}</div>
+      <div class="blN" style="flex:1;min-height:0;overflow:hidden;border-top:.6mm solid #111;padding-top:1.5mm;display:flex;flex-direction:column;justify-content:space-evenly;font-size:17px">
+        ${rows.length ? rows.map(r => `<div style="display:flex;align-items:center;gap:2.5mm;min-width:0">
+          <span style="flex:none;font:700 .62em Arial;color:#fff;background:#111;border-radius:1mm;padding:.4mm 1.4mm">${esc(r.c)}</span>
+          <span class="blT" dir="rtl" style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;font-weight:700;text-align:right">${esc(r.n)}</span></div>`).join("")
+          : '<div style="font-size:13px;color:#777">No class seated here yet.</div>'}</div>
+      <div style="flex:none;height:5mm;margin-top:1.5mm;font-size:8.5px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:.2mm solid #ccc;padding-top:1mm">${esc(wsTitle(w))} · ${esc(D.year)}${dev.length ? " · " + esc(dev.join(" · ")) : ""}</div></div>`;
+  }
+  // names start at 17px and get smaller (to 9px) until every name fits on its line and the list fits its box
+  function fit(root) {
+    root.querySelectorAll(".blN").forEach(box => {
+      let fs = 17;
+      const bad = () => box.scrollHeight > box.clientHeight + 1 || [...box.querySelectorAll(".blT")].some(t => t.scrollWidth > t.clientWidth + 1);
+      while (bad() && fs > 9) { fs -= 0.5; box.style.fontSize = fs + "px"; }
+    });
+  }
+  function benchRowsOf(w, b) {
+    const rank = g => { const i = D.grades.indexOf(g); return i === -1 ? 99 : i; };
+    const classes = D.classes.slice().sort((a, c) => rank(a.grade) - rank(c.grade) || natural(a.name, c.name));
+    const out = [];
+    classes.forEach(c => { const p = c.name === ST.cls && w.id === (W() || {}).id ? ST.plan : saved(w.id, c.name); (p[b] || []).forEach(n => out.push({ c: shortCls(c.name), n })); });
+    return out;
+  }
   async function printLabels() {
-    const w = W(), rank = g => { const i = D.grades.indexOf(g); return i === -1 ? 99 : i; };
-    const classes = D.classes.filter(c => Object.keys(saved(w.id, c.name)).length).sort((a, b) => rank(a.grade) - rank(b.grade) || natural(a.name, b.name));
-    let logo = ""; try { logo = window.prLogo ? await window.prLogo() : ""; } catch (e) { logo = ""; }
-    const card = b => {
-      const L = classes.map(c => [c.name, saved(w.id, c.name)[b] || []]).filter(x => x[1].length);
-      const n = L.reduce((a, x) => a + x[1].length, 0), big = n <= 6 ? 19 : n <= 10 ? 16 : n <= 14 ? 13.5 : 11.5;
-      const dev = ((w.devices || {})[b] || []), qr = window.wsQR ? window.wsQR(benchUrl(w, b)).replace("<svg ", '<svg width="100%" height="100%" ') : "";
-      return `<div style="position:relative;border:.45mm dashed #777;height:128mm;box-sizing:border-box;padding:5mm 5mm 4mm;display:flex;flex-direction:column;overflow:hidden">
-        <span style="position:absolute;top:-2.2mm;left:6mm;background:#fff;line-height:0;padding:0 1mm">${SCISSORS}</span>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:3mm">${logo ? `<img src="data:image/png;base64,${logo}" alt="" style="height:11mm;width:auto;max-width:62%">` : '<b style="font-size:12px">OMHG EVA SCHOOL</b>'}
-          <div style="text-align:right;font-size:10px;color:#444;line-height:1.3">${esc(wsTitle(w))}<br>${esc(D.year)}</div></div>
-        <div style="font:700 74px Arial;line-height:1;margin:3mm 0 2.5mm;text-align:center;letter-spacing:1px">${esc(b)}</div>
-        <div style="border-top:.4mm solid #111">${L.map(([c, s], k) => `
-          <div style="display:grid;grid-template-columns:auto 1fr;gap:3mm;align-items:baseline;padding:${n > 10 ? 1 : 1.6}mm 0;${k ? "border-top:.2mm solid #ccc;" : ""}">
-            <span style="font:700 ${Math.max(10.5, big - 5)}px Arial;color:#333;white-space:nowrap">${esc(c)}</span>
-            <span dir="rtl" style="font:700 ${big}px Arial;line-height:1.25;text-align:right">${s.map(x => `<div dir="auto" style="text-align:right">${esc(x)}</div>`).join("")}</span></div>`).join("") || '<div style="font-size:13px;color:#777;padding:2mm 0">No class seated here yet.</div>'}</div>
-        <div style="margin-top:auto;display:flex;gap:3mm;align-items:flex-end;border-top:.2mm solid #ccc;padding-top:2mm">
-          <div style="flex:1;min-width:0;font-size:9px;color:#444;line-height:1.35">${dev.length ? "<b>On this bench:</b><br>" + dev.slice(0, 6).map(d => esc(d.name) + " · " + esc(d.id)).join("<br>") + (dev.length > 6 ? "<br>+ " + (dev.length - 6) + " more" : "") : "No devices registered on this bench."}</div>
-          ${qr ? `<div style="text-align:center;flex:none"><div style="width:19mm;height:19mm">${qr}</div><div style="font-size:7.5px;color:#444;margin-top:.6mm">Scan: report a problem</div></div>` : ""}</div></div>`;
-    };
-    const pages = [];
-    for (let i = 0; i < w.benches.length; i += 4) pages.push({ title: "", html: `<div style="display:grid;grid-template-columns:1fr 1fr;gap:3mm">${w.benches.slice(i, i + 4).map(card).join("")}</div>` });
-    P({ bare: true, file: `Bench labels - ${w.name} - ${D.year}`, pages });
+    const w = W(), logo = await logoImg();
+    // build the cards off screen at their printed size, shrink the names, then preview
+    const tmp = document.createElement("div");
+    tmp.style.cssText = "position:absolute;left:-30000px;top:0;width:94.5mm";
+    tmp.innerHTML = w.benches.map(b => cardHtml(w, b, benchRowsOf(w, b), logo)).join("");
+    document.body.appendChild(tmp); fit(tmp);
+    const cards = [...tmp.children].map(x => x.outerHTML); tmp.remove();
+    preview(w, cards);
+  }
+  function preview(w, cards) {
+    const pv = document.createElement("div"); pv.id = "bpPrev";
+    pv.style.cssText = "position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.6);overflow:auto;padding:12px 10px 90px";
+    const over = w.benches.filter(b => benchRowsOf(w, b).length > MAXN);
+    pv.innerHTML = `<div style="max-width:780px;margin:0 auto">
+      <div style="background:var(--card,#fff);color:var(--ink,#111);border-radius:14px;padding:10px 12px;margin:0 0 10px;font-size:14px">
+        <b>Preview · ${cards.length} cards · ${Math.ceil(cards.length / 4)} page${Math.ceil(cards.length / 4) > 1 ? "s" : ""}</b>${over.length ? `<div style="color:#B91C1C;margin-top:4px">More than ${MAXN} names on ${over.join(", ")}: move some students to another bench so every name stays big.</div>` : ""}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(94.5mm,1fr));gap:10px;justify-items:center">${cards.map(c => `<div style="width:94.5mm">${c}</div>`).join("")}</div></div>
+      <div style="position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:rgba(0,0,0,.75)">
+        <button type="button" data-pv="back" style="border:0;border-radius:10px;padding:12px 18px;font:600 15px system-ui;background:#fff;color:#111">Back</button>
+        <button type="button" data-pv="print" style="border:0;border-radius:10px;padding:12px 18px;font:700 15px system-ui;background:#FACC15;color:#111">Print / Save PDF</button></div>`;
+    document.body.appendChild(pv);
+    pv.addEventListener("click", e => {
+      const a = e.target.closest("[data-pv]"); if (!a) return;
+      if (a.dataset.pv === "back") { pv.remove(); return; }
+      const pages = []; for (let i = 0; i < cards.length; i += 4) pages.push({ title: "", html: `<div style="display:grid;grid-template-columns:1fr 1fr;gap:3mm">${cards.slice(i, i + 4).join("")}</div>` });
+      pv.remove(); P({ bare: true, file: `Bench labels - ${w.name} - ${D.year}`, pages });
+    });
   }
   function printCards() {
     const w = W(), c = C(), t = (ov.querySelector("#bpPrT").value || "").trim(), d = ov.querySelector("#bpPrD").value;
