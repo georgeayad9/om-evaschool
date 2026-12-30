@@ -39,7 +39,15 @@
 .navBadge{position:absolute;top:2px;right:6px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#DC2626;color:#fff;font-size:10.5px;font-weight:700;line-height:17px;text-align:center;pointer-events:none;box-shadow:0 0 0 2px var(--card,#fff)}
 #nav .tab,nav.side > button{position:relative}
 .navClosing{transition:transform .22s ease-in,opacity .22s ease-in!important}
-#hFreshBtn{display:none!important}`;
+#hFreshBtn{display:none!important}
+.navInd{position:absolute;left:0;top:0;z-index:0;pointer-events:none;will-change:transform,width}
+.navHasInd > :not(.navInd){position:relative;z-index:1}
+.navHasInd > .on{background:transparent!important;box-shadow:none!important}
+@media (max-width:899px){
+  #nav.navHasInd .tab .lbl,.n2Bar.navHasInd > button > span{display:block!important;font-size:13.5px!important;width:auto!important;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .28s ease,opacity .2s ease}
+  #nav.navHasInd .tab.on .lbl,.n2Bar.navHasInd > button.on > span{max-width:96px;opacity:1}
+  #nav.navHasInd .tab,.n2Bar.navHasInd > button{transition:padding .28s ease,gap .28s ease}
+}`;
     document.head.appendChild(s);
   }
   const ARROW = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d === "l" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"}"/></svg>`;
@@ -218,6 +226,64 @@
     el.textContent = n > 99 ? "99+" : String(n); b.setAttribute("data-badge", n);
     const lb = b.querySelector(".lbl"); if (lb) b.setAttribute("aria-label", lb.textContent.trim() + ", " + n + " waiting");
   }
+  // ---------- the yellow highlight slides from tab to tab (phone bars) ----------
+  const BAR = { teacher: "#nav", admin: ".n2Bar", board: "#app .tabs" }[PAGE];
+  function setupSlide() {
+    const bar = document.querySelector(BAR); if (!bar || calm()) return;
+    const kids = () => [...bar.children].filter(el => el.matches("button,.tab") && !el.hidden);
+    const onTab = () => kids().find(el => el.classList.contains("on"));
+    let ind = null, pos = null, raf = 0, until = 0, color = "";
+    const isPhone = () => getComputedStyle(bar).position === "fixed";
+    function target() { const t = onTab(); if (!t) return null; const b = bar.getBoundingClientRect(), r = t.getBoundingClientRect(); return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height, rad: getComputedStyle(t).borderRadius }; }
+    function paint() {
+      if (!isPhone()) { if (ind) { ind.remove(); ind = null; bar.classList.remove("navHasInd"); } return; }
+      if (!ind) {
+        const t = onTab(); if (!t) return;
+        color = getComputedStyle(t).backgroundColor;
+        ind = document.createElement("span"); ind.className = "navInd"; ind.setAttribute("aria-hidden", "true"); ind.style.background = color;
+        bar.insertBefore(ind, bar.firstChild); bar.classList.add("navHasInd");
+      }
+      const T = target(); if (!T) return;
+      pos = pos || Object.assign({}, T);
+      ["x", "y", "w", "h"].forEach(k => { pos[k] += (T[k] - pos[k]) * 0.28; if (Math.abs(T[k] - pos[k]) < 0.4) pos[k] = T[k]; });
+      ind.style.transform = `translate(${pos.x}px,${pos.y}px)`; ind.style.width = pos.w + "px"; ind.style.height = pos.h + "px"; ind.style.borderRadius = T.rad;
+    }
+    function run() { cancelAnimationFrame(raf); until = performance.now() + 650; const step = () => { paint(); if (performance.now() < until) raf = requestAnimationFrame(step); }; step(); }
+    new MutationObserver(run).observe(bar, { attributes: true, subtree: true, attributeFilter: ["class", "hidden"] });
+    window.addEventListener("resize", () => { pos = null; run(); });
+    run();
+  }
+
+  // ---------- Android Back: closes the open window first, then goes back to the previous tab ----------
+  let SKIP = 0, hadOv = false, fromPop = false;
+  function setupBack() {
+    try { history.replaceState(Object.assign({}, history.state || {}, { navx: "base", tab: curIdx() }), ""); } catch (e) { return; }
+    // a tab chosen by the person (tap, swipe, keys) is one step back
+    document.addEventListener("click", ev => {
+      const b = ev.target.closest && ev.target.closest(CFG.tabs); if (!b || fromPop) return;
+      setTimeout(() => { const i = curIdx(); if (i !== -1 && (history.state || {}).tab !== i) history.pushState({ navx: "tab", tab: i }, ""); }, 0);
+    }, true);
+    // a window that opens is one step back; closed with its own button: that step is taken away again
+    const watch = () => {
+      const ov = !!topOverlay();
+      if (ov && !hadOv) history.pushState({ navx: "ov", tab: curIdx() }, "");
+      else if (!ov && hadOv && (history.state || {}).navx === "ov") { SKIP++; history.back(); }
+      hadOv = ov;
+    };
+    let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; watch(); }); })
+      .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+    window.addEventListener("popstate", ev => {
+      if (SKIP) { SKIP--; return; }
+      const o = topOverlay();
+      if (o) { hadOv = false; closeOverlay(o); return; }
+      const st = ev.state || {};
+      const want = st.tab != null && st.tab >= 0 ? st.tab : (st.navx === "base" ? 0 : null);   // the first page (before sign-in no tab was open)
+      if (want != null && want !== curIdx() && tabs()[want]) { fromPop = true; tabs()[want].click(); fromPop = false; }
+    });
+  }
+
   setup();
+  setupSlide();
+  if ("ontouchstart" in window || navigator.maxTouchPoints > 0) setupBack();
   window.NAVX = Object.assign(window.NAVX || {}, { refresh, badge, page: PAGE });
 })();

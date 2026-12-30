@@ -1129,7 +1129,8 @@ table.tGrid td.k.mis,td.k.mis{background:#D5F0EC!important;color:#0F766E}td.k.mi
 <script src="bench.js"></script>
 <script src="timer.js"></script>
 <script src="marks.js"></script>
-<script src="nav.js?v=2"></script>
+<script src="nav.js?v=3"></script>
+<script src="mobile.js?v=1"></script>
 <script src="faces.js"></script>
 <script src="whatsnew.js"></script>
 <script src="push.js"></script>
@@ -4906,7 +4907,13 @@ loadLists();
           F.forEach((x, i) => { x.s.notes = Object.assign({}, x.s.notes, vals[i]); });
           ov.remove(); await window.asTLoad(); if (section === 'assess') window.asTTab();
           const box = $('hMsg'); if (box) box.insertAdjacentHTML('beforeend', `<div class="msg ok">Comments saved${r.noWhy ? ' · ' + r.noWhy + ' still not written (the reminder stays on Today)' : ''}.</div>`);
-        } catch (err) { b.disabled = false; ov.querySelector('.asWyMsg').textContent = /fetch|network|HTTP/i.test(err.message) ? 'No connection. Your comments stay here: try Save again when you are online.' : err.message; }
+        } catch (err) {
+          if (window.MOBQ && MOBQ.isOffErr(err)) {
+            MOBQ.add('asWhy', { ...session(), id: A.id, notes }, 'Comments ' + A.code + ' · ' + A.cls); ov.remove();
+            const box = $('hMsg'); if (box) box.insertAdjacentHTML('beforeend', '<div class="msg">No connection: the comments are kept on this phone and will be sent when the signal is back.</div>');
+            return;
+          }
+          b.disabled = false; ov.querySelector('.asWyMsg').textContent = /fetch|network|HTTP/i.test(err.message) ? 'No connection. Your comments stay here: try Save again when you are online.' : err.message; }
       }
     });
     const first = [...ov.querySelectorAll('textarea')].find(x => !x.value); if (first) setTimeout(() => first.focus(), 50);
@@ -4928,7 +4935,15 @@ loadLists();
       const A = { id: MK.id, code: MK.code, short: MK.short || MK.name, cls: MK.cls, outcomes: MK.outcomes, outcomesAr: MK.outcomesAr,
         students: MK.students.map(s => ({ name: s.name, need: s.need, absent: MARKS[s.name].absent, marks: MARKS[s.name].marks, notes: MARKS[s.name].notes })) };
       if (whyFailed(A).length) whyAfter(A, r.retake);
-    } catch (err) { $('asTMsg').textContent = (/fetch|network|HTTP/i.test(err.message) ? 'No connection: your marks are kept on this device. Try Save again when you are online.' : err.message); $('asTSave').disabled = false; }
+    } catch (err) {
+      if (window.MOBQ && MOBQ.isOffErr(err)) {
+        const results = MK.students.map(s => MARKS[s.name].absent ? { student: s.name, absent: true } : { student: s.name, marks: MARKS[s.name].marks, notes: MARKS[s.name].notes });
+        MOBQ.add('asMark', { ...session(), id: MK.id, results }, 'Marks ' + MK.code + ' · ' + MK.cls);
+        $('asTOvl').hidden = true; $('asTSave').disabled = false; $('asTMsg').textContent = '';
+        const box = $('hMsg'); if (box) box.innerHTML = '<div class="msg">No connection: the marks of ' + e(MK.code) + ' · ' + e(MK.cls) + ' are kept on this phone and will be sent by themselves when the signal is back. Keep the app open or open it again later.</div>';
+        return;
+      }
+      $('asTMsg').textContent = (/fetch|network|HTTP/i.test(err.message) ? 'No connection: your marks are kept on this device. Try Save again when you are online.' : err.message); $('asTSave').disabled = false; }
   }
   document.addEventListener('click', ev => {
     const t = ev.target;

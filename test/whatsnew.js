@@ -2,6 +2,10 @@
 // To release a new version, add an entry at the TOP of WN_VERSIONS. Only teachers see this (not admin).
 // Each item: t = title, d = one short line, ic = an icon name from WN_IC below.
 window.WN_VERSIONS = [
+  { v: '4.15', date: '2026-12-30', items: [
+    { ic: 'star', t: 'Easier on iPhone and Android', d: 'Bigger buttons, and the iPhone no longer zooms in when you tap a box. The yellow highlight now slides from tab to tab. Your name, theme, help and Sign out are in the round button at the top. On Android, Back closes the open window first. The tab bar steps away while you type. ⋯ menus open from the bottom.' },
+    { ic: 'check', t: 'No signal? Nothing is lost', d: 'If the connection drops while you save marks or comments, they wait on your phone and are sent by themselves when the signal is back. A line at the top tells you.' }
+  ] },
   { v: '4.14', date: '2026-12-30', items: [
     { ic: 'bell', t: 'Red numbers on the tabs, and Updates read themselves', d: 'A small red number on Assessments shows what waits for you (to mark today, comments to write), and on Team hub what is new. Opening Updates in Team hub now counts as reading them: no "Mark all as read". To close a window (marking, comments, timer…), put your thumb on the left edge and pull it to the right.' },
     { ic: 'check', t: 'Comments: only when they are needed', d: 'Imported and older results never ask for comments. If the failed students of an assessment need no comment, tap "Ask: no comment needed" in the comments window: George or Ramy decide, and the reminder goes when they agree.' }
