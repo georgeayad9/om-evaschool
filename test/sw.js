@@ -25,7 +25,8 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || /\/sw\.js$/.test(url.pathname)) return;
   if (!(req.mode === "navigate" || IS_FILE.test(url.pathname))) return;
-  const key = url.origin + url.pathname;                   // ?go=time and the like share one copy
+  // ?go=time and the like share one copy of a page; a script's ?v=… is a new version and gets its own copy (Dec 2026)
+  const key = url.origin + url.pathname + (req.mode !== "navigate" && /\.(js|css)$/.test(url.pathname) ? url.search : "");
   e.respondWith((async () => {
     const cache = await caches.open(PAGE_CACHE);
     const hit = await cache.match(key);

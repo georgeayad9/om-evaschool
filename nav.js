@@ -17,7 +17,7 @@
   const CFG = {
     teacher: { tabs: '#nav .tab[data-sec]', on: b => b.classList.contains("on"), content: () => [...document.querySelectorAll("#app > *")].filter(el => el.id !== "nav" && !el.classList.contains("who")) },
     // admin: on a phone the floating bar (and its More list) is the row of pages; on a laptop the side menu
-    admin: { get tabs() { const bar = document.querySelector(".n2Bar"); return bar && getComputedStyle(bar).display !== "none" ? '.n2Bar > button[data-n2], .n2List > button[data-n2]' : 'nav.side > button[id^="tab"]:not(#tabMore), nav.side .moreList > button[id^="tab"]'; },
+    admin: { get tabs() { const bar = document.querySelector(".n2Bar"); return bar && getComputedStyle(bar).display !== "none" ? '.n2Bar > button[data-n2], #n2Sheet .n2List > button[data-n2]' : 'nav.side > button[id^="tab"]:not(#tabMore), nav.side .moreList > button[id^="tab"]'; },
       on: b => b.classList.contains("on"), content: () => [...document.querySelectorAll('[id^="pane"]')].filter(p => !p.hidden) },
     // board: only the page that is shown slides
     board: { tabs: '#app .tabs .tab[data-group]', on: b => b.classList.contains("on"), content: () => [...document.querySelectorAll('#app > [id^="v"]')].filter(el => !el.hidden) }
