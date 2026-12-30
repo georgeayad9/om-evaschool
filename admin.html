@@ -10298,7 +10298,13 @@ window.pinRun = (action, body, what) => new Promise(done => {
       EXTRA.filter(id => $(id) && !$(id).hidden).map(id => `<button type="button" data-n2x="${id}" class="${id === 'signOutBtn' ? 'n2Out' : ''}">${id === 'themeBtn' ? 'Theme: ' + $(id).textContent + ' <small style="margin-left:auto">change</small>' : $(id).textContent.replace(/^[^A-Za-z]+/, '')}</button>`).join('') + '</div>';
     const more = `<div class="n2MoreW"><button type="button" class="n2More${inMore ? ' on' : ''}" aria-expanded="false">${MORE_IC}<span>${inMore ? cur.l : 'More'}</span></button>${list}</div>`;
     tabs.innerHTML = main.map(k => btn(PAGES.find(p => p.k === k))).join('') + more;
-    bar.innerHTML = main.map(k => { const p = PAGES.find(x => x.k === k); return btn(p).replace('<button ', `<button aria-label="${p.l}" `); }).join('') + `<button type="button" class="n2More${inMore ? ' on' : ''}" data-n2sheet aria-label="More">${MORE_IC}<span>${inMore ? cur.l : 'More'}</span></button>`;
+    const barHtml = main.map(k => { const p = PAGES.find(x => x.k === k); return btn(p).replace('<button ', `<button aria-label="${p.l}" `); }).join('') + `<button type="button" class="n2More${inMore ? ' on' : ''}" data-n2sheet aria-label="More">${MORE_IC}<span>${inMore ? cur.l : 'More'}</span></button>`;
+    // Dec 2026: same buttons as before → only the open one changes (its label opens smoothly and the yellow slides, nav.js)
+    const keys = main.join(',');
+    if (bar.dataset.keys === keys && bar.querySelector('[data-n2]')) {
+      bar.querySelectorAll('[data-n2]').forEach(b => b.classList.toggle('on', b.dataset.n2 === current));
+      const mb = bar.querySelector('.n2More'); if (mb) { mb.classList.toggle('on', inMore); const sp = mb.querySelector('span'); if (sp) sp.textContent = inMore ? cur.l : 'More'; }
+    } else { bar.innerHTML = barHtml; bar.dataset.keys = keys; }
     // the phone sheet is the laptop list, reused
     $('n2Sheet') && $('n2Sheet').remove();
     const sheet = document.createElement('div'); sheet.className = 'n2MoreW'; sheet.id = 'n2Sheet'; sheet.innerHTML = list; document.body.appendChild(sheet);
