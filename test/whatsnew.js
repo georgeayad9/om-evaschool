@@ -2,6 +2,9 @@
 // To release a new version, add an entry at the TOP of WN_VERSIONS. Only teachers see this (not admin).
 // Each item: t = title, d = one short line, ic = an icon name from WN_IC below.
 window.WN_VERSIONS = [
+  { v: '4.13', date: '2026-12-30', items: [
+    { ic: 'star', t: 'Swipe between pages, pull down to refresh', d: 'On a phone or tablet, swipe left or right anywhere on the page to go to the next or previous page: a small arrow shows where you are going. Pull down at the top of a page to refresh it; the refresh button is gone. Tables that scroll sideways, text boxes and open windows work as before.' }
+  ] },
   { v: '4.12', date: '2026-12-30', items: [
     { ic: 'list', t: 'Faster marking: one line per student', d: 'Each student is now one line with the learning outcomes as numbers in a small box. Everybody starts as ✓: tap a number to turn it ✗ (tap again to undo). The numbers are named at the top; hold a number (or point at it on a computer) to see its outcome. Abs marks a student absent, ✎ keeps a note. Before saving you see who passes and who needs a retake.' }
   ] },
