@@ -1234,6 +1234,7 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
 @media (max-width:700px){.dutyG{font-size:11px}.dutyG td.d{width:50px}}
 .dbName{border:0;background:none;padding:0;font:inherit;font-weight:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
 .asListT tr.asKid td{background:rgba(250,204,21,.06)}.asKidA{color:var(--muted);margin-right:2px}.asMoreB{min-width:36px;font-size:16px;line-height:1}
+.asWyPill{background:#FEF3C7;color:#92400E}[data-theme="dark"] .asWyPill{background:#3a2e10;color:#FDE68A}
 </style>
 </head>
 <body>
@@ -8857,7 +8858,7 @@ else adminGateShow(gateNote);
       F.map(a => {
         const k = comp(a.code);
         const res = a.status === 'Open' ? `<span class="pill q">${a.date < today ? 'not marked yet' : 'planned'}</span> <small>${a.students.length} students</small>`
-          : `<span class="pill ok">${a.passed || 0} passed</span> <small>of ${a.marked || 0}${a.absent ? ' · ' + a.absent + ' absent' : ''}</small>${a.source === 'import' ? '' : a.approved ? ' <span class="pill ok">approved ✓</span>' : ' <span class="pill q">not approved</span>'}`;
+          : `<span class="pill ok">${a.passed || 0} passed</span> <small>of ${a.marked || 0}${a.absent ? ' · ' + a.absent + ' absent' : ''}</small>${a.source === 'import' ? '' : a.approved ? ' <span class="pill ok">approved ✓</span>' : ' <span class="pill q">not approved</span>'}${a.noWhy ? ` <span class="pill asWyPill" title="Failed students without a comment">comments missing · ${a.noWhy}</span>` : ''}`;
         return `<tr${LV[a.id] ? ' class="asKid"' : ''}><td>${day(a.date)}</td><td${LV[a.id] ? ` style="padding-left:${10 + 16 * LV[a.id]}px"` : ''}>${LV[a.id] ? '<span class="asKidA" aria-hidden="true">↳</span> ' : ''}<b>${e(a.code)}</b> ${e(k.short || k.name)}${a.source === 'import' ? ' <small>imported</small>' : ''}</td><td>${e(a.cls)}${a.track ? ' <small>' + e(a.track) + '</small>' : ''}</td>` +
           `<td>${a.attempt > 1 ? 'Retake ' + a.attempt : '1st'}</td><td>${e(a.assessor)}</td><td><select class="asTB${a.taughtSet ? ' hand' : ''}" data-astaught="${e(a.id)}" title="${a.taughtSet ? 'Changed by hand: ' + e(a.taughtSet) + ' · default ' + e(a.taughtDefault || '') : 'From Setup → Competencies'}">${AS.teachers.concat(AS.teachers.includes(a.taughtBy) || !a.taughtBy ? [] : [a.taughtBy]).map(t => `<option${t === a.taughtBy ? ' selected' : ''}>${e(t)}</option>`).join('')}${a.taughtSet ? `<option value="__reset">↺ Back to ${e(a.taughtDefault || 'default')}</option>` : ''}</select></td><td>${res}</td>` +
           `<td style="white-space:nowrap"><button class="btn alt sm" type="button" data-asopen="${e(a.id)}">${a.status === 'Open' ? 'Mark' : 'View'}</button> <button class="btn alt sm asMoreB" type="button" data-asmore="${e(a.id)}" aria-label="More for ${e(a.code)} ${e(a.cls)}" aria-haspopup="menu">⋯</button></td></tr>`;
@@ -9179,20 +9180,24 @@ else adminGateShow(gateNote);
   async function mApprove() {
     const sen = senior(); if (!sen) return;
     const on = !MK.approved;
+    const nw = (AS.assessments.find(x => x.id === MK.id) || {}).noWhy || 0;
+    if (on && nw && !confirm(`${nw} student${nw > 1 ? 's' : ''} failed without a comment yet. Approve anyway? ${MK.assessor} can still write the comments after approval.`)) return;
     if (!confirm(on ? 'Approve these results (اعتماد)? ' + MK.assessor + ' will no longer be able to change them.\n\nStudents who failed or were absent get a retake automatically: same assessor, next school day.' : 'Remove the approval? ' + MK.assessor + ' will be able to change the results again.')) return;
     try { const r = await post('asApprove', { id: MK.id, approve: on, senior: sen }); MK.approved = on ? 'yes' : ''; MK.approvedBy = on ? sen : ''; apprDraw(); await load(); draw(); if (r.retake) $('asApprTxt').insertAdjacentHTML('beforeend', r.retake.error ? ` · <span style="color:#B91C1C">No automatic retake: ${e(r.retake.error)}</span>` : ` · <b>Retake planned automatically:</b> ${r.retake.students} student(s), ${e(r.retake.assessor)}, ${e(day(r.retake.date))}`); }
     catch (err) { $('asMarkMsg').textContent = err.message; }
   }
   async function mSave() {
     const sen = senior(); if (!sen) return;
+    // Dec 2026: a ✗ can be saved without its reason; the assessor is reminded to write the comments
     const miss = MK.students.filter(s => !MARKS[s.name].absent && s.need.some(o => MARKS[s.name].marks[o] === 'F' && !((MARKS[s.name].notes || {})[o] || '').trim()));
-    if (miss.length) { window.AS_NEEDWHY = true; mDraw(); $('asMarkMsg').textContent = 'Write why each ✗ failed.'; return; }
     $('asMarkSave').disabled = true;
     try {
       const r = await post('asMarkAdmin', { id: MK.id, results: asMarkBody(MK, MARKS), senior: sen });
       try { localStorage.removeItem('asDraft:' + MK.id); } catch (err) { /* ignore */ }
       $('asMarkOvl').hidden = true; await load(); draw();
-      msg('asMsg', `Saved: ${r.passed} passed${r.retake ? ', ' + r.retake + ' need a retake' : ''}${r.failed ? ', ' + r.failed + ' failed the last attempt (F)' : ''}.`, true);
+      const rp = r.retakePlan;
+      msg('asMsg', `Saved: ${r.passed} passed${r.retake ? ', ' + r.retake + ' need a retake' + (rp && rp.date && !rp.removed && !rp.error ? ' (planned for ' + day(rp.date) + ')' : '') : ''}${r.failed ? ', ' + r.failed + ' failed the last attempt (F)' : ''}.` +
+        (miss.length ? ` ${miss.length} failed student(s) have no comment yet: ${MK.assessor} is reminded to write them.` : ''), true);
     } catch (err) { $('asMarkMsg').textContent = err.message; $('asMarkSave').disabled = false; }
   }
   async function mCancel() {
@@ -9608,7 +9613,8 @@ else adminGateShow(gateNote);
     if (t.closest('#asMarkSave')) { mSave(); return; }
     if (t.closest('#asApprBtn')) { mApprove(); return; }
     if (t.closest('#asApprAll')) { (async () => { const sen = senior(); if (!sen) return; const ids = t.closest('#asApprAll').dataset.ids.split(',');
-      if (!confirm(`Approve ${ids.length} result(s) (اعتماد)? The teachers can no longer change them.`)) return;
+      const nw = AS.assessments.filter(x => ids.indexOf(x.id) !== -1 && x.noWhy);
+      if (!confirm(`Approve ${ids.length} result(s) (اعتماد)? The teachers can no longer change them.` + (nw.length ? `\n\n${nw.length} of them still have failed students without a comment (${nw.map(x => x.code + ' · ' + x.cls).join(', ')}). The teachers can still write the comments after approval.` : ''))) return;
       try { const r = await post('asApproveMany', { ids, senior: sen }); await load(); draw(); const rt = r.retakes || []; msg('asMsg', `${r.approved} result(s) approved.` + (rt.length ? ` ${rt.length} retake(s) planned automatically for ${rt.reduce((n, x) => n + x.students, 0)} student(s) (same assessor, ${day(rt[0].date)}).` : ''), true); } catch (err) { msg('asMsg', err.message); } })(); return; }
     if (t.closest('#asMarkAll') && MK) { MK.students.forEach(x => { const m = MARKS[x.name]; if (m.absent || x.need.some(o => m.marks[o])) return; x.need.forEach(o => { m.marks[o] = 'P'; }); }); keepDraft(); mDraw(); return; }
     if (t.closest('#asMarkCancel')) { mCancel(); return; }

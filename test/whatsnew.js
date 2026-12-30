@@ -2,6 +2,9 @@
 // To release a new version, add an entry at the TOP of WN_VERSIONS. Only teachers see this (not admin).
 // Each item: t = title, d = one short line, ic = an icon name from WN_IC below.
 window.WN_VERSIONS = [
+  { v: '4.11', date: '2026-12-30', items: [
+    { ic: 'check', t: 'Mark first, write the comments after', d: 'While marking, just tap ✓ or ✗. Save works straight away; a reason is no longer needed for each ✗. Right after saving, a window lists every student who failed so you can write why (from your notes on paper too): one comment per student, or one per learning outcome. The ✎ next to a student keeps a note while you mark. Tap Later and a reminder stays on Today until every comment is written.' }
+  ] },
   { v: '4.10', date: '2026-12-30', items: [
     { ic: 'check', t: 'Retakes open as soon as marks are saved', d: 'When you save the marks of an assessment, the retake for the students who did not pass appears in your Coming list straight away (the next school day, by default). If you correct a mark before the retake, the retake follows: a student who now passes leaves it, one who now fails joins it. George and Ramy can change the date, sessions, assessor and students of any assessment.' }
   ] },

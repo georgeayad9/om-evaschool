@@ -713,6 +713,12 @@ table.tGrid td.k.mis,td.k.mis{background:#D5F0EC!important;color:#0F766E}td.k.mi
 .asTMw{position:relative}.asTMenu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;width:270px;display:flex;flex-direction:column}
 .asTMenu[hidden]{display:none}.asTMenu button{border:0;background:none;color:inherit;text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer;font:inherit}.asTMenu button:hover{background:var(--line)}
 .asTMenu b{display:block;font-size:14.5px}.asTMenu small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.asMemoB{min-width:36px;position:relative}.asMemoB.has::after{content:"";position:absolute;top:4px;right:5px;width:7px;height:7px;border-radius:50%;background:#D97706}
+.asMemo textarea{width:100%;box-sizing:border-box;margin:6px 0 0;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.asWyLo{background:var(--err-bg)!important;color:var(--err-ink)!important}.asWyOk{background:var(--ok-bg)!important;color:var(--ok-ink)!important}
+.asWyPill{background:#FEF3C7;color:#92400E}[data-theme="dark"] .asWyPill{background:#3a2e10;color:#FDE68A}
+.asWyRem{background:#FFFBEB;border-radius:12px;padding:8px 10px}[data-theme="dark"] .asWyRem{background:#2b2210}
+.asWyB #asWyN{margin-right:auto}
 </style>
 </head>
 <body>
@@ -4704,7 +4710,7 @@ loadLists();
   const $ = id => document.getElementById(id);
   const e = t => String(t === undefined || t === null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const day = ymd => { const [y, m, d] = String(ymd).split('-').map(Number); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(y, m - 1, d).getDay()] + ' ' + d + '/' + m; };
-  let LIST = [], MK = null, MARKS = {}, TODAY = '', NEEDWHY = false, DRAFT_NOTE = '';
+  let LIST = [], MK = null, MARKS = {}, TODAY = '', NEEDWHY = false, DRAFT_NOTE = '', OPENMEMO = '';
   const keepDraft = () => { try { localStorage.setItem('asDraft:' + MK.id, JSON.stringify({ at: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), marks: MARKS })); } catch (err) { /* storage full or private mode */ } };
   const addD = (ymd, n) => { const [y, m, d] = ymd.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
   let TTAB = 'mark';
@@ -4726,16 +4732,19 @@ loadLists();
     const L = sets[TTAB];
     $('asTBody').innerHTML = L.length ? L.map(a => {
       const res = a.status === 'Marked' ? (() => { const p = a.students.filter(s => !s.absent && s.need.every(o => s.marks[o] === 'P')).length, f = a.students.filter(s => !s.absent && s.need.some(o => s.marks[o] === 'F')).length; return `${p} passed · ${f} retake`; })() : `${a.students.length} students · ${a.outcomes.length} learning outcomes`;
-      return `<div class="asTRow"><span><b>${e(a.code)} ${e(a.short || a.name)}</b> · ${e(a.cls)}${a.approved ? ' <span class="pill" style="background:var(--ok-bg);color:var(--ok-ink)">approved ✓</span>' : ''}${a.attempt > 1 ? ` <span class="pill" style="background:var(--rtk-bg);color:var(--rtk-ink)">retake · attempt ${a.attempt}</span>` : ''}<br><small>${day(a.date)} · ${res}</small></span>` +
+      return `<div class="asTRow"><span><b>${e(a.code)} ${e(a.short || a.name)}</b> · ${e(a.cls)}${a.approved ? ' <span class="pill" style="background:var(--ok-bg);color:var(--ok-ink)">approved ✓</span>' : ''}${a.noWhy ? ` <span class="pill asWyPill">comments missing · ${a.noWhy}</span>` : ''}${a.attempt > 1 ? ` <span class="pill" style="background:var(--rtk-bg);color:var(--rtk-ink)">retake · attempt ${a.attempt}</span>` : ''}<br><small>${day(a.date)} · ${res}</small></span>` +
+        (TTAB === 'done' && a.noWhy ? `<button class="primary" type="button" data-aswhy="${e(a.id)}">Write comments</button> ` : '') +
         (TTAB === 'plan' ? `<small>from ${day(a.date)}</small>` : `<button class="${TTAB === 'mark' ? 'primary' : 'ghost'}" type="button" data-asm="${e(a.id)}">${TTAB === 'mark' ? 'Mark' : a.approved ? 'View' : 'View / fix'}</button>`) + '</div>';
     }).join('') : `<p class="hint">${{ mark: 'Nothing to mark today.', plan: 'Nothing coming for you.', done: 'You have not marked any assessment yet.' }[TTAB]}</p>`;
   }
+  document.addEventListener('input', ev => { const ta = ev.target.closest && ev.target.closest('[data-memot]'); if (ta && MK && MARKS[ta.dataset.memot]) { MARKS[ta.dataset.memot].memo = ta.value; keepDraft(); const b = document.querySelector(`[data-memo="${CSS.escape(ta.dataset.memot)}"]`); if (b) b.classList.toggle('has', !!ta.value.trim()); } });
   window.asTLoad = async () => {
     const card = $('hAssess'); if (!card) return;
     try { const r = await post('asMine', session()); LIST = r.assessments || []; TODAY = r.today; } catch (err) { card.hidden = true; return; }
     const open = LIST.filter(a => a.status === 'Open'), done = LIST.filter(a => a.status === 'Marked' && a.date >= addD(TODAY, -14));
-    card.hidden = !open.length && !done.length;
-    $('hAssessBody').innerHTML = open.map(a => `<div class="asTRow"><span><b>${e(a.code)} ${e(a.short || a.name)}</b> · ${e(a.cls)}<br><small>${day(a.date)} · ${a.students.length} students${a.attempt > 1 ? ' · retake (attempt ' + a.attempt + ')' : ''}</small></span>` +
+    const noWhy = LIST.filter(a => a.status === 'Marked' && a.noWhy);
+    card.hidden = !open.length && !done.length && !noWhy.length;
+    $('hAssessBody').innerHTML = noWhy.map(a => `<div class="asTRow asWyRem"><span>✎ <b>Comments not written</b>: ${e(a.code)} ${e(a.short || a.name)} · ${e(a.cls)}<br><small>${a.noWhy} student${a.noWhy > 1 ? 's' : ''} failed without a comment · ${day(a.date)}</small></span><button class="primary" type="button" data-aswhy="${e(a.id)}">Write</button></div>`).join('') + open.map(a => `<div class="asTRow"><span><b>${e(a.code)} ${e(a.short || a.name)}</b> · ${e(a.cls)}<br><small>${day(a.date)} · ${a.students.length} students${a.attempt > 1 ? ' · retake (attempt ' + a.attempt + ')' : ''}</small></span>` +
       (a.date <= TODAY ? `<button class="primary" type="button" data-asm="${e(a.id)}">Mark</button>` : `<small>from ${day(a.date)}</small>`) + '</div>').join('') +
       done.slice(-3).map(a => `<div class="asTRow"><span>${e(a.code)} ${e(a.short || a.name)} · ${e(a.cls)}<br><small>marked · ${day(a.date)}</small></span><button class="ghost" type="button" data-asm="${e(a.id)}">View / fix</button></div>`).join('');
   };
@@ -4763,6 +4772,8 @@ loadLists();
     NEEDWHY = false; $('asTMsg').textContent = ''; $('asTOvl').hidden = false; window.scrollTo(0, 0);
     $('asTAppr').hidden = !MK.approved; $('asTAppr').textContent = MK.approved ? `Approved (اعتماد) by ${MK.approvedBy}: view only. Ask George or Ramy to change anything.` : '';
     $('asTAll').hidden = !!MK.approved; $('asTSave').hidden = !!MK.approved;
+    if (MK.noWhy) $('asTAppr').insertAdjacentHTML('afterend', `<div class="msg asWyRem" id="asTWhyN">${MK.noWhy} student${MK.noWhy > 1 ? 's' : ''} failed without a comment. <button class="primary" type="button" data-aswhy="${e(MK.id)}">Write comments</button></div>`);
+    else { const x = $('asTWhyN'); if (x) x.remove(); }
     $('asTTimer').hidden = !/^[25]-/.test(String(MK.code || ''));   // timer: electrical competencies (2-xx, 5-xx) at the benches
     draw();
   }
@@ -4770,7 +4781,8 @@ loadLists();
     $('asTList').innerHTML = MK.students.map(s => {
       const m = MARKS[s.name];
       return `<div class="asMk${m.absent ? ' abs' : ''}"><div class="asMkH"><b>${e(s.name)}</b>${s.tries ? ` <span class="pill" style="background:var(--rtk-bg);color:var(--rtk-ink)">retake · attempt ${s.tries + 1}</span>` : ''}` +
-        `<span class="asMkBtns"><button type="button" data-allp="${e(s.name)}">All ✓</button><button type="button" class="${m.absent ? 'on' : ''}" data-abs="${e(s.name)}">Absent</button></span></div>` +
+        `<span class="asMkBtns"><button type="button" class="asMemoB${(m.memo || '').trim() ? ' has' : ''}" data-memo="${e(s.name)}" title="Note (optional)" aria-label="Note for ${e(s.name)} (optional)">✎</button><button type="button" data-allp="${e(s.name)}">All ✓</button><button type="button" class="${m.absent ? 'on' : ''}" data-abs="${e(s.name)}">Absent</button></span></div>` +
+        (OPENMEMO === s.name || (m.memo || '').trim() ? `<div class="asMemo"><textarea rows="2" data-memot="${e(s.name)}" placeholder="Note (optional): why ${e(s.name)} failed. You can also write it after saving.">${e(m.memo || '')}</textarea></div>` : '') +
         (m.absent ? '<div class="hint">Absent: does not use an attempt.</div>' : '<div class="asMkO">' + MK.outcomes.map((o, oi) => (s.need.includes(o)
           ? `<div class="asMkRow"><span>${e(o)}${(MK.outcomesAr || [])[oi] ? `<small class="asAr" dir="rtl">${e(MK.outcomesAr[oi])}</small>` : ''}</span><span class="asPF"><button type="button" class="${m.marks[o] === 'P' ? 'on p' : ''}" data-st="${e(s.name)}" data-o="${e(o)}" data-v="P">✓ Pass</button><button type="button" class="${m.marks[o] === 'F' ? 'on f' : ''}" data-st="${e(s.name)}" data-o="${e(o)}" data-v="F">✗ Fail</button></span></div>`
           : `<div class="asMkRow done"><span>${e(o)}</span><small>passed before</small></div>`) + (m.marks[o] === 'F' && s.need.includes(o) && (m.notes[o] || '').trim() ? `<div class="asWhyS">Reason: ${e(m.notes[o])}</div>` : '')).join('') + '</div>') + '</div>';
@@ -4831,17 +4843,74 @@ loadLists();
     });
     const first = ov.querySelector('textarea'); if (first && !first.value) setTimeout(() => first.focus(), 50);
   }
-  async function save(reasonsDone) {
-    if (!reasonsDone && failGroups().length) return whyOpen();
+  // Dec 2026: Save sends the marks only. Reasons are optional while marking (the ✎ note); right after saving a window
+  // lists every student who failed to write the comments (now, or later from the reminder on Today and in Done)
+  const whyFailed = A => A.students.filter(s => !s.absent && s.need.some(o => s.marks[o] === 'F')).map(s => ({ s, fo: s.need.filter(o => s.marks[o] === 'F') }));
+  const whyMissing = A => whyFailed(A).filter(x => x.fo.some(o => !String((x.s.notes || {})[o] || '').trim())).length;
+  window.asWhyAfter = id => { const A = LIST.find(a => a.id === id); if (A) whyAfter(A, 0); };
+  function whyAfter(A, nRetake) {
+    const F = whyFailed(A); let ov = $('asWhyOvl'); if (ov) ov.remove();
+    ov = document.createElement('div'); ov.id = 'asWhyOvl';
+    const miss = whyMissing(A);
+    ov.innerHTML = `<div class="asWy" role="dialog" aria-modal="true" aria-labelledby="asWyT">
+      <h3 id="asWyT">${nRetake !== 0 ? '✓ Marks saved · ' + F.length + ' student' + (F.length > 1 ? 's' : '') + ' failed' : 'Comments · ' + e(A.code) + ' ' + e(A.short || '') + ' · ' + e(A.cls)}</h3>
+      <p class="hint" style="margin:0 0 10px">Write why each one failed (from your notes on paper too). It goes to the student's result and to the teacher who taught it. You can do it now or later.</p>
+      ${F.map((x, i) => { const ns = x.fo.map(o => String((x.s.notes || {})[o] || '').trim()), same = ns.every(v => v === ns[0]), each = !same;
+        return `<div class="asWyG${each ? ' each' : ''}" data-w="${i}"><b dir="auto">${e(x.s.name)}</b>
+          <div class="asWyWho">${x.fo.map(o => `<span class="asWyLo">${e(o)}</span>`).join('')}${ns.some(Boolean) ? '<span class="asWyOk">written during marking</span>' : ''}</div>
+          <div class="asWyOne"><div class="asWyQ">${quickWhy(x.fo[0]).map(q => `<button type="button" data-wq="${i}">${e(q)}</button>`).join('')}</div>
+            <textarea rows="2" data-wt="${i}" dir="auto" placeholder="${x.fo.length > 1 ? 'One comment for these ' + x.fo.length + ' outcomes…' : 'Why did ' + e(x.s.name) + ' fail?'}">${e(same ? ns[0] : '')}</textarea>
+            ${x.fo.length > 1 ? `<button type="button" class="asWyL" data-weach="${i}">Write a separate comment for each outcome</button>` : ''}</div>
+          <div class="asWyEach">${x.fo.map((o, k) => `<label>${e(o)}<textarea rows="2" dir="auto" data-ws="${i}|${k}" placeholder="Why did ${e(x.s.name)} fail this?">${e(ns[k])}</textarea></label>`).join('')}
+            <button type="button" class="asWyL" data-wone="${i}">One comment for all of them</button></div></div>`; }).join('')}
+      <div class="asWyMsg" aria-live="polite"></div>
+      <div class="asWyB"><span class="hint" id="asWyN"></span><button type="button" class="ghost" data-wylater>Later</button><button type="button" class="primary" data-wysave>Save comments</button></div></div>`;
+    document.body.appendChild(ov);
+    const read = () => F.map((x, i) => { const box = ov.querySelector(`[data-w="${i}"]`), out = {};
+      if (box.classList.contains('each')) x.fo.forEach((o, k) => { out[o] = box.querySelector(`[data-ws="${i}|${k}"]`).value.trim(); });
+      else { const v = box.querySelector(`[data-wt="${i}"]`).value.trim(); x.fo.forEach(o => { out[o] = v; }); }
+      return out; });
+    const count = () => { const n = read().filter(o => Object.values(o).every(Boolean)).length; $('asWyN').textContent = n + ' of ' + F.length + ' written'; return n; };
+    count(); ov.addEventListener('input', count);
+    ov.addEventListener('click', async ev => {
+      const t = ev.target;
+      const q = t.closest('[data-wq]'); if (q) { const ta = ov.querySelector(`[data-wt="${q.dataset.wq}"]`), v = ta.value.trim(); ta.value = v ? (v.toLowerCase().includes(q.textContent.toLowerCase()) ? v : v + ' · ' + q.textContent) : q.textContent; count(); ta.focus(); return; }
+      const ea = t.closest('[data-weach]'); if (ea) { const box = ov.querySelector(`[data-w="${ea.dataset.weach}"]`), v = box.querySelector('[data-wt]').value.trim(); box.querySelectorAll('[data-ws]').forEach(x => { if (!x.value.trim()) x.value = v; }); box.classList.add('each'); count(); return; }
+      const on = t.closest('[data-wone]'); if (on) { const box = ov.querySelector(`[data-w="${on.dataset.wone}"]`), first = [...box.querySelectorAll('[data-ws]')].map(x => x.value.trim()).find(Boolean) || ''; const ta = box.querySelector('[data-wt]'); if (!ta.value.trim()) ta.value = first; box.classList.remove('each'); count(); return; }
+      if (t.closest('[data-wylater]') || t === ov) {
+        ov.remove(); const left = whyMissing(A);
+        if (left) { const box = $('hMsg'); if (box) box.insertAdjacentHTML('beforeend', `<div class="msg">${left} comment${left > 1 ? 's are' : ' is'} not written yet. You'll see a reminder on Today until you write ${left > 1 ? 'them' : 'it'}.</div>`); }
+        return;
+      }
+      if (t.closest('[data-wysave]')) {
+        const vals = read(), notes = {}; F.forEach((x, i) => { notes[x.s.name] = vals[i]; });
+        const b = t.closest('[data-wysave]'); b.disabled = true; ov.querySelector('.asWyMsg').textContent = 'Saving…';
+        try {
+          const r = await post('asWhy', { ...session(), id: A.id, notes });
+          F.forEach((x, i) => { x.s.notes = Object.assign({}, x.s.notes, vals[i]); });
+          ov.remove(); await window.asTLoad(); if (section === 'assess') window.asTTab();
+          const box = $('hMsg'); if (box) box.insertAdjacentHTML('beforeend', `<div class="msg ok">Comments saved${r.noWhy ? ' · ' + r.noWhy + ' still not written (the reminder stays on Today)' : ''}.</div>`);
+        } catch (err) { b.disabled = false; ov.querySelector('.asWyMsg').textContent = /fetch|network|HTTP/i.test(err.message) ? 'No connection. Your comments stay here: try Save again when you are online.' : err.message; }
+      }
+    });
+    const first = [...ov.querySelectorAll('textarea')].find(x => !x.value); if (first) setTimeout(() => first.focus(), 50);
+  }
+  async function save() {
     $('asTSave').disabled = true; $('asTMsg').textContent = 'Saving…';
     try {
+      MK.students.forEach(s => { const m = MARKS[s.name], memo = String(m.memo || '').trim(); if (!memo || m.absent) return;
+        s.need.forEach(o => { if (m.marks[o] === 'F' && !String(m.notes[o] || '').trim()) m.notes[o] = memo; }); });
       const results = MK.students.map(s => MARKS[s.name].absent ? { student: s.name, absent: true } : { student: s.name, marks: MARKS[s.name].marks, notes: MARKS[s.name].notes });
       $('asTMsg').textContent = 'Saving…';
       const r = await post('asMark', { ...session(), id: MK.id, results });
       try { localStorage.removeItem('asDraft:' + MK.id); } catch (err) { /* ignore */ }
       $('asTOvl').hidden = true;
       await window.asTLoad(); if (section === 'assess') window.asTTab();
-      const box = $('hMsg'); if (box) box.innerHTML = `<div class="msg ok">Saved: ${r.passed} passed${r.retake ? ', ' + r.retake + ' need a retake (George or Ramy plan it)' : ''}${r.failed ? ', ' + r.failed + ' failed the last attempt' : ''}.</div>`;
+      const rp = r.retakePlan, box = $('hMsg');
+      if (box) box.innerHTML = `<div class="msg ok">Saved: ${r.passed} passed${r.retake ? ', ' + r.retake + ' need a retake' + (rp && rp.date && !rp.removed && !rp.error ? ' (planned for ' + day(rp.date) + ')' : '') : ''}${r.failed ? ', ' + r.failed + ' failed the last attempt' : ''}.</div>`;
+      const A = { id: MK.id, code: MK.code, short: MK.short || MK.name, cls: MK.cls, outcomes: MK.outcomes, outcomesAr: MK.outcomesAr,
+        students: MK.students.map(s => ({ name: s.name, need: s.need, absent: MARKS[s.name].absent, marks: MARKS[s.name].marks, notes: MARKS[s.name].notes })) };
+      if (whyFailed(A).length) whyAfter(A, r.retake);
     } catch (err) { $('asTMsg').textContent = (/fetch|network|HTTP/i.test(err.message) ? 'No connection: your marks are kept on this device. Try Save again when you are online.' : err.message); $('asTSave').disabled = false; }
   }
   document.addEventListener('click', ev => {
@@ -4849,10 +4918,12 @@ loadLists();
     const tt = t.closest('#asTTabs [data-ttab]'); if (tt) { TTAB = tt.dataset.ttab; tDraw(); return; }
     if (t.closest('.asWhy')) return;
     const m = t.closest('[data-asm]'); if (m) { open(m.dataset.asm); return; }
+    const wy = t.closest('[data-aswhy]'); if (wy) { window.asWhyAfter(wy.dataset.aswhy); return; }
     if (t.closest('#asTClose')) { $('asTOvl').hidden = true; return; }
     if (t.closest('#asTSave')) { save(); return; }
     if (t.closest('#asTAll') && MK) { MK.students.forEach(x => { const m = MARKS[x.name]; if (m.absent || x.need.some(o => m.marks[o])) return; x.need.forEach(o => { m.marks[o] = 'P'; }); }); DRAFT_NOTE = ''; keepDraft(); draw(); return; }
     if (!t.closest('#asTList') || !MK || MK.approved) return;
+    const mb = t.closest('[data-memo]'); if (mb) { OPENMEMO = OPENMEMO === mb.dataset.memo ? '' : mb.dataset.memo; draw(); const ta = document.querySelector(`[data-memot="${CSS.escape(mb.dataset.memo)}"]`); if (ta) ta.focus(); return; }
     const b = t.closest('[data-st],[data-allp],[data-abs]'); if (!b) return;
     if (b.dataset.st) { const mm = MARKS[b.dataset.st].marks; mm[b.dataset.o] = mm[b.dataset.o] === b.dataset.v ? '' : b.dataset.v; }
     else if (b.dataset.allp) { const s = MK.students.find(x => x.name === b.dataset.allp); MARKS[s.name].absent = false; s.need.forEach(o => { MARKS[s.name].marks[o] = 'P'; }); }
