@@ -10,6 +10,7 @@
 <script src="faces.js"></script>
 <script src="workshop.js"></script>
 <script src="bench.js"></script>
+<script src="asedit.js"></script>
 <script src="visits.js"></script>
 <script src="meetings.js"></script>
 <!-- Home-screen icon and name for the admin page -->
@@ -1232,6 +1233,7 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
 [data-theme="dark"] .dutyG button.on{background:#2A2142;color:#DDD6FE;border-color:#A78BFA}
 @media (max-width:700px){.dutyG{font-size:11px}.dutyG td.d{width:50px}}
 .dbName{border:0;background:none;padding:0;font:inherit;font-weight:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.asListT tr.asKid td{background:rgba(250,204,21,.06)}.asKidA{color:var(--muted);margin-right:2px}.asMoreB{min-width:36px;font-size:16px;line-height:1}
 </style>
 </head>
 <body>
@@ -8825,6 +8827,10 @@ else adminGateShow(gateNote);
     }
     $('asGrid').innerHTML = note + h;
   }
+  // Dec 2026: full control (asedit.js): the ⋯ menu of each row, edit details, remove, retake settings
+  if (window.ASEDIT) window.ASEDIT.init({ post: (a, b) => post(a, Object.assign({ senior: senior() }, b || {})), pinRun: (a, b, w) => window.pinRun(a, b, w),
+    reload: async () => { await load(); draw(); }, say: (t, ok) => { msg('asMsg', t, ok); try { $('asMsg').scrollIntoView({ block: 'nearest' }); } catch (x) {} },
+    openMarks: id => mOpen(id), closeMarks: () => { $('asMarkOvl').hidden = true; } });
   // Dec 2026: tap any column title to sort (tap again to reverse); newest first by default
   let LSORT = { k: 'date', d: -1 };
   const lsVal = {
@@ -8834,22 +8840,29 @@ else adminGateShow(gateNote);
   };
   function drawList() {
     const V = lsVal[LSORT.k] || lsVal.date;
-    const F = filtered().slice().sort((a, b) => { const x = V(a), y = V(b); return (x < y ? -1 : x > y ? 1 : (a.date < b.date ? 1 : a.date > b.date ? -1 : 0) * -LSORT.d) * LSORT.d; });
+    const S0 = filtered().slice().sort((a, b) => { const x = V(a), y = V(b); return (x < y ? -1 : x > y ? 1 : (a.date < b.date ? 1 : a.date > b.date ? -1 : 0) * -LSORT.d) * LSORT.d; });
+    // Dec 2026: each retake sits right under the attempt it follows
+    const inF = {}, kids = {}, LV = {}; S0.forEach(a => { inF[a.id] = true; });
+    S0.forEach(a => { if (a.parent && inF[a.parent]) (kids[a.parent] = kids[a.parent] || []).push(a); });
+    const F = [], put = (a, lv) => { if (LV[a.id] !== undefined || lv > 6) return; F.push(a); LV[a.id] = lv; (kids[a.id] || []).sort((p, q) => p.date < q.date ? -1 : 1).forEach(k => put(k, lv + 1)); };
+    S0.filter(a => !(a.parent && inF[a.parent])).forEach(a => put(a, 0));
+    S0.forEach(a => put(a, 0));
     if (!F.length) { $('asList').innerHTML = '<div class="card"><p class="hint">No assessments match these filters.</p></div>'; return; }
     const today = AS.today;
     const toAppr = F.filter(a => a.status === 'Marked' && !a.approved && a.source !== 'import');
     const bar = toAppr.length ? `<div class="asRowB" style="justify-content:flex-end"><span class="hint">${toAppr.length} marked result(s) in this list are not approved yet.</span><button class="btn save" type="button" id="asApprAll" data-ids="${e(toAppr.map(a => a.id).join(','))}">Approve all ${toAppr.length} (اعتماد)</button></div>` : '';
     const bulk = `<div class="asRowB" style="justify-content:flex-end;flex-wrap:wrap"><span class="hint">Taught by decides whose KPI the first-attempt result counts for. Change it for all ${F.length} in this list:</span><select id="asTBBulk"><option value="">Choose…</option>${AS.teachers.map(t => `<option>${e(t)}</option>`).join('')}<option value="__reset">↺ Back to the competency's teacher</option></select><button class="btn alt" type="button" id="asTBGo" data-ids="${e(F.map(a => a.id).join(','))}">Apply</button></div>`;
     if (!$('asList').dataset.tb) { $('asList').dataset.tb = '1'; $('asList').addEventListener('change', taughtChange); $('asList').addEventListener('click', ev => { if (ev.target.closest('#asTBGo')) taughtBulk(ev.target.closest('#asTBGo')); }); }
-    $('asList').innerHTML = bar + bulk + '<div class="card"><div class="tw"><table class="actT asListT"><tr>' + [['date', 'Date'], ['code', 'Competency'], ['cls', 'Class'], ['attempt', 'Attempt'], ['assessor', 'Assessed by'], ['taught', 'Taught by'], ['result', 'Result']].map(([k, l]) => `<th><button type="button" class="asSortH${LSORT.k === k ? ' on' : ''}" data-lsort="${k}" aria-label="Sort by ${l}">${l}${LSORT.k === k ? (LSORT.d > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('') + '<th></th></tr>' +
+    $('asList').innerHTML = '<div id="aeRulesBox"></div>' + bar + bulk + '<div class="card"><div class="tw"><table class="actT asListT"><tr>' + [['date', 'Date'], ['code', 'Competency'], ['cls', 'Class'], ['attempt', 'Attempt'], ['assessor', 'Assessed by'], ['taught', 'Taught by'], ['result', 'Result']].map(([k, l]) => `<th><button type="button" class="asSortH${LSORT.k === k ? ' on' : ''}" data-lsort="${k}" aria-label="Sort by ${l}">${l}${LSORT.k === k ? (LSORT.d > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('') + '<th></th></tr>' +
       F.map(a => {
         const k = comp(a.code);
         const res = a.status === 'Open' ? `<span class="pill q">${a.date < today ? 'not marked yet' : 'planned'}</span> <small>${a.students.length} students</small>`
           : `<span class="pill ok">${a.passed || 0} passed</span> <small>of ${a.marked || 0}${a.absent ? ' · ' + a.absent + ' absent' : ''}</small>${a.source === 'import' ? '' : a.approved ? ' <span class="pill ok">approved ✓</span>' : ' <span class="pill q">not approved</span>'}`;
-        return `<tr><td>${day(a.date)}</td><td><b>${e(a.code)}</b> ${e(k.short || k.name)}${a.source === 'import' ? ' <small>imported</small>' : ''}</td><td>${e(a.cls)}${a.track ? ' <small>' + e(a.track) + '</small>' : ''}</td>` +
+        return `<tr${LV[a.id] ? ' class="asKid"' : ''}><td>${day(a.date)}</td><td${LV[a.id] ? ` style="padding-left:${10 + 16 * LV[a.id]}px"` : ''}>${LV[a.id] ? '<span class="asKidA" aria-hidden="true">↳</span> ' : ''}<b>${e(a.code)}</b> ${e(k.short || k.name)}${a.source === 'import' ? ' <small>imported</small>' : ''}</td><td>${e(a.cls)}${a.track ? ' <small>' + e(a.track) + '</small>' : ''}</td>` +
           `<td>${a.attempt > 1 ? 'Retake ' + a.attempt : '1st'}</td><td>${e(a.assessor)}</td><td><select class="asTB${a.taughtSet ? ' hand' : ''}" data-astaught="${e(a.id)}" title="${a.taughtSet ? 'Changed by hand: ' + e(a.taughtSet) + ' · default ' + e(a.taughtDefault || '') : 'From Setup → Competencies'}">${AS.teachers.concat(AS.teachers.includes(a.taughtBy) || !a.taughtBy ? [] : [a.taughtBy]).map(t => `<option${t === a.taughtBy ? ' selected' : ''}>${e(t)}</option>`).join('')}${a.taughtSet ? `<option value="__reset">↺ Back to ${e(a.taughtDefault || 'default')}</option>` : ''}</select></td><td>${res}</td>` +
-          `<td><button class="btn alt sm" type="button" data-asopen="${e(a.id)}">${a.status === 'Open' ? 'Mark' : 'View'}</button></td></tr>`;
+          `<td style="white-space:nowrap"><button class="btn alt sm" type="button" data-asopen="${e(a.id)}">${a.status === 'Open' ? 'Mark' : 'View'}</button> <button class="btn alt sm asMoreB" type="button" data-asmore="${e(a.id)}" aria-label="More for ${e(a.code)} ${e(a.cls)}" aria-haspopup="menu">⋯</button></td></tr>`;
       }).join('') + '</table></div></div>';
+    if (window.ASEDIT && $('aeRulesBox')) window.ASEDIT.rulesCard($('aeRulesBox'));
   }
   async function taughtSend(ids, v) {
     const sen = senior(); if (!sen) { draw(); return; }
@@ -9183,6 +9196,7 @@ else adminGateShow(gateNote);
     } catch (err) { $('asMarkMsg').textContent = err.message; $('asMarkSave').disabled = false; }
   }
   async function mCancel() {
+    if (window.ASEDIT && MK) { window.ASEDIT.remove(MK.id); return; }      // Dec 2026: preview of what goes, then the PIN
     const sen = senior(); if (!sen) return;
     if (!confirm('Remove this assessment' + (MK.status === 'Marked' ? ' and its results' : '') + '?')) return;
     try { await post('asCancel', { id: MK.id, senior: sen }); $('asMarkOvl').hidden = true; await load(); draw(); msg('asMsg', 'Removed.', true); }
@@ -9585,6 +9599,7 @@ else adminGateShow(gateNote);
     if (t.closest('[data-asprf-full]')) { if (typeof profShow === 'function') profShow(t.closest('[data-asprf-full]').dataset.asprfFull); return; }
     if (t.closest('[data-asprf-pdf]')) { asPrfPdf(); return; }
     if (t.closest('[data-asopen]')) { mOpen(t.closest('[data-asopen]').dataset.asopen); return; }
+    if (t.closest('[data-asmore]') && AS && window.ASEDIT) { const b = t.closest('[data-asmore]'), a = AS.assessments.find(x => x.id === b.dataset.asmore); if (a) window.ASEDIT.menu(a, b); return; }
     if (t.closest('#asNAddOut')) { const n = $('asNOut').children.length + 1; $('asNOut').insertAdjacentHTML('beforeend', `<div class="asOutRow"><span>${n}</span><input placeholder="Learning outcome ${n}"><button class="btn alt sm" type="button" data-rmout>✕</button></div>`); $('asNOut').lastElementChild.querySelector('input').focus(); return; }
     if (t.closest('[data-rmout]')) { t.closest('.asOutRow').remove(); [...$('asNOut').children].forEach((r, i) => { r.firstElementChild.textContent = i + 1; }); return; }
     if (t.closest('#asNSave')) { nSave(); return; }
