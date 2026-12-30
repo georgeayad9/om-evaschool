@@ -1,59 +1,88 @@
-// ===================== Teacher page: swipe between pages, pull to refresh (Dec 2026, prototype) =====================
-// Phone and tablet (touch) only. Swipe sideways on the page: a dark pill with an arrow names the page you are going to,
-// and the page slides in from that side. Pull down at the top: a circle turns and the page reloads its data quietly.
-// Wide tables, the timetable grid, text boxes and open windows keep their own gestures. Reduce Motion: no sliding.
-(function () {
+// ===================== Swipe between pages, pull to refresh, edge swipe to close, badges (Dec 2026) =====================
+// Works on the teacher page, the admin page and the board page (each describes its tabs below).
+// Phone and tablet (touch): swipe sideways on the page → a dark pill with an arrow names the page you are going to, and
+// the page slides in from that side. Pull down at the top → a circle turns and the page refreshes. Thumb on the left
+// edge (right edge in Arabic) of an open window and pull → the window follows and closes; a short pull springs back.
+// Laptop: ← and → move between pages (not while typing). Wide tables, text boxes and open windows keep their own
+// gestures. Reduce Motion: no sliding.
+(function navMain() {
   "use strict";
+  if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", navMain); return; }   // the admin page loads it in <head>
   const $ = id => document.getElementById(id);
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rtl = () => (document.documentElement.dir || "").toLowerCase() === "rtl";
+  const PAGE = document.getElementById("asTOvl") || document.querySelector('#nav .tab[data-sec]') ? "teacher"
+    : document.querySelector("nav.side #tabHome") ? "admin" : document.querySelector('#app .tabs .tab[data-group]') ? "board" : "";
+  if (!PAGE) return;
+  const CFG = {
+    teacher: { tabs: '#nav .tab[data-sec]', on: b => b.classList.contains("on"), content: () => [...document.querySelectorAll("#app > *")].filter(el => el.id !== "nav" && !el.classList.contains("who")) },
+    admin: { tabs: 'nav.side > button[id^="tab"]:not(#tabMore), nav.side .moreList > button[id^="tab"]', on: b => b.classList.contains("on"), content: () => [...document.querySelectorAll('[id^="pane"]')].filter(p => !p.hidden) },
+    board: { tabs: '#app .tabs .tab[data-group]', on: b => b.classList.contains("on"), content: () => [...document.querySelectorAll("#app > *")].filter(el => !el.classList.contains("tabs")) }
+  }[PAGE];
+  const OVERLAYS = '.ovl:not([hidden]),#asTOvl:not([hidden]),#asWhyOvl,#tzOv,#aeOvl:not([hidden]),#bpOv,#bpPrev,[aria-modal="true"]';
   function css() {
     if ($("navCss")) return;
     const s = document.createElement("style"); s.id = "navCss";
     s.textContent = `
-.navPill{position:fixed;top:50%;z-index:60;display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;background:#18181B;color:#fff;font:600 14px/1 inherit;font-family:inherit;opacity:0;pointer-events:none;transform:translateY(-50%) scale(.9);transition:opacity .12s,transform .12s;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.navPill{position:fixed;top:50%;z-index:200;display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;background:#18181B;color:#fff;font-weight:600;font-size:14px;line-height:1;opacity:0;pointer-events:none;transform:translateY(-50%) scale(.9);transition:opacity .12s,transform .12s;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .navPill.l{left:10px}.navPill.r{right:10px}.navPill.go{transform:translateY(-50%) scale(1.06)}
 [data-theme="dark"] .navPill{background:#fafafa;color:#18181b}
-.navPill svg{width:16px;height:16px}
-.navPtr{position:fixed;left:50%;top:0;z-index:60;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:var(--card,#fff);border:1px solid var(--line,#e4e4e7);box-shadow:0 6px 18px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;transform:translateY(-60px);pointer-events:none;color:var(--ink,#18181b)}
+.navPill svg{width:16px;height:16px;flex:none}
+.navPtr{position:fixed;left:50%;top:0;z-index:200;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:var(--card,#fff);border:1px solid var(--line,#e4e4e7);box-shadow:0 6px 18px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;transform:translateY(-60px);pointer-events:none;color:var(--ink,#18181b)}
 .navPtr svg{width:20px;height:20px}.navPtr.spin svg{animation:navSp .8s linear infinite}@keyframes navSp{to{transform:rotate(360deg)}}
 .navPtr.ready{background:#18181B;color:#fff;border-color:#18181B}[data-theme="dark"] .navPtr.ready{background:#fafafa;color:#18181b}
-.navToast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:61;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px;background:#DCFCE7;color:#166534;opacity:0;transition:opacity .2s;pointer-events:none}
+.navToast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:201;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px;background:#DCFCE7;color:#166534;opacity:0;transition:opacity .2s;pointer-events:none}
 [data-theme="dark"] .navToast{background:#12301d;color:#86EFAC}
 @keyframes navInR{from{transform:translateX(40%);opacity:.2}to{transform:none;opacity:1}}
 @keyframes navInL{from{transform:translateX(-40%);opacity:.2}to{transform:none;opacity:1}}
 .navInR{animation:navInR .28s cubic-bezier(.2,.8,.2,1)}.navInL{animation:navInL .28s cubic-bezier(.2,.8,.2,1)}
-#nav .tab{transition:background .2s,color .2s}
+.navBadge{position:absolute;top:2px;right:6px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#DC2626;color:#fff;font-size:10.5px;font-weight:700;line-height:17px;text-align:center;pointer-events:none;box-shadow:0 0 0 2px var(--card,#fff)}
+#nav .tab,nav.side > button{position:relative}
+.navClosing{transition:transform .22s ease-in,opacity .22s ease-in!important}
 #hFreshBtn{display:none!important}`;
     document.head.appendChild(s);
   }
   const ARROW = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d === "l" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"}"/></svg>`;
   const SPIN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>`;
-  const tabs = () => [...document.querySelectorAll("#nav .tab[data-sec]")].filter(b => !b.hidden && b.offsetParent !== null);
-  const curIdx = () => tabs().findIndex(b => b.classList.contains("on"));
-  const label = b => (b.querySelector(".lbl, span:not(.ic)") || b).textContent.trim() || b.dataset.sec;
-  const content = () => [...document.querySelectorAll("#app > *")].filter(el => el.id !== "nav" && !el.classList.contains("who") && !el.hidden && el.offsetParent !== null);
-  // somewhere the swipe must not take over: windows, text boxes, anything that scrolls sideways
+  const tabs = () => [...document.querySelectorAll(CFG.tabs)].filter(b => !b.hidden && !(b.closest(".moreWrap") && b.id === "tabMore") && (PAGE !== "teacher" || b.offsetParent !== null) && getComputedStyle(b).display !== "none");
+  const curIdx = () => tabs().findIndex(CFG.on);
+  const label = b => ((b.querySelector(".lbl") || b.querySelector("span:not(.ic)") || b).textContent || "").trim() || "";
+  // which way is "next": in Arabic (right to left) the next page is on the left
+  const nextOf = dx => (dx < 0) !== rtl() ? 1 : -1;
   function blocked(el) {
     if (!el || !el.closest) return true;
-    if (el.closest("input,textarea,select,[contenteditable],.ovl:not([hidden]),[role=dialog],#asTOvl,#asWhyOvl,#tzOv,#aeOvl,.mkuBox,#nav")) return true;
+    if (el.closest('input,textarea,select,[contenteditable],#nav,nav.side,.tabs,.mkuBox,.subtabs')) return true;
     for (let n = el; n && n !== document.body; n = n.parentElement) {
       const st = getComputedStyle(n);
       if (/(auto|scroll)/.test(st.overflowX) && n.scrollWidth > n.clientWidth + 4) return true;
     }
     return false;
   }
-  function anyOverlay() { return [...document.querySelectorAll(".ovl,#asTOvl,#asWhyOvl,#tzOv,#aeOvl,#bpOv")].some(o => !o.hidden && o.offsetParent !== null); }
+  // the window on top, if one is open
+  function topOverlay() {
+    // (a window fixed to the screen has no offsetParent: look at its size and style instead)
+    const L = [...document.querySelectorAll(OVERLAYS)].filter(o => !o.hidden && getComputedStyle(o).display !== "none" && getComputedStyle(o).visibility !== "hidden" && o.getBoundingClientRect().width > 200 && o.getBoundingClientRect().height > 100);
+    return L.length ? L[L.length - 1] : null;
+  }
+  function closeOverlay(o) {
+    const b = o.querySelector('[data-close],[data-ae-x],.tzX,.aeX,#asTClose,[data-wylater],button[aria-label="Close"],button[aria-label^="Close"]')
+      || [...o.querySelectorAll("button")].find(x => /^\s*[✕×]\s*$/.test(x.textContent));
+    if (b) { b.click(); return true; }
+    if (o.id && !o.matches('[aria-modal="true"]')) { o.hidden = true; return true; }
+    return false;
+  }
 
   // what "refresh" means on each page
   async function refresh() {
-    const on = (tabs()[curIdx()] || {}).dataset || {};
     try {
+      if (PAGE !== "teacher") { sessionStorage.setItem("navToast", "1"); location.reload(); return "reload"; }
+      const on = (tabs()[curIdx()] || {}).dataset || {};
       if (on.sec === "home") { if (window.myTTClear) myTTClear(); if (window.homeLoad) await homeLoad(true); }
       else if (on.sec === "assess") { if (window.asTLoad) await window.asTLoad(); if (window.asTTab) window.asTTab(); }
       else if (on.sec === "time") { if (window.myTTClear) myTTClear(); if (window.tLoad) await tLoad(); }
       else if (on.sec === "team") { if (window.hubLoad) await hubLoad(true); }
-      else if (on.sec === "workshop") { if (window.WS && WS.reload) await WS.reload(); else if (window.showSection) showSection(); }
       else if (window.showSection) showSection();
+      if (window.NAVX && NAVX.onRefresh) NAVX.onRefresh();
       return true;
     } catch (e) { return e; }
   }
@@ -61,6 +90,12 @@
     let el = document.querySelector(".navToast"); if (!el) { el = document.createElement("div"); el.className = "navToast"; el.setAttribute("aria-live", "polite"); document.body.appendChild(el); }
     el.textContent = t; el.style.background = bad ? "#FEE2E2" : ""; el.style.color = bad ? "#991B1B" : ""; el.style.opacity = 1;
     clearTimeout(el._h); el._h = setTimeout(() => { el.style.opacity = 0; }, 1600);
+  }
+  function go(to, side) {
+    const T = tabs(); if (!T[to]) return false;
+    T[to].click(); window.scrollTo(0, 0);
+    if (!calm()) requestAnimationFrame(() => slideIn(side));
+    return true;
   }
 
   let pillL, pillR, ptr, S = null, busy = false;
@@ -73,24 +108,47 @@
     document.addEventListener("touchmove", move, { passive: false });
     document.addEventListener("touchend", end, { passive: true });
     document.addEventListener("touchcancel", () => reset(), { passive: true });
-    // the page that comes in slides from the side it was asked from (also when a tab is tapped)
+    // a tapped tab: its page slides in from the side it is on
     document.addEventListener("click", ev => {
-      const b = ev.target.closest && ev.target.closest("#nav .tab[data-sec]"); if (!b || calm()) return;
+      const b = ev.target.closest && ev.target.closest(CFG.tabs); if (!b || calm() || !ev.isTrusted) return;
       const from = curIdx(), to = tabs().indexOf(b); if (from === -1 || to === -1 || from === to) return;
-      requestAnimationFrame(() => slideIn(to > from ? "R" : "L"));
+      requestAnimationFrame(() => slideIn((to > from) !== rtl() ? "R" : "L"));
     }, true);
+    // laptop: ← → between pages
+    document.addEventListener("keydown", ev => {
+      if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey || (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight")) return;
+      const t = ev.target; if (t && t.closest && t.closest("input,textarea,select,[contenteditable],[role=slider]")) return;
+      if (topOverlay()) return;
+      const i = curIdx(); if (i === -1) return;
+      const step = (ev.key === "ArrowRight") !== rtl() ? 1 : -1;
+      if (go(i + step, (ev.key === "ArrowRight") ? "R" : "L")) ev.preventDefault();
+    });
+    if (sessionStorage.getItem("navToast")) { sessionStorage.removeItem("navToast"); setTimeout(() => toast(rtl() ? "تم التحديث الآن" : "Updated just now"), 400); }
   }
   function slideIn(side) {
-    content().forEach(el => { el.classList.remove("navInR", "navInL"); void el.offsetWidth; el.classList.add("navIn" + side); el.addEventListener("animationend", () => el.classList.remove("navIn" + side), { once: true }); });
+    CFG.content().forEach(el => { el.classList.remove("navInR", "navInL"); void el.offsetWidth; el.classList.add("navIn" + side); el.addEventListener("animationend", () => el.classList.remove("navIn" + side), { once: true }); });
   }
   function start(ev) {
-    const app = $("app"); if (!app || app.hidden || ev.touches.length !== 1 || anyOverlay()) { S = null; return; }
-    const t = ev.touches[0];
-    S = { x: t.clientX, y: t.clientY, dx: 0, dy: 0, mode: "", top: (window.scrollY || document.documentElement.scrollTop) <= 0, el: ev.target, blocked: blocked(ev.target) };
+    if (ev.touches.length !== 1) { S = null; return; }
+    const t = ev.touches[0], o = topOverlay();
+    if (o) {   // a window is open: only the edge swipe that closes it
+      const edge = rtl() ? window.innerWidth - t.clientX : t.clientX;
+      S = edge < 28 ? { kind: "close", o, panel: o.firstElementChild && o.firstElementChild.getBoundingClientRect().width > 200 ? o.firstElementChild : o, x: t.clientX, y: t.clientY, dx: 0, dy: 0, mode: "" } : null;
+      return;
+    }
+    const app = $("app"); if (app && app.hidden) { S = null; return; }
+    S = { kind: "page", x: t.clientX, y: t.clientY, dx: 0, dy: 0, mode: "", top: (window.scrollY || document.documentElement.scrollTop) <= 0, el: ev.target, blocked: blocked(ev.target) };
   }
   function move(ev) {
     if (!S || busy) return;
     const t = ev.touches[0]; S.dx = t.clientX - S.x; S.dy = t.clientY - S.y;
+    if (S.kind === "close") {
+      const away = rtl() ? -S.dx : S.dx;
+      if (!S.mode) { if (away > 10 && Math.abs(S.dx) > Math.abs(S.dy)) S.mode = "x"; else if (Math.abs(S.dy) > 10) { S = null; return; } else return; }
+      ev.preventDefault();
+      S.panel.style.transition = "none"; S.panel.style.transform = `translateX(${Math.max(0, away) * (rtl() ? -1 : 1)}px)`; S.panel.style.opacity = String(Math.max(.5, 1 - away / 600));
+      return;
+    }
     if (!S.mode) {
       if (Math.abs(S.dx) > 12 && Math.abs(S.dx) > Math.abs(S.dy) * 1.4 && !S.blocked) S.mode = "x";
       else if (S.dy > 12 && S.top && Math.abs(S.dy) > Math.abs(S.dx) * 1.4 && !S.el.closest("textarea,select,input")) S.mode = "y";
@@ -99,11 +157,11 @@
     }
     if (S.mode === "x") {
       ev.preventDefault();
-      const T = tabs(), i = curIdx(), to = S.dx < 0 ? i + 1 : i - 1, pill = S.dx < 0 ? pillR : pillL, other = S.dx < 0 ? pillL : pillR;
+      const T = tabs(), i = curIdx(), to = i + nextOf(S.dx), pill = S.dx < 0 ? pillR : pillL, other = S.dx < 0 ? pillL : pillR;
       other.style.opacity = 0;
       const shift = Math.max(-90, Math.min(90, S.dx * 0.35));
-      if (!calm()) content().forEach(el => { el.style.transform = `translateX(${shift}px)`; el.style.transition = "none"; });
-      if (T[to]) {
+      if (!calm()) CFG.content().forEach(el => { el.style.transform = `translateX(${shift}px)`; el.style.transition = "none"; });
+      if (i !== -1 && T[to]) {
         pill.innerHTML = S.dx < 0 ? `<span>${label(T[to])}</span>${ARROW("r")}` : `${ARROW("l")}<span>${label(T[to])}</span>`;
         pill.style.opacity = Math.min(1, Math.abs(S.dx) / 70); pill.classList.toggle("go", Math.abs(S.dx) > 80);
       }
@@ -116,30 +174,50 @@
   }
   function reset() {
     pillL.style.opacity = 0; pillR.style.opacity = 0; pillL.classList.remove("go"); pillR.classList.remove("go");
-    content().forEach(el => { el.style.transition = "transform .2s"; el.style.transform = ""; });
+    CFG.content().forEach(el => { el.style.transition = "transform .2s"; el.style.transform = ""; });
+    if (S && S.kind === "close" && S.panel) { S.panel.style.transition = "transform .2s, opacity .2s"; S.panel.style.transform = ""; S.panel.style.opacity = ""; }
     if (!busy) { ptr.style.transition = "transform .2s"; ptr.style.transform = "translateY(-60px)"; ptr.classList.remove("ready"); }
     S = null;
   }
   async function end() {
     if (!S) return;
     const s = S;
+    if (s.kind === "close") {
+      const away = rtl() ? -s.dx : s.dx;
+      if (s.mode === "x" && away > 90) {
+        const p = s.panel; p.classList.add("navClosing"); p.style.transform = `translateX(${rtl() ? "-" : ""}100%)`; p.style.opacity = "0"; S = null;
+        setTimeout(() => { closeOverlay(s.o); p.classList.remove("navClosing"); p.style.transform = ""; p.style.opacity = ""; p.style.transition = ""; }, 200);
+        return;
+      }
+      reset(); return;
+    }
     if (s.mode === "x" && Math.abs(s.dx) > 80) {
-      const T = tabs(), i = curIdx(), to = s.dx < 0 ? i + 1 : i - 1;
-      content().forEach(el => { el.style.transition = ""; el.style.transform = ""; });
+      const i = curIdx(), to = i + nextOf(s.dx);
+      CFG.content().forEach(el => { el.style.transition = ""; el.style.transform = ""; });
       pillL.style.opacity = 0; pillR.style.opacity = 0; S = null;
-      if (T[to]) { T[to].click(); window.scrollTo(0, 0); }
+      if (i !== -1) go(to, s.dx < 0 ? "R" : "L");
       return;
     }
     if (s.mode === "y" && s.dy > 120) {
       busy = true; S = null;
       ptr.style.transition = "transform .2s"; ptr.style.transform = "translateY(16px)"; ptr.classList.add("spin"); ptr.classList.remove("ready");
       const r = await refresh();
+      if (r === "reload") return;
       ptr.classList.remove("spin"); ptr.style.transform = "translateY(-60px)"; busy = false;
       toast(r === true ? "Updated just now" : "No connection: try again in a moment", r !== true);
       return;
     }
     reset();
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setup); else setup();
-  window.NAVX = { refresh };
+  // a small red number on a tab: badge('assess', 2) on the teacher page; 0 hides it
+  function badge(sec, n) {
+    const b = PAGE === "teacher" ? document.querySelector(`#nav .tab[data-sec="${sec}"]`) : $(sec); if (!b) return;
+    let el = b.querySelector(".navBadge");
+    if (!n) { if (el) el.remove(); b.removeAttribute("data-badge"); return; }
+    if (!el) { el = document.createElement("span"); el.className = "navBadge"; el.setAttribute("aria-hidden", "true"); b.appendChild(el); }
+    el.textContent = n > 99 ? "99+" : String(n); b.setAttribute("data-badge", n);
+    const lb = b.querySelector(".lbl"); if (lb) b.setAttribute("aria-label", lb.textContent.trim() + ", " + n + " waiting");
+  }
+  setup();
+  window.NAVX = Object.assign(window.NAVX || {}, { refresh, badge, page: PAGE });
 })();

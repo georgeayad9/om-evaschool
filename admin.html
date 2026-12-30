@@ -12,6 +12,7 @@
 <script src="bench.js"></script>
 <script src="asedit.js"></script>
 <script src="marks.js"></script>
+<script src="nav.js?v=2"></script>
 <script src="visits.js"></script>
 <script src="meetings.js"></script>
 <!-- Home-screen icon and name for the admin page -->
@@ -1236,6 +1237,7 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
 .dbName{border:0;background:none;padding:0;font:inherit;font-weight:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
 .asListT tr.asKid td{background:rgba(250,204,21,.06)}.asKidA{color:var(--muted);margin-right:2px}.asMoreB{min-width:36px;font-size:16px;line-height:1}
 .asWyPill{background:#FEF3C7;color:#92400E}[data-theme="dark"] .asWyPill{background:#3a2e10;color:#FDE68A}
+.asWyAskP{border:0;background:#E0E7FF;color:#3730A3;cursor:pointer;font:inherit;font-size:11.5px}[data-theme="dark"] .asWyAskP{background:#1e2448;color:#C7D2FE}
 </style>
 </head>
 <body>
@@ -8859,7 +8861,7 @@ else adminGateShow(gateNote);
       F.map(a => {
         const k = comp(a.code);
         const res = a.status === 'Open' ? `<span class="pill q">${a.date < today ? 'not marked yet' : 'planned'}</span> <small>${a.students.length} students</small>`
-          : `<span class="pill ok">${a.passed || 0} passed</span> <small>of ${a.marked || 0}${a.absent ? ' · ' + a.absent + ' absent' : ''}</small>${a.source === 'import' ? '' : a.approved ? ' <span class="pill ok">approved ✓</span>' : ' <span class="pill q">not approved</span>'}${a.noWhy ? ` <span class="pill asWyPill" title="Failed students without a comment">comments missing · ${a.noWhy}</span>` : ''}`;
+          : `<span class="pill ok">${a.passed || 0} passed</span> <small>of ${a.marked || 0}${a.absent ? ' · ' + a.absent + ' absent' : ''}</small>${a.source === 'import' ? '' : a.approved ? ' <span class="pill ok">approved ✓</span>' : ' <span class="pill q">not approved</span>'}${a.noWhy ? ` <span class="pill asWyPill" title="Failed students without a comment">comments missing · ${a.noWhy}</span>` : ''}${a.whyAsk ? ` <button type="button" class="pill asWyAskP" data-aswhyask="${e(a.id)}" title="${e(a.whyAsk.note || '')}">${e(a.whyAsk.by.split(' ')[0])} asks: no comment needed ›</button>` : ''}`;
         return `<tr${LV[a.id] ? ' class="asKid"' : ''}><td>${day(a.date)}</td><td${LV[a.id] ? ` style="padding-left:${10 + 16 * LV[a.id]}px"` : ''}>${LV[a.id] ? '<span class="asKidA" aria-hidden="true">↳</span> ' : ''}<b>${e(a.code)}</b> ${e(k.short || k.name)}${a.source === 'import' ? ' <small>imported</small>' : ''}</td><td>${e(a.cls)}${a.track ? ' <small>' + e(a.track) + '</small>' : ''}</td>` +
           `<td>${a.attempt > 1 ? 'Retake ' + a.attempt : '1st'}</td><td>${e(a.assessor)}</td><td><select class="asTB${a.taughtSet ? ' hand' : ''}" data-astaught="${e(a.id)}" title="${a.taughtSet ? 'Changed by hand: ' + e(a.taughtSet) + ' · default ' + e(a.taughtDefault || '') : 'From Setup → Competencies'}">${AS.teachers.concat(AS.teachers.includes(a.taughtBy) || !a.taughtBy ? [] : [a.taughtBy]).map(t => `<option${t === a.taughtBy ? ' selected' : ''}>${e(t)}</option>`).join('')}${a.taughtSet ? `<option value="__reset">↺ Back to ${e(a.taughtDefault || 'default')}</option>` : ''}</select></td><td>${res}</td>` +
           `<td style="white-space:nowrap"><button class="btn alt sm" type="button" data-asopen="${e(a.id)}">${a.status === 'Open' ? 'Mark' : 'View'}</button> <button class="btn alt sm asMoreB" type="button" data-asmore="${e(a.id)}" aria-label="More for ${e(a.code)} ${e(a.cls)}" aria-haspopup="menu">⋯</button></td></tr>`;
@@ -9610,6 +9612,7 @@ else adminGateShow(gateNote);
     if (t.closest('[data-asprf-full]')) { if (typeof profShow === 'function') profShow(t.closest('[data-asprf-full]').dataset.asprfFull); return; }
     if (t.closest('[data-asprf-pdf]')) { asPrfPdf(); return; }
     if (t.closest('[data-asopen]')) { mOpen(t.closest('[data-asopen]').dataset.asopen); return; }
+    if (t.closest('[data-aswhyask]') && AS && window.ASEDIT) { const a = AS.assessments.find(x => x.id === t.closest('[data-aswhyask]').dataset.aswhyask); if (a) window.ASEDIT.noWhy(a); return; }
     if (t.closest('[data-asmore]') && AS && window.ASEDIT) { const b = t.closest('[data-asmore]'), a = AS.assessments.find(x => x.id === b.dataset.asmore); if (a) window.ASEDIT.menu(a, b); return; }
     if (t.closest('#asNAddOut')) { const n = $('asNOut').children.length + 1; $('asNOut').insertAdjacentHTML('beforeend', `<div class="asOutRow"><span>${n}</span><input placeholder="Learning outcome ${n}"><button class="btn alt sm" type="button" data-rmout>✕</button></div>`); $('asNOut').lastElementChild.querySelector('input').focus(); return; }
     if (t.closest('[data-rmout]')) { t.closest('.asOutRow').remove(); [...$('asNOut').children].forEach((r, i) => { r.firstElementChild.textContent = i + 1; }); return; }

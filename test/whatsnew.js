@@ -2,6 +2,10 @@
 // To release a new version, add an entry at the TOP of WN_VERSIONS. Only teachers see this (not admin).
 // Each item: t = title, d = one short line, ic = an icon name from WN_IC below.
 window.WN_VERSIONS = [
+  { v: '4.14', date: '2026-12-30', items: [
+    { ic: 'bell', t: 'Red numbers on the tabs, and Updates read themselves', d: 'A small red number on Assessments shows what waits for you (to mark today, comments to write), and on Team hub what is new. Opening Updates in Team hub now counts as reading them: no "Mark all as read". To close a window (marking, comments, timer…), put your thumb on the left edge and pull it to the right.' },
+    { ic: 'check', t: 'Comments: only when they are needed', d: 'Imported and older results never ask for comments. If the failed students of an assessment need no comment, tap "Ask: no comment needed" in the comments window: George or Ramy decide, and the reminder goes when they agree.' }
+  ] },
   { v: '4.13', date: '2026-12-30', items: [
     { ic: 'star', t: 'Swipe between pages, pull down to refresh', d: 'On a phone or tablet, swipe left or right anywhere on the page to go to the next or previous page: a small arrow shows where you are going. Pull down at the top of a page to refresh it; the refresh button is gone. Tables that scroll sideways, text boxes and open windows work as before.' }
   ] },

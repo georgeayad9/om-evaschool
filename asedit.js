@@ -54,6 +54,7 @@
     const m = document.createElement("div"); m.className = "aeMenu"; m.setAttribute("role", "menu");
     m.innerHTML = `<button type="button" data-ae="edit"><span>✎</span><span>Edit details<small>Date, duty, assessor${a.status === "Open" ? ", students" : ""}</small></span></button>
       <button type="button" data-ae="open"><span>☑</span><span>${a.status === "Open" ? "Mark" : "Open marks"}</span></button>
+      ${a.noWhy ? `<button type="button" data-ae="nowhy"><span>✎</span><span>${a.whyAsk ? esc(a.whyAsk.by.split(" ")[0]) + " asks: no comment needed" : "No comments needed…"}<small>${a.noWhy} failed student(s) without a comment</small></span></button>` : ""}
       ${a.status === "Marked" && a.source !== "import" ? `<button type="button" data-ae="retake"><span>↻</span><span>Plan a retake now<small>For whoever has no letter yet</small></span></button>` : ""}
       <button type="button" class="rm" data-ae="remove"><span>🗑</span><span>Remove…</span></button>`;
     document.body.appendChild(m);
@@ -65,6 +66,7 @@
       if (k.dataset.ae === "edit") edit(a.id);
       if (k.dataset.ae === "open") C.openMarks(a.id);
       if (k.dataset.ae === "retake") retakeNow(a.id);
+      if (k.dataset.ae === "nowhy") noWhy(a);
       if (k.dataset.ae === "remove") remove(a.id);
     });
     setTimeout(() => document.addEventListener("click", function off(ev) { if (!ev.target.closest(".aeMenu")) { closeMenu(); document.removeEventListener("click", off); } }), 0);
@@ -188,6 +190,22 @@
     };
   }
 
+  // ---------- "no comment needed": George or Ramy decide (asked by the assessor, or on their own) ----------
+  function noWhy(a) {
+    const k = a.whyAsk;
+    shell(`<div class="aeTop"><h2>No comments needed? · ${esc(a.code)} · ${esc(a.cls)}<small>${a.noWhy} failed student(s) have no comment · assessed by ${esc(a.assessor)}</small></h2><button class="aeX" type="button" data-ae-x aria-label="Close">✕</button></div>
+      ${k ? `<div class="aeWill" style="background:#E0E7FF;color:#3730A3"><b>${esc(k.by)} asks: no comment needed</b>${k.note ? `<br>"${esc(k.note)}"` : ""}<br><small>${esc(String(k.at).slice(0, 16))}</small></div>` : `<p style="font-size:14px;margin:12px 0 0">You can decide it yourself: the reminder goes for ${esc(a.assessor.split(" ")[0])}.</p>`}
+      <p style="font-size:13px;color:var(--muted,#71717a);margin:12px 0 0">If you agree, the reminder and the "reason not written yet" tasks of the teacher who taught it are closed. Comments can still be added later.</p>
+      <div class="aeBtns">${k ? '<button type="button" id="aeNwNo">Ask for the comments</button>' : '<button type="button" data-ae-x>Cancel</button>'}<button type="button" class="go" id="aeNwOk">Agree: no comments needed</button></div>`);
+    const send = async ok => {
+      try { const r = await C.post("asWhySkipOk", { id: a.id, ok }); close(); await C.reload();
+        C.say(ok ? `No comments needed for ${a.code} · ${a.cls}${r.closed ? " · " + r.closed + " task(s) closed" : ""}. ${a.assessor.split(" ")[0]} is told.` : `${a.assessor.split(" ")[0]} is asked to write the comments.`, true);
+      } catch (err) { C.say(err.message); }
+    };
+    $("aeNwOk").onclick = () => send(true);
+    if ($("aeNwNo")) $("aeNwNo").onclick = () => send(false);
+  }
+
   // ---------- plan a retake now ----------
   async function retakeNow(id) {
     try {
@@ -217,5 +235,5 @@
     };
   }
 
-  window.ASEDIT = { init: c => { C = c; }, menu, edit, remove, retakeNow, rulesCard, _dayTx: dayTx };
+  window.ASEDIT = { init: c => { C = c; }, menu, edit, remove, retakeNow, rulesCard, noWhy, _dayTx: dayTx };
 })();

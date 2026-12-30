@@ -1129,7 +1129,7 @@ table.tGrid td.k.mis,td.k.mis{background:#D5F0EC!important;color:#0F766E}td.k.mi
 <script src="bench.js"></script>
 <script src="timer.js"></script>
 <script src="marks.js"></script>
-<script src="nav.js"></script>
+<script src="nav.js?v=2"></script>
 <script src="faces.js"></script>
 <script src="whatsnew.js"></script>
 <script src="push.js"></script>
@@ -1468,6 +1468,7 @@ async function hubLoad() {
   const lbl = tab && tab.querySelector('.lbl');
   if (lbl) lbl.innerHTML = 'Team hub' + (HUB_T.enabled && HUB_T.badge ? `<span class="nbadge">${HUB_T.badge}</span>` : '');
   if (window.PUSH) PUSH.badge(HUB_T.enabled ? HUB_T.badge || 0 : 0);     // the number on the app icon
+  if (window.NAVX && NAVX.badge) NAVX.badge('team', HUB_T.enabled ? HUB_T.badge || 0 : 0);   // and on the Team tab (phone bar)
   if (section === 'home') homeHub();
   if (section === 'team') { $('soon').hidden = HUB_T.enabled; $('hubCard').hidden = !HUB_T.enabled; }
   if (HUB_T.enabled) { hubDraw(); ndLoad(true); }
@@ -1552,6 +1553,12 @@ document.addEventListener('click', async e => {
 
 function hbShow(k) {
   window.HB_TAB = k;
+  // Dec 2026: opening Updates reads them (no "Mark all as read"); the new ones stay marked "new" for this visit
+  if (k === 'news' && HUB_T && (HUB_T.announcements || []).some(a => !a.read)) {
+    window.ANN_FRESH = new Set([...(window.ANN_FRESH || []), ...HUB_T.announcements.filter(a => !a.read).map(a => a.id)]);
+    HUB_T.announcements.forEach(a => { if (!a.read) a.read = 'now'; });
+    post('hubAnnRead', session()).then(() => hubLoad()).catch(() => {});
+  }
   document.querySelectorAll('#hbTabs [data-hb]').forEach(b => b.classList.toggle('on', b.dataset.hb === k));
   document.querySelectorAll('#hubCard [data-hbp]').forEach(p => { p.hidden = p.dataset.hbp !== k; });
   if (k === 'req') ndLoad();
@@ -1654,10 +1661,10 @@ function hubDraw() {
   const ANN_IC = { schedule: '🗓', visit: '👁', task: '✅', rule: '📌', meeting: '🤝', request: '📦', capstone: '🎓' };
   $('hubAnnWrap').hidden = false;
   if (!(H.announcements || []).length) setTimeout(() => { $('hubAnnT').innerHTML = '<div class="hbEmpty">No updates.</div>'; });
-  $('hubAnnAll').hidden = !(H.announcements || []).some(a => !a.read);
+  $('hubAnnAll').hidden = true;      // Dec 2026: opening Updates reads them
   // tapping an update opens the page it is about
   const annGo = a => a.kind === 'capstone' ? 'cap' : /assessment|results approved|focus with/i.test(a.text) ? 'assess' : a.kind === 'schedule' || /session|timetable|class .* (cancelled|removed)|substitut/i.test(a.text) ? 'time' : a.kind === 'visit' ? 'hb:visit' : a.kind === 'meeting' ? 'hb:meet' : a.kind === 'rule' ? 'hb:rules' : a.kind === 'task' ? 'hb:todo' : a.kind === 'request' ? 'hb:req' : '';
-  $('hubAnnT').innerHTML = (H.announcements || []).map(a => { const go = annGo(a); return `<div class="ann ${a.read ? '' : 'new'}${go ? ' go' : ''}"${go ? ` data-anngo="${go}" role="button" tabindex="0"` : ''}><span class="ic">${ANN_IC[a.kind] || '📣'}</span>
+  $('hubAnnT').innerHTML = (H.announcements || []).map(a => { const go = annGo(a); return `<div class="ann ${a.read && !(window.ANN_FRESH && ANN_FRESH.has(a.id)) ? '' : 'new'}${go ? ' go' : ''}"${go ? ` data-anngo="${go}" role="button" tabindex="0"` : ''}><span class="ic">${ANN_IC[a.kind] || '📣'}</span>
     <div>${hubEsc(a.text)}<small>${hubDay(a.time)} ${hubEsc(a.time.slice(11, 16))}${go ? ' · <b>Open ›</b>' : ''}</small></div></div>`; }).join('');
   // class visits: upcoming, then reports
   const V = H.visits || [];
@@ -4745,8 +4752,10 @@ loadLists();
     try { const r = await post('asMine', session()); LIST = r.assessments || []; TODAY = r.today; } catch (err) { card.hidden = true; return; }
     const open = LIST.filter(a => a.status === 'Open'), done = LIST.filter(a => a.status === 'Marked' && a.date >= addD(TODAY, -14));
     const noWhy = LIST.filter(a => a.status === 'Marked' && a.noWhy);
+    // Dec 2026: the red number on the Assessments tab = to mark today + comments to write (not those waiting for George/Ramy)
+    if (window.NAVX && NAVX.badge) NAVX.badge('assess', open.filter(a => a.date <= TODAY).length + noWhy.filter(a => !a.whyAsk).length);
     card.hidden = !open.length && !done.length && !noWhy.length;
-    $('hAssessBody').innerHTML = noWhy.map(a => `<div class="asTRow asWyRem"><span>✎ <b>Comments not written</b>: ${e(a.code)} ${e(a.short || a.name)} · ${e(a.cls)}<br><small>${a.noWhy} student${a.noWhy > 1 ? 's' : ''} failed without a comment · ${day(a.date)}</small></span><button class="primary" type="button" data-aswhy="${e(a.id)}">Write</button></div>`).join('') + open.map(a => `<div class="asTRow"><span><b>${e(a.code)} ${e(a.short || a.name)}</b> · ${e(a.cls)}<br><small>${day(a.date)} · ${a.students.length} students${a.attempt > 1 ? ' · retake (attempt ' + a.attempt + ')' : ''}</small></span>` +
+    $('hAssessBody').innerHTML = noWhy.map(a => `<div class="asTRow asWyRem"><span>✎ <b>Comments not written</b>: ${e(a.code)} ${e(a.short || a.name)} · ${e(a.cls)}<br><small>${a.noWhy} student${a.noWhy > 1 ? 's' : ''} failed without a comment · ${day(a.date)}${a.whyAsk ? ' · asked: no comment needed (waiting)' : ''}</small></span><button class="primary" type="button" data-aswhy="${e(a.id)}">Write</button></div>`).join('') + open.map(a => `<div class="asTRow"><span><b>${e(a.code)} ${e(a.short || a.name)}</b> · ${e(a.cls)}<br><small>${day(a.date)} · ${a.students.length} students${a.attempt > 1 ? ' · retake (attempt ' + a.attempt + ')' : ''}</small></span>` +
       (a.date <= TODAY ? `<button class="primary" type="button" data-asm="${e(a.id)}">Mark</button>` : `<small>from ${day(a.date)}</small>`) + '</div>').join('') +
       done.slice(-3).map(a => `<div class="asTRow"><span>${e(a.code)} ${e(a.short || a.name)} · ${e(a.cls)}<br><small>marked · ${day(a.date)}</small></span><button class="ghost" type="button" data-asm="${e(a.id)}">View / fix</button></div>`).join('');
   };
@@ -4859,7 +4868,8 @@ loadLists();
           <div class="asWyEach">${x.fo.map((o, k) => `<label>${e(o)}<textarea rows="2" dir="auto" data-ws="${i}|${k}" placeholder="Why did ${e(x.s.name)} fail this?">${e(ns[k])}</textarea></label>`).join('')}
             <button type="button" class="asWyL" data-wone="${i}">One comment for all of them</button></div></div>`; }).join('')}
       <div class="asWyMsg" aria-live="polite"></div>
-      <div class="asWyB"><span class="hint" id="asWyN"></span><button type="button" class="ghost" data-wylater>Later</button><button type="button" class="primary" data-wysave>Save comments</button></div></div>`;
+      ${A.whyAsk ? `<p class="hint asWyAsk">You asked George and Ramy: no comment needed (${e(day(String(A.whyAsk.at).slice(0, 10)))}). Waiting for their answer; you can still write the comments.</p>` : ''}
+      <div class="asWyB"><span class="hint" id="asWyN"></span>${A.whyAsk ? '' : '<button type="button" class="ghost" data-wyskip>Ask: no comment needed</button>'}<button type="button" class="ghost" data-wylater>Later</button><button type="button" class="primary" data-wysave>Save comments</button></div></div>`;
     document.body.appendChild(ov);
     const read = () => F.map((x, i) => { const box = ov.querySelector(`[data-w="${i}"]`), out = {};
       if (box.classList.contains('each')) x.fo.forEach((o, k) => { out[o] = box.querySelector(`[data-ws="${i}|${k}"]`).value.trim(); });
@@ -4872,6 +4882,15 @@ loadLists();
       const q = t.closest('[data-wq]'); if (q) { const ta = ov.querySelector(`[data-wt="${q.dataset.wq}"]`), v = ta.value.trim(); ta.value = v ? (v.toLowerCase().includes(q.textContent.toLowerCase()) ? v : v + ' · ' + q.textContent) : q.textContent; count(); ta.focus(); return; }
       const ea = t.closest('[data-weach]'); if (ea) { const box = ov.querySelector(`[data-w="${ea.dataset.weach}"]`), v = box.querySelector('[data-wt]').value.trim(); box.querySelectorAll('[data-ws]').forEach(x => { if (!x.value.trim()) x.value = v; }); box.classList.add('each'); count(); return; }
       const on = t.closest('[data-wone]'); if (on) { const box = ov.querySelector(`[data-w="${on.dataset.wone}"]`), first = [...box.querySelectorAll('[data-ws]')].map(x => x.value.trim()).find(Boolean) || ''; const ta = box.querySelector('[data-wt]'); if (!ta.value.trim()) ta.value = first; box.classList.remove('each'); count(); return; }
+      if (t.closest('[data-wyskip]')) {
+        const note = prompt('Why are no comments needed? (optional) George or Ramy will decide.', '');
+        if (note === null) return;
+        try { await post('asWhySkip', { ...session(), id: A.id, note }); A.whyAsk = { by: me, at: new Date().toISOString().slice(0, 10), note };
+          ov.remove(); await window.asTLoad(); if (section === 'assess') window.asTTab();
+          const box = $('hMsg'); if (box) box.insertAdjacentHTML('beforeend', '<div class="msg ok">Sent to George and Ramy. The reminder goes when one of them agrees.</div>');
+        } catch (err) { ov.querySelector('.asWyMsg').textContent = err.message; }
+        return;
+      }
       if (t.closest('[data-wylater]') || t === ov) {
         ov.remove(); const left = whyMissing(A);
         if (left) { const box = $('hMsg'); if (box) box.insertAdjacentHTML('beforeend', `<div class="msg">${left} comment${left > 1 ? 's are' : ' is'} not written yet. You'll see a reminder on Today until you write ${left > 1 ? 'them' : 'it'}.</div>`); }
