@@ -16,8 +16,11 @@
   if (!PAGE) return;
   const CFG = {
     teacher: { tabs: '#nav .tab[data-sec]', on: b => b.classList.contains("on"), content: () => [...document.querySelectorAll("#app > *")].filter(el => el.id !== "nav" && !el.classList.contains("who")) },
-    admin: { tabs: 'nav.side > button[id^="tab"]:not(#tabMore), nav.side .moreList > button[id^="tab"]', on: b => b.classList.contains("on"), content: () => [...document.querySelectorAll('[id^="pane"]')].filter(p => !p.hidden) },
-    board: { tabs: '#app .tabs .tab[data-group]', on: b => b.classList.contains("on"), content: () => [...document.querySelectorAll("#app > *")].filter(el => !el.classList.contains("tabs")) }
+    // admin: on a phone the floating bar (and its More list) is the row of pages; on a laptop the side menu
+    admin: { get tabs() { const bar = document.querySelector(".n2Bar"); return bar && getComputedStyle(bar).display !== "none" ? '.n2Bar > button[data-n2], .n2List > button[data-n2]' : 'nav.side > button[id^="tab"]:not(#tabMore), nav.side .moreList > button[id^="tab"]'; },
+      on: b => b.classList.contains("on"), content: () => [...document.querySelectorAll('[id^="pane"]')].filter(p => !p.hidden) },
+    // board: only the page that is shown slides
+    board: { tabs: '#app .tabs .tab[data-group]', on: b => b.classList.contains("on"), content: () => [...document.querySelectorAll('#app > [id^="v"]')].filter(el => !el.hidden) }
   }[PAGE];
   const OVERLAYS = '.ovl:not([hidden]),#asTOvl:not([hidden]),#asWhyOvl,#tzOv,#aeOvl:not([hidden]),#bpOv,#bpPrev,[aria-modal="true"]';
   function css() {
@@ -42,7 +45,7 @@
 #hFreshBtn{display:none!important}
 .navInd{position:absolute;left:0;top:0;z-index:0;pointer-events:none;will-change:transform,width}
 .navHasInd > :not(.navInd){position:relative;z-index:1}
-.navHasInd > .on{background:transparent!important;box-shadow:none!important}
+.navHasInd > .on,#nav.navHasInd > .tab.on,.n2Bar.navHasInd > button.on,#app .tabs.navHasInd > .tab.on{background:transparent!important;box-shadow:none!important}
 @media (max-width:899px){
   #nav.navHasInd .tab .lbl,.n2Bar.navHasInd > button > span{display:block!important;font-size:13.5px!important;width:auto!important;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .28s ease,opacity .2s ease}
   #nav.navHasInd .tab.on .lbl,.n2Bar.navHasInd > button.on > span{max-width:96px;opacity:1}
@@ -229,29 +232,43 @@
   // ---------- the yellow highlight slides from tab to tab (phone bars) ----------
   const BAR = { teacher: "#nav", admin: ".n2Bar", board: "#app .tabs" }[PAGE];
   function setupSlide() {
-    const bar = document.querySelector(BAR); if (!bar || calm()) return;
-    const kids = () => [...bar.children].filter(el => el.matches("button,.tab") && !el.hidden);
+    if (calm()) return;
+    // the bar may be drawn later (admin builds it after sign-in) and redrawn on each page change: find it every time
+    let bar = null, ind = null, pos = null, raf = 0, until = 0, mo = null, ro = null;
+    const kids = () => bar ? [...bar.children].filter(el => el.matches("button,.tab") && !el.hidden) : [];
     const onTab = () => kids().find(el => el.classList.contains("on"));
-    let ind = null, pos = null, raf = 0, until = 0, color = "";
-    const isPhone = () => getComputedStyle(bar).position === "fixed";
+    const isPhone = () => bar && getComputedStyle(bar).position === "fixed" && bar.getBoundingClientRect().width > 0;
+    function bind() {
+      const b = document.querySelector(BAR);
+      if (b === bar) return;
+      if (mo) mo.disconnect(); if (ro) ro.disconnect();
+      bar = b; ind = null; pos = null; if (!bar) return;
+      mo = new MutationObserver(run); mo.observe(bar, { attributes: true, subtree: true, childList: true, attributeFilter: ["class", "hidden"] });
+      if (window.ResizeObserver) { ro = new ResizeObserver(() => run()); ro.observe(bar); }
+      run();
+    }
     function target() { const t = onTab(); if (!t) return null; const b = bar.getBoundingClientRect(), r = t.getBoundingClientRect(); return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height, rad: getComputedStyle(t).borderRadius }; }
     function paint() {
-      if (!isPhone()) { if (ind) { ind.remove(); ind = null; bar.classList.remove("navHasInd"); } return; }
+      if (!bar) return;
+      if (ind && !bar.contains(ind)) { ind = null; }                     // the bar was redrawn: put the highlight back
+      if (!isPhone() || !onTab()) { if (ind) { ind.remove(); ind = null; } if (bar.classList.contains("navHasInd")) bar.classList.remove("navHasInd"); pos = null; return; }
       if (!ind) {
-        const t = onTab(); if (!t) return;
-        color = getComputedStyle(t).backgroundColor;
-        ind = document.createElement("span"); ind.className = "navInd"; ind.setAttribute("aria-hidden", "true"); ind.style.background = color;
-        bar.insertBefore(ind, bar.firstChild); bar.classList.add("navHasInd");
+        if (bar.classList.contains("navHasInd")) bar.classList.remove("navHasInd");
+        const t = onTab(); const color = getComputedStyle(t).backgroundColor;
+        ind = document.createElement("span"); ind.className = "navInd"; ind.setAttribute("aria-hidden", "true");
+        ind.style.background = color && color !== "rgba(0, 0, 0, 0)" ? color : "#F7C948";
+        bar.insertBefore(ind, bar.firstChild); if (!bar.classList.contains("navHasInd")) bar.classList.add("navHasInd");
       }
       const T = target(); if (!T) return;
-      pos = pos || Object.assign({}, T);
+      if (!pos) pos = Object.assign({}, T);                                // first time: straight onto the open tab
       ["x", "y", "w", "h"].forEach(k => { pos[k] += (T[k] - pos[k]) * 0.28; if (Math.abs(T[k] - pos[k]) < 0.4) pos[k] = T[k]; });
       ind.style.transform = `translate(${pos.x}px,${pos.y}px)`; ind.style.width = pos.w + "px"; ind.style.height = pos.h + "px"; ind.style.borderRadius = T.rad;
     }
-    function run() { cancelAnimationFrame(raf); until = performance.now() + 650; const step = () => { paint(); if (performance.now() < until) raf = requestAnimationFrame(step); }; step(); }
-    new MutationObserver(run).observe(bar, { attributes: true, subtree: true, attributeFilter: ["class", "hidden"] });
+    function run() { cancelAnimationFrame(raf); until = performance.now() + 700; const step = () => { paint(); if (performance.now() < until) raf = requestAnimationFrame(step); }; step(); }
+    let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; bind(); }); }).observe(document.body, { childList: true, subtree: true });
     window.addEventListener("resize", () => { pos = null; run(); });
-    run();
+    window.addEventListener("load", () => { pos = null; run(); });
+    bind();
   }
 
   // ---------- Android Back: closes the open window first, then goes back to the previous tab ----------
