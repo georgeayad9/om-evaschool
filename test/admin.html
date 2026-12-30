@@ -9188,7 +9188,7 @@ else adminGateShow(gateNote);
     const sen = senior(); if (!sen) return;
     const on = !MK.approved;
     const nw = (AS.assessments.find(x => x.id === MK.id) || {}).noWhy || 0;
-    if (on && nw && !confirm(`${nw} student${nw > 1 ? 's' : ''} failed without a comment yet. Approve anyway? ${MK.assessor} can still write the comments after approval.`)) return;
+    if (on && nw && !confirm(`${nw} student${nw > 1 ? 's' : ''} failed without a comment. If you approve, comments are no longer needed: the reminder and the "reason not written yet" tasks close (${MK.assessor} can still add comments). Approve?`)) return;
     if (!confirm(on ? 'Approve these results (اعتماد)? ' + MK.assessor + ' will no longer be able to change them.\n\nStudents who failed or were absent get a retake automatically: same assessor, next school day.' : 'Remove the approval? ' + MK.assessor + ' will be able to change the results again.')) return;
     try { const r = await post('asApprove', { id: MK.id, approve: on, senior: sen }); MK.approved = on ? 'yes' : ''; MK.approvedBy = on ? sen : ''; apprDraw(); await load(); draw(); if (r.retake) $('asApprTxt').insertAdjacentHTML('beforeend', r.retake.error ? ` · <span style="color:#B91C1C">No automatic retake: ${e(r.retake.error)}</span>` : ` · <b>Retake planned automatically:</b> ${r.retake.students} student(s), ${e(r.retake.assessor)}, ${e(day(r.retake.date))}`); }
     catch (err) { $('asMarkMsg').textContent = err.message; }
@@ -9628,7 +9628,7 @@ else adminGateShow(gateNote);
     if (t.closest('#asApprBtn')) { mApprove(); return; }
     if (t.closest('#asApprAll')) { (async () => { const sen = senior(); if (!sen) return; const ids = t.closest('#asApprAll').dataset.ids.split(',');
       const nw = AS.assessments.filter(x => ids.indexOf(x.id) !== -1 && x.noWhy);
-      if (!confirm(`Approve ${ids.length} result(s) (اعتماد)? The teachers can no longer change them.` + (nw.length ? `\n\n${nw.length} of them still have failed students without a comment (${nw.map(x => x.code + ' · ' + x.cls).join(', ')}). The teachers can still write the comments after approval.` : ''))) return;
+      if (!confirm(`Approve ${ids.length} result(s) (اعتماد)? The teachers can no longer change them.` + (nw.length ? `\n\n${nw.length} of them have failed students without a comment (${nw.map(x => x.code + ' · ' + x.cls).join(', ')}). Approving means no comments are needed any more; the teachers can still add them.` : ''))) return;
       try { const r = await post('asApproveMany', { ids, senior: sen }); await load(); draw(); const rt = r.retakes || []; msg('asMsg', `${r.approved} result(s) approved.` + (rt.length ? ` ${rt.length} retake(s) planned automatically for ${rt.reduce((n, x) => n + x.students, 0)} student(s) (same assessor, ${day(rt[0].date)}).` : ''), true); } catch (err) { msg('asMsg', err.message); } })(); return; }
     if (t.closest('#asMarkAll') && MK) { MK.students.forEach(x => { const m = MARKS[x.name]; if (m.absent || x.need.some(o => m.marks[o])) return; x.need.forEach(o => { m.marks[o] = 'P'; }); }); keepDraft(); mDraw(); return; }
     if (t.closest('#asMarkCancel')) { mCancel(); return; }
