@@ -1128,6 +1128,7 @@ table.tGrid td.k.mis,td.k.mis{background:#D5F0EC!important;color:#0F766E}td.k.mi
 <script src="workshop.js"></script>
 <script src="bench.js"></script>
 <script src="timer.js"></script>
+<script src="marks.js"></script>
 <script src="faces.js"></script>
 <script src="whatsnew.js"></script>
 <script src="push.js"></script>
@@ -4701,7 +4702,7 @@ loadLists();
   <div class="asTHead"><div><div class="hint" id="asTKind" style="margin:0"></div><h2 id="asTTitle"></h2><div class="hint" id="asTSub" style="margin:0"></div></div><button class="ghost x" type="button" id="asTClose">✕ Close</button></div>
   <div class="asTSum" id="asTSum"></div>
   <div id="asTAppr" class="asAppr" hidden></div>
-  <button type="button" class="ghost" id="asTTimer" style="margin:0 8px 10px 0">⏱ Timer &amp; TV</button><button type="button" class="ghost" id="asTAll" style="margin:0 0 10px">✓ All passed for the rest</button><div class="hint" style="margin:-4px 0 10px">Mark who failed or was absent first, then tap it: every student not marked yet passes all outcomes. You can still change any mark.</div>
+  <button type="button" class="ghost" id="asTTimer" style="margin:0 8px 10px 0">⏱ Timer &amp; TV</button><button type="button" class="ghost" id="asTAll" style="margin:0 0 10px">✓ All passed for the rest</button><div class="hint" style="margin:-4px 0 10px">Everybody starts as ✓. Tap a number to turn it ✗ (tap again to undo). Hold a number to see its outcome. Abs = absent. ✎ = an optional note.</div>
   <div id="asTList"></div>
 </div><div class="asTBar"><span class="hint" id="asTMsg"></span><button class="primary" type="button" id="asTSave">Finish · send for approval</button></div></div>
 <script>
@@ -4737,7 +4738,7 @@ loadLists();
         (TTAB === 'plan' ? `<small>from ${day(a.date)}</small>` : `<button class="${TTAB === 'mark' ? 'primary' : 'ghost'}" type="button" data-asm="${e(a.id)}">${TTAB === 'mark' ? 'Mark' : a.approved ? 'View' : 'View / fix'}</button>`) + '</div>';
     }).join('') : `<p class="hint">${{ mark: 'Nothing to mark today.', plan: 'Nothing coming for you.', done: 'You have not marked any assessment yet.' }[TTAB]}</p>`;
   }
-  document.addEventListener('input', ev => { const ta = ev.target.closest && ev.target.closest('[data-memot]'); if (ta && MK && MARKS[ta.dataset.memot]) { MARKS[ta.dataset.memot].memo = ta.value; keepDraft(); const b = document.querySelector(`[data-memo="${CSS.escape(ta.dataset.memot)}"]`); if (b) b.classList.toggle('has', !!ta.value.trim()); } });
+  document.addEventListener('input', ev => { const ta = ev.target.closest && ev.target.closest('[data-mkumemo]'); if (ta && MK && MARKS[ta.dataset.mkumemo]) { MARKS[ta.dataset.mkumemo].memo = ta.value; keepDraft(); const b = document.querySelector(`[data-mkunote="${CSS.escape(ta.dataset.mkumemo)}"]`); if (b) b.classList.toggle('has', !!ta.value.trim()); } });
   window.asTLoad = async () => {
     const card = $('hAssess'); if (!card) return;
     try { const r = await post('asMine', session()); LIST = r.assessments || []; TODAY = r.today; } catch (err) { card.hidden = true; return; }
@@ -4766,27 +4767,20 @@ loadLists();
     DRAFT_NOTE = '';
     try { const d = JSON.parse(localStorage.getItem('asDraft:' + MK.id) || 'null');
       if (d && d.marks && !MK.approved) { MK.students.forEach(s => { if (d.marks[s.name]) MARKS[s.name] = d.marks[s.name]; }); DRAFT_NOTE = 'Your unsaved marks from ' + d.at + ' were kept on this device.'; } } catch (err) { /* ignore */ }
+    if (window.MARKUI && !MK.approved) window.MARKUI.fill(MK, MARKS);      // Dec 2026: everybody starts as ✓
     $('asTKind').textContent = MK.attempt > 1 ? 'Retake · attempt ' + MK.attempt + ' · only the learning outcomes each student still needs' : 'Assessment · 1st attempt';
     $('asTTitle').textContent = MK.code + ' ' + MK.name + ' · ' + MK.cls;
     $('asTSub').textContent = day(MK.date) + ' · ' + MK.outcomes.length + ' learning outcome(s). A student passes when every one is passed.';
     NEEDWHY = false; $('asTMsg').textContent = ''; $('asTOvl').hidden = false; window.scrollTo(0, 0);
     $('asTAppr').hidden = !MK.approved; $('asTAppr').textContent = MK.approved ? `Approved (اعتماد) by ${MK.approvedBy}: view only. Ask George or Ramy to change anything.` : '';
-    $('asTAll').hidden = !!MK.approved; $('asTSave').hidden = !!MK.approved;
+    $('asTAll').hidden = true; $('asTSave').hidden = !!MK.approved;      // everybody starts as ✓: no "all passed" button
     if (MK.noWhy) $('asTAppr').insertAdjacentHTML('afterend', `<div class="msg asWyRem" id="asTWhyN">${MK.noWhy} student${MK.noWhy > 1 ? 's' : ''} failed without a comment. <button class="primary" type="button" data-aswhy="${e(MK.id)}">Write comments</button></div>`);
     else { const x = $('asTWhyN'); if (x) x.remove(); }
     $('asTTimer').hidden = !/^[25]-/.test(String(MK.code || ''));   // timer: electrical competencies (2-xx, 5-xx) at the benches
     draw();
   }
   function draw() {
-    $('asTList').innerHTML = MK.students.map(s => {
-      const m = MARKS[s.name];
-      return `<div class="asMk${m.absent ? ' abs' : ''}"><div class="asMkH"><b>${e(s.name)}</b>${s.tries ? ` <span class="pill" style="background:var(--rtk-bg);color:var(--rtk-ink)">retake · attempt ${s.tries + 1}</span>` : ''}` +
-        `<span class="asMkBtns"><button type="button" class="asMemoB${(m.memo || '').trim() ? ' has' : ''}" data-memo="${e(s.name)}" title="Note (optional)" aria-label="Note for ${e(s.name)} (optional)">✎</button><button type="button" data-allp="${e(s.name)}">All ✓</button><button type="button" class="${m.absent ? 'on' : ''}" data-abs="${e(s.name)}">Absent</button></span></div>` +
-        (OPENMEMO === s.name || (m.memo || '').trim() ? `<div class="asMemo"><textarea rows="2" data-memot="${e(s.name)}" placeholder="Note (optional): why ${e(s.name)} failed. You can also write it after saving.">${e(m.memo || '')}</textarea></div>` : '') +
-        (m.absent ? '<div class="hint">Absent: does not use an attempt.</div>' : '<div class="asMkO">' + MK.outcomes.map((o, oi) => (s.need.includes(o)
-          ? `<div class="asMkRow"><span>${e(o)}${(MK.outcomesAr || [])[oi] ? `<small class="asAr" dir="rtl">${e(MK.outcomesAr[oi])}</small>` : ''}</span><span class="asPF"><button type="button" class="${m.marks[o] === 'P' ? 'on p' : ''}" data-st="${e(s.name)}" data-o="${e(o)}" data-v="P">✓ Pass</button><button type="button" class="${m.marks[o] === 'F' ? 'on f' : ''}" data-st="${e(s.name)}" data-o="${e(o)}" data-v="F">✗ Fail</button></span></div>`
-          : `<div class="asMkRow done"><span>${e(o)}</span><small>passed before</small></div>`) + (m.marks[o] === 'F' && s.need.includes(o) && (m.notes[o] || '').trim() ? `<div class="asWhyS">Reason: ${e(m.notes[o])}</div>` : '')).join('') + '</div>') + '</div>';
-    }).join('');
+    $('asTList').innerHTML = window.MARKUI.html(MK, MARKS, { readOnly: !!MK.approved, openNote: OPENMEMO });   // Dec 2026: compact, pass by default (marks.js)
     let done = 0, pass = 0, fail = 0, abs = 0;
     MK.students.forEach(s => { const m = MARKS[s.name]; if (m.absent) { abs++; done++; return; } if (!s.need.every(o => m.marks[o])) return; done++; if (s.need.every(o => m.marks[o] === 'P')) pass++; else fail++; });
     $('asTSum').innerHTML = `<span class="asTBarP"><i style="width:${MK.students.length ? Math.round(done * 100 / MK.students.length) : 0}%"></i></span><span>${done} of ${MK.students.length} marked</span><span style="background:var(--ok-bg);color:var(--ok-ink)">${pass} pass</span><span style="background:var(--err-bg);color:var(--err-ink)">${fail} retake</span>${abs ? `<span>${abs} absent</span>` : ''}`;
@@ -4896,6 +4890,7 @@ loadLists();
     const first = [...ov.querySelectorAll('textarea')].find(x => !x.value); if (first) setTimeout(() => first.focus(), 50);
   }
   async function save() {
+    if (window.MARKUI && !confirm(window.MARKUI.confirmText(MK, MARKS))) return;
     $('asTSave').disabled = true; $('asTMsg').textContent = 'Saving…';
     try {
       MK.students.forEach(s => { const m = MARKS[s.name], memo = String(m.memo || '').trim(); if (!memo || m.absent) return;
@@ -4923,11 +4918,8 @@ loadLists();
     if (t.closest('#asTSave')) { save(); return; }
     if (t.closest('#asTAll') && MK) { MK.students.forEach(x => { const m = MARKS[x.name]; if (m.absent || x.need.some(o => m.marks[o])) return; x.need.forEach(o => { m.marks[o] = 'P'; }); }); DRAFT_NOTE = ''; keepDraft(); draw(); return; }
     if (!t.closest('#asTList') || !MK || MK.approved) return;
-    const mb = t.closest('[data-memo]'); if (mb) { OPENMEMO = OPENMEMO === mb.dataset.memo ? '' : mb.dataset.memo; draw(); const ta = document.querySelector(`[data-memot="${CSS.escape(mb.dataset.memo)}"]`); if (ta) ta.focus(); return; }
-    const b = t.closest('[data-st],[data-allp],[data-abs]'); if (!b) return;
-    if (b.dataset.st) { const mm = MARKS[b.dataset.st].marks; mm[b.dataset.o] = mm[b.dataset.o] === b.dataset.v ? '' : b.dataset.v; }
-    else if (b.dataset.allp) { const s = MK.students.find(x => x.name === b.dataset.allp); MARKS[s.name].absent = false; s.need.forEach(o => { MARKS[s.name].marks[o] = 'P'; }); }
-    else if (b.dataset.abs) MARKS[b.dataset.abs].absent = !MARKS[b.dataset.abs].absent;
+    const r = window.MARKUI.click(ev, MK, MARKS); if (!r) return;
+    if (typeof r === 'string') { const n = r.slice(5); OPENMEMO = OPENMEMO === n ? '' : n; draw(); const ta = document.querySelector(`[data-mkumemo="${CSS.escape(n)}"]`); if (ta) ta.focus(); return; }
     DRAFT_NOTE = ''; keepDraft(); draw();
   });
   document.addEventListener('input', ev => { const w = ev.target.closest && ev.target.closest('.asWhy'); if (w && MK) { MARKS[w.dataset.why].notes[w.dataset.o] = w.value; w.classList.remove('miss'); keepDraft(); } });

@@ -2,6 +2,9 @@
 // To release a new version, add an entry at the TOP of WN_VERSIONS. Only teachers see this (not admin).
 // Each item: t = title, d = one short line, ic = an icon name from WN_IC below.
 window.WN_VERSIONS = [
+  { v: '4.12', date: '2026-12-30', items: [
+    { ic: 'list', t: 'Faster marking: one line per student', d: 'Each student is now one line with the learning outcomes as numbers in a small box. Everybody starts as ✓: tap a number to turn it ✗ (tap again to undo). The numbers are named at the top; hold a number (or point at it on a computer) to see its outcome. Abs marks a student absent, ✎ keeps a note. Before saving you see who passes and who needs a retake.' }
+  ] },
   { v: '4.11', date: '2026-12-30', items: [
     { ic: 'check', t: 'Mark first, write the comments after', d: 'While marking, just tap ✓ or ✗. Save works straight away; a reason is no longer needed for each ✗. Right after saving, a window lists every student who failed so you can write why (from your notes on paper too): one comment per student, or one per learning outcome. The ✎ next to a student keeps a note while you mark. Tap Later and a reminder stays on Today until every comment is written.' }
   ] },

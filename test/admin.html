@@ -11,6 +11,7 @@
 <script src="workshop.js"></script>
 <script src="bench.js"></script>
 <script src="asedit.js"></script>
+<script src="marks.js"></script>
 <script src="visits.js"></script>
 <script src="meetings.js"></script>
 <!-- Home-screen icon and name for the admin page -->
@@ -9136,6 +9137,8 @@ else adminGateShow(gateNote);
     window.AS_NEEDWHY = false;
     window.AS_DRAFT = '';
     try { const d = JSON.parse(localStorage.getItem('asDraft:' + MK.id) || 'null'); if (d && d.marks) { MK.students.forEach(s => { if (d.marks[s.name]) MARKS[s.name] = d.marks[s.name]; }); window.AS_DRAFT = 'Your unsaved marks from ' + d.at + ' were kept on this device.'; } } catch (err) { /* ignore */ }
+    if (window.MARKUI) window.MARKUI.fill(MK, MARKS);      // Dec 2026: everybody starts as ✓ (marks.js)
+    window.AS_OPENNOTE = '';
     $('asMarkKind').textContent = MK.attempt > 1 ? 'Retake · attempt ' + MK.attempt : 'Assessment · 1st attempt';
     $('asMarkTitle').textContent = MK.code + ' ' + MK.name + ' · ' + MK.cls;
     $('asMarkSub').textContent = day(MK.date) + ' · assessed by ' + MK.assessor + ' · taught by ' + MK.taughtBy + (MK.status === 'Marked' ? ' · marked ' + MK.marked : ' · not marked yet');
@@ -9165,8 +9168,10 @@ else adminGateShow(gateNote);
   };
   window.asMarkBody = (M, MARKS) => M.students.map(s => MARKS[s.name].absent ? { student: s.name, absent: true } : { student: s.name, marks: MARKS[s.name].marks, notes: MARKS[s.name].notes || {} });
   const keepDraft = () => { try { localStorage.setItem('asDraft:' + MK.id, JSON.stringify({ at: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), marks: MARKS })); } catch (err) { /* ignore */ } };
+  document.addEventListener('input', ev => { const ta = ev.target.closest && ev.target.closest('[data-mkumemo]'); if (ta && MK && MARKS[ta.dataset.mkumemo]) { MARKS[ta.dataset.mkumemo].memo = ta.value; keepDraft(); const b = document.querySelector(`[data-mkunote="${CSS.escape(ta.dataset.mkumemo)}"]`); if (b) b.classList.toggle('has', !!ta.value.trim()); } });
   function mDraw() {
-    $('asMarkList').innerHTML = asMarkHTML(MK, MARKS);
+    $('asMarkList').innerHTML = window.MARKUI ? window.MARKUI.html(MK, MARKS, { openNote: window.AS_OPENNOTE }) : asMarkHTML(MK, MARKS);
+    if ($('asMarkAll')) $('asMarkAll').hidden = !!window.MARKUI;
     const s = asMarkSum(MK, MARKS);
     $('asMarkSum').innerHTML = s.html;
     $('asMarkSave').disabled = s.done < s.total;
@@ -9189,6 +9194,7 @@ else adminGateShow(gateNote);
   async function mSave() {
     const sen = senior(); if (!sen) return;
     // Dec 2026: a ✗ can be saved without its reason; the assessor is reminded to write the comments
+    if (window.MARKUI) { if (!confirm(window.MARKUI.confirmText(MK, MARKS))) return; window.MARKUI.applyMemo(MK, MARKS); }
     const miss = MK.students.filter(s => !MARKS[s.name].absent && s.need.some(o => MARKS[s.name].marks[o] === 'F' && !((MARKS[s.name].notes || {})[o] || '').trim()));
     $('asMarkSave').disabled = true;
     try {
@@ -9609,6 +9615,11 @@ else adminGateShow(gateNote);
     if (t.closest('[data-rmout]')) { t.closest('.asOutRow').remove(); [...$('asNOut').children].forEach((r, i) => { r.firstElementChild.textContent = i + 1; }); return; }
     if (t.closest('#asNSave')) { nSave(); return; }
     if (t.closest('.asWhy')) return;
+    if (t.closest('#asMarkList') && MK && window.MARKUI) {
+      const r = window.MARKUI.click(ev, MK, MARKS); if (!r) return;
+      if (typeof r === 'string') { const n = r.slice(5); window.AS_OPENNOTE = window.AS_OPENNOTE === n ? '' : n; mDraw(); const ta = document.querySelector(`[data-mkumemo="${CSS.escape(n)}"]`); if (ta) ta.focus(); return; }
+      window.AS_DRAFT = ''; keepDraft(); mDraw(); return;
+    }
     if (t.closest('#asMarkList') && MK) { if (asMarkClick(ev, MK, MARKS)) { window.AS_DRAFT = ''; keepDraft(); mDraw(); } return; }
     if (t.closest('#asMarkSave')) { mSave(); return; }
     if (t.closest('#asApprBtn')) { mApprove(); return; }
