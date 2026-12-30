@@ -4784,8 +4784,10 @@ loadLists();
     NEEDWHY = false; $('asTMsg').textContent = ''; $('asTOvl').hidden = false; window.scrollTo(0, 0);
     $('asTAppr').hidden = !MK.approved; $('asTAppr').textContent = MK.approved ? `Approved (اعتماد) by ${MK.approvedBy}: view only. Ask George or Ramy to change anything.` : '';
     $('asTAll').hidden = true; $('asTSave').hidden = !!MK.approved;      // everybody starts as ✓: no "all passed" button
+    { const x = $('asTWhyN'); if (x) x.remove(); }
+    const nFail = MK.status === 'Marked' ? MK.students.filter(s => !s.absent && (s.need || []).some(o => (s.marks || {})[o] === 'F')).length : 0;
     if (MK.noWhy) $('asTAppr').insertAdjacentHTML('afterend', `<div class="msg asWyRem" id="asTWhyN">${MK.noWhy} student${MK.noWhy > 1 ? 's' : ''} failed without a comment. <button class="primary" type="button" data-aswhy="${e(MK.id)}">Write comments</button></div>`);
-    else { const x = $('asTWhyN'); if (x) x.remove(); }
+    else if (nFail) $('asTAppr').insertAdjacentHTML('afterend', `<div class="msg" id="asTWhyN">${nFail} student${nFail > 1 ? 's' : ''} failed${MK.approved ? ' · results approved' : ''}. You can still add or change their comments. <button class="ghost" type="button" data-aswhy="${e(MK.id)}">✎ Comments</button></div>`);
     $('asTTimer').hidden = !/^[25]-/.test(String(MK.code || ''));   // timer: electrical competencies (2-xx, 5-xx) at the benches
     draw();
   }
@@ -4851,7 +4853,7 @@ loadLists();
   // lists every student who failed to write the comments (now, or later from the reminder on Today and in Done)
   const whyFailed = A => A.students.filter(s => !s.absent && s.need.some(o => s.marks[o] === 'F')).map(s => ({ s, fo: s.need.filter(o => s.marks[o] === 'F') }));
   const whyMissing = A => whyFailed(A).filter(x => x.fo.some(o => !String((x.s.notes || {})[o] || '').trim())).length;
-  window.asWhyAfter = id => { const A = LIST.find(a => a.id === id); if (A) whyAfter(A, 0); };
+  window.asWhyAfter = id => { const A = LIST.find(a => a.id === id); if (!A) return; const o = $('asTOvl'); if (o) o.hidden = true; whyAfter(A, 0); };
   function whyAfter(A, nRetake) {
     const F = whyFailed(A); let ov = $('asWhyOvl'); if (ov) ov.remove();
     ov = document.createElement('div'); ov.id = 'asWhyOvl';
@@ -4869,7 +4871,7 @@ loadLists();
             <button type="button" class="asWyL" data-wone="${i}">One comment for all of them</button></div></div>`; }).join('')}
       <div class="asWyMsg" aria-live="polite"></div>
       ${A.whyAsk ? `<p class="hint asWyAsk">You asked George and Ramy: no comment needed (${e(day(String(A.whyAsk.at).slice(0, 10)))}). Waiting for their answer; you can still write the comments.</p>` : ''}
-      <div class="asWyB"><span class="hint" id="asWyN"></span>${A.whyAsk ? '' : '<button type="button" class="ghost" data-wyskip>Ask: no comment needed</button>'}<button type="button" class="ghost" data-wylater>Later</button><button type="button" class="primary" data-wysave>Save comments</button></div></div>`;
+      <div class="asWyB"><span class="hint" id="asWyN"></span>${A.whyAsk || !whyMissing(A) || A.noWhy === 0 ? '' : '<button type="button" class="ghost" data-wyskip>Ask: no comment needed</button>'}<button type="button" class="ghost" data-wylater>Later</button><button type="button" class="primary" data-wysave>Save comments</button></div></div>`;
     document.body.appendChild(ov);
     const read = () => F.map((x, i) => { const box = ov.querySelector(`[data-w="${i}"]`), out = {};
       if (box.classList.contains('each')) x.fo.forEach((o, k) => { out[o] = box.querySelector(`[data-ws="${i}|${k}"]`).value.trim(); });
