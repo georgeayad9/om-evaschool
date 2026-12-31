@@ -11107,7 +11107,8 @@ window.pinRun = (action, body, what) => new Promise(done => {
   const dS = d => d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
   const first = n => String(n || '').split(' ')[0];
   const sen = () => localStorage.getItem('hubSenior') || '';
-  const msg = (t, ok) => { const b = $('termMsg'); if (b) b.innerHTML = t ? `<p class="${ok ? 'ok' : 'err'}" style="margin:8px 0 0">${esc(t)}</p>` : ''; };
+  let msgAt = 'termMsg';
+  const msg = (t, ok) => { const b = $(msgAt) || $('termMsg'); if (b) { b.innerHTML = t ? `<p class="${ok ? 'ok' : 'err'}" style="margin:8px 0 0">${esc(t)}</p>` : ''; if (t) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } msgAt = 'termMsg'; };
   const n = (x, red) => `<span class="trN ${x ? (red ? 'red' : '') : 'ok'}">${x || '✓'}</span>`;
   async function load() {
     try { TR = await post('termGet', {}); draw(); } catch (e) { $('termBody').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
@@ -11142,7 +11143,10 @@ window.pinRun = (action, body, what) => new Promise(done => {
       <div class="trS"><h3>Close the term</h3>
         <p class="hint" style="margin:-2px 0 6px">Saves a short record of the term for the recap (what was left unfinished). Nothing is locked or deleted, and retakes stay waiting.</p>
         ${closed ? `<p class="hint">${esc(termName)} was closed on ${esc(String(closed.closedAt).slice(0, 10))} by ${esc(closed.by)}.</p>` : ''}
-        <button class="btn ${closed ? 'alt' : 'save'}" type="button" id="trClose" ${termName ? '' : 'disabled'}>${closed ? 'Close again (update the record)' : 'Close ' + esc(termName || 'the term')}</button>
+        ${termName ? `<button class="btn ${closed ? 'alt' : 'save'}" type="button" id="trClose">${closed ? 'Close again (update the record)' : 'Close ' + esc(termName)}</button>`
+          : `<p class="err" style="margin:6px 0">There is no term in the School calendar yet, so there is nothing to close. Add it below in <b>School calendar</b>: a period with the type <b>Term</b>, its name (e.g. Term 1) and its first and last day.</p>
+             <button class="btn alt" type="button" id="trGoCal">Go to the School calendar</button>`}
+        <div id="trCloseMsg" aria-live="polite"></div>
       </div>`;
   }
   document.addEventListener('click', async e => {
@@ -11156,8 +11160,15 @@ window.pinRun = (action, body, what) => new Promise(done => {
       if (t.closest('#trFbOpen')) { if (!need()) return; const q = [0, 1, 2].map(i => $('trQ' + i).value.trim());
         await post('termFeedbackOpen', { term: (TR.now.term && TR.now.term.name) || 'This term', questions: q, names: $('trNames').checked, senior: s }); msg('Feedback is open. Teachers were told in Team hub.', true); return load(); }
       if (t.closest('#trFbClose')) { if (!need()) return; if (!confirm('Close the feedback? Teachers can no longer answer.')) return; await post('termFeedbackClose', { senior: s }); return load(); }
-      if (t.closest('#trClose')) { if (!need()) return; const nm = TR.now.term.name; if (!confirm(`Close ${nm}? A short record is saved for the recap. Nothing is locked or deleted.`)) return;
-        await post('termClose', { term: nm, senior: s }); msg(nm + ' closed.', true); return load(); }
+      if (t.closest('#trGoCal')) { const c = document.querySelector('#calCard, [id^="cal"].card'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+      if (t.closest('#trClose')) {
+        msgAt = 'trCloseMsg';
+        if (!need()) return;
+        const nm = TR.now.term.name; if (!confirm(`Close ${nm}? A short record is saved for the recap. Nothing is locked or deleted.`)) return;
+        const b = t.closest('#trClose'); b.disabled = true; b.textContent = 'Closing… (saving every teacher\'s recap)';
+        try { const r = await post('termClose', { term: nm, senior: s }); await load(); msgAt = 'trCloseMsg'; msg(nm + ' is closed. ' + (r.recap ? 'Every teacher\'s recap for the term is saved (Team recap).' : 'The record is saved.'), true); }
+        catch (err) { msgAt = 'trCloseMsg'; msg(err.message); b.disabled = false; b.textContent = 'Close ' + nm; }
+        return; }
     } catch (err) { msg(err.message); }
   });
   const sec = document.querySelector('section[data-ttp="setup"]');
