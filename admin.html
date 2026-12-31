@@ -7,6 +7,7 @@
 <!-- Server address (and test mode, in the test copy) -->
 <script src="config.js"></script>
 <script src="roles.js?v=1"></script>
+<script src="revision.js?v=1"></script>
 <script src="kpi.js"></script>
 <script src="faces.js"></script>
 <script src="workshop.js"></script>
@@ -1839,9 +1840,10 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
       <button class="asMoreF" type="button" id="asFMore">More filters ▾</button><button class="btn alt" type="button" id="asFClear">Clear</button>
     </div>
     <div id="asMsg"></div>
-    <nav class="hubTabs" id="asTabs"><button type="button" data-ast="grid" class="on">Status</button><button type="button" data-ast="list">Planned <span class="n" id="asOpenN"></span></button><button type="button" data-ast="plan">Teaching plan</button></nav>
+    <nav class="hubTabs" id="asTabs"><button type="button" data-ast="grid" class="on">Status</button><button type="button" data-ast="list">Planned <span class="n" id="asOpenN"></span></button><button type="button" data-ast="plan">Teaching plan</button><button type="button" data-ast="rev">Revision <span class="n" id="asRevN"></span></button></nav>
     <section data-asp="grid"><div class="asLvl" id="asLvl"><button type="button" data-lvl="Junior">Juniors</button><button type="button" data-lvl="Wheeler">Wheelers</button><button type="button" data-lvl="Senior">Seniors</button><span class="asExp"><button class="btn alt sm" type="button" id="asPdf">PDF</button><button class="btn alt sm" type="button" id="asXls">Excel</button></span></div><div class="asLegend"><span class="asL A">A</span> 1st try <span class="asL B">B</span> 2nd <span class="asL C">C</span> 3rd <span class="asL D">D</span> 4th (last) <span class="asL F">F</span> failed · repeats the year <span class="asL Rw">B</span> waiting for retake (best now) <span class="asL Rw last">D</span> last chance <span class="asL O">…</span> planned <span class="asL N">·</span> not yet <label class="asOnlyF"><input type="checkbox" id="asFOnly"> only students who need a retake or failed</label></div><div id="asGrid"></div></section>
     <section data-asp="list" hidden><div id="asList"></div></section>
+    <section data-asp="rev" hidden><div id="asRevBox"></div></section>
     <section data-asp="check" hidden><div id="asCheck"></div></section>
     <section data-asp="plan" hidden><div id="tpBox"></div></section>
     <section data-asp="kpi" hidden><p class="hint">Share of students who passed every learning outcome on the first attempt, by the teacher who <b>taught</b> the competency. It follows the year, month, week and year group filters above. This is what the Assessments KPI (40 points) will use.</p><div id="asKpi"></div></section>
@@ -7981,6 +7983,8 @@ else adminGateShow(gateNote);
     ndaLoad();
   }
   window.hubInit = load;
+  // Dec 2026: choose several tasks and mark them done, move them, give them or cancel them (revision.js)
+  if (window.REV) REV.bulk($('hubTaskList'), { post: post, reload: load, say: say, teachers: () => [...$('htAssigned').options].map(o => o.value).filter(v => v && v !== 'ALL') });
   if (!$('paneTeam').hidden && ADMIN_KEY) load();   // the page opened straight on Team hub
 
   function draw() {
@@ -8003,10 +8007,12 @@ else adminGateShow(gateNote);
     const open = t => t.statuses.filter(x => x.status === 'overdue' || x.status === 'pending');
     const tasks = HUB.tasks.slice().sort((a, b) => (open(b).some(x => x.status === 'overdue') - open(a).some(x => x.status === 'overdue')) || (open(b).length > 0) - (open(a).length > 0) || (a.occurrence < b.occurrence ? -1 : 1));
     const remindBar = (list, kind, id, due) => list.length ? `<div class="hubWho"><span>Not done yet:</span> <em>${list.map(n => `<b>${esc(first(n))}</b>`).join(', ')}</em><button class="btn alt small" type="button" data-hremind="${kind}|${id}|${due || ''}">🔔 Remind ${list.length === 1 ? first(list[0]) : 'all ' + list.length}</button></div>` : '';
-    $('hubTaskList').innerHTML = tasks.length ? tasks.map(t => `<div class="hubItem${open(t).some(x => x.status === 'overdue') ? ' late' : ''}">
-        <h3>${esc(t.title)} ${t.kind === 'reporting' ? '<span class="tag rep">Reporting · KPIs</span>' : ''}${t.kind === 'safety' ? '<span class="tag safety">Safety · high priority</span>' : ''} ${t.visibility === 'private' ? '<span class="tag">Private</span>' : ''}</h3>
+    const tState = t => open(t).some(x => x.status === 'overdue') ? 'overdue' : open(t).length ? 'open' : 'done';
+    const tDet = t => t.kind === 'revision' ? String(t.details || '').split('\n').slice(1).join(' ') : t.details;
+    $('hubTaskList').innerHTML = tasks.length ? tasks.map(t => `<div class="hubItem${open(t).some(x => x.status === 'overdue') ? ' late' : ''}" data-tid="${esc(t.id)}" data-occ="${esc(t.occurrence)}" data-kind="${esc(t.kind || '')}" data-state="${tState(t)}" data-open="${esc(JSON.stringify(open(t).map(x => x.teacher)))}" data-who="${esc(t.statuses.map(x => x.teacher).join('|'))}">
+        <h3>${esc(t.title)} ${t.kind === 'revision' ? '<span class="tag rep">Revision</span>' : ''}${t.kind === 'reporting' ? '<span class="tag rep">Reporting · KPIs</span>' : ''}${t.kind === 'safety' ? '<span class="tag safety">Safety · high priority</span>' : ''} ${t.visibility === 'private' ? '<span class="tag">Private</span>' : ''}</h3>
         <div class="hubMeta">For ${esc(forWho(t.assigned))} · due <b>${day(t.occurrence)}</b>${rep[t.repeat] || ''} · by ${esc(first(t.by))}</div>
-        ${t.details ? `<div class="hubDet">${esc(t.details)}</div>` : ''}
+        ${tDet(t) ? `<div class="hubDet">${esc(tDet(t))}</div>` : ''}
         <div class="hubChips">${t.statuses.map(s => `<span class="chip ${s.status}" title="${esc(s.done ? 'Done ' + when(s.done) + (s.note ? ' · ' + s.note : '') : '')}">${esc(s.teacher)} · ${STATE[s.status]}${s.note ? ' 💬' : ''}</span>`).join('')}</div>
         ${remindBar(open(t).map(x => x.teacher), 'task', t.id, t.occurrence)}
         ${t.missedEarlier ? `<div class="hubWarn">${t.missedEarlier} earlier due date${t.missedEarlier > 1 ? 's' : ''} (last 60 days) still not done.</div>` : ''}
@@ -8731,9 +8737,9 @@ else adminGateShow(gateNote);
     if ($('asTabs').querySelector('.asSide')) $('asTabs').querySelector('.asSide').remove();
     if (TAB === 'kpi' || TAB === 'check') $('asTabs').insertAdjacentHTML('beforeend', `<button type="button" class="on asSide">${TAB === 'kpi' ? 'First try by teacher' : 'Data check'}</button>`);
     document.querySelectorAll('#paneAssess [data-asp]').forEach(s => { s.hidden = s.dataset.asp !== TAB; });
-    $('asFTog').hidden = $('asFBox').hidden = TAB === 'plan';
+    $('asFTog').hidden = $('asFBox').hidden = TAB === 'plan' || TAB === 'rev';
     $('asChkN').textContent = checks().reduce((n, c) => n + c.items.length, 0) || '';
-    if (TAB === 'grid') drawGrid(); else if (TAB === 'list') drawList(); else if (TAB === 'check') drawCheck(); else if (TAB === 'plan') { if (window.tpInit) window.tpInit(); } else drawKpi();
+    if (TAB === 'grid') drawGrid(); else if (TAB === 'list') drawList(); else if (TAB === 'check') drawCheck(); else if (TAB === 'plan') { if (window.tpInit) window.tpInit(); } else if (TAB === 'rev') { if (window.REV) REV.adminPanel($('asRevBox'), { post: post, count: n => { $('asRevN').textContent = n || ''; } }); } else drawKpi();
   }
   const cell = (s, c) => {
     if (!s) return '<span class="asL N">·</span>';

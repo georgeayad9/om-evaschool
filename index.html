@@ -721,6 +721,8 @@ table.tGrid td.k.mis,td.k.mis{background:#D5F0EC!important;color:#0F766E}td.k.mi
 .asWyB #asWyN{margin-right:auto}
 </style>
 <script src="roles.js?v=1"></script>
+<script src="revision.js?v=1"></script>
+<style>.hbRevBtn{margin-top:8px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--brand-tint,#FEF6DA);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}</style>
 </head>
 <body>
 <header>
@@ -1702,7 +1704,7 @@ function hubDraw() {
       ${isDone ? `<button type="button" class="hbChk on" data-undo="${t.id}" data-occ="${t.occurrence}" aria-label="Undo done">✓</button>` : `<button type="button" class="hbChk" data-done="${t.id}" data-occ="${t.occurrence}" aria-label="Mark done"></button>`}
       <div class="hbTB"><b class="tt">${hubEsc(t.title)}</b>
         <div class="mt"><span class="hbDue${late ? ' late' : now ? ' now' : ''}">${isDone ? '✓ done ' + hubDay(t.done) : late ? 'Overdue · ' + hubDay(t.occurrence) : now ? 'Today' : hubDay(t.occurrence)}</span>${t.kind === 'safety' ? ' <span class="st safety">Safety</span>' : ''} · from ${hubEsc(String(t.by).split(' ')[0])}</div>
-        ${t.details || !isDone ? `<details class="hbMore"><summary>${t.details ? 'Details' : 'Add a note'}</summary>${t.details ? `<div class="dt">${hubEsc(t.details)}</div>` : ''}${isDone ? (t.note ? `<div class="mt">Your note: “${hubEsc(t.note)}”</div>` : '') : `<input placeholder="Note when you mark it done (optional)" maxlength="300" data-note="${t.id}|${t.occurrence}">`}</details>` : ''}
+        ${t.kind === 'revision' ? `<div class="mt">${hubEsc(String(t.details || '').split('\n').slice(1).join(' '))}</div><button type="button" class="hbRevBtn" data-rev="${t.id}">Open the revision list</button>` : t.details || !isDone ? `<details class="hbMore"><summary>${t.details ? 'Details' : 'Add a note'}</summary>${t.details ? `<div class="dt">${hubEsc(t.details)}</div>` : ''}${isDone ? (t.note ? `<div class="mt">Your note: “${hubEsc(t.note)}”</div>` : '') : `<input placeholder="Note when you mark it done (optional)" maxlength="300" data-note="${t.id}|${t.occurrence}">`}</details>` : ''}
       </div></div>`;
   };
   $('hubMine').innerHTML = (open.length ? G.filter(g => g[1].length).map(g => `<div class="hbG">${g[0]} · ${g[1].length}</div>` + g[1].map(row).join('')).join('') : '<div class="hbEmpty">✓ Nothing to do right now.</div>') +
@@ -1727,6 +1729,11 @@ function hubDraw() {
   $('hubTeamT').innerHTML = H.team.map(x => `<div class="tmini"><span>${hubEsc(x.title)} · <b>${hubEsc(x.teacher)}</b></span><span><span class="st ${x.state}">${HUB_STATE[x.state]} ${hubDay(x.occurrence)}</span></span></div>`).join('');
 }
 
+// Dec 2026: a revision task opens its students × outcomes list (revision.js)
+document.addEventListener('click', e => {
+  const b = e.target.closest('#hubMine [data-rev]');
+  if (b && window.REV) REV.open(b.dataset.rev, { post: (a, d) => post(a, { ...session(), ...d }), onClose: () => hubLoad() });
+});
 document.addEventListener('click', async e => {
   const done = e.target.closest('#hubMine [data-done]'), undo = e.target.closest('#hubMine [data-undo]'), read = e.target.closest('#hubRulesT [data-read]');
   const seen = e.target.closest('#hubVisT [data-vseen]'), annAll = e.target.closest('#hubAnnAll'), mread = e.target.closest('#hubMeetT [data-mread]');
