@@ -16,8 +16,8 @@
   if (!PAGE) return;
   const CFG = {
     teacher: { tabs: '#nav .tab[data-sec]', on: b => b.classList.contains("on"), content: () => [...document.querySelectorAll("#app > *")].filter(el => el.id !== "nav" && !el.classList.contains("who")) },
-    // admin: on a phone the floating bar (and its More list) is the row of pages; on a laptop the header row and its More list
-    admin: { get tabs() { const bar = document.querySelector(".n2Bar"); return bar && getComputedStyle(bar).display !== "none" ? '.n2Bar > button[data-n2], #n2Sheet .n2List > button[data-n2]' : '.n2Tabs > button[data-n2], .n2Tabs .n2List > button[data-n2]'; },
+    // admin: on a phone the floating bar (and its More list) is the row of pages; on a laptop the grouped side menu
+    admin: { get tabs() { const bar = document.querySelector(".n2Bar"); return bar && getComputedStyle(bar).display !== "none" ? '.n2Bar > button[data-n2], #n2Sheet .n2List > button[data-n2]' : '.n2Side > button[data-n2]'; },
       on: b => b.classList.contains("on"), content: () => [...document.querySelectorAll('[id^="pane"]')].filter(p => !p.hidden) },
     // board: only the page that is shown slides
     board: { tabs: '#app .tabs .tab[data-group]', on: b => b.classList.contains("on"), content: () => [...document.querySelectorAll('#app > [id^="v"]')].filter(el => !el.hidden) }
@@ -49,6 +49,8 @@
 .navLine > .tab.on{border-bottom-color:transparent!important}.navLine > .navInd{z-index:2}
 .n2Tabs.navHasInd > .n2MoreW{z-index:3}
 @media (max-width:899px){
+  #app > .tabs.navHasInd > .tab > span{display:block!important;font-size:13.5px!important;width:auto!important;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .28s ease,opacity .2s ease}
+  #app > .tabs.navHasInd > .tab.on > span{max-width:96px;opacity:1}
   #nav.navHasInd .tab .lbl,.n2Bar.navHasInd > button > span{display:block!important;font-size:13.5px!important;width:auto!important;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .28s ease,opacity .2s ease}
   #nav.navHasInd .tab.on .lbl,.n2Bar.navHasInd > button.on > span{max-width:96px;opacity:1}
   #nav.navHasInd .tab,.n2Bar.navHasInd > button{transition:padding .28s ease,gap .28s ease}
@@ -232,7 +234,7 @@
     const lb = b.querySelector(".lbl"); if (lb) b.setAttribute("aria-label", lb.textContent.trim() + ", " + n + " waiting");
   }
   // ---------- the highlight slides from tab to tab (phone bars, the laptop side menu, header row and board tabs) ----------
-  const BAR = () => PAGE === "admin" ? (vis(document.querySelector(".n2Bar")) ? ".n2Bar" : ".n2Tabs") : { teacher: "#nav", board: "#app .tabs" }[PAGE];
+  const BAR = () => PAGE === "admin" ? (vis(document.querySelector(".n2Bar")) ? ".n2Bar" : ".n2Side") : { teacher: "#nav", board: "#app .tabs" }[PAGE];
   const vis = el => !!el && getComputedStyle(el).display !== "none" && el.getBoundingClientRect().width > 0;
   function setupSlide() {
     if (calm()) return;

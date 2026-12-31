@@ -2,6 +2,10 @@
 // To release a new version, add an entry at the TOP of WN_VERSIONS. Only teachers see this (not admin).
 // Each item: t = title, d = one short line, ic = an icon name from WN_IC below.
 window.WN_VERSIONS = [
+  { v: '4.17', date: '2026-12-31', items: [
+    { ic: 'star', t: 'One menu everywhere', d: 'The admin and board pages now have the same side menu (laptop) and floating bar (phone) as this page. Your name, theme, help and Sign out are in the round button at the top.' },
+    { ic: 'check', t: 'One sign-in for everyone', d: 'Teachers sign in here as always, with their name and PIN. The seniors and the board now sign in on this same page too.' }
+  ] },
   { v: '4.16', date: '2026-12-31', items: [
     { ic: 'star', t: 'Smoother on the laptop', d: 'On a laptop the highlight now slides down the side menu when you change page, and the menu rows are bigger and easier to click. The \u2190 and \u2192 keys still move between pages.' }
   ] },

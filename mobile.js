@@ -41,14 +41,15 @@ body.mobTyping #app .tabs{transform:translateY(60px)!important}
 .mobMenu{position:fixed;z-index:300;min-width:210px;background:var(--card,#fff);color:var(--ink,#18181b);border:1px solid var(--line,#e4e4e7);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:6px}
 .mobMenu button{display:flex;gap:10px;align-items:center;width:100%;min-height:44px;border:0;background:none;color:inherit;font:inherit;font-size:15px;text-align:start;padding:0 12px;border-radius:10px;cursor:pointer}
 .mobMenu button:hover{background:var(--line,#f4f4f5)}.mobMenu .mobWho{font-weight:700;padding:10px 12px 6px;font-size:14px}.mobMenu .rm{color:#B91C1C;border-top:1px solid var(--line,#e4e4e7);border-radius:0 0 10px 10px}
+body.mobTeacherMe .who{display:none!important}
+body.mobTeacherMe #helpBtn,body.mobTeacherMe #themeBtn{display:none!important}
+body.mobTeacherMe .mobMe{display:inline-flex}
+body.mobBoardMe header #helpBtn,body.mobBoardMe header #langBtn,body.mobBoardMe header #themeBtn,body.mobBoardMe header #signOut{display:none!important}
+body.mobBoardMe .mobMe{display:inline-flex;background:var(--brand-tint,#FEF3C7)}
+.mobMe{margin-inline-start:auto}.mobMe svg.mobP{width:22px;height:22px}
 @media (max-width:899px){
-  body.mobTeacherMe .who{display:none!important}
-  body.mobTeacherMe #helpBtn,body.mobTeacherMe #themeBtn{display:none!important}
-  body.mobTeacherMe .mobMe{display:inline-flex}
 }
 @media (max-width:700px){
-  body.mobBoardMe header #helpBtn,body.mobBoardMe header #langBtn,body.mobBoardMe header #themeBtn,body.mobBoardMe header #signOut{display:none!important}
-  body.mobBoardMe .mobMe{display:inline-flex;background:var(--brand-tint,#FEF3C7)}
   body.mobBoardMe header h1,body.mobBoardMe header .brandT{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   body.mobRange #range{display:none}
   body.mobRange #range.mobOpen{display:flex;flex-wrap:wrap;gap:8px;position:fixed;inset-inline:0;bottom:0;z-index:310;background:var(--card,#fff);padding:14px 14px calc(18px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
@@ -113,14 +114,15 @@ body.mobTyping #app .tabs{transform:translateY(60px)!important}
       { ic: "☺", t: "My face", go: clickId("meFace") },
       { ic: "◐", t: "Theme: " + (txt("themeBtn") || "Auto"), go: clickId("themeBtn") },
       { ic: "?", t: "Help", go: clickId("helpBtn") },
-      { ic: "★", t: "What's new", go: () => { const w = document.querySelector('[data-wn="history"]'); if (w) w.click(); } },
-      { ic: "⎋", t: "Sign out", danger: true, go: clickId("signOut") }
-    ]));
+      { ic: "★", t: "What's new", go: () => { const w = document.querySelector('[data-wn="history"]'); if (w) w.click(); } }
+    ].concat(window.ROLES ? ROLES.menuItems() : [], [
+      { ic: "⎋", t: "Sign out", danger: true, go: window.ROLES ? () => { if ((!window.confirmDiscard || confirmDiscard()) && (!window.confirmGradeDiscard || confirmGradeDiscard())) ROLES.signOutAll(); } : clickId("signOut") }
+    ])));
   }
 
   // ---------- 6 · board: one menu button ----------
   if (PAGE === "board" && $("langBtn")) {
-    const me = document.createElement("button"); me.type = "button"; me.className = "mobMe"; me.textContent = "☰";
+    const me = document.createElement("button"); me.type = "button"; me.className = "mobMe"; me.innerHTML = '<svg class="mobP" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-3.8 3.9-6 7.5-6s6.7 2.2 7.5 6"/></svg>';
     $("helpBtn").parentNode.insertBefore(me, $("helpBtn"));
     document.body.classList.add("mobBoardMe");
     me.setAttribute("aria-label", "Menu");
@@ -130,7 +132,7 @@ body.mobTyping #app .tabs{transform:translateY(60px)!important}
         { ic: "A", t: txt("langBtn") || "English", go: clickId("langBtn") },
         { ic: "◐", t: txt("themeBtn") || "Dark", go: clickId("themeBtn") },
         { ic: "?", t: AR() ? "مساعدة" : "Help", go: clickId("helpBtn") }
-      ].concat(out ? [{ ic: "⎋", t: txt("signOut"), danger: true, go: clickId("signOut") }] : []));
+      ].concat(window.ROLES ? ROLES.menuItems().map(v => Object.assign({}, v, { t: AR() ? v.t.replace("View as Teacher", "عرض المعلم").replace("View as Admin", "عرض الإدارة") : v.t })) : [], out ? [{ ic: "⎋", t: txt("signOut"), danger: true, go: clickId("signOut") }] : []));
     });
   }
 

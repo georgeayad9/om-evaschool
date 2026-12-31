@@ -6,14 +6,15 @@
 <title>OMHG EVA SCHOOL – Admin</title>
 <!-- Server address (and test mode, in the test copy) -->
 <script src="config.js"></script>
+<script src="roles.js?v=1"></script>
 <script src="kpi.js"></script>
 <script src="faces.js"></script>
 <script src="workshop.js"></script>
 <script src="bench.js"></script>
 <script src="asedit.js"></script>
 <script src="marks.js"></script>
-<script src="nav.js?v=6"></script>
-<script src="mobile.js?v=2"></script>
+<script src="nav.js?v=7"></script>
+<script src="mobile.js?v=3"></script>
 <script src="visits.js"></script>
 <script src="meetings.js"></script>
 <!-- Home-screen icon and name for the admin page -->
@@ -982,6 +983,26 @@ body.nav2 header .tools{flex-wrap:nowrap;margin-left:auto}
 .n2List hr{border:0;border-top:1px solid var(--line);margin:6px 4px}.n2List .n2Out{color:#b91c1c}
 .n2Bar{display:none}
 @media (min-width:900px){body.nav2 header h1 .n2Now{display:none}}
+/* Dec 2026: one menu for all three pages: a grouped side menu on laptops (like the teacher and board pages) */
+.n2Side{display:none}
+.n2Me{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#E0DDFB;color:#3C3489;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
+[data-theme="dark"] .n2Me{background:#3C3489;color:#E0DDFB}
+.n2MeW{position:relative}
+.n2MeList{right:0;left:auto;min-width:240px}
+.n2MeList .n2Who{padding:8px 12px 6px;font-weight:700;font-size:14px}
+.n2List .n2H{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 12px 4px}
+@media (min-width:900px){
+  body.nav2 .n2Tabs{visibility:hidden}
+  body.nav2 main{display:grid!important;grid-template-columns:220px minmax(0,1fr);column-gap:24px;align-items:start;max-width:1440px;padding:0 24px 40px}
+  body.nav2 main > *{grid-column:2!important;min-width:0}
+  body.nav2 main > .n2Side{grid-column:1!important;grid-row:1 / span 80;position:sticky;top:72px;display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+  .n2Side button{display:flex;align-items:center;gap:10px;flex:none;height:40px;width:100%;border:0;background:transparent;color:var(--muted);font:500 14px Inter,system-ui,sans-serif;padding:0 12px;border-radius:10px;cursor:pointer;text-align:left}
+  .n2Side button:hover{background:var(--bg);color:var(--ink)}
+  .n2Side button.on{background:var(--brand-soft);color:var(--ink);font-weight:600}
+  .n2Side svg{width:18px;height:18px;flex:0 0 18px}
+  .n2Side .n2H{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:12px 12px 4px}
+  .n2Side .n2Sep{border-top:1px solid var(--line);margin:8px 6px}
+}
 .n2Shade{display:none}
 @media (max-width:899px){
   body.nav2 header{padding:8px 12px;min-height:52px}
@@ -7717,6 +7738,8 @@ function adminStart() {
 
 // Forget the key on this device; the page reloads so nothing signed-in stays open (e.g. the board)
 function adminSignOut(note) {
+  // Dec 2026: one sign-in (roles.js). Sign out = every view on this device; a sign-in that ended = back to the one sign-in
+  if (window.ROLES) { if (note) ROLES.ended('admin', note); else ROLES.signOutAll(); return; }
   if (String(ADMIN_KEY).startsWith('at_')) { try { navigator.sendBeacon ? navigator.sendBeacon(SHEET_URL, JSON.stringify({ action: 'adminLogout', key: ADMIN_KEY })) : post('adminLogout'); } catch (e) { /* the token expires anyway */ } }
   localStorage.removeItem('adminKey');
   sessionStorage.removeItem('adminKey');
@@ -7788,6 +7811,7 @@ $('gateKey').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preve
 const gateNote = sessionStorage.getItem('adminGateNote');
 sessionStorage.removeItem('adminGateNote');
 if (ADMIN_KEY) adminStart();
+else if (window.ROLES && !/[?&]gate=1/.test(location.search)) location.replace('index.html?go=admin');   // the one sign-in (roles.js)
 else adminGateShow(gateNote);
 </script>
 <!-- TEAM HUB: fill in / view a class visit -->
@@ -10285,6 +10309,16 @@ window.pinRun = (action, body, what) => new Promise(done => {
   h1.innerHTML = '<span class="mk">E</span><span class="n2Brand">OMHG EVA · Admin</span><span class="n2Now" hidden></span>';
   const tabs = document.createElement('nav'); tabs.className = 'n2Tabs'; tabs.setAttribute('aria-label', 'Admin');
   h1.after(tabs);
+  // laptop: the grouped side menu (Dec 2026)
+  const GRP = [['Daily', ['home', 'tt', 'assess', 'team']], ['People', ['students', 'teachers']], ['Programs', ['eval', 'cap', 'ws']], ['Reports', ['kpi']], ['', ['lists']]];
+  const grpOf = k => (GRP.find(g => g[1].includes(k)) || [''])[0];
+  const side = document.createElement('nav'); side.className = 'n2Side'; side.setAttribute('aria-label', 'Admin pages');
+  document.querySelector('main').prepend(side);
+  // the round button: who is signed in, theme, passwords, activity log, backup, sign out
+  const meW = document.createElement('div'); meW.className = 'n2MeW';
+  meW.innerHTML = '<button type="button" class="n2Me" aria-label="Me: theme, passwords, sign out" aria-expanded="false"></button><div class="n2List n2MeList" hidden></div>';
+  document.querySelector('header .tools').appendChild(meW);
+  const meName = () => localStorage.getItem('hubSenior') || 'Admin';
   const bar = document.createElement('nav'); bar.className = 'n2Bar'; bar.setAttribute('aria-label', 'Admin');
   document.body.appendChild(bar);
   const shade = document.createElement('div'); shade.className = 'n2Shade'; shade.hidden = true; document.body.appendChild(shade);
@@ -10295,8 +10329,19 @@ window.pinRun = (action, body, what) => new Promise(done => {
     const main = mainTabs(), rest = PAGES.filter(p => !main.includes(p.k));
     const btn = p => `<button type="button" data-n2="${p.k}" class="${p.k === current ? 'on' : ''}">${p.ic}<span>${p.l}</span></button>`;
     const inMore = rest.some(p => p.k === current), cur = PAGES.find(p => p.k === current);
-    const list = '<div class="n2List" hidden>' + rest.map(p => `<button type="button" data-n2="${p.k}" class="${p.k === current ? 'on' : ''}">${p.ic}${p.l}</button>`).join('') + '<hr>' +
-      EXTRA.filter(id => $(id) && !$(id).hidden).map(id => `<button type="button" data-n2x="${id}" class="${id === 'signOutBtn' ? 'n2Out' : ''}">${id === 'themeBtn' ? 'Theme: ' + $(id).textContent + ' <small style="margin-left:auto">change</small>' : $(id).textContent.replace(/^[^A-Za-z]+/, '')}</button>`).join('') + '</div>';
+    // More: the other pages in the same groups as the laptop side menu
+    let lastG = null;
+    const list = '<div class="n2List" hidden>' + GRP.flatMap(g => g[1]).map(k => rest.find(p => p.k === k)).filter(Boolean).map(p => { const g = grpOf(p.k), h = g !== lastG && g ? `<div class="n2H">${g}</div>` : ''; lastG = g; return h + `<button type="button" data-n2="${p.k}" class="${p.k === current ? 'on' : ''}">${p.ic}${p.l}</button>`; }).join('') + '</div>';
+    const extras = EXTRA.filter(id => $(id) && !$(id).hidden).map(id => `<button type="button" data-n2x="${id}" class="${id === 'signOutBtn' ? 'n2Out' : ''}">${id === 'themeBtn' ? 'Theme: ' + $(id).textContent + ' <small style="margin-left:auto">change</small>' : $(id).textContent.replace(/^[^A-Za-z]+/, '')}</button>`).join('');
+    meW.querySelector('.n2Me').textContent = meName().trim().charAt(0).toUpperCase() || 'A';
+    const views = window.ROLES ? ROLES.menuItems() : [];
+    const ml = meW.querySelector('.n2MeList'); ml.innerHTML = `<div class="n2Who">${meName().replace(/[<>&]/g, '')}</div>` + views.map((v, i) => `<button type="button" data-rolesv="${i}">⇄ ${v.t}</button>`).join('') + '<hr>' + extras;
+    ml.onclick = ev => { const b = ev.target.closest('[data-rolesv]'); if (b) { if ((dirty || W.dirty) && !window.confirm('You have changes that are not saved. Leave anyway?')) return; dirty = false; W.dirty = false; views[+b.dataset.rolesv].go(); } };
+    // the side menu: drawn again only when the pages change; otherwise only the open one moves (the yellow slides, nav.js)
+    const shown = GRP.map(g => [g[0], g[1].filter(k => { const p = PAGES.find(x => x.k === k); return p && !($(p.b) && $(p.b).hidden); })]).filter(g => g[1].length);
+    const sk = JSON.stringify(shown);
+    if (side.dataset.keys !== sk) { side.innerHTML = shown.map(([g, ks]) => (g ? `<div class="n2H">${g}</div>` : '<div class="n2Sep"></div>') + ks.map(k => { const p = PAGES.find(x => x.k === k); return `<button type="button" data-n2="${k}">${p.ic}<span>${p.l}</span></button>`; }).join('')).join(''); side.dataset.keys = sk; }
+    side.querySelectorAll('[data-n2]').forEach(b => b.classList.toggle('on', b.dataset.n2 === current));
     const more = `<div class="n2MoreW"><button type="button" class="n2More${inMore ? ' on' : ''}" aria-expanded="false">${MORE_IC}<span>${inMore ? cur.l : 'More'}</span></button>${list}</div>`;
     tabs.innerHTML = main.map(k => btn(PAGES.find(p => p.k === k))).join('') + more;
     const barHtml = main.map(k => { const p = PAGES.find(x => x.k === k); return btn(p).replace('<button ', `<button aria-label="${p.l}" `); }).join('') + `<button type="button" class="n2More${inMore ? ' on' : ''}" data-n2sheet aria-label="More">${MORE_IC}<span>${inMore ? cur.l : 'More'}</span></button>`;
@@ -10324,6 +10369,7 @@ window.pinRun = (action, body, what) => new Promise(done => {
     if (go) { closeMore(); const p = PAGES.find(x => x.k === go.dataset.n2); if (p && $(p.b)) $(p.b).click(); return; }
     const x = t.closest('[data-n2x]');
     if (x) { if (x.dataset.n2x === 'themeBtn') { $('themeBtn').click(); const open = [...document.querySelectorAll('.n2List')].map(l => !l.hidden); draw(); document.querySelectorAll('.n2List').forEach((l, i) => { l.hidden = !open[i]; }); return; } closeMore(); $(x.dataset.n2x).click(); setTimeout(draw, 50); return; }
+    if (t.closest('.n2Me')) { const l = meW.querySelector('.n2MeList'); const open = l.hidden; closeMore(); l.hidden = !open; t.closest('.n2Me').setAttribute('aria-expanded', String(open)); return; }
     if (t.closest('[data-n2sheet]')) { const l = $('n2Sheet').querySelector('.n2List'); const open = l.hidden; closeMore(); l.hidden = !open; shade.hidden = !open; return; }
     const m = t.closest('.n2Tabs .n2More');
     if (m) { const l = m.parentElement.querySelector('.n2List'); const open = l.hidden; closeMore(); l.hidden = !open; m.setAttribute('aria-expanded', String(open)); return; }
@@ -10346,7 +10392,7 @@ window.pinRun = (action, body, what) => new Promise(done => {
     { k: 'backup', l: 'Backups', f: c => c.id === 'bkCard' },
     { k: 'menu', l: 'Menu', f: c => c.id === 'n2Menu' }];
   const menuCard = document.createElement('div'); menuCard.className = 'card'; menuCard.id = 'n2Menu';
-  menuCard.innerHTML = '<h2>Menu</h2><p class="hint">Choose the 4 pages on the main bar (bottom bar on phones, top bar on laptops). Everything else is under More. Saved on this device.</p><div class="n2Pick" id="n2Pick"></div><div class="asRowB"><button class="btn alt" type="button" id="n2Reset">Back to default</button><span class="hint" id="n2Msg"></span></div>';
+  menuCard.innerHTML = '<h2>Menu</h2><p class="hint">Choose the 4 pages on the bottom bar of a phone. Everything else is under More. On a laptop every page is in the side menu. Saved on this device.</p><div class="n2Pick" id="n2Pick"></div><div class="asRowB"><button class="btn alt" type="button" id="n2Reset">Back to default</button><span class="hint" id="n2Msg"></span></div>';
   pane.appendChild(menuCard);
   const st = document.createElement('nav'); st.className = 'stTabs'; st.id = 'stTabs';
   st.innerHTML = GROUPS.map(g => `<button type="button" data-st="${g.k}">${g.l}</button>`).join('');
