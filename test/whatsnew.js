@@ -2,6 +2,9 @@
 // To release a new version, add an entry at the TOP of WN_VERSIONS. Only teachers see this (not admin).
 // Each item: t = title, d = one short line, ic = an icon name from WN_IC below.
 window.WN_VERSIONS = [
+  { v: '4.16', date: '2026-12-31', items: [
+    { ic: 'star', t: 'Smoother on the laptop', d: 'On a laptop the highlight now slides down the side menu when you change page, and the menu rows are bigger and easier to click. The \u2190 and \u2192 keys still move between pages.' }
+  ] },
   { v: '4.15', date: '2026-12-30', items: [
     { ic: 'star', t: 'Easier on iPhone and Android', d: 'Bigger buttons, and the iPhone no longer zooms in when you tap a box. The yellow highlight now slides from tab to tab. Your name, theme, help and Sign out are in the round button at the top. On Android, Back closes the open window first. The tab bar steps away while you type. ⋯ menus open from the bottom.' },
     { ic: 'check', t: 'No signal? Nothing is lost', d: 'If the connection drops while you save marks or comments, they wait on your phone and are sent by themselves when the signal is back. A line at the top tells you.' }

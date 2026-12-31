@@ -12,7 +12,7 @@
 <script src="bench.js"></script>
 <script src="asedit.js"></script>
 <script src="marks.js"></script>
-<script src="nav.js?v=5"></script>
+<script src="nav.js?v=6"></script>
 <script src="mobile.js?v=2"></script>
 <script src="visits.js"></script>
 <script src="meetings.js"></script>
@@ -772,7 +772,7 @@ table.dbGrid thead th:first-child,table.dbGrid tbody th{width:150px}
 .asMore{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:6px;min-width:230px}
 .asMore button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}.asMore button:hover{background:var(--line)}.asMore button.btn{border:0!important;box-shadow:none!important;background:none!important;font-weight:400;height:auto;justify-content:flex-start}.asMore button.btn:hover{background:var(--line)!important}.asMore hr{border:0;border-top:1px solid var(--line);margin:4px 0}
 #asFBox .asFx{display:none}#asFBox.more .asFx{display:flex}
-.asMoreF{border:0;background:none;color:var(--brand);font:inherit;font-size:13px;font-weight:600;cursor:pointer;align-self:end;padding:8px 4px}
+.asMoreF{border:0;background:none;color:#8A6A00;font:inherit;font-size:13px;font-weight:600;cursor:pointer;align-self:end;padding:8px 4px}
 .nStep{display:flex;gap:6px;margin:0 0 6px}.nStep span{flex:1;height:4px;border-radius:2px;background:var(--line)}.nStep span.on{background:var(--ink)}
 .nDuty{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}.nDutyH{font-size:14px;margin:0 0 8px}
 .nSls{display:grid;gap:4px}.nSls.off{opacity:.45}
@@ -1239,6 +1239,7 @@ details.grMore>summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px
 .asListT tr.asKid td{background:rgba(250,204,21,.06)}.asKidA{color:var(--muted);margin-right:2px}.asMoreB{min-width:36px;font-size:16px;line-height:1}
 .asWyPill{background:#FEF3C7;color:#92400E}[data-theme="dark"] .asWyPill{background:#3a2e10;color:#FDE68A}
 .asWyAskP{border:0;background:#E0E7FF;color:#3730A3;cursor:pointer;font:inherit;font-size:11.5px}[data-theme="dark"] .asWyAskP{background:#1e2448;color:#C7D2FE}
+[data-theme="dark"] .asMoreF{color:#F7C948}
 </style>
 </head>
 <body>
@@ -6187,7 +6188,7 @@ async function stLoad() {
     ST.wantClass = undefined;
     $('stCls').innerHTML = '<option value="">All classes</option>' + groups.map(g => `<option${g === want ? ' selected' : ''}>${esc(g)}</option>`).join('');
     ST.cache[out.from + '|' + out.to] = ST.rows;
-    $('stHint').textContent = `${ST.from} to ${ST.to}. Tap a column to sort. Tap a student to open the profile.`;
+    $('stHint').textContent = (ST.from && ST.to ? `${ST.from} to ${ST.to}. ` : '') + (matchMedia('(hover:hover)').matches ? 'Click a column to sort. Click a student to open the profile.' : 'Tap a column to sort. Tap a student to open the profile.');
     stRender();
   } catch (e) {
     $('stHint').textContent = 'Could not load the students: ' + e.message;

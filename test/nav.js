@@ -16,8 +16,8 @@
   if (!PAGE) return;
   const CFG = {
     teacher: { tabs: '#nav .tab[data-sec]', on: b => b.classList.contains("on"), content: () => [...document.querySelectorAll("#app > *")].filter(el => el.id !== "nav" && !el.classList.contains("who")) },
-    // admin: on a phone the floating bar (and its More list) is the row of pages; on a laptop the side menu
-    admin: { get tabs() { const bar = document.querySelector(".n2Bar"); return bar && getComputedStyle(bar).display !== "none" ? '.n2Bar > button[data-n2], #n2Sheet .n2List > button[data-n2]' : 'nav.side > button[id^="tab"]:not(#tabMore), nav.side .moreList > button[id^="tab"]'; },
+    // admin: on a phone the floating bar (and its More list) is the row of pages; on a laptop the header row and its More list
+    admin: { get tabs() { const bar = document.querySelector(".n2Bar"); return bar && getComputedStyle(bar).display !== "none" ? '.n2Bar > button[data-n2], #n2Sheet .n2List > button[data-n2]' : '.n2Tabs > button[data-n2], .n2Tabs .n2List > button[data-n2]'; },
       on: b => b.classList.contains("on"), content: () => [...document.querySelectorAll('[id^="pane"]')].filter(p => !p.hidden) },
     // board: only the page that is shown slides
     board: { tabs: '#app .tabs .tab[data-group]', on: b => b.classList.contains("on"), content: () => [...document.querySelectorAll('#app > [id^="v"]')].filter(el => !el.hidden) }
@@ -45,7 +45,9 @@
 #hFreshBtn{display:none!important}
 .navInd{position:absolute;left:0;top:0;z-index:0;pointer-events:none;will-change:transform,width}
 .navHasInd > :not(.navInd){position:relative;z-index:1}
-.navHasInd > .on,#nav.navHasInd > .tab.on,.n2Bar.navHasInd > button.on,#app .tabs.navHasInd > .tab.on{background:transparent!important;box-shadow:none!important}
+.navHasInd > .on,#nav.navHasInd > .tab.on,.n2Bar.navHasInd > button.on,.n2Tabs.navHasInd > button.on,.n2Tabs.navHasInd > .n2MoreW > button.on,#app .tabs.navHasInd > .tab.on{background:transparent!important;box-shadow:none!important}
+.navLine > .tab.on{border-bottom-color:transparent!important}.navLine > .navInd{z-index:2}
+.n2Tabs.navHasInd > .n2MoreW{z-index:3}
 @media (max-width:899px){
   #nav.navHasInd .tab .lbl,.n2Bar.navHasInd > button > span{display:block!important;font-size:13.5px!important;width:auto!important;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .28s ease,opacity .2s ease}
   #nav.navHasInd .tab.on .lbl,.n2Bar.navHasInd > button.on > span{max-width:96px;opacity:1}
@@ -229,34 +231,41 @@
     el.textContent = n > 99 ? "99+" : String(n); b.setAttribute("data-badge", n);
     const lb = b.querySelector(".lbl"); if (lb) b.setAttribute("aria-label", lb.textContent.trim() + ", " + n + " waiting");
   }
-  // ---------- the yellow highlight slides from tab to tab (phone bars) ----------
-  const BAR = { teacher: "#nav", admin: ".n2Bar", board: "#app .tabs" }[PAGE];
+  // ---------- the highlight slides from tab to tab (phone bars, the laptop side menu, header row and board tabs) ----------
+  const BAR = () => PAGE === "admin" ? (vis(document.querySelector(".n2Bar")) ? ".n2Bar" : ".n2Tabs") : { teacher: "#nav", board: "#app .tabs" }[PAGE];
+  const vis = el => !!el && getComputedStyle(el).display !== "none" && el.getBoundingClientRect().width > 0;
   function setupSlide() {
     if (calm()) return;
     // the bar may be drawn later (admin builds it after sign-in) and redrawn on each page change: find it every time
     let bar = null, ind = null, pos = null, raf = 0, until = 0, mo = null, ro = null;
-    const kids = () => bar ? [...bar.children].filter(el => el.matches("button,.tab") && !el.hidden) : [];
+    const kids = () => bar ? [...bar.children, ...bar.querySelectorAll(":scope > .n2MoreW > button")].filter(el => el.matches("button,.tab") && !el.hidden) : [];
     const onTab = () => kids().find(el => el.classList.contains("on"));
-    const isPhone = () => bar && getComputedStyle(bar).position === "fixed" && bar.getBoundingClientRect().width > 0;
+    const shown = () => vis(bar);
+    let line = false;                                                  // board on a laptop: a line under the tab, not a block
     function bind() {
-      const b = document.querySelector(BAR);
+      const b = document.querySelector(BAR());
       if (b === bar) return;
       if (mo) mo.disconnect(); if (ro) ro.disconnect();
       bar = b; ind = null; pos = null; if (!bar) return;
+      if (getComputedStyle(bar).position === "static") bar.style.position = "relative";
       mo = new MutationObserver(run); mo.observe(bar, { attributes: true, subtree: true, childList: true, attributeFilter: ["class", "hidden"] });
       if (window.ResizeObserver) { ro = new ResizeObserver(() => run()); ro.observe(bar); }
       run();
     }
-    function target() { const t = onTab(); if (!t) return null; const b = bar.getBoundingClientRect(), r = t.getBoundingClientRect(); return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height, rad: getComputedStyle(t).borderRadius }; }
+    function target() { const t = onTab(); if (!t) return null; const b = bar.getBoundingClientRect(), r = t.getBoundingClientRect(); const x = r.left - b.left + bar.scrollLeft - bar.clientLeft, y = r.top - b.top + bar.scrollTop - bar.clientTop;
+      if (line) { const bw = parseFloat(getComputedStyle(bar).getPropertyValue('--navLineW')) || 2; return { x, y: y + r.height - bw, w: r.width, h: bw, rad: '0px' }; }
+      return { x, y, w: r.width, h: r.height, rad: getComputedStyle(t).borderRadius }; }
     function paint() {
       if (!bar) return;
       if (ind && !bar.contains(ind)) { ind = null; }                     // the bar was redrawn: put the highlight back
-      if (!isPhone() || !onTab()) { if (ind) { ind.remove(); ind = null; } if (bar.classList.contains("navHasInd")) bar.classList.remove("navHasInd"); pos = null; return; }
+      if (!shown() || !onTab()) { if (ind) { ind.remove(); ind = null; } if (bar.classList.contains("navHasInd")) bar.classList.remove("navHasInd"); pos = null; return; }
       if (!ind) {
         if (bar.classList.contains("navHasInd")) bar.classList.remove("navHasInd");
-        const t = onTab(); const color = getComputedStyle(t).backgroundColor;
+        const t = onTab(), st = getComputedStyle(t), color = st.backgroundColor, bw = parseFloat(st.borderBottomWidth) || 0;
+        line = (!color || color === "rgba(0, 0, 0, 0)") && bw > 0;
         ind = document.createElement("span"); ind.className = "navInd"; ind.setAttribute("aria-hidden", "true");
-        ind.style.background = color && color !== "rgba(0, 0, 0, 0)" ? color : "#F7C948";
+        ind.style.background = line ? st.borderBottomColor : (color && color !== "rgba(0, 0, 0, 0)" ? color : "#F7C948");
+        bar.style.setProperty("--navLineW", bw + "px"); bar.classList.toggle("navLine", line);
         bar.insertBefore(ind, bar.firstChild); if (!bar.classList.contains("navHasInd")) bar.classList.add("navHasInd");
       }
       const T = target(); if (!T) return;
