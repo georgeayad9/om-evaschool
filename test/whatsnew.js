@@ -2,6 +2,9 @@
 // To release a new version, add an entry at the TOP of WN_VERSIONS. Only teachers see this (not admin).
 // Each item: t = title, d = one short line, ic = an icon name from WN_IC below.
 window.WN_VERSIONS = [
+  { v: '4.19', date: '2026-12-31', items: [
+    { ic: 'check', t: 'Taking tools out of the workshop', d: 'Nothing leaves a workshop without a senior\'s approval. If you are responsible for a workshop: scan a tool\'s label, tap Take out, say why and until when, and George or Ramy approve. Scan it again to bring it back. Everything outside is in Workshop → Out now.' }
+  ] },
   { v: '4.18', date: '2026-12-31', items: [
     { ic: 'check', t: 'One revision task per assessment', d: 'When students fail, you now get one task for the whole assessment instead of many. Open it to see each student and the outcomes they failed, the assessor\'s comments and who is on their last chance. Tick students as you revise them; the retake ticks them too.' },
     { ic: 'star', t: 'Plan a revision session', d: 'From the revision task, choose one of your free sessions before the retake. It goes on your timetable, so nobody gives you cover then.' }

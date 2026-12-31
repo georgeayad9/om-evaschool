@@ -117,6 +117,23 @@
       pickItems: "أي أصناف؟", pickAll: "الأصناف المعروضة الآن ({n})", pickTicked: "الأصناف المحددة ({n})", printing: "جارٍ التجهيز…"
     }
   };
+  // ----- take-outs (Dec 2026, server WsOut.gs) -----
+  Object.assign(TX.en, { out: "Out now", outTake: "Take out of the workshop", outBack: "Bring back", outWait: "Waiting for approval", outIn: "In the workshop",
+    outWith: "Out with {t} · back by {d}", outAskedBy: "Asked by {t} · waiting for approval", outNew: "+ Take out", outScanHint: "Or scan a tool's QR label and tap “Take out”.",
+    outWhy: "Why", outR1: "Class in another room", outR2: "Factory visit", outR3: "Repair", outR4: "Other", outOther: "Say why…", outBy: "Back by", outToday: "Today 3:00 pm", outTomorrow: "Tomorrow 3:00 pm", outPick: "Pick a time",
+    outItems: "Tools", outAdd: "+ Add another tool", outAsk: "Ask for approval", outAskS: "Ask {t} to approve", outSent: "Sent for approval.", outRule: "Nothing leaves the workshop without a senior's approval.",
+    outApprove: "Approve", outRefuse: "Refuse", outRefuseWhy: "Why not? (needed to refuse)", outCancel: "Cancel request", outLate: "Late", outSince: "since {d}", outApprovedBy: "approved by {t}",
+    outNone: "Nothing is outside the workshop. ✓", outReqs: "Waiting for approval", outNow: "Outside the workshop", outHist: "Back in the workshop", outStats: "This month: {n} take-outs · {l} late · {p} without permission",
+    outCond: "How did it come back?", outOk: "OK", outDam: "Damaged", outPart: "Part missing", outBackAll: "Back in the workshop", outBackDone: "Back in the workshop.", outReturnedLate: "back late",
+    outRefused: "refused", outOnlySenior: "A senior approves", outNotResp: "Only the teachers responsible for this workshop can take tools out." });
+  Object.assign(TX.ar, { out: "خارج الورشة", outTake: "إخراج من الورشة", outBack: "إرجاع", outWait: "في انتظار الموافقة", outIn: "داخل الورشة",
+    outWith: "مع {t} · يرجع قبل {d}", outAskedBy: "طلبه {t} · في انتظار الموافقة", outNew: "+ إخراج", outScanHint: "أو امسح ملصق QR للأداة واضغط «إخراج».",
+    outWhy: "السبب", outR1: "حصة في مكان آخر", outR2: "زيارة مصنع", outR3: "إصلاح", outR4: "أخرى", outOther: "اكتب السبب…", outBy: "يرجع قبل", outToday: "اليوم ٣ م", outTomorrow: "غدًا ٣ م", outPick: "اختر وقتًا",
+    outItems: "الأدوات", outAdd: "+ أداة أخرى", outAsk: "اطلب الموافقة", outAskS: "اطلب موافقة {t}", outSent: "تم إرسال الطلب للموافقة.", outRule: "لا يخرج شيء من الورشة إلا بموافقة أحد رؤساء القسم.",
+    outApprove: "موافقة", outRefuse: "رفض", outRefuseWhy: "سبب الرفض (مطلوب)", outCancel: "إلغاء الطلب", outLate: "متأخر", outSince: "منذ {d}", outApprovedBy: "وافق {t}",
+    outNone: "لا يوجد شيء خارج الورشة. ✓", outReqs: "في انتظار الموافقة", outNow: "خارج الورشة الآن", outHist: "رجعت للورشة", outStats: "هذا الشهر: {n} إخراج · {l} متأخر · {p} بدون إذن",
+    outCond: "كيف رجعت؟", outOk: "سليمة", outDam: "تالفة", outPart: "جزء ناقص", outBackAll: "رجعت للورشة", outBackDone: "تم الإرجاع للورشة.", outReturnedLate: "رجعت متأخرة",
+    outRefused: "مرفوض", outOnlySenior: "يوافق أحد رؤساء القسم", outNotResp: "فقط المعلمون المسؤولون عن هذه الورشة يمكنهم إخراج الأدوات." });
   // old code prefixes on the paper sheets → category (English · Arabic)
   const CATS = { AT: ["Automation", "تحكم آلي"], CT: ["Control", "تحكم"], PW: ["Power", "قوى"], TL: ["Tools & meters", "عدد وأجهزة قياس"],
     CB: ["Cables & wires", "كابلات وأسلاك"], AC: ["Accessories", "مستلزمات"], EL: ["Electronics", "إلكترونيات"], DV: ["Devices & motors", "أجهزة ومحركات"] };
@@ -204,7 +221,7 @@
         <button type="button" class="m" data-wskpi="maintenance"><b>${k.maint}</b><span>${esc(L("unitsMaint"))}</span></button><button type="button" class="d" data-wskpi="problem"><b>${k.prob}</b><span>${esc(L("unitsProb"))}</span></button>
         <button type="button" class="w" data-wskpi="shop"><b>${k.req}</b><span>${esc(L("reqOpen"))}</span></button>
         ${S.take ? `<div class="t"><b>${S.take.counted}/${k.total}</b><span>${esc(L("open"))}</span></div>` : ""}</div>
-      <div class="wsTabs">${["items", "benches", "takes", "shop", "log"].map(v => `<button type="button" class="${S.view === v ? "on" : ""}" data-wsview="${v}">${esc(L(v))}${v === "takes" && S.take ? " ●" : v === "shop" && k.req ? ` (${k.req})` : ""}</button>`).join("")}</div>
+      <div class="wsTabs">${["items", "out", "benches", "takes", "shop", "log"].map(v => `<button type="button" class="${S.view === v ? "on" : ""}" data-wsview="${v}">${esc(L(v))}${v === "out" && outN() ? ` (${outN()})` : v === "takes" && S.take ? " ●" : v === "shop" && k.req ? ` (${k.req})` : ""}</button>`).join("")}</div>
       <div id="wsView"></div>` : ""}</div>`;
     if (w) drawView();
   }
@@ -218,7 +235,7 @@
       <div class="wsPTop"><button type="button" class="wsPName" ${S.list.length > 1 ? "data-wspick" : ""}>${esc(ar ? w.nameAr || w.name : w.name)}${S.list.length > 1 ? " ▾" : ""}</button><span class="wsGrow"></span>
         <button type="button" class="wsBtn sm" data-ws="lang">${esc(L("lang"))}</button><button type="button" class="wsBtn sm" data-wsmore aria-label="${esc(L("moreB"))}">⋯</button></div>
       <button type="button" class="wsBtn p wsScanBig" data-ws="scanLabel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 12h10"/></svg> ${esc(L("scanLabel"))}</button>
-      <div class="wsPTabs">${["items", "benches", "takes", "shop", "log"].map(v => `<button type="button" class="${S.view === v ? "on" : ""}" data-wsview="${v}">${esc(L(v))}${v === "takes" && S.take ? " ●" : v === "shop" && req ? ` ${req}` : ""}</button>`).join("")}</div>
+      <div class="wsPTabs">${["items", "out", "benches", "takes", "shop", "log"].map(v => `<button type="button" class="${S.view === v ? "on" : ""}" data-wsview="${v}">${esc(L(v))}${v === "out" && outN() ? ` ${outN()}` : v === "takes" && S.take ? " ●" : v === "shop" && req ? ` ${req}` : ""}</button>`).join("")}</div>
       ${S.view === "items" ? `<div class="wsPChips">${chip(low, "w", "low", "lowN")}${chip(maint, "m", "maintenance", "maintU")}${chip(prob, "d", "problem", "probU")}${chip(req, "w", "shop", "reqN")}</div>` : ""}
       <div id="wsView"></div></div>`;
     drawView();
@@ -331,6 +348,7 @@
   function drawView() {
     const box = q("#wsView"); if (!box) return;
     if (S.view === "items") box.innerHTML = S.phone ? itemsPhone() : itemsHtml();
+    else if (S.view === "out") box.innerHTML = outHtml();
     else if (S.view === "takes") box.innerHTML = takesHtml();
     else if (S.view === "shop") box.innerHTML = S.phone ? shopPhone() : shopHtml();
     else if (S.view === "benches") box.innerHTML = benchMapHtml();
@@ -767,6 +785,7 @@
     const derive = () => { if (!P.length) return u.status; const v = P.map(p => st0[p]); if (v.every(x => x === "missing") || v[0] === "missing") return "missing"; if (v[0] === "broken") return "damaged"; return v.some(x => x !== "ok") ? "maintenance" : "ok"; };
     let condTouched = false, where = u.bench ? "here" : "";
     const o = dialog(`<h3>${esc(it.name)}</h3><p class="wsSub mono">${esc(u.id)}${u.serial ? " · SN " + esc(u.serial) : ""}${u.bench ? " · " + esc(L("bench")) + " " + esc(u.bench) : ""}</p>
+      ${outBlock(u.id)}
       ${u.bench ? `<div class="wsQ"><b>${esc(L("onBench", { b: u.bench }))}</b><div class="wsSeg"><button type="button" data-wh="here" class="on">${esc(L("yesHere"))}</button><button type="button" data-wh="other">${esc(L("foundAt"))}</button></div>
         <select data-whsel hidden aria-label="${esc(L("foundAt"))}">${benchesOf().filter(b => b !== u.bench).map(b => `<option>${esc(b)}</option>`).join("")}</select></div>` : `<div class="wsQ"><label>${esc(L("bench"))} ${benchSel(u)}</label></div>`}
       ${P.length ? `<div class="wsParts">${P.map((p, k) => { const open = openReq(p); return `<div class="wsPart" data-part="${k}"><span>${esc(p)}</span><div class="wsSeg">${["ok", "broken", "missing"].map(v => `<button type="button" data-pv="${v}" class="${st0[p] === v ? "on " + v : ""}">${esc(L(ST[v]))}</button>`).join("")}</div>
@@ -783,6 +802,7 @@
         const rq = row.querySelector(".wsPReq"); if (rq) { rq.hidden = pv.dataset.pv === "ok"; const cb = rq.querySelector("[data-preq]"); if (cb && pv.dataset.pv === "ok") cb.checked = false; } if (!condTouched) o.querySelector("[data-ccond]").value = derive(); return; }
       if (ev.target.closest("[data-cparts]")) { o.remove(); return partsDialog(it); }
       if (ev.target.closest("[data-cdet]")) { o.remove(); return detailsCard(u); }
+      const og = ev.target.closest("[data-outgo]"); if (og) { o.remove(); const h = outOf(u.id); return og.dataset.outgo === "back" && h ? backDialog(h) : outDialog([u.id]); }
       const go = ev.target.closest("[data-cgo]"); if (!go) return;
       const body = { workshop: S.cur, unit: u.id, parts: st0, status: o.querySelector("[data-ccond]").value, note: o.querySelector("[data-cnote]").value };
       if (u.bench) body.foundAt = where === "other" ? o.querySelector("[data-whsel]").value : u.bench;
@@ -1048,6 +1068,125 @@
   }
 
   // ---------- events ----------
+
+  // ---------- take-outs (Dec 2026): nothing leaves the workshop without a senior's approval (server: WsOut.gs) ----------
+  const outs = () => (S.data && S.data.outs) || { open: [], recent: [], stats: { month: 0, late: 0, noPermission: 0 } };
+  const outN = () => outs().open.length;
+  const outOf = key => outs().open.find(t => t.items.some(x => x.key === key && !x.back));
+  const when = s => { const d = String(s || ""); return d ? dmy(d.slice(0, 10)) + (d.length > 10 ? " " + d.slice(11, 16) : "") : ""; };
+  const isResp = () => !!(W() && (W().responsible || []).some(n => String(n).trim().toLowerCase() === String(S.me || "").trim().toLowerCase()));
+  function outCss() {
+    if (document.getElementById("wsOutCss")) return;
+    const st = document.createElement("style"); st.id = "wsOutCss";
+    st.textContent = `.wsOutS{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:var(--bg,#f6f6f4)}
+.wsOutS .tg{padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600}.tg.in{background:#DCFCE7;color:#166534}.tg.out{background:#FEF3C7;color:#92400E}.tg.late{background:#FEE2E2;color:#991B1B}.tg.wait{background:#EDE9FE;color:#4C1D95}
+.wsOutCard{border:1px solid var(--line,#e4e4e7);border-radius:14px;padding:12px 14px;margin:8px 0;background:var(--card,#fff)}.wsOutCard.late{border-color:#FCA5A5;background:#FEF2F2}
+[data-theme="dark"] .wsOutCard.late{background:#3a1e1e}
+.wsOutCard .h{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.wsOutCard .it{margin:6px 0;font-size:14px}.wsOutCard .mt{font-size:12.5px;color:var(--muted,#666)}
+.wsOutCard .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.wsOutCard input{flex:1;min-width:160px}
+.wsOutChips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.wsOutChips button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit;font:inherit;font-size:14px;cursor:pointer}
+.wsOutChips button.on{background:#18181B;color:#fff;border-color:#18181B}[data-theme="dark"] .wsOutChips button.on{background:#F7C948;color:#18181B}
+.wsOutList{list-style:none;padding:0;margin:4px 0 8px}.wsOutList li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line,#e4e4e7);border-radius:10px;margin-bottom:6px}`;
+    document.head.appendChild(st);
+  }
+  function outBlock(key) {
+    outCss();
+    const h = outOf(key), can = S.admin || isResp();
+    if (!h) return `<div class="wsOutS"><span class="tg in">${esc(L("outIn"))}</span><span class="wsGrow"></span>${can ? `<button type="button" class="wsBtn p" data-outgo="take">${esc(L("outTake"))}</button>` : ""}</div>`;
+    if (h.status === "requested") return `<div class="wsOutS"><span class="tg wait">${esc(L("outWait"))}</span><span class="wsSub">${esc(L("outAskedBy", { t: h.teacher }))}</span></div>`;
+    return `<div class="wsOutS"><span class="tg ${h.late ? "late" : "out"}">${esc(h.late ? L("outLate") : L("out"))}</span><span class="wsSub">${esc(L("outWith", { t: h.teacher, d: when(h.due) }))}</span><span class="wsGrow"></span>${can ? `<button type="button" class="wsBtn p" data-outgo="back">${esc(L("outBack"))}</button>` : ""}</div>`;
+  }
+  function outCardHtml(t) {
+    const own = String(t.teacher).toLowerCase() === String(S.me || "").toLowerCase(), can = S.admin || isResp();
+    const items = t.items.map(x => `${esc(x.name)} <span class="mono wsSub">${esc(x.key)}</span>${x.back ? " ✓" : ""}`).join("<br>");
+    if (t.status === "requested") return `<div class="wsOutCard"><div class="h"><b>${esc(t.teacher)}</b><span class="tg wait" style="padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:#EDE9FE;color:#4C1D95">${esc(L("outWait"))}</span></div>
+      <div class="it">${items}</div><div class="mt">${esc(t.reason)} · ${esc(L("outBy"))} ${esc(when(t.due))} · ${esc(when(t.requested))}</div>
+      <div class="acts">${S.admin && !own ? `<button type="button" class="wsBtn p" data-outdec="${esc(t.id)}" data-ok="1">${esc(L("outApprove"))}</button><input data-outwhy="${esc(t.id)}" placeholder="${esc(L("outRefuseWhy"))}"><button type="button" class="wsBtn" data-outdec="${esc(t.id)}" data-ok="0">${esc(L("outRefuse"))}</button>` : `<span class="mt">${esc(L("outOnlySenior"))}</span>`}
+        ${own || S.admin ? `<button type="button" class="wsBtn" data-outcancel="${esc(t.id)}">${esc(L("outCancel"))}</button>` : ""}</div></div>`;
+    return `<div class="wsOutCard${t.late ? " late" : ""}"><div class="h"><b>${esc(t.teacher)}</b>${t.late ? `<span style="padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:#FEE2E2;color:#991B1B">${esc(L("outLate"))} · ${esc(when(t.due))}</span>` : `<span class="mt">${esc(L("outBy"))} ${esc(when(t.due))}</span>`}</div>
+      <div class="it">${items}</div><div class="mt">${esc(t.reason)} · ${esc(L("outSince", { d: when(t.decided) }))} · ${esc(L("outApprovedBy", { t: t.decidedBy }))}</div>
+      ${can ? `<div class="acts"><button type="button" class="wsBtn p" data-outback="${esc(t.id)}">${esc(L("outBack"))}</button></div>` : ""}</div>`;
+  }
+  function outHtml() {
+    outCss();
+    const O = outs(), req = O.open.filter(t => t.status === "requested"), now = O.open.filter(t => t.status === "out"), can = S.admin || isResp();
+    return `<div class="wsOutTop" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0">${can ? `<button type="button" class="wsBtn p" data-outnew>${esc(L("outNew"))}</button><span class="wsSub">${esc(L("outScanHint"))}</span>` : `<span class="wsSub">${esc(L("outNotResp"))}</span>`}</div>
+      <p class="wsSub">${esc(L("outRule"))} ${esc(L("outStats", { n: O.stats.month, l: O.stats.late, p: O.stats.noPermission }))}</p>
+      ${req.length ? `<h3>${esc(L("outReqs"))} · ${req.length}</h3>${req.map(outCardHtml).join("")}` : ""}
+      <h3>${esc(L("outNow"))} · ${now.length}</h3>${now.length ? now.map(outCardHtml).join("") : `<div class="wsEmpty">${esc(L("outNone"))}</div>`}
+      ${O.recent.length ? `<details style="margin-top:10px"><summary>${esc(L("outHist"))} · ${O.recent.length}</summary>${O.recent.map(t => `<div class="wsOutCard"><div class="h"><b>${esc(t.teacher)}</b><span class="mt">${t.status === "refused" ? esc(L("outRefused")) + (t.note ? ": " + esc(t.note) : "") : esc(when(t.decided)) + " → " + esc(when((t.items.find(x => x.back) || {}).back ? t.items.find(x => x.back).back.at : ""))}</span></div><div class="it">${t.items.map(x => esc(x.name) + (x.back && x.back.cond !== "ok" ? ` <b style="color:#B91C1C">${esc(x.back.cond === "damaged" ? L("outDam") : L("outPart"))}</b>` : "") + (x.back && x.back.at > t.due ? ` <span class="mt">${esc(L("outReturnedLate"))}</span>` : "")).join(" · ")}</div><div class="mt">${esc(t.reason)}</div></div>`).join("")}</details>` : ""}`;
+  }
+  function outChoices(chosen) {
+    const busy = k => !!outOf(k) || chosen.includes(k);
+    const us = ((S.data && S.data.units) || []).filter(u => !busy(u.id) && u.status !== "missing").map(u => ({ k: u.id, n: ((S.data.items.find(i => i.id === u.item) || {}).name || u.item) + " · " + u.id }));
+    const its = (S.data.items || []).filter(i => i.kind !== "consumable" && !unitsOf(i.id).length && !busy(i.id)).map(i => ({ k: i.id, n: i.name + " · " + i.id }));
+    return us.concat(its).sort((a, b) => a.n.localeCompare(b.n));
+  }
+  function outDialog(keys) {
+    outCss();
+    if (!(S.admin || isResp())) return toast(L("outNotResp"), true);
+    const chosen = keys.slice(), nameOf = k => { const u = unitsOf().find(x => x.id === k); return u ? ((S.data.items.find(i => i.id === u.item) || {}).name || u.item) : ((S.data.items.find(i => i.id === k) || {}).name || k); };
+    const pad = n => String(n).padStart(2, "0"), d0 = new Date(), tmr = new Date(Date.now() + 86400000), ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+    let why = "", due = ymd(d0) + " 15:00";
+    const others = S.admin ? ["George Ayad", "Ramy Nabih"].filter(n => n.toLowerCase() !== String(S.me || "").toLowerCase()) : [];
+    const o = dialog(`<h3>${esc(L("outTake"))}</h3><p class="wsSub">${esc(L("outRule"))}</p>
+      <div class="wsQ"><b>${esc(L("outItems"))}</b><ul class="wsOutList" data-olist></ul>
+        <select data-oadd aria-label="${esc(L("outAdd"))}"><option value="">${esc(L("outAdd"))}</option></select></div>
+      <div class="wsQ"><b>${esc(L("outWhy"))}</b><div class="wsOutChips" data-owhy>${["outR1", "outR2", "outR3", "outR4"].map(k => `<button type="button" data-v="${esc(L(k))}" data-k="${k}">${esc(L(k))}</button>`).join("")}</div><input data-oother placeholder="${esc(L("outOther"))}" hidden></div>
+      <div class="wsQ"><b>${esc(L("outBy"))}</b><div class="wsOutChips" data-odue><button type="button" class="on" data-v="${ymd(d0)} 15:00">${esc(L("outToday"))}</button><button type="button" data-v="${ymd(tmr)} 15:00">${esc(L("outTomorrow"))}</button><button type="button" data-v="pick">${esc(L("outPick"))}</button></div><input type="datetime-local" data-opick hidden></div>
+      <div class="wsErrBox"></div>
+      <div class="wsBtns"><span class="wsGrow"></span><button type="button" class="wsBtn" data-x>${esc(L("cancel"))}</button><button type="button" class="wsBtn p" data-osend>${esc(S.admin ? L("outAskS", { t: others.join(" / ") }) : L("outAsk"))}</button></div>`);
+    const drawList = () => {
+      o.querySelector("[data-olist]").innerHTML = chosen.map((k, i) => `<li><span>${esc(nameOf(k))} <span class="mono wsSub">${esc(k)}</span></span><button type="button" class="wsBtn sm" data-orm="${i}" aria-label="Remove">✕</button></li>`).join("");
+      o.querySelector("[data-oadd]").innerHTML = `<option value="">${esc(L("outAdd"))}</option>` + outChoices(chosen).map(c => `<option value="${esc(c.k)}">${esc(c.n)}</option>`).join("");
+    };
+    drawList();
+    o.addEventListener("change", ev => {
+      if (ev.target.matches("[data-oadd]") && ev.target.value) { chosen.push(ev.target.value); drawList(); }
+      if (ev.target.matches("[data-opick]")) due = ev.target.value.replace("T", " ");
+    });
+    o.addEventListener("click", async ev => {
+      const rm = ev.target.closest("[data-orm]"); if (rm) { chosen.splice(+rm.dataset.orm, 1); drawList(); return; }
+      const w = ev.target.closest("[data-owhy] button"); if (w) { o.querySelectorAll("[data-owhy] button").forEach(b => b.classList.toggle("on", b === w)); const oth = w.dataset.k === "outR4"; o.querySelector("[data-oother]").hidden = !oth; why = oth ? "" : w.dataset.v; if (oth) o.querySelector("[data-oother]").focus(); return; }
+      const d = ev.target.closest("[data-odue] button"); if (d) { o.querySelectorAll("[data-odue] button").forEach(b => b.classList.toggle("on", b === d)); const pk = d.dataset.v === "pick"; o.querySelector("[data-opick]").hidden = !pk; due = pk ? o.querySelector("[data-opick]").value.replace("T", " ") : d.dataset.v; return; }
+      if (!ev.target.closest("[data-osend]")) return;
+      const reason = why || o.querySelector("[data-oother]").value.trim();
+      const btn = ev.target.closest("[data-osend]"); btn.disabled = true;
+      try { await S.call("wsOutReq", { workshop: S.cur, items: chosen, reason: reason, due: due }); o.remove(); toast(L("outSent")); S.view = "out"; await loadWs(); }
+      catch (e) { o.querySelector(".wsErrBox").innerHTML = `<div class="wsErr">${esc(e.message)}</div>`; btn.disabled = false; }
+    });
+  }
+  function backDialog(t) {
+    outCss();
+    const left = t.items.filter(x => !x.back), cond = {};
+    left.forEach(x => { cond[x.key] = "ok"; });
+    const o = dialog(`<h3>${esc(L("outBack"))}</h3><p class="wsSub">${esc(t.teacher)} · ${esc(L("outSince", { d: when(t.decided) }))} · ${esc(L("outBy"))} ${esc(when(t.due))}</p>
+      ${left.map(x => `<div class="wsQ" data-bk="${esc(x.key)}"><b>${esc(x.name)}</b> <span class="mono wsSub">${esc(x.key)}</span><div class="wsOutChips">${[["ok", "outOk"], ["damaged", "outDam"], ["part", "outPart"]].map(([v, l]) => `<button type="button" data-c="${v}" class="${v === "ok" ? "on" : ""}">${esc(L(l))}</button>`).join("")}</div><input data-bnote placeholder="${esc(L("whatNote"))}"></div>`).join("")}
+      <div class="wsErrBox"></div>
+      <div class="wsBtns"><span class="wsGrow"></span><button type="button" class="wsBtn" data-x>${esc(L("cancel"))}</button><button type="button" class="wsBtn p" data-bsend>${esc(L("outBackAll"))}</button></div>`);
+    o.addEventListener("click", async ev => {
+      const c = ev.target.closest("[data-c]"); if (c) { const row = c.closest("[data-bk]"); cond[row.dataset.bk] = c.dataset.c; row.querySelectorAll("[data-c]").forEach(b => b.classList.toggle("on", b === c)); return; }
+      if (!ev.target.closest("[data-bsend]")) return;
+      const items = left.map(x => ({ key: x.key, cond: cond[x.key], note: o.querySelector(`[data-bk="${CSS.escape(x.key)}"] [data-bnote]`).value }));
+      try { await S.call("wsOutBack", { workshop: S.cur, id: t.id, items: items }); o.remove(); toast(L("outBackDone")); await loadWs(); }
+      catch (e) { o.querySelector(".wsErrBox").innerHTML = `<div class="wsErr">${esc(e.message)}</div>`; }
+    });
+  }
+  async function outClick(t) {
+    if (t.closest("[data-outnew]")) { outDialog([]); return true; }
+    const b = t.closest("[data-outback]"); if (b) { const h = outs().open.find(x => x.id === b.dataset.outback); if (h) backDialog(h); return true; }
+    const d = t.closest("[data-outdec]");
+    if (d) {
+      const ok = d.dataset.ok === "1", note = ((S.el.querySelector(`[data-outwhy="${CSS.escape(d.dataset.outdec)}"]`) || {}).value || "").trim();
+      if (!ok && !note) { const i = S.el.querySelector(`[data-outwhy="${CSS.escape(d.dataset.outdec)}"]`); if (i) i.focus(); toast(L("outRefuseWhy"), true); return true; }
+      d.disabled = true;
+      try { await S.call("wsOutDecide", { workshop: S.cur, id: d.dataset.outdec, ok: ok, note: note }); await loadWs(); } catch (e) { toast(e.message, true); d.disabled = false; }
+      return true;
+    }
+    const c = t.closest("[data-outcancel]");
+    if (c) { try { await S.call("wsOutCancel", { workshop: S.cur, id: c.dataset.outcancel }); await loadWs(); } catch (e) { toast(e.message, true); } return true; }
+    return false;
+  }
   async function onClick(ev) {
     const t = ev.target;
     const mb = t.closest("[data-wsmenu]");
@@ -1055,6 +1194,7 @@
     if (mb) { const m = S.el.querySelector(`[data-wsml="${mb.dataset.wsmenu}"]`); m.hidden = !m.hidden; return; }
     const go = t.closest("[data-wsgo]"); if (go) { S.cur = go.dataset.wsgo; S.tick.clear(); await loadWs(); return; }
     const v = t.closest("[data-wsview]"); if (v) { S.view = v.dataset.wsview; draw(); return; }
+    if (await outClick(t)) return;
     const bn = t.closest("[data-bench]"); if (bn) { benchDialog(bn.dataset.bench); return; }
     if (t.closest('[data-ws="editBenches"]')) { benchesDialog(); return; }
     if (t.closest('[data-ws="benchPlans"]')) { if (window.BENCH) window.BENCH.open({ call: S.call, workshop: S.cur }); return; }
